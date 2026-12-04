@@ -146,7 +146,7 @@
     "@theia/cli": "^1.75.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "electron": "^42.8.1",
+    "electron": "^42.11.16",
     "electron-builder": "^25.1.8",
     "typescript": "^6.0.3"
   }
