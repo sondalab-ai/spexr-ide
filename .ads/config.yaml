@@ -35,7 +35,7 @@ sandbox:
   env_allow: []
   # Checks get the host PATH and a temporary HOME. When a tool there is a
   # shim under your home (ads doctor warns), list the directories, e.g.:
-  # path: [/opt/homebrew/bin, /usr/bin, /bin]
+  path: [/usr/local/bin, /opt/homebrew/bin, /usr/bin, /bin]
 adapters:
   claude-opus: {kind: claude, model: claude-opus-5-5}
   claude-sonnet: {kind: claude, model: claude-sonnet-5-5}
