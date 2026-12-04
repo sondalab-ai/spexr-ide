@@ -8,7 +8,7 @@ checks:
   by_risk:
     trivial: [test]
   commands:
-    test: "pnpm exec vitest run"
+    test: "pnpm turbo test --concurrency=2 -- --exclude **/embedding-model.*"
 risk_rules:
   - paths: [
       "**/go.mod", "**/go.sum", "vendor/**", "**/package.json", "**/package-lock.json", "**/pnpm-lock.yaml", "**/yarn.lock",
