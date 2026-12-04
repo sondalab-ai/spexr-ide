@@ -1,0 +1,31 @@
+id: CDR-0002
+type: chore
+title: Format the repository with pnpm format
+intent: 'Run the existing `pnpm format` script (prettier --write on **/*.{ts,tsx,json,md,css}) once over the repository and commit only the whitespace and style changes Prettier makes. Make no other change: no edits to the script, the Prettier config, dependencies or lockfile, and no hand edits.'
+rationale: The root package.json already defines `format` as `prettier --write "**/*.{ts,tsx,json,md,css}"`. The request is to apply it once so files match the Prettier style.
+scope:
+  - '**/*.ts'
+  - '**/*.tsx'
+  - '**/*.json'
+  - '**/*.md'
+  - '**/*.css'
+constraints:
+  - Use only the existing format script; do not change the Prettier config or .prettierignore.
+  - Do not touch files that Prettier leaves unchanged or files outside the script's glob.
+  - Do not change pnpm-lock.yaml or the patches directory.
+acceptance_criteria:
+  - 'Behavior is unchanged: the existing unit tests pass with the same results before and after formatting.'
+  - 'Typecheck output is unchanged: `pnpm typecheck` passes as it did before formatting.'
+  - 'Lint output is unchanged: `pnpm lint` reports the same results as before formatting.'
+  - '`prettier --check "**/*.{ts,tsx,json,md,css}"` passes after the change.'
+  - Parsed JSON files (package.json and the others) hold the same values before and after formatting.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - text:fb6ca0b260b7
+side_effects:
+  - none
+rollback_plan: Revert the formatting commit with git revert, or reset the branch to the commit before it.
+author: assessor
+created_at: "2026-12-04T10:12:26.660Z"
