@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  SAMPLE_MS,
-  SpexrResourceBackendService,
-  type ResourceServiceDeps,
-} from "./spexr-resource-backend-service.js";
+import { SAMPLE_MS, SpexrResourceBackendService, type ResourceServiceDeps } from "./spexr-resource-backend-service.js";
 
 /** `ps` output for a main process (10) and the backend (20) under it, with the given CPU seconds each. */
 function psOutput(mainCpu: number, backendCpu: number): string {
@@ -52,8 +48,6 @@ describe("SpexrResourceBackendService", () => {
 
   it("answers undefined on Windows and when ps fails", async () => {
     expect(await service({ platform: "win32" }).svc.usage()).toBeUndefined();
-    expect(
-      await service({ runPs: async () => Promise.reject(new Error("no ps")) }).svc.usage(),
-    ).toBeUndefined();
+    expect(await service({ runPs: async () => Promise.reject(new Error("no ps")) }).svc.usage()).toBeUndefined();
   });
 });

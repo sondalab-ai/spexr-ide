@@ -79,6 +79,11 @@ describe("SpexrSpecCompanionPanelsPolicy", () => {
 
     await Promise.all([h.policy.sync("file:///0012.md"), h.policy.sync("file:///0013.md")]);
 
-    expect(h.calls).toEqual(["reveal:lint", "reveal:resources", "reveal:lint", "reveal:resources"]);
+    expect(h.calls).toEqual([
+      "reveal:lint",
+      "reveal:resources",
+      "reveal:lint",
+      "reveal:resources",
+    ]);
   });
 });

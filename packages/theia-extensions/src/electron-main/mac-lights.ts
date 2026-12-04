@@ -1,11 +1,4 @@
-import {
-  FULL_SCREEN_EVENTS,
-  lightsCss,
-  lightsRoom,
-  trafficLightPosition,
-  zoomFactor,
-  type LightsGeometry,
-} from "../common/mac-title-bar.js";
+import { FULL_SCREEN_EVENTS, lightsCss, lightsRoom, trafficLightPosition, zoomFactor, type LightsGeometry } from "../common/mac-title-bar.js";
 
 /** The part of a BrowserWindow's webContents that {@link MacLights} uses. */
 export interface LightsWebContents {
@@ -55,12 +48,7 @@ export class MacLights {
 
   /** Starts keeping `window`'s lights, and reports its full-screen transitions through `send`. */
   add(window: LightsWindow, send: (event: string) => void): void {
-    const state: LightsState = {
-      generation: 0,
-      key: undefined,
-      css: undefined,
-      queue: Promise.resolve(),
-    };
+    const state: LightsState = { generation: 0, key: undefined, css: undefined, queue: Promise.resolve() };
     this.windows.set(window, state);
     window.on("closed", () => this.windows.delete(window));
     window.on("leave-full-screen", () => this.sync(window));
@@ -87,8 +75,7 @@ export class MacLights {
     for (const [window, state] of this.windows) {
       if (window.isDestroyed()) continue;
       const now = zoomFactor(window.webContents.getZoomLevel());
-      if (lightsRoom(this.geometry, next) > lightsRoom(this.geometry, now))
-        this.restyle(window, state, lightsCss(this.geometry, next));
+      if (lightsRoom(this.geometry, next) > lightsRoom(this.geometry, now)) this.restyle(window, state, lightsCss(this.geometry, next));
     }
   }
 
@@ -102,8 +89,7 @@ export class MacLights {
     const state = this.windows.get(window);
     if (!state || window.isDestroyed()) return;
     const factor = zoomFactor(window.webContents.getZoomLevel());
-    if (!window.isFullScreen())
-      window.setWindowButtonPosition(trafficLightPosition(this.geometry, factor));
+    if (!window.isFullScreen()) window.setWindowButtonPosition(trafficLightPosition(this.geometry, factor));
     this.restyle(window, state, lightsCss(this.geometry, factor));
   }
 
@@ -152,8 +138,7 @@ export class MacLights {
 export function followZoom(
   lights: Pick<MacLights, "prepareZoom" | "syncAll">,
   later: (run: () => void) => unknown = (run) => setTimeout(run),
-  report: (error: unknown) => void = (error) =>
-    console.error("spexr: the traffic lights' early room failed", error),
+  report: (error: unknown) => void = (error) => console.error("spexr: the traffic lights' early room failed", error),
 ): (event: unknown, level: unknown) => void {
   return (_event, level) => {
     try {

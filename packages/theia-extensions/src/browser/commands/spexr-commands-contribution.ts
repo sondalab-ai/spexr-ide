@@ -70,14 +70,12 @@ import {
 import { serializeExpertFile } from "../views/experts-format.js";
 import { readLaunchProfiles } from "../preferences/launch-profiles.js";
 import { SpexrAgentServiceProxy } from "../agent/agent-service-proxy.js";
-import type {
-  SpexrAgentService,
-  ExpertAgentDto,
-  DriftReportDto,
-} from "../../common/agent-protocol.js";
+import type { SpexrAgentService, ExpertAgentDto, DriftReportDto } from "../../common/agent-protocol.js";
 import { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
 import { PreferenceScope } from "@theia/core/lib/common/preferences/preference-scope";
-import { SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE } from "../preferences/spexr-preferences.js";
+import {
+  SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE,
+} from "../preferences/spexr-preferences.js";
 import { SpexrProjectSwitchService } from "../project/spexr-project-switch-service.js";
 
 export const SpexrCommands = {
@@ -224,7 +222,11 @@ const MEMORY_TYPE_DESCRIPTIONS: Record<MemoryType, string> = {
   reference: "Where to look — external systems, dashboards",
 };
 
-const MEMORY_TEMPLATE = (name: string, description: string, type: MemoryType) => `---
+const MEMORY_TEMPLATE = (
+  name: string,
+  description: string,
+  type: MemoryType,
+) => `---
 name: ${name}
 description: ${description}
 type: ${type}
@@ -281,9 +283,7 @@ const WORKFLOW_PROMPTS: Record<WorkflowStep, WorkflowPromptBuilder> = {
     `Spec ${slug} needs clarification before planning. List 5–10 open questions on the acceptance criteria below. For each, propose an answer using any context under docs/specs/.context/${slug}/. Write the final Q&A to docs/specs/.context/${slug}/clarifications.md so the next step can reference it.\n\n---\n${specBody}`,
   plan: (slug, specBody) =>
     `Draft an implementation plan for spec ${slug}. Write the plan as \`docs/specs/.context/${slug}/_plan.md\` using this exact format:\n\n` +
-    "```\n---\nspecSlug: " +
-    slug +
-    "\ngeneratedAt: <ISO timestamp>\n---\n\n- [ ] T1 (AC-1): task description\n- [ ] T2 (AC-2): task description\n```\n\n" +
+    "```\n---\nspecSlug: " + slug + "\ngeneratedAt: <ISO timestamp>\n---\n\n- [ ] T1 (AC-1): task description\n- [ ] T2 (AC-2): task description\n```\n\n" +
     `Each task must reference a real AC id from the spec. Do not write code yet.\n\n---\n${specBody}`,
   implement: (slug, specBody) =>
     `Execute the plan for spec ${slug}. Edit files as needed; reference AC IDs in each commit message and include a \`Spec: ${slug}\` trailer. Stop after each logical chunk for review.\n\n---\n${specBody}`,
@@ -462,10 +462,12 @@ export class SpexrCommandsContribution
       execute: (raw: unknown) => this.kickoffExpert(raw),
     });
     commands.registerCommand(SpexrCommands.SPEC_SHIP, {
-      execute: (raw: unknown) => this.runWorkflowStep(this.resolveSpecUri(raw), "ship"),
+      execute: (raw: unknown) =>
+        this.runWorkflowStep(this.resolveSpecUri(raw), "ship"),
     });
     commands.registerCommand(SpexrCommands.SPEC_CHECK_DRIFT, {
-      execute: (raw: unknown) => this.runWorkflowStep(this.resolveSpecUri(raw), "validate"),
+      execute: (raw: unknown) =>
+        this.runWorkflowStep(this.resolveSpecUri(raw), "validate"),
     });
     commands.registerCommand(SpexrCommands.CLAUDE_DETECT_LAUNCH_PROFILES, {
       execute: () => this.detectLaunchProfiles(),
@@ -475,10 +477,7 @@ export class SpexrCommandsContribution
     });
     commands.registerCommand(SpexrCommands.SPEC_TOGGLE_TASK, {
       execute: (rawUri: unknown, rawTaskId: unknown) =>
-        this.togglePlanTask(
-          this.resolveSpecUri(rawUri),
-          typeof rawTaskId === "string" ? rawTaskId : undefined,
-        ),
+        this.togglePlanTask(this.resolveSpecUri(rawUri), typeof rawTaskId === "string" ? rawTaskId : undefined),
     });
     commands.registerCommand(SpexrCommands.SPEC_FORCE_STEP, {
       execute: (rawUri: unknown, rawStep: unknown) =>
@@ -578,12 +577,7 @@ export class SpexrCommandsContribution
   private async loadWorkflowSignals(
     specUri: URI,
     slug: string,
-  ): Promise<{
-    hasContext: boolean;
-    hasClarifications: boolean;
-    hasPlan: boolean;
-    driftReport?: DriftReport;
-  }> {
+  ): Promise<{ hasContext: boolean; hasClarifications: boolean; hasPlan: boolean; driftReport?: DriftReport }> {
     const specsDir = specUri.parent;
     const contextDir = specsDir.resolve(".context").resolve(slug);
     const hasContext = await this.hasAnyEntry(contextDir);
@@ -694,7 +688,10 @@ export class SpexrCommandsContribution
     }
   }
 
-  private async executeShipSpec(uri: URI, spec: ReturnType<typeof parseSpec>): Promise<void> {
+  private async executeShipSpec(
+    uri: URI,
+    spec: ReturnType<typeof parseSpec>,
+  ): Promise<void> {
     if (!this.agentService) {
       this.messages.error("Ship failed: agent backend service unavailable.");
       return;
@@ -728,7 +725,10 @@ export class SpexrCommandsContribution
     this.messages.info(`Spec shipped! PR: ${outcome.prUrl}`);
   }
 
-  private async executeCheckDrift(uri: URI, spec: ReturnType<typeof parseSpec>): Promise<void> {
+  private async executeCheckDrift(
+    uri: URI,
+    spec: ReturnType<typeof parseSpec>,
+  ): Promise<void> {
     if (!this.agentService) {
       this.messages.error("Drift check failed: agent backend service unavailable.");
       return;
@@ -748,9 +748,7 @@ export class SpexrCommandsContribution
     try {
       dto = await this.agentService.checkDrift(root, slug, spec.raw, this.launchCommand());
     } catch (err) {
-      this.messages.error(
-        `Drift check failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Drift check failed: ${err instanceof Error ? err.message : String(err)}`);
       return;
     }
 
@@ -761,9 +759,7 @@ export class SpexrCommandsContribution
       blockCount > 0 ? `${blockCount} block` : "",
       warnCount > 0 ? `${warnCount} warn` : "",
       infoCount > 0 ? `${infoCount} ok` : "",
-    ]
-      .filter(Boolean)
-      .join(", ");
+    ].filter(Boolean).join(", ");
 
     if (blockCount > 0) {
       this.messages.error(`Drift check: ${summary}. Fix blocking issues before shipping.`);
@@ -805,9 +801,7 @@ export class SpexrCommandsContribution
       const updated = togglePlanTask(doc, taskId);
       await this.fileService.create(planUri, serializeSpecPlan(updated), { overwrite: true });
     } catch (err) {
-      this.messages.error(
-        `Failed to toggle task: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Failed to toggle task: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -833,9 +827,7 @@ export class SpexrCommandsContribution
       );
       await this.persistForcedSteps(uri, result.forcedSteps, effective);
     } catch (err) {
-      this.messages.error(
-        `Failed to force step: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Failed to force step: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -861,9 +853,7 @@ export class SpexrCommandsContribution
       );
       await this.persistForcedSteps(uri, result.forcedSteps, effective);
     } catch (err) {
-      this.messages.error(
-        `Failed to undo forced step: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Failed to undo forced step: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -946,10 +936,9 @@ export class SpexrCommandsContribution
     const contextDir = this.specContextDirFor(uri);
     const hasContext = contextDir ? await this.exists(contextDir) : false;
 
-    const detail =
-      hasContext && contextDir
-        ? `Also deletes context folder ${this.workspacePath(contextDir)}/. This cannot be undone.`
-        : "This cannot be undone.";
+    const detail = hasContext && contextDir
+      ? `Also deletes context folder ${this.workspacePath(contextDir)}/. This cannot be undone.`
+      : "This cannot be undone.";
     const confirmed = await new ConfirmDialog({
       title: `Delete ${filename}?`,
       msg: detail,
@@ -1054,8 +1043,7 @@ export class SpexrCommandsContribution
     const rootUri = this.specRootUri(specUri);
     const root = rootUri ? new URI(rootUri) : undefined;
     const mapped = WORKFLOW_STEP_EXPERT[step];
-    const desired =
-      mapped && root && (await this.isExpertInstalled(mapped, root)) ? mapped : undefined;
+    const desired = mapped && root && (await this.isExpertInstalled(mapped, root)) ? mapped : undefined;
     if (desired === this.claudeTerminal.activeExpertId(rootUri)) return;
     if (!desired) {
       await this.claudeTerminal.deactivateExpert(rootUri);
@@ -1063,10 +1051,7 @@ export class SpexrCommandsContribution
     }
     const dto = await this.findMarketplaceExpert(desired);
     if (!dto) return;
-    await this.claudeTerminal.startWithExpert(
-      { id: dto.id, name: dto.name, icon: dto.icon },
-      rootUri,
-    );
+    await this.claudeTerminal.startWithExpert({ id: dto.id, name: dto.name, icon: dto.icon }, rootUri);
   }
 
   private async isExpertInstalled(id: string, root: URI): Promise<boolean> {
@@ -1087,10 +1072,7 @@ export class SpexrCommandsContribution
    * offered first. `undefined` means no folder is open or the pick was
    * dismissed.
    */
-  private async pickAgentFolder(
-    placeHolder: string,
-    among?: readonly URI[],
-  ): Promise<URI | undefined> {
+  private async pickAgentFolder(placeHolder: string, among?: readonly URI[]): Promise<URI | undefined> {
     const roots = this.workspaceRoots();
     const hint = rootContaining(roots, this.editorManager.currentEditor?.editor.uri);
     const choice = chooseAgentRoot({
@@ -1107,8 +1089,7 @@ export class SpexrCommandsContribution
       const root = new URI(c);
       return {
         label: root.path.base,
-        description:
-          c === choice.preselect ? `${root.path.toString()} — current file` : root.path.toString(),
+        description: c === choice.preselect ? `${root.path.toString()} — current file` : root.path.toString(),
         root,
       };
     });
@@ -1162,10 +1143,7 @@ export class SpexrCommandsContribution
       if (!folder) return;
       const experts = await this.installedExperts(new URI(rootUri));
       const decision = await this.decideExpert([item.title, item.details].join("\n"), experts);
-      const route = routeTodo(
-        decision,
-        experts.map((e) => e.id),
-      );
+      const route = routeTodo(decision, experts.map((e) => e.id));
       let expert: ExpertAgentDto | undefined;
       let note = "";
       if (route.kind === "auto") {
@@ -1191,21 +1169,14 @@ export class SpexrCommandsContribution
       if (expert) this.messages.info(`Pasted for ${expert.name}${note}.`);
     } catch (err) {
       console.error("[spexr] workOnTodo failed", err);
-      this.messages.error(
-        `Work on this failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Work on this failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
   /** Ask the decision model which installed expert fits a task; undefined when it cannot say. */
-  private async decideExpert(
-    task: string,
-    experts: readonly ExpertAgentDto[],
-  ): Promise<Decision | undefined> {
+  private async decideExpert(task: string, experts: readonly ExpertAgentDto[]): Promise<Decision | undefined> {
     if (!this.decisions || experts.length === 0) return undefined;
-    const progress = await this.messages.showProgress({
-      text: "Choosing an expert for this item…",
-    });
+    const progress = await this.messages.showProgress({ text: "Choosing an expert for this item…" });
     try {
       return await this.decisions.decide(task, {
         type: "choice",
@@ -1236,8 +1207,7 @@ export class SpexrCommandsContribution
     for (const option of route.options) {
       const expert = experts.find((e) => e.id === option.id);
       if (!expert) continue;
-      const share =
-        option.probability === undefined ? "" : `${Math.round(option.probability * 100)}% · `;
+      const share = option.probability === undefined ? "" : `${Math.round(option.probability * 100)}% · `;
       items.push({ label: expert.name, description: `${share}${expert.description}`, expert });
     }
     items.push({ label: "Keep the agent as it is" });
@@ -1257,9 +1227,7 @@ export class SpexrCommandsContribution
     if (ids.length === 0 || !this.agentService) return [];
     try {
       const catalog = await this.agentService.listMarketplaceExperts();
-      return ids
-        .map((id) => catalog.find((e) => e.id === id))
-        .filter((e): e is ExpertAgentDto => !!e);
+      return ids.map((id) => catalog.find((e) => e.id === id)).filter((e): e is ExpertAgentDto => !!e);
     } catch {
       return [];
     }
@@ -1328,7 +1296,9 @@ export class SpexrCommandsContribution
       this.messages.info(`Added expert ${raw.name} to ${root.path.base}.`);
     } catch (err) {
       console.error("[spexr] addExpert failed", err);
-      this.messages.error(`Add expert failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.messages.error(
+        `Add expert failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
@@ -1337,10 +1307,7 @@ export class SpexrCommandsContribution
       this.messages.warn("Remove expert requires a workspace and an expert id.");
       return;
     }
-    const root = await this.pickAgentFolder(
-      `Workspace folder to remove "${id}" from`,
-      await this.foldersWithExpert(id),
-    );
+    const root = await this.pickAgentFolder(`Workspace folder to remove "${id}" from`, await this.foldersWithExpert(id));
     if (!root) return;
     const fileUri = agentsDir(root).resolve(`${id}.md`);
     const confirmed = await new ConfirmDialog({
@@ -1354,7 +1321,11 @@ export class SpexrCommandsContribution
     try {
       await this.fileService.delete(fileUri, { useTrash: false, recursive: false });
       const active =
-        this.preferences.get<string>(SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE, "", root.toString()) ?? "";
+        this.preferences.get<string>(
+          SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE,
+          "",
+          root.toString(),
+        ) ?? "";
       if (active === id) {
         await this.preferences.set(
           SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE,
@@ -1515,9 +1486,7 @@ export class SpexrCommandsContribution
           try {
             const f = await this.fileService.read(child.resource);
             links = parseLinksFile(f.value);
-          } catch {
-            /* skip malformed */
-          }
+          } catch { /* skip malformed */ }
           continue;
         }
         try {
@@ -1538,9 +1507,7 @@ export class SpexrCommandsContribution
           });
         }
       }
-    } catch {
-      /* context dir absent — backward compat */
-    }
+    } catch { /* context dir absent — backward compat */ }
     return { contextFiles, links };
   }
 
@@ -1611,7 +1578,9 @@ export class SpexrCommandsContribution
       await this.editorManager.open(uri, { mode: "activate", preview: false });
     } catch (err) {
       console.error("[spexr] openSpec failed", err);
-      this.messages.error(`Open spec failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.messages.error(
+        `Open spec failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
@@ -1874,9 +1843,7 @@ export class SpexrCommandsContribution
   private async appendOrCreate(uri: URI, header: string, line: string): Promise<void> {
     if (await this.exists(uri)) {
       const current = await this.fileService.read(uri);
-      const next = current.value.endsWith("\n")
-        ? current.value + line
-        : current.value + "\n" + line;
+      const next = current.value.endsWith("\n") ? current.value + line : current.value + "\n" + line;
       await this.fileService.write(uri, next);
       return;
     }
@@ -2199,7 +2166,9 @@ export class SpexrCommandsContribution
       await this.openMemory(fileUri);
     } catch (err) {
       console.error("[spexr] addMemory failed", err);
-      this.messages.error(`Add memory failed: ${err instanceof Error ? err.message : String(err)}`);
+      this.messages.error(
+        `Add memory failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
 
@@ -2272,14 +2241,12 @@ export class SpexrCommandsContribution
   }
 
   private slugify(value: string): string {
-    return (
-      value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 60) || "entry"
-    );
+    return value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "entry";
   }
 
   private async appendToMemoryIndex(

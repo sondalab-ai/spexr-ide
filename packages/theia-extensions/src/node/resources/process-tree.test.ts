@@ -26,20 +26,8 @@ describe("parsePs", () => {
         "garbage\n",
     );
     expect(rows).toEqual([
-      {
-        pid: 100,
-        ppid: 1,
-        rssBytes: 20480 * 1024,
-        cpuSeconds: 2,
-        args: "/Applications/SPEXR.app/Contents/MacOS/SPEXR --flag",
-      },
-      {
-        pid: 101,
-        ppid: 100,
-        rssBytes: 1024 * 1024,
-        cpuSeconds: 0.5,
-        args: "node /x/lib/node/search/description-worker.js",
-      },
+      { pid: 100, ppid: 1, rssBytes: 20480 * 1024, cpuSeconds: 2, args: "/Applications/SPEXR.app/Contents/MacOS/SPEXR --flag" },
+      { pid: 101, ppid: 100, rssBytes: 1024 * 1024, cpuSeconds: 0.5, args: "node /x/lib/node/search/description-worker.js" },
     ]);
   });
 });
@@ -68,21 +56,11 @@ describe("summarizeTree", () => {
     expect(mb(usage.models)).toBe(300);
     expect(mb(usage.terminals)).toBe(405);
     expect(mb(usage.total)).toBe(1055);
-    expect([
-      usage.app.processes,
-      usage.models.processes,
-      usage.terminals.processes,
-      usage.total.processes,
-    ]).toEqual([3, 1, 2, 6]);
+    expect([usage.app.processes, usage.models.processes, usage.terminals.processes, usage.total.processes]).toEqual([3, 1, 2, 6]);
   });
 
   it("measures CPU as the time used since the previous sample, per core", () => {
-    const previous = new Map([
-      [10, 9],
-      [11, 19],
-      [21, 28],
-      [31, 38],
-    ]);
+    const previous = new Map([[10, 9], [11, 19], [21, 28], [31, 38]]);
     const usage = summarizeTree(rows, { rootPid: 10, backendPid: 20 }, previous, 2);
     // app: (1 + 1 + 0 for the unseen backend) / 2s; models: 2/2; terminals: 0 for the unseen shell + 2/2.
     expect(usage.app.cpuPercent).toBeCloseTo(100);
@@ -92,16 +70,7 @@ describe("summarizeTree", () => {
   });
 
   it("counts Theia's helpers under the backend as the app", () => {
-    const withHelper = [
-      ...rows,
-      row(
-        22,
-        20,
-        70,
-        0,
-        "Electron Helper /x/node_modules/@theia/plugin-ext/lib/hosted/node/plugin-host",
-      ),
-    ];
+    const withHelper = [...rows, row(22, 20, 70, 0, "Electron Helper /x/node_modules/@theia/plugin-ext/lib/hosted/node/plugin-host")];
     const usage = summarizeTree(withHelper, { rootPid: 10, backendPid: 20 }, new Map(), 1);
     expect(usage.app.processes).toBe(4);
     expect(usage.terminals.processes).toBe(2);

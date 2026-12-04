@@ -1,36 +1,17 @@
 import { describe, expect, it } from "vitest";
-import {
-  displayWidth,
-  isWide,
-  plainTextBlock,
-  INLINE_CHROME_COLS,
-  INLINE_MAX_CHARS,
-  INLINE_MIN_COLS,
-  inlineClass,
-  inlineDiagnostics,
-  toneOf,
-  truncateMessage,
-} from "./inline-diagnostics.js";
+import { displayWidth, isWide, plainTextBlock, INLINE_CHROME_COLS, INLINE_MAX_CHARS, INLINE_MIN_COLS, inlineClass, inlineDiagnostics, toneOf, truncateMessage } from "./inline-diagnostics.js";
 
 const wide = { columns: 120, lineCount: 100, lineLength: () => 31 };
 
 describe("toneOf", () => {
   it("is error for 1 and warning for 2, nothing for information or hints, and error for no severity (LSP's default)", () => {
-    expect([1, 2, 3, 4, undefined].map(toneOf)).toEqual([
-      "error",
-      "warning",
-      undefined,
-      undefined,
-      "error",
-    ]);
+    expect([1, 2, 3, 4, undefined].map(toneOf)).toEqual(["error", "warning", undefined, undefined, "error"]);
   });
 });
 
 describe("truncateMessage", () => {
   it("keeps a short message as it is, on one line", () => {
-    expect(truncateMessage("Promise returned is not awaited", 80)).toBe(
-      "Promise returned is not awaited",
-    );
+    expect(truncateMessage("Promise returned is not awaited", 80)).toBe("Promise returned is not awaited");
     expect(truncateMessage("  two\n lines  ", 80)).toBe("two");
     expect(truncateMessage("a   b\t c", 80)).toBe("a b c");
   });
@@ -49,26 +30,14 @@ describe("truncateMessage", () => {
   });
 
   it("keeps markup as text: nothing is interpreted, nothing is escaped away", () => {
-    expect(truncateMessage("<img src=x onerror=alert(1)>", 80)).toBe(
-      "<img src=x onerror=alert(1)>",
-    );
+    expect(truncateMessage("<img src=x onerror=alert(1)>", 80)).toBe("<img src=x onerror=alert(1)>");
   });
 });
 
 describe("inlineDiagnostics", () => {
   it("is one chip for the demo's line 46 warning, in the warning tone", () => {
-    expect(
-      inlineDiagnostics(
-        [{ line: 46, severity: 2, message: "Promise returned is not awaited" }],
-        wide,
-      ),
-    ).toEqual([
-      {
-        line: 46,
-        tone: "warning",
-        text: "Promise returned is not awaited",
-        full: "Promise returned is not awaited",
-      },
+    expect(inlineDiagnostics([{ line: 46, severity: 2, message: "Promise returned is not awaited" }], wide)).toEqual([
+      { line: 46, tone: "warning", text: "Promise returned is not awaited", full: "Promise returned is not awaited" },
     ]);
   });
 
@@ -105,10 +74,7 @@ describe("inlineDiagnostics", () => {
 
   it("cuts the message to the room the line has left, with the chip's chrome", () => {
     const layout = { columns: 60, lineCount: 100, lineLength: () => 31 };
-    const [d] = inlineDiagnostics(
-      [{ line: 1, severity: 2, message: "Promise returned from cache.write is not awaited here" }],
-      layout,
-    );
+    const [d] = inlineDiagnostics([{ line: 1, severity: 2, message: "Promise returned from cache.write is not awaited here" }], layout);
     // The cut may drop a trailing space before the ellipsis, so it is at most the room.
     expect(d!.text.length).toBeLessThanOrEqual(60 - 31 - INLINE_CHROME_COLS);
     expect(d!.text.length).toBeGreaterThan(60 - 31 - INLINE_CHROME_COLS - 3);
@@ -116,37 +82,19 @@ describe("inlineDiagnostics", () => {
   });
 
   it("never shows more than the longest message", () => {
-    const [d] = inlineDiagnostics([{ line: 1, severity: 1, message: "x".repeat(500) }], {
-      columns: 1000,
-      lineCount: 100,
-      lineLength: () => 0,
-    });
+    const [d] = inlineDiagnostics([{ line: 1, severity: 1, message: "x".repeat(500) }], { columns: 1000, lineCount: 100, lineLength: () => 0 });
     expect(d!.text).toHaveLength(INLINE_MAX_CHARS);
   });
 
   it("gives a line with no room no chip, rather than wrapping the code below it", () => {
-    const tight = {
-      columns: 40,
-      lineCount: 100,
-      lineLength: () => 40 - INLINE_CHROME_COLS - INLINE_MIN_COLS + 1,
-    };
+    const tight = { columns: 40, lineCount: 100, lineLength: () => 40 - INLINE_CHROME_COLS - INLINE_MIN_COLS + 1 };
     expect(inlineDiagnostics([{ line: 1, severity: 2, message: "message" }], tight)).toEqual([]);
-    const just = {
-      columns: 40,
-      lineCount: 100,
-      lineLength: () => 40 - INLINE_CHROME_COLS - INLINE_MIN_COLS,
-    };
+    const just = { columns: 40, lineCount: 100, lineLength: () => 40 - INLINE_CHROME_COLS - INLINE_MIN_COLS };
     expect(inlineDiagnostics([{ line: 1, severity: 2, message: "message" }], just)).toHaveLength(1);
   });
 
   it("comes back in line order", () => {
-    const got = inlineDiagnostics(
-      [
-        { line: 9, severity: 2, message: "b" },
-        { line: 2, severity: 2, message: "a" },
-      ],
-      wide,
-    );
+    const got = inlineDiagnostics([{ line: 9, severity: 2, message: "b" }, { line: 2, severity: 2, message: "a" }], wide);
     expect(got.map((d) => d.line)).toEqual([2, 9]);
   });
 });
@@ -160,42 +108,19 @@ describe("inlineClass", () => {
 
 describe("the marker-to-chip step on awkward input", () => {
   it("draws nothing for a marker past the end of the file, and the others still", () => {
-    const got = inlineDiagnostics(
-      [
-        { line: 500, severity: 2, message: "stale" },
-        { line: 3, severity: 2, message: "here" },
-      ],
-      { ...wide, lineCount: 10 },
-    );
+    const got = inlineDiagnostics([{ line: 500, severity: 2, message: "stale" }, { line: 3, severity: 2, message: "here" }], { ...wide, lineCount: 10 });
     expect(got.map((d) => d.line)).toEqual([3]);
-    expect(
-      inlineDiagnostics([{ line: 11, severity: 2, message: "past" }], { ...wide, lineCount: 10 }),
-    ).toEqual([]);
-    expect(
-      inlineDiagnostics([{ line: 10, severity: 2, message: "last line" }], {
-        ...wide,
-        lineCount: 10,
-      }),
-    ).toHaveLength(1);
+    expect(inlineDiagnostics([{ line: 11, severity: 2, message: "past" }], { ...wide, lineCount: 10 })).toEqual([]);
+    expect(inlineDiagnostics([{ line: 10, severity: 2, message: "last line" }], { ...wide, lineCount: 10 })).toHaveLength(1);
   });
 
   it("treats a marker with no severity as an error, ranked with the errors", () => {
-    const [d] = inlineDiagnostics(
-      [
-        { line: 1, severity: 2, message: "warn" },
-        { line: 1, severity: undefined, message: "unspecified" },
-      ],
-      wide,
-    );
+    const [d] = inlineDiagnostics([{ line: 1, severity: 2, message: "warn" }, { line: 1, severity: undefined, message: "unspecified" }], wide);
     expect(d).toMatchObject({ tone: "error", text: "unspecified" });
   });
 
   it("copes with many markers on many lines, one chip each, in order", () => {
-    const many = Array.from({ length: 500 }, (_, i) => ({
-      line: 500 - i,
-      severity: 2,
-      message: `m${i}`,
-    }));
+    const many = Array.from({ length: 500 }, (_, i) => ({ line: 500 - i, severity: 2, message: `m${i}` }));
     const got = inlineDiagnostics(many, { columns: 120, lineCount: 500, lineLength: () => 10 });
     expect(got).toHaveLength(500);
     expect(got[0]!.line).toBe(1);
@@ -224,12 +149,8 @@ describe("the marker-to-chip step on awkward input", () => {
   });
 
   it("ends on a space when one lies within the last 8 columns, and mid-word when none does", () => {
-    expect(truncateMessage("Promise returned from cache.write is not awaited", 24)).toBe(
-      "Promise returned from\u2026",
-    );
-    expect(truncateMessage("Pneumonoultramicroscopicsilicovolcanoconiosis", 12)).toBe(
-      "Pneumonoult\u2026",
-    );
+    expect(truncateMessage("Promise returned from cache.write is not awaited", 24)).toBe("Promise returned from\u2026");
+    expect(truncateMessage("Pneumonoultramicroscopicsilicovolcanoconiosis", 12)).toBe("Pneumonoult\u2026");
     expect(truncateMessage("aaaa bbbbbbbbbbbbbbbbbbbb", 16)).toBe("aaaa bbbbbbbbbb\u2026");
   });
 
@@ -252,16 +173,7 @@ describe("the marker-to-chip step on awkward input", () => {
   });
 
   it("keeps the whole message for the hover, and fences it so nothing in it ends the block", () => {
-    const [d] = inlineDiagnostics(
-      [
-        {
-          line: 1,
-          severity: 2,
-          message: "Promise returned from cache.write is not awaited here, at all",
-        },
-      ],
-      { columns: 40, lineCount: 5, lineLength: () => 5 },
-    );
+    const [d] = inlineDiagnostics([{ line: 1, severity: 2, message: "Promise returned from cache.write is not awaited here, at all" }], { columns: 40, lineCount: 5, lineLength: () => 5 });
     expect(d!.full).toBe("Promise returned from cache.write is not awaited here, at all");
     expect(plainTextBlock("a ``` b")).toBe("````text\na ``` b\n````");
     expect(plainTextBlock("plain")).toBe("```text\nplain\n```");

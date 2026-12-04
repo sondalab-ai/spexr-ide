@@ -35,16 +35,8 @@ export function isOutlineEllipsis(label: string): boolean {
  * outline gives with the cursor outside every symbol, stays, as the way into
  * the symbol picker. "After" means a crumb of the same type earlier in the row.
  */
-export function visibleCrumbs<T extends { readonly label: string; readonly type: unknown }>(
-  crumbs: readonly T[],
-): T[] {
-  return crumbs.filter(
-    (crumb, i) =>
-      !(
-        isOutlineEllipsis(crumb.label) &&
-        crumbs.slice(0, i).some((earlier) => earlier.type === crumb.type)
-      ),
-  );
+export function visibleCrumbs<T extends { readonly label: string; readonly type: unknown }>(crumbs: readonly T[]): T[] {
+  return crumbs.filter((crumb, i) => !(isOutlineEllipsis(crumb.label) && crumbs.slice(0, i).some((earlier) => earlier.type === crumb.type)));
 }
 
 /** Lines added and removed against the committed revision. */
@@ -63,8 +55,7 @@ export const NOT_SAVED = "not saved";
  */
 export function breadcrumbMeta(stats: DiffStats | undefined, dirty: boolean): string {
   const parts: string[] = [];
-  if (stats && (stats.added > 0 || stats.removed > 0))
-    parts.push(`+${stats.added} ${MINUS}${stats.removed}`);
+  if (stats && (stats.added > 0 || stats.removed > 0)) parts.push(`+${stats.added} ${MINUS}${stats.removed}`);
   if (dirty) parts.push(NOT_SAVED);
   return parts.join(" · ");
 }

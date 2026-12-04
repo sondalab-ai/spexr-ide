@@ -1,22 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTile } from "../../common/darkfactory-protocol.js";
-import {
-  OPENCODE_SESSION_WAIT_MS,
-  watchOpencodeTask,
-  type WallScanSource,
-} from "./opencode-task-watcher.js";
+import { OPENCODE_SESSION_WAIT_MS, watchOpencodeTask, type WallScanSource } from "./opencode-task-watcher.js";
 import type { WatchEvent } from "./claude-task-watcher.js";
 
 function tile(sessionId: string, projectPath: string, o: Partial<AgentTile>): AgentTile {
-  return {
-    sessionId,
-    projectPath,
-    harness: "opencode",
-    state: "working",
-    needsYou: false,
-    needsYouCertain: false,
-    ...o,
-  } as AgentTile;
+  return { sessionId, projectPath, harness: "opencode", state: "working", needsYou: false, needsYouCertain: false, ...o } as AgentTile;
 }
 
 function source() {
@@ -47,11 +35,7 @@ describe("watchOpencodeTask", () => {
     let now = 0;
     const events: WatchEvent[] = [];
     watchOpencodeTask({ workspace: "/repo" }, src.s, { now: () => now }, (e) => events.push(e));
-    src.emit([
-      tile("old", "/repo", {}),
-      tile("other", "/elsewhere", {}),
-      tile("new", "/repo/", {}),
-    ]);
+    src.emit([tile("old", "/repo", {}), tile("other", "/elsewhere", {}), tile("new", "/repo/", {})]);
     expect(events).toEqual([{ type: "session-found", sessionId: "new" }]);
     src.emit([tile("new", "/repo", { state: "idle", needsYou: true })]);
     await new Promise((r) => setTimeout(r, 0));

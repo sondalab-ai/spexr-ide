@@ -22,9 +22,6 @@ export async function loadLedger(file: string): Promise<Entry[]> {
 }
 
 export async function saveLedger(file: string, entries: readonly Entry[]): Promise<void> {
-  const stored: StoredEntry[] = entries.map((e) => ({
-    ...e,
-    date: e.date.toISOString().slice(0, 10),
-  }));
+  const stored: StoredEntry[] = entries.map((e) => ({ ...e, date: e.date.toISOString().slice(0, 10) }));
   await writeFile(file, JSON.stringify(stored, null, 2) + "\n");
 }

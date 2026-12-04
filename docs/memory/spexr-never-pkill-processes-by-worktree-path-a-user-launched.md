@@ -10,6 +10,5 @@ Never `pkill -f <worktree path>` to clean up after a test run. On 2026-09-25 the
 **Why:** a worktree is not owned by one process tree. The user, a peer session or an earlier run may have an app open from it, and its helpers match the same path.
 
 **How to apply:**
-
 - In the agent sandbox, `playwright test` cannot launch Electron (`electron.launch: Target page, context or browser has been closed`, `kill EPERM`). Local E2E failures there mean nothing; push and read the GitHub E2E run instead.
 - Never run several E2E suites at once on the dev machine. See [[never-run-full-pnpm-test-or-the-full-e2e-suite-unthrottled-i]].

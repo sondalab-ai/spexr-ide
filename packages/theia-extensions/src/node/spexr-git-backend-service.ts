@@ -20,12 +20,7 @@ import type {
   BlameLineDto,
 } from "../common/git-protocol.js";
 import type { DescriptionGenerator } from "./search/description-format.js";
-import {
-  buildCommitPrompt,
-  cleanCommitSubject,
-  commitPrefix,
-  type StagedFile,
-} from "./commit-message-format.js";
+import { buildCommitPrompt, cleanCommitSubject, commitPrefix, type StagedFile } from "./commit-message-format.js";
 
 /** Whether `path` is a directory that exists; false for a file or a missing path. */
 function isDirectory(path: string): boolean {
@@ -608,9 +603,7 @@ export class SpexrGitBackendService implements SpexrGitService {
     if (!generator?.isAvailable()) return null;
     const status = await this.getStatus(root);
     const staged: StagedFile[] = status.files
-      .filter(
-        (f): f is GitFileChangeDto & { stagedState: GitFileState } => f.stagedState !== undefined,
-      )
+      .filter((f): f is GitFileChangeDto & { stagedState: GitFileState } => f.stagedState !== undefined)
       .map((f) => ({ path: f.path, state: f.stagedState }));
     if (staged.length === 0) return null;
     // -U0 drops the context lines: what is left is exactly what changed.
@@ -646,9 +639,7 @@ export class SpexrGitBackendService implements SpexrGitService {
   async undoLastCommit(root: string): Promise<void> {
     const git = this.git(root);
     if (!(await this.hasRev(git, "HEAD~1"))) {
-      throw new Error(
-        "There is no earlier commit to fall back to — this is the repository's first.",
-      );
+      throw new Error("There is no earlier commit to fall back to — this is the repository's first.");
     }
     await git.reset(["--soft", "HEAD~1"]);
   }
@@ -743,11 +734,7 @@ export class SpexrGitBackendService implements SpexrGitService {
   async fetch(root: string): Promise<void> {
     // Its own client, as the background fetch's: the shared one has no timeout, and a fetch stalled on an
     // unreachable remote would hold every other operation on the repository behind it.
-    await simpleGit(root, {
-      maxConcurrentProcesses: 1,
-      timeout: { block: MANUAL_FETCH_TIMEOUT_MS },
-      unsafe: INHERITED_ENV_UNSAFE,
-    })
+    await simpleGit(root, { maxConcurrentProcesses: 1, timeout: { block: MANUAL_FETCH_TIMEOUT_MS }, unsafe: INHERITED_ENV_UNSAFE })
       .env({ ...process.env, GIT_OPTIONAL_LOCKS: "0" })
       .fetch();
   }
@@ -842,11 +829,7 @@ export class SpexrGitBackendService implements SpexrGitService {
       // root, so a `git config` hung on a config file (a FIFO, a stalled
       // network mount) would hold every other git operation there. This one
       // is its own, and is killed after a silence.
-      const git = simpleGit(dir, {
-        maxConcurrentProcesses: 1,
-        timeout: { block: this.userNameTimeoutMs },
-        unsafe: INHERITED_ENV_UNSAFE,
-      });
+      const git = simpleGit(dir, { maxConcurrentProcesses: 1, timeout: { block: this.userNameTimeoutMs }, unsafe: INHERITED_ENV_UNSAFE });
       // `--get` exits 1 when the key is unset, which simple-git raises.
       const name = (await git.raw(["config", "--get", "user.name"])).trim();
       return name || undefined;

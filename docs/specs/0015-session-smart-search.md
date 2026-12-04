@@ -7,7 +7,6 @@ workflowStep: ship
 updatedAt: 2026-09-11
 forcedSteps: [specify, context, clarify, plan, implement, validate, ship]
 ---
-
 > **What is this file.** Implementation contract for natural-language search over
 > every agent session Darkfactory knows about, surfaced as a query bar on the
 > wall. Audience: SPEXR contributors. Owner: marcello.barile. Companion files:
@@ -211,7 +210,7 @@ already runs in-process for the code index (`EmbedderToken`, bound in
     literal words.
   - Terms are ranked by their actual BM25 contribution — `BM25Index.explain`
     shares its per-term arithmetic with `score`, so the reported terms cannot
-    drift from the ones that did the ranking. They come from the _expanded_
+    drift from the ones that did the ranking. They come from the *expanded*
     query, so a synonym the user did not type can appear: that is the point, it
     explains an otherwise surprising hit.
 
@@ -268,14 +267,14 @@ index for a mid-sized workspace and needs no compaction in this version.
 
 ## Testing
 
-| Test                                        | Covers                                                                                                                                                                                                                                          |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `session-doc.test.ts`                       | Composition order, 4000-character cap, target dedupe, empty inputs (AC-1).                                                                                                                                                                      |
-| `session-index.test.ts`                     | Upsert/remove across both stores, round-trip persistence, version mismatch and corrupt file both yielding an empty index (AC-2, AC-3).                                                                                                          |
-| `session-indexer.test.ts`                   | Unchanged sessions skipped by `mtimeMs`, batching, removal of vanished sessions, progress callback (AC-4 to AC-6).                                                                                                                              |
+| Test                                        | Covers                                                                                                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session-doc.test.ts`                       | Composition order, 4000-character cap, target dedupe, empty inputs (AC-1).                                                                                                                  |
+| `session-index.test.ts`                     | Upsert/remove across both stores, round-trip persistence, version mismatch and corrupt file both yielding an empty index (AC-2, AC-3).                                                      |
+| `session-indexer.test.ts`                   | Unchanged sessions skipped by `mtimeMs`, batching, removal of vanished sessions, progress callback (AC-4 to AC-6).                                                                          |
 | `spexr-darkfactory-backend-service.test.ts` | Hybrid ranking with a fake embedder, empty-query short circuit, an archived hit outside `RECENT_LIMIT` being openable through `planFocus` after a scan has cleared `index`, and that same hit carrying its match detail (AC-7 to AC-11, AC-19). |
-| `bm25-index.test.ts`                        | `explain` names only terms the document holds, ranks them by contribution, caps the list, and agrees with `score` (AC-19).                                                                                                                      |
-| `session-search.test.ts`                    | Debounce, superseded query discarded, clear restores the unfiltered wall (AC-14).                                                                                                                                                               |
+| `bm25-index.test.ts`                        | `explain` names only terms the document holds, ranks them by contribution, caps the list, and agrees with `score` (AC-19).                                                                   |
+| `session-search.test.ts`                    | Debounce, superseded query discarded, clear restores the unfiltered wall (AC-14).                                                                                                           |
 
 The archived-hit test is the regression guard for the failure this design exists
 to avoid: a result that ranks correctly and then cannot be opened.

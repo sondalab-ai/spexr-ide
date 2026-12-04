@@ -2,10 +2,7 @@ import { injectable } from "@theia/core/shared/inversify";
 import { Menu } from "@theia/core/shared/@lumino/widgets";
 import type { h } from "@theia/core/shared/@lumino/virtualdom";
 import { ElectronMainMenuFactory } from "@theia/core/lib/electron-browser/menu/electron-main-menu-factory";
-import type {
-  BrowserMenuOptions,
-  DynamicMenuWidget,
-} from "@theia/core/lib/browser/menu/browser-menu-plugin";
+import type { BrowserMenuOptions, DynamicMenuWidget } from "@theia/core/lib/browser/menu/browser-menu-plugin";
 import type { ContextMatcher } from "@theia/core/lib/browser/context-key-service";
 import type { CompoundMenuNode, MenuPath } from "@theia/core/lib/common/menu";
 import { formatShortcutCaps } from "./menu-keycaps.js";
@@ -36,12 +33,6 @@ export class SpexrElectronMainMenuFactory extends ElectronMainMenuFactory {
     options: BrowserMenuOptions,
     args?: unknown[],
   ): DynamicMenuWidget {
-    return super.createMenuWidget(
-      parentPath,
-      menu,
-      contextMatcher,
-      { ...options, renderer: options.renderer ?? this.keycapRenderer },
-      args,
-    );
+    return super.createMenuWidget(parentPath, menu, contextMatcher, { ...options, renderer: options.renderer ?? this.keycapRenderer }, args);
   }
 }

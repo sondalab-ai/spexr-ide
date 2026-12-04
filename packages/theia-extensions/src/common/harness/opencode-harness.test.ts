@@ -4,12 +4,7 @@ import { writeSync } from "node:fs";
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
 
 import { spawn } from "node:child_process";
-import {
-  createOpencodeHarness,
-  opencodeHarness,
-  opencodeMessageToEntry,
-  opencodeExportToEntries,
-} from "./opencode-harness.js";
+import { createOpencodeHarness, opencodeHarness, opencodeMessageToEntry, opencodeExportToEntries } from "./opencode-harness.js";
 import { STALE_MS } from "../session-timing.js";
 
 const spawnMock = spawn as unknown as ReturnType<typeof vi.fn>;
@@ -23,8 +18,7 @@ const spawnMock = spawn as unknown as ReturnType<typeof vi.fn>;
 function mockCli(handler: (args: string[]) => { stdout?: string; err?: Error }): void {
   spawnMock.mockImplementation((...all: unknown[]) => {
     const args = (all.find((a) => Array.isArray(a)) ?? []) as string[];
-    const opts = all.find((a) => !!a && typeof a === "object" && !Array.isArray(a)) as
-      { stdio?: unknown[] } | undefined;
+    const opts = all.find((a) => !!a && typeof a === "object" && !Array.isArray(a)) as { stdio?: unknown[] } | undefined;
     const { stdout = "", err = null } = handler(args);
     const handlers: Record<string, (...a: unknown[]) => void> = {};
     const child = {
@@ -70,11 +64,7 @@ describe("opencodeHarness.buildResumeArgs", () => {
   });
 
   it("adds --fork (not Claude's --fork-session) when forking", () => {
-    expect(opencodeHarness.buildResumeArgs("ses_abc", true)).toEqual([
-      "--session",
-      "ses_abc",
-      "--fork",
-    ]);
+    expect(opencodeHarness.buildResumeArgs("ses_abc", true)).toEqual(["--session", "ses_abc", "--fork"]);
   });
 });
 
@@ -113,12 +103,8 @@ describe("opencodeMessageToEntry", () => {
   });
 
   it("drops messages with no usable parts and unknown roles", () => {
-    expect(
-      opencodeMessageToEntry({ info: { role: "assistant" }, parts: [{ type: "step-start" }] }),
-    ).toBeUndefined();
-    expect(
-      opencodeMessageToEntry({ info: {}, parts: [{ type: "text", text: "x" }] }),
-    ).toBeUndefined();
+    expect(opencodeMessageToEntry({ info: { role: "assistant" }, parts: [{ type: "step-start" }] })).toBeUndefined();
+    expect(opencodeMessageToEntry({ info: {}, parts: [{ type: "text", text: "x" }] })).toBeUndefined();
   });
 });
 
@@ -135,13 +121,8 @@ describe("opencode entry normalization feeds the shared consumers", () => {
   ]);
 
   it("distillAction / recentActions recognize the normalized tool_use blocks", async () => {
-    const { distillAction, recentActions } =
-      await import("../../node/darkfactory/action-distiller.js");
-    expect(distillAction(entries as never)).toEqual({
-      line: "Running: pnpm test",
-      tool: "Bash",
-      target: "pnpm test",
-    });
+    const { distillAction, recentActions } = await import("../../node/darkfactory/action-distiller.js");
+    expect(distillAction(entries as never)).toEqual({ line: "Running: pnpm test", tool: "Bash", target: "pnpm test" });
     expect(recentActions(entries as never, 4)).toEqual(["Bash pnpm test"]);
   });
 
@@ -188,13 +169,7 @@ describe("opencodeHarness.parseTranscript (via export fixture)", () => {
   it("returns empty fields for an export with no messages", async () => {
     const empty = { ...ref, loadEntries: async () => [] };
     const p = await opencodeHarness.parseTranscript(empty);
-    expect(p).toEqual({
-      cwd: "/tmp/proj",
-      userTurns: 0,
-      goal: "",
-      lastPrompt: "",
-      interactive: true,
-    });
+    expect(p).toEqual({ cwd: "/tmp/proj", userTurns: 0, goal: "", lastPrompt: "", interactive: true });
   });
 });
 
@@ -202,12 +177,7 @@ describe("opencode tool_result failure signal", () => {
   it("emits is_error for a failed tool so lastActionFailed sees it", async () => {
     const { lastActionFailed } = await import("../../node/darkfactory/action-distiller.js");
     const entries = opencodeExportToEntries([
-      {
-        info: { role: "assistant" },
-        parts: [
-          { type: "tool", tool: "bash", state: { input: { command: "x" }, status: "error" } },
-        ],
-      },
+      { info: { role: "assistant" }, parts: [{ type: "tool", tool: "bash", state: { input: { command: "x" }, status: "error" } }] },
     ]);
     expect(lastActionFailed(entries as never)).toBe(true);
   });
@@ -215,12 +185,7 @@ describe("opencode tool_result failure signal", () => {
   it("a completed tool is not a failure", async () => {
     const { lastActionFailed } = await import("../../node/darkfactory/action-distiller.js");
     const entries = opencodeExportToEntries([
-      {
-        info: { role: "assistant" },
-        parts: [
-          { type: "tool", tool: "bash", state: { input: { command: "x" }, status: "completed" } },
-        ],
-      },
+      { info: { role: "assistant" }, parts: [{ type: "tool", tool: "bash", state: { input: { command: "x" }, status: "completed" } }] },
     ]);
     expect(lastActionFailed(entries as never)).toBe(false);
   });
@@ -244,26 +209,8 @@ describe("opencodeHarness.listSessions (mocked opencode db)", () => {
   beforeEach(() => spawnMock.mockReset());
 
   const rows = [
-    {
-      id: "ses_a",
-      directory: "/p/a",
-      parent_id: null,
-      title: "t",
-      agent: "x",
-      model: "m",
-      time_created: 1,
-      time_updated: 20,
-    },
-    {
-      id: "ses_b",
-      directory: "/p/b",
-      parent_id: null,
-      title: "u",
-      agent: "x",
-      model: "m",
-      time_created: 2,
-      time_updated: 10,
-    },
+    { id: "ses_a", directory: "/p/a", parent_id: null, title: "t", agent: "x", model: "m", time_created: 1, time_updated: 20 },
+    { id: "ses_b", directory: "/p/b", parent_id: null, title: "u", agent: "x", model: "m", time_created: 2, time_updated: 10 },
   ];
 
   it("maps db rows to refs (sessionId, projectPath, mtimeMs) preserving order", async () => {
@@ -287,11 +234,7 @@ describe("opencodeHarness.listSessions (mocked opencode db)", () => {
     mockCli((args) => {
       if (args[0] === "db") return { stdout: JSON.stringify([rows[0]]) };
       exportCalls++;
-      return {
-        stdout: JSON.stringify({
-          messages: [{ info: { role: "user" }, parts: [{ type: "text", text: "hi" }] }],
-        }),
-      };
+      return { stdout: JSON.stringify({ messages: [{ info: { role: "user" }, parts: [{ type: "text", text: "hi" }] }] }) };
     });
     const [ref] = await opencodeHarness.listSessions();
     const first = await ref.loadEntries();
@@ -321,14 +264,7 @@ describe("opencode export cache (injected runner)", () => {
   const NOW = 1_000_000_000_000;
   type Row = { id: string; time_updated: number };
   const row = (id: string, time_updated: number) => ({
-    id,
-    directory: `/p/${id}`,
-    parent_id: null,
-    title: "t",
-    agent: "x",
-    model: "m",
-    time_created: 1,
-    time_updated,
+    id, directory: `/p/${id}`, parent_id: null, title: "t", agent: "x", model: "m", time_created: 1, time_updated,
   });
 
   /** A runner answering `db` with the current rows and counting `export` spawns per session. */
@@ -344,9 +280,7 @@ describe("opencode export cache (injected runner)", () => {
         state.failNext = false;
         throw new Error("opencode export timed out");
       }
-      return JSON.stringify({
-        messages: [{ info: { role: "user" }, parts: [{ type: "text", text: `hi ${args[1]}` }] }],
-      });
+      return JSON.stringify({ messages: [{ info: { role: "user" }, parts: [{ type: "text", text: `hi ${args[1]}` }] }] });
     };
     return { state, run };
   }
@@ -377,18 +311,12 @@ describe("opencode export cache (injected runner)", () => {
   });
 
   it("forgets a session that is no longer listed", async () => {
-    const { state, run } = fakeRunner([
-      { id: "ses_a", time_updated: 20 },
-      { id: "ses_b", time_updated: 10 },
-    ]);
+    const { state, run } = fakeRunner([{ id: "ses_a", time_updated: 20 }, { id: "ses_b", time_updated: 10 }]);
     const harness = createOpencodeHarness(run, () => NOW);
     await scan(harness);
     state.rows = [{ id: "ses_b", time_updated: 10 }];
     await scan(harness);
-    state.rows = [
-      { id: "ses_a", time_updated: 20 },
-      { id: "ses_b", time_updated: 10 },
-    ];
+    state.rows = [{ id: "ses_a", time_updated: 20 }, { id: "ses_b", time_updated: 10 }];
     await scan(harness);
     expect(state.exports.sort()).toEqual(["ses_a", "ses_a", "ses_b"]);
   });

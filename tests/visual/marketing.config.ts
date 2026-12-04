@@ -6,9 +6,7 @@ import { defineConfig } from "@playwright/test";
 // with another config never loads this file, so launch() in app.ts refuses
 // again before it starts anything.
 if (process.env.GITHUB_ACTIONS !== "true") {
-  throw new Error(
-    "tests/visual launches spexr and runs only on a GitHub Actions runner (.github/workflows/marketing-shots.yml).",
-  );
+  throw new Error("tests/visual launches spexr and runs only on a GitHub Actions runner (.github/workflows/marketing-shots.yml).");
 }
 
 /**

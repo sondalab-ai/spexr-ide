@@ -13,9 +13,7 @@ import { findCycle, layersOf, upstreamOf } from "../../../common/schedule/schedu
 type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
 /** Label and icon for every status: state is never shown by colour alone. */
-export const STATUS_VIEW: Readonly<
-  Record<TaskStatus, { label: string; icon: string; tone: Tone }>
-> = {
+export const STATUS_VIEW: Readonly<Record<TaskStatus, { label: string; icon: string; tone: Tone }>> = {
   pending: { label: "Waiting", icon: "codicon-circle-large-outline", tone: "neutral" },
   starting: { label: "Starting", icon: "codicon-loading", tone: "info" },
   running: { label: "Working", icon: "codicon-play-circle", tone: "info" },
@@ -104,10 +102,7 @@ function workspaceLabel(t: ScheduleTask, byId: ReadonlyMap<string, ScheduleTask>
  * `undefined` `prev` (nothing rendered yet) announces nothing, so mounting
  * the sidebar doesn't read out every task's initial state.
  */
-export function taskTransitions(
-  prev: readonly TaskRow[] | undefined,
-  next: readonly TaskRow[],
-): string[] {
+export function taskTransitions(prev: readonly TaskRow[] | undefined, next: readonly TaskRow[]): string[] {
   if (!prev) return [];
   const prevStatus = new Map(prev.map((r) => [r.id, r.status]));
   return next
@@ -120,18 +115,9 @@ export function runBar(
   schedule: Schedule,
   run: RunState | undefined,
   problems: ValidationProblem[],
-): {
-  canRun: boolean;
-  canAbort: boolean;
-  canPause: boolean;
-  canResume: boolean;
-  label: string;
-  reasons: string[];
-} {
+): { canRun: boolean; canAbort: boolean; canPause: boolean; canResume: boolean; label: string; reasons: string[] } {
   const names = new Map(schedule.tasks.map((t) => [t.id, t.name]));
-  const reasons = problems.map((p) =>
-    p.task ? `${names.get(p.task) ?? p.task}: ${p.message}` : p.message,
-  );
+  const reasons = problems.map((p) => (p.task ? `${names.get(p.task) ?? p.task}: ${p.message}` : p.message));
   const running = run?.status === "running";
   const operatorPaused = running && run?.pausedBy === "operator";
   const label = !run
@@ -159,15 +145,7 @@ export function runBar(
 export function newTask(project: string, taken: ReadonlySet<string>): ScheduleTask {
   let n = 1;
   while (taken.has(`task-${n}`)) n++;
-  return {
-    id: `task-${n}`,
-    name: `Task ${n}`,
-    needs: [],
-    project,
-    workspace: { kind: "folder" },
-    harness: "claude",
-    prompt: "",
-  };
+  return { id: `task-${n}`, name: `Task ${n}`, needs: [], project, workspace: { kind: "folder" }, harness: "claude", prompt: "" };
 }
 
 export function newSchedule(taken: ReadonlySet<string>): Schedule {
@@ -188,10 +166,7 @@ export function bandsOf(rows: readonly TaskRow[]): { layer: number; rows: TaskRo
 }
 
 /** The tasks the selected one waits for, directly or not: the rows to highlight. */
-export function upstreamHighlight(
-  schedule: Schedule,
-  selected: string | undefined,
-): ReadonlySet<string> {
+export function upstreamHighlight(schedule: Schedule, selected: string | undefined): ReadonlySet<string> {
   return selected ? upstreamOf(schedule, selected) : new Set<string>();
 }
 
@@ -211,11 +186,7 @@ export function pendingKey(scheduleId: string, taskId: string): string {
 }
 
 /** Add or drop `key` from a pending-call set, without mutating `prev`. */
-export function withPending(
-  prev: ReadonlySet<string>,
-  key: string,
-  on: boolean,
-): ReadonlySet<string> {
+export function withPending(prev: ReadonlySet<string>, key: string, on: boolean): ReadonlySet<string> {
   const next = new Set(prev);
   if (on) next.add(key);
   else next.delete(key);
@@ -231,10 +202,7 @@ export function withPending(
  * card got it, or the operator clicked into a terminal) — applying it later
  * would steal focus from wherever they went.
  */
-export function focusRequestFate(
-  activeInside: boolean,
-  activeIsBody: boolean,
-): "apply" | "wait" | "drop" {
+export function focusRequestFate(activeInside: boolean, activeIsBody: boolean): "apply" | "wait" | "drop" {
   if (activeIsBody) return "apply";
   return activeInside ? "wait" : "drop";
 }

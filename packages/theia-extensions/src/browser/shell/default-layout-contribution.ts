@@ -5,11 +5,7 @@ import { StorageService } from "@theia/core/lib/browser/storage-service";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
 import { CLAUDE_TERMINAL_ID } from "../agent/claude-terminal-id.js";
 import { DefaultLayout } from "./workbench-geometry.js";
-import {
-  LEFT_WIDTHS_STORAGE_KEY,
-  LeftIslandWidth,
-  type LeftPanelLike,
-} from "./left-island-width.js";
+import { LEFT_WIDTHS_STORAGE_KEY, LeftIslandWidth, type LeftPanelLike } from "./left-island-width.js";
 
 /** The body attribute the E2E suite and the capture wait on: the layout has settled. */
 export const LAYOUT_READY_ATTRIBUTE = "data-spexr-layout-ready";
@@ -69,10 +65,7 @@ export class SpexrDefaultLayoutContribution implements FrontendApplicationContri
       // unload is the last resort: LocalStorageService writes synchronously, but the width then recorded is
       // the view in front at that moment, which may not be the one the user dragged.
       window.addEventListener("pointerup", () => widths.noteResize(), true);
-      document.addEventListener(
-        "visibilitychange",
-        () => document.visibilityState === "hidden" && widths.flush(),
-      );
+      document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && widths.flush());
       window.addEventListener("beforeunload", () => widths.flush());
       await widths.attach();
     } finally {
@@ -83,10 +76,7 @@ export class SpexrDefaultLayoutContribution implements FrontendApplicationContri
   /** Reset Layout's sizes: the default ones again, the left island the agent terminal's when it is in front. */
   async resetSizes(): Promise<void> {
     await this.leftWidths().clear();
-    return this.layout.reset(
-      this.shell,
-      this.shell.getCurrentWidget("left")?.id === CLAUDE_TERMINAL_ID,
-    );
+    return this.layout.reset(this.shell, this.shell.getCurrentWidget("left")?.id === CLAUDE_TERMINAL_ID);
   }
 
   /** The left island's width memory, made on first use (the shell and storage are injected by then). */

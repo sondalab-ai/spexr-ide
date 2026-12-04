@@ -27,10 +27,7 @@ export interface EditorBox {
  * `windowWidth` across, in whole pixels. Nothing while the island has no
  * width (hidden, or not laid out yet).
  */
-export function editorAnchor(
-  box: EditorBox,
-  windowWidth: number,
-): Record<string, string> | undefined {
+export function editorAnchor(box: EditorBox, windowWidth: number): Record<string, string> | undefined {
   const start = Math.round(box.left);
   const width = Math.round(box.right) - start;
   if (!(width > 0)) return undefined;
@@ -43,10 +40,7 @@ export function editorAnchor(
 
 /** The slice of the root element the anchor writes to; `HTMLElement` satisfies it. */
 export interface AnchorRoot {
-  readonly style: {
-    setProperty(name: string, value: string): void;
-    removeProperty(name: string): string;
-  };
+  readonly style: { setProperty(name: string, value: string): void; removeProperty(name: string): string };
 }
 
 /**
@@ -66,10 +60,7 @@ export function publishEditorAnchor(root: AnchorRoot, box: EditorBox, windowWidt
 /** The slice of a window the tracking needs: a `ResizeObserver` and the width. */
 export interface AnchorWindow {
   readonly innerWidth: number;
-  readonly ResizeObserver: new (callback: () => void) => {
-    observe(target: unknown): void;
-    disconnect(): void;
-  };
+  readonly ResizeObserver: new (callback: () => void) => { observe(target: unknown): void; disconnect(): void };
 }
 
 /**
@@ -84,8 +75,7 @@ export function trackEditorAnchor(
   main: { getBoundingClientRect(): EditorBox },
   sides: readonly object[],
 ): { dispose(): void } {
-  const publish = (): void =>
-    publishEditorAnchor(root, main.getBoundingClientRect(), win.innerWidth);
+  const publish = (): void => publishEditorAnchor(root, main.getBoundingClientRect(), win.innerWidth);
   const observer = new win.ResizeObserver(publish);
   for (const element of [main, ...sides]) observer.observe(element);
   publish();

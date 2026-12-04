@@ -20,24 +20,14 @@ export interface TaskCard {
  * wall restores an adopted task as a pinned session, and a second card on the
  * same pty must not appear.
  */
-export function taskCardsToMount(
-  snapshot: ScheduleSnapshot,
-  mounted: ReadonlySet<string>,
-): TaskCard[] {
+export function taskCardsToMount(snapshot: ScheduleSnapshot, mounted: ReadonlySet<string>): TaskCard[] {
   const cards: TaskCard[] = [];
   for (const schedule of snapshot.schedules) {
     const run = snapshot.runs[schedule.id];
     if (!run || run.status !== "running") continue;
     for (const task of schedule.tasks) {
       const t = run.tasks[task.id];
-      if (
-        !t ||
-        !ACTIVE_STATUSES.has(t.status) ||
-        t.terminalId === undefined ||
-        t.processId === undefined ||
-        !t.workspace
-      )
-        continue;
+      if (!t || !ACTIVE_STATUSES.has(t.status) || t.terminalId === undefined || t.processId === undefined || !t.workspace) continue;
       const key = `spexr-task-${t.terminalId}`;
       if (mounted.has(key) || (t.sessionId !== undefined && mounted.has(t.sessionId))) continue;
       cards.push({
@@ -110,10 +100,7 @@ export function currentTaskCards(snapshot: ScheduleSnapshot): Map<string, Curren
       const t = run.tasks[task.id];
       if (t?.terminalId === undefined) continue;
       const key = `spexr-task-${t.terminalId}`;
-      const entry = {
-        runId: run.runId,
-        ...(t.sessionId !== undefined ? { sessionId: t.sessionId } : {}),
-      };
+      const entry = { runId: run.runId, ...(t.sessionId !== undefined ? { sessionId: t.sessionId } : {}) };
       current.set(key, [...(current.get(key) ?? []), entry]);
     }
   }
@@ -146,11 +133,9 @@ export function adoptedSession(
   launched: readonly AdoptableCard[],
   tiles: readonly MatchableTile[],
 ): string | undefined {
-  if (card.sessionId !== undefined)
-    return tiles.some((t) => t.sessionId === card.sessionId) ? card.sessionId : undefined;
+  if (card.sessionId !== undefined) return tiles.some((t) => t.sessionId === card.sessionId) ? card.sessionId : undefined;
   const excluded = new Set(card.knownBefore);
-  for (const other of launched)
-    if (other !== card && other.sessionId !== undefined) excluded.add(other.sessionId);
+  for (const other of launched) if (other !== card && other.sessionId !== undefined) excluded.add(other.sessionId);
   return matchLaunchedSession(card.projectPath, excluded, tiles);
 }
 

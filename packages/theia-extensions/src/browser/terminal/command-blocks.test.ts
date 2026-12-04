@@ -1,39 +1,17 @@
 import { describe, expect, it } from "vitest";
-import {
-  BlockTracker,
-  RUNNING_META,
-  buildBlockElement,
-  exitAttr,
-  finishedMeta,
-  isNonce,
-  isSpexrPayload,
-  parseSpexrMark,
-  type DomDocument,
-  type DomElement,
-} from "./command-blocks.js";
+import { BlockTracker, RUNNING_META, buildBlockElement, exitAttr, finishedMeta, isNonce, isSpexrPayload, parseSpexrMark, type DomDocument, type DomElement } from "./command-blocks.js";
 
 const N = "0123456789abcdef0123456789abcdef";
 const prompt = `spexr_prompt;${N}`;
-const started = (ms: number | string = 1_791_739_000_000, nonce = N): string =>
-  `spexr_started;${nonce};${ms}`;
-const finished = (exit: number | string, ms: number | string, nonce = N): string =>
-  `spexr_finished;${nonce};${exit};${ms}`;
+const started = (ms: number | string = 1_791_739_000_000, nonce = N): string => `spexr_started;${nonce};${ms}`;
+const finished = (exit: number | string, ms: number | string, nonce = N): string => `spexr_finished;${nonce};${exit};${ms}`;
 const mk = (line: number): { line: number } => ({ line });
 
 describe("parseSpexrMark", () => {
   it("reads the three exact shapes", () => {
     expect(parseSpexrMark(prompt)).toEqual({ kind: "prompt", nonce: N });
-    expect(parseSpexrMark(started(1_791_739_004_123))).toEqual({
-      kind: "started",
-      nonce: N,
-      epochMs: 1_791_739_004_123,
-    });
-    expect(parseSpexrMark(finished(0, 1_791_739_004_123))).toEqual({
-      kind: "finished",
-      nonce: N,
-      exit: 0,
-      epochMs: 1_791_739_004_123,
-    });
+    expect(parseSpexrMark(started(1_791_739_004_123))).toEqual({ kind: "started", nonce: N, epochMs: 1_791_739_004_123 });
+    expect(parseSpexrMark(finished(0, 1_791_739_004_123))).toEqual({ kind: "finished", nonce: N, exit: 0, epochMs: 1_791_739_004_123 });
     expect(parseSpexrMark(finished(255, 1_791_739_004_123))).toMatchObject({ exit: 255 });
     expect(parseSpexrMark(finished(130, 1_791_739_004_123))).toMatchObject({ exit: 130 });
   });
@@ -87,12 +65,7 @@ describe("BlockTracker", () => {
     t.setNonce(nonce ?? undefined);
     return t;
   };
-  const fin = (
-    t: BlockTracker<{ line: number }>,
-    payload: string,
-    endLine: number,
-    cursorX = 0,
-  ) => {
+  const fin = (t: BlockTracker<{ line: number }>, payload: string, endLine: number, cursorX = 0) => {
     const m = t.accept(payload);
     return m?.kind === "finished" ? t.finish(m, endLine, cursorX) : undefined;
   };
@@ -102,13 +75,7 @@ describe("BlockTracker", () => {
     t.promptStarted(mk(10));
     t.commandStarted(T0);
     const block = fin(t, finished(1, T0 + 2400), 14);
-    expect(block).toMatchObject({
-      lines: 4,
-      durationMs: 2400,
-      exit: 1,
-      startMs: T0,
-      endMs: T0 + 2400,
-    });
+    expect(block).toMatchObject({ lines: 4, durationMs: 2400, exit: 1, startMs: T0, endMs: T0 + 2400 });
     expect(t.running).toBeUndefined();
   });
 
@@ -142,13 +109,7 @@ describe("BlockTracker", () => {
 
   it("ignores Theia's own marks: they are not spexr's, so a forged prompt_started or command_started moves no block and resets no time", () => {
     const t = tracker();
-    for (const forged of [
-      "prompt_started",
-      "command_started;41",
-      "command_started",
-      "command_finished",
-    ])
-      expect(t.accept(forged)).toBeUndefined();
+    for (const forged of ["prompt_started", "command_started;41", "command_started", "command_finished"]) expect(t.accept(forged)).toBeUndefined();
     t.promptStarted(mk(1));
     t.commandStarted(T0);
     expect(t.accept("command_started;41")).toBeUndefined();
@@ -186,30 +147,13 @@ describe("BlockTracker", () => {
 
 describe("exit and meta", () => {
   it("maps the exit to the kit's data-exit: 0, cancelled for 130 and 143, the code otherwise", () => {
-    expect([0, 130, 143, 1, 2, 127].map(exitAttr)).toEqual([
-      "0",
-      "cancelled",
-      "cancelled",
-      "1",
-      "2",
-      "127",
-    ]);
+    expect([0, 130, 143, 1, 2, 127].map(exitAttr)).toEqual(["0", "cancelled", "cancelled", "1", "2", "127"]);
   });
 
   it("says the start time, the duration and the exit of a finished command, and 'running' while it runs", () => {
     const at = new Date(2026, 9, 9, 14, 2, 11).getTime();
-    expect(finishedMeta({ startMs: at, durationMs: 2400, exit: 0 })).toEqual({
-      time: "14:02:11",
-      duration: "2.4 s",
-      exit: "exit 0",
-      exitAttr: "0",
-    });
-    expect(finishedMeta({ startMs: at, durationMs: undefined, exit: 1 })).toEqual({
-      time: "14:02:11",
-      duration: "",
-      exit: "exit 1",
-      exitAttr: "1",
-    });
+    expect(finishedMeta({ startMs: at, durationMs: 2400, exit: 0 })).toEqual({ time: "14:02:11", duration: "2.4 s", exit: "exit 0", exitAttr: "0" });
+    expect(finishedMeta({ startMs: at, durationMs: undefined, exit: 1 })).toEqual({ time: "14:02:11", duration: "", exit: "exit 1", exitAttr: "1" });
     expect(RUNNING_META).toEqual({ time: "", duration: "", exit: "running", exitAttr: undefined });
   });
 });
@@ -232,11 +176,7 @@ const doc: DomDocument = { createElement: (tag) => new FakeEl(tag) };
 
 describe("buildBlockElement", () => {
   it("builds the chip from elements and text: time, duration, exit, each with its class", () => {
-    const root = buildBlockElement(
-      doc,
-      { time: "14:02:11", duration: "2.4 s", exit: "exit 0", exitAttr: "0" },
-      true,
-    ) as FakeEl;
+    const root = buildBlockElement(doc, { time: "14:02:11", duration: "2.4 s", exit: "exit 0", exitAttr: "0" }, true) as FakeEl;
     expect(root.className).toBe("spexr-term-block");
     expect(root.attrs).toEqual({ "data-frame": "true", "data-exit": "0" });
     const chip = root.children[0]!;
@@ -249,22 +189,14 @@ describe("buildBlockElement", () => {
   });
 
   it("leaves out the pieces it has nothing for, and the mark while the command runs", () => {
-    const root = buildBlockElement(
-      doc,
-      { time: "", duration: "", exit: "running", exitAttr: undefined },
-      false,
-    ) as FakeEl;
+    const root = buildBlockElement(doc, { time: "", duration: "", exit: "running", exitAttr: undefined }, false) as FakeEl;
     expect(root.attrs).toEqual({ "data-frame": "false" });
     expect(root.children[0]!.children.map((c) => c.textContent)).toEqual(["running"]);
   });
 
   it("only ever sets text: what the meta says is never markup, so nothing in it can be an element", () => {
-    const hostile = "<img src=x onerror=alert(1)>\"'&";
-    const root = buildBlockElement(
-      doc,
-      { time: hostile, duration: hostile, exit: hostile, exitAttr: hostile },
-      true,
-    ) as FakeEl;
+    const hostile = '<img src=x onerror=alert(1)>"\'&';
+    const root = buildBlockElement(doc, { time: hostile, duration: hostile, exit: hostile, exitAttr: hostile }, true) as FakeEl;
     for (const c of root.children[0]!.children) {
       expect(c.textContent).toBe(hostile);
       expect(c.children).toHaveLength(0);

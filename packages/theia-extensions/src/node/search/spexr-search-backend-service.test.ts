@@ -21,16 +21,12 @@ import type { DescriptionUpdate, DescriptionJobStatus } from "../../common/searc
 class FakeGenerator implements DescriptionGenerator {
   constructor(private readonly fn: (path: string) => string | null = () => "desc.") {}
   available = true;
-  isAvailable(): boolean {
-    return this.available;
-  }
+  isAvailable(): boolean { return this.available; }
   async generate(relPath: string, _content: string): Promise<string | null> {
     return this.fn(relPath);
   }
 
-  async summarize(): Promise<string | null> {
-    return null;
-  }
+  async summarize(): Promise<string | null> { return null; }
 }
 
 const noopGenerator = (): FakeGenerator => new FakeGenerator(() => "");
@@ -43,10 +39,7 @@ function serviceWith(text: string | null): SpexrSearchBackendService {
 /** Collects streamed description updates as a client. */
 function collectClient(svc: SpexrSearchBackendService): DescriptionUpdate[] {
   const updates: DescriptionUpdate[] = [];
-  svc.setClient({
-    onDescriptionUpdate: (u) => updates.push(u),
-    onDescriptionJobProgress: () => undefined,
-  });
+  svc.setClient({ onDescriptionUpdate: (u) => updates.push(u), onDescriptionJobProgress: () => undefined });
   return updates;
 }
 
@@ -72,10 +65,7 @@ afterEach(async () => {
 });
 
 /** Wait until the index reports "ready" (or "error"), polling status. */
-async function waitReady(
-  service: SpexrSearchBackendService,
-  workspaceRoot: string = root,
-): Promise<void> {
+async function waitReady(service: SpexrSearchBackendService, workspaceRoot: string = root): Promise<void> {
   for (let i = 0; i < 50; i++) {
     const s = await service.getIndexStatus(workspaceRoot);
     if (s.state === "ready" || s.state === "error") return;
@@ -212,10 +202,7 @@ describe("SpexrSearchBackendService", () => {
 
   it("describeFiles prefers the descriptions store over the local generator", async () => {
     await writeFile(join(root, "auth.ts"), "auth token logic");
-    const service = new SpexrSearchBackendService(
-      new FakeEmbedder(),
-      new FakeGenerator(() => "FromGenerator."),
-    );
+    const service = new SpexrSearchBackendService(new FakeEmbedder(), new FakeGenerator(() => "FromGenerator."));
     await service.ensureIndexed(root);
     await waitReady(service);
 
@@ -228,17 +215,11 @@ describe("SpexrSearchBackendService", () => {
     );
 
     // Force lazy store to be created fresh (new service instance shares the on-disk file).
-    const svc2 = new SpexrSearchBackendService(
-      new FakeEmbedder(),
-      new FakeGenerator(() => {
-        throw new Error("generator must not be called");
-      }),
-    );
+    const svc2 = new SpexrSearchBackendService(new FakeEmbedder(), new FakeGenerator(() => {
+      throw new Error("generator must not be called");
+    }));
     const updates2: DescriptionUpdate[] = [];
-    svc2.setClient({
-      onDescriptionUpdate: (u) => updates2.push(u),
-      onDescriptionJobProgress: () => undefined,
-    });
+    svc2.setClient({ onDescriptionUpdate: (u) => updates2.push(u), onDescriptionJobProgress: () => undefined });
     await svc2.ensureIndexed(root);
     await waitReady(svc2);
     await svc2.describeFiles(root, ["auth.ts"]);
@@ -285,23 +266,13 @@ describe("description job", () => {
   it("runs the understand-codebase job end-to-end into the store + markdown", async () => {
     await writeFile(join(root, "auth.ts"), "export const token = 1;");
     await writeFile(join(root, "ui.ts"), "export function render() {}");
-    const service = new SpexrSearchBackendService(
-      new FakeEmbedder(),
-      new FakeGenerator((p) => `Gen: ${p}`),
-    );
-    service.setClient({
-      onDescriptionUpdate: () => undefined,
-      onDescriptionJobProgress: () => undefined,
-    });
+    const service = new SpexrSearchBackendService(new FakeEmbedder(), new FakeGenerator((p) => `Gen: ${p}`));
+    service.setClient({ onDescriptionUpdate: () => undefined, onDescriptionJobProgress: () => undefined });
     await service.ensureIndexed(root);
     await waitReady(service);
 
     await service.startDescriptionJob(root, { regenerate: false });
-    for (
-      let i = 0;
-      i < 100 && (await service.getDescriptionJobStatus(root)).state !== "complete";
-      i++
-    ) {
+    for (let i = 0; i < 100 && (await service.getDescriptionJobStatus(root)).state !== "complete"; i++) {
       await new Promise((r) => setTimeout(r, 10));
     }
 
@@ -326,21 +297,14 @@ describe("pauseRunningJobs", () => {
       return "x";
     };
     const service = new SpexrSearchBackendService(new FakeEmbedder(), generator);
-    service.setClient({
-      onDescriptionUpdate: () => undefined,
-      onDescriptionJobProgress: () => undefined,
-    });
+    service.setClient({ onDescriptionUpdate: () => undefined, onDescriptionJobProgress: () => undefined });
     await service.ensureIndexed(root);
     await waitReady(service);
     await service.startDescriptionJob(root, { regenerate: false });
 
     expect(await service.pauseRunningJobs()).toEqual([root]);
     release();
-    for (
-      let i = 0;
-      i < 100 && (await service.getDescriptionJobStatus(root)).state !== "paused";
-      i++
-    ) {
+    for (let i = 0; i < 100 && (await service.getDescriptionJobStatus(root)).state !== "paused"; i++) {
       await new Promise((r) => setTimeout(r, 10));
     }
     expect((await service.getDescriptionJobStatus(root)).state).toBe("paused");
@@ -352,23 +316,13 @@ describe("pauseRunningJobs", () => {
 describe("persistIfMissing", () => {
   it("re-persists the index and descriptions store after .spexr/ is deleted", async () => {
     await writeFile(join(root, "auth.ts"), "export const token = 1;");
-    const service = new SpexrSearchBackendService(
-      new FakeEmbedder(),
-      new FakeGenerator((p) => `Gen: ${p}`),
-    );
-    service.setClient({
-      onDescriptionUpdate: () => undefined,
-      onDescriptionJobProgress: () => undefined,
-    });
+    const service = new SpexrSearchBackendService(new FakeEmbedder(), new FakeGenerator((p) => `Gen: ${p}`));
+    service.setClient({ onDescriptionUpdate: () => undefined, onDescriptionJobProgress: () => undefined });
     await service.ensureIndexed(root);
     await waitReady(service);
     // Populate the descriptions store so both artifacts exist on disk.
     await service.startDescriptionJob(root, { regenerate: false });
-    for (
-      let i = 0;
-      i < 100 && (await service.getDescriptionJobStatus(root)).state !== "complete";
-      i++
-    ) {
+    for (let i = 0; i < 100 && (await service.getDescriptionJobStatus(root)).state !== "complete"; i++) {
       await new Promise((r) => setTimeout(r, 10));
     }
     await readFile(join(root, ".spexr", "search-index.json"), "utf8");

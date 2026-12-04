@@ -16,11 +16,7 @@ import { GitCommands } from "./git-commands-contribution.js";
 @injectable()
 export class SpexrGitToolbarContribution implements TabBarToolbarContribution {
   registerToolbarItems(registry: TabBarToolbarRegistry): void {
-    const items: {
-      command: (typeof GitCommands)[keyof typeof GitCommands];
-      icon: string;
-      tooltip: string;
-    }[] = [
+    const items: { command: typeof GitCommands[keyof typeof GitCommands]; icon: string; tooltip: string }[] = [
       { command: GitCommands.COMMIT, icon: "codicon codicon-check", tooltip: "Commit" },
       {
         command: GitCommands.COMMIT_AND_PUSH,
@@ -30,11 +26,7 @@ export class SpexrGitToolbarContribution implements TabBarToolbarContribution {
       { command: GitCommands.PUSH, icon: "codicon codicon-repo-push", tooltip: "Push" },
       { command: GitCommands.PULL, icon: "codicon codicon-repo-pull", tooltip: "Pull" },
       { command: GitCommands.FETCH, icon: "codicon codicon-sync", tooltip: "Fetch" },
-      {
-        command: GitCommands.CREATE_BRANCH,
-        icon: "codicon codicon-git-branch",
-        tooltip: "Create Branch",
-      },
+      { command: GitCommands.CREATE_BRANCH, icon: "codicon codicon-git-branch", tooltip: "Create Branch" },
       { command: GitCommands.REFRESH, icon: "codicon codicon-refresh", tooltip: "Refresh" },
     ];
     items.forEach(({ command, icon, tooltip }, index) => {

@@ -6,9 +6,7 @@ export type { ParsedTranscript } from "../../common/harness/harness-types.js";
 function userText(content: unknown): string | undefined {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    const t = content.find(
-      (b) => b && typeof b === "object" && (b as { type?: string }).type === "text",
-    );
+    const t = content.find((b) => b && typeof b === "object" && (b as { type?: string }).type === "text");
     const text = (t as { text?: string } | undefined)?.text;
     if (typeof text === "string") return text;
   }

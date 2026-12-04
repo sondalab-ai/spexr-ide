@@ -29,15 +29,11 @@ export function parseSysfs(capacity: string, status: string): BatteryReading | u
  */
 export function nextSaving(saving: boolean, reading: BatteryReading | undefined): boolean {
   if (!reading?.onBattery) return false;
-  return saving
-    ? reading.level < POWER_SAVE_LEAVE_PERCENT
-    : reading.level <= POWER_SAVE_ENTER_PERCENT;
+  return saving ? reading.level < POWER_SAVE_LEAVE_PERCENT : reading.level <= POWER_SAVE_ENTER_PERCENT;
 }
 
 /** The battery on this machine, or undefined where there is none or it cannot be read. */
-export async function readBattery(
-  platform: NodeJS.Platform = process.platform,
-): Promise<BatteryReading | undefined> {
+export async function readBattery(platform: NodeJS.Platform = process.platform): Promise<BatteryReading | undefined> {
   try {
     if (platform === "darwin") return parsePmset(await run("pmset", ["-g", "batt"]));
     if (platform === "linux") {
@@ -58,8 +54,6 @@ export async function readBattery(
 
 function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(cmd, args, { timeout: 3000 }, (err, stdout) =>
-      err && !stdout ? reject(err) : resolve(stdout),
-    );
+    execFile(cmd, args, { timeout: 3000 }, (err, stdout) => (err && !stdout ? reject(err) : resolve(stdout)));
   });
 }

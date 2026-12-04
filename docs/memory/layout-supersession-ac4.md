@@ -8,7 +8,6 @@ Spec **0001-bootstrap** AC-4 originally said the agent view is the primary (main
 panel. That was superseded by **0003-terminal-agent-surface**.
 
 As shipped (`SpexrShellLayoutContribution`):
-
 - agent = embedded `claude` terminal docked in the **left** side panel
 - spec / memory / experts views = **right** side panel
 - welcome splash = main area

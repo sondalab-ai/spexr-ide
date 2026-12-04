@@ -59,10 +59,7 @@ export class SpexrAgentsStatusContribution implements FrontendApplicationContrib
       className: statusClass({ live: true, agents: true }),
       alignment: StatusBarAlignment.LEFT,
       priority: 5,
-      tooltip: nls.localize(
-        "spexr/sessions/pillTip",
-        "Agents working now, and the tool calls they have made",
-      ),
+      tooltip: nls.localize("spexr/sessions/pillTip", "Agents working now, and the tool calls they have made"),
     });
   }
 
@@ -77,23 +74,17 @@ export class SpexrAgentsStatusContribution implements FrontendApplicationContrib
     }
     if (item.text !== this.modelText) {
       this.modelText = item.text;
-      void this.statusBar.setElement(MODEL_ID, {
-        text: `$(sparkle) ${item.text}`,
-        className: statusClass({ data: true }),
-        alignment: StatusBarAlignment.RIGHT,
-        priority: 1000,
-        tooltip: nls.localize(
-          "spexr/sessions/modelTip",
-          "The model and its output rate on the latest reply",
-        ),
-      });
+    void this.statusBar.setElement(MODEL_ID, {
+      text: `$(sparkle) ${item.text}`,
+      className: statusClass({ data: true }),
+      alignment: StatusBarAlignment.RIGHT,
+      priority: 1000,
+      tooltip: nls.localize("spexr/sessions/modelTip", "The model and its output rate on the latest reply"),
+    });
     }
     // A session that is not working keeps the item only while its last reply is recent: look again when it stops being.
     if (snapshot?.state !== "working" && snapshot?.updatedAtMs !== undefined) {
-      this.staleTimer = setTimeout(
-        () => this.renderModel(),
-        Math.max(1000, snapshot.updatedAtMs + STALE_MS - Date.now() + 1),
-      );
+      this.staleTimer = setTimeout(() => this.renderModel(), Math.max(1000, snapshot.updatedAtMs + STALE_MS - Date.now() + 1));
     }
   }
 }

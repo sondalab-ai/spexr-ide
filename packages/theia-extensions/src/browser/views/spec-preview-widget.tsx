@@ -51,7 +51,9 @@ export class SpexrSpecPreviewWidget extends ReactWidget {
   @postConstruct()
   protected init(): void {
     this.toDispose.push(this.trackedDisposables);
-    this.toDispose.push(this.editorManager.onCurrentEditorChanged(() => this.retarget()));
+    this.toDispose.push(
+      this.editorManager.onCurrentEditorChanged(() => this.retarget()),
+    );
     this.retarget();
     this.update();
   }

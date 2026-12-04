@@ -3,11 +3,7 @@ import { HeadShaCache } from "./head-sha-cache.js";
 
 function make(ttl = 300) {
   const state = { reads: 0, sha: "aaa", time: 0 };
-  const cache = new HeadShaCache(
-    async () => (state.reads++, state.sha),
-    () => state.time,
-    ttl,
-  );
+  const cache = new HeadShaCache(async () => (state.reads++, state.sha), () => state.time, ttl);
   return { cache, state };
 }
 
@@ -41,13 +37,7 @@ describe("HEAD's sha (S6c, E7)", () => {
   it("does not keep a read that was running when it was cleared", async () => {
     let release!: (sha: string) => void;
     let calls = 0;
-    const cache = new HeadShaCache(
-      () =>
-        ++calls === 1
-          ? new Promise<string>((resolve) => (release = resolve))
-          : Promise.resolve("fresh"),
-      () => 0,
-    );
+    const cache = new HeadShaCache(() => (++calls === 1 ? new Promise<string>((resolve) => (release = resolve)) : Promise.resolve("fresh")), () => 0);
     const late = cache.get("/r");
     cache.clear();
     expect(await cache.get("/r")).toBe("fresh");

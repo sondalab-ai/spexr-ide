@@ -1,10 +1,5 @@
 import * as React from "react";
-import {
-  MOTION_ATTRIBUTE,
-  POWER_SAVE_ATTRIBUTE,
-  isMotionPaused,
-  isPowerSaving,
-} from "../power/power-save-dom.js";
+import { MOTION_ATTRIBUTE, POWER_SAVE_ATTRIBUTE, isMotionPaused, isPowerSaving } from "../power/power-save-dom.js";
 import { followStep } from "./welcome-follow.js";
 
 /** Decorative blobs; `depth` pairs with the per-class parallax factor in CSS. */
@@ -68,10 +63,7 @@ export const WelcomeBackground: React.FC = () => {
       }
     };
     const power = new MutationObserver(sync);
-    power.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: [POWER_SAVE_ATTRIBUTE, MOTION_ATTRIBUTE],
-    });
+    power.observe(document.documentElement, { attributes: true, attributeFilter: [POWER_SAVE_ATTRIBUTE, MOTION_ATTRIBUTE] });
 
     window.addEventListener("mousemove", onMove);
     sync();

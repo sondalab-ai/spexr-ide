@@ -47,9 +47,7 @@ describe("ProjectGroups", () => {
   it("puts a removed Claude Code worktree with its repository", async () => {
     const repo = await dir("src", "hub");
     await mkdir(join(repo, ".git"));
-    expect(await groups().resolve(join(repo, ".claude", "worktrees", "gone", "e2e"))).toEqual({
-      path: repo,
-    });
+    expect(await groups().resolve(join(repo, ".claude", "worktrees", "gone", "e2e"))).toEqual({ path: repo });
   });
 
   it("keeps a submodule as its own project", async () => {

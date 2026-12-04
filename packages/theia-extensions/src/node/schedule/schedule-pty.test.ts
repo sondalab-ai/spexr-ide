@@ -7,12 +7,7 @@ import type { PtyScreen } from "./pty-screen.js";
 describe("withoutClaudeSessionMarkers", () => {
   it("clears CLAUDECODE and CLAUDE_CODE_* but keeps the account", () => {
     expect(
-      withoutClaudeSessionMarkers({
-        CLAUDECODE: "1",
-        CLAUDE_CODE_CHILD_SESSION: "x",
-        CLAUDE_CONFIG_DIR: "/a",
-        PATH: "/bin",
-      }),
+      withoutClaudeSessionMarkers({ CLAUDECODE: "1", CLAUDE_CODE_CHILD_SESSION: "x", CLAUDE_CONFIG_DIR: "/a", PATH: "/bin" }),
     ).toEqual({ CLAUDECODE: null, CLAUDE_CODE_CHILD_SESSION: null });
   });
 });
@@ -77,16 +72,13 @@ describe("SchedulePty's screen", () => {
       write: (d: string) => void written.push(d),
       resize: (c: number, r: number) => void resized.push([c, r]),
     });
-    Object.defineProperty(proc, "onExit", {
-      value: (l: () => void) => (exits.push(l), { dispose: () => undefined }),
-    });
+    Object.defineProperty(proc, "onExit", { value: (l: () => void) => (exits.push(l), { dispose: () => undefined }) });
     const p = new SchedulePty();
     Object.assign(p, {
       terminals: { create: async () => 7, getProcessId: async () => 70 },
       processes: { get: (id: number) => (id === 7 ? proc : undefined) },
     });
-    const screens = (): Map<number, PtyScreen> =>
-      (p as unknown as { screens: Map<number, PtyScreen> }).screens;
+    const screens = (): Map<number, PtyScreen> => (p as unknown as { screens: Map<number, PtyScreen> }).screens;
     return { p, proc, output, written, resized, exits, screens };
   }
 

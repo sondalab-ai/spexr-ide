@@ -3,8 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Theia's browser modules need a DOM to load, so these read the sources.
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
 describe("SpexrOutlineViewContribution", () => {
   const src = read("./spexr-outline-contribution.ts");
@@ -17,8 +16,6 @@ describe("SpexrOutlineViewContribution", () => {
   });
 
   it("replaces Theia's binding, so the one contribution every command and the view toggle use is this", () => {
-    expect(read("../spexr-frontend-module.ts")).toMatch(
-      /rebind\(OutlineViewContribution\)\.to\(SpexrOutlineViewContribution\)\.inSingletonScope\(\)/,
-    );
+    expect(read("../spexr-frontend-module.ts")).toMatch(/rebind\(OutlineViewContribution\)\.to\(SpexrOutlineViewContribution\)\.inSingletonScope\(\)/);
   });
 });

@@ -24,8 +24,7 @@ const TOOL_USE = Buffer.from('"type":"tool_use"');
 /** Occurrences of the pattern in `buf`, not overlapping. */
 function occurrences(buf: Buffer): number {
   let n = 0;
-  for (let at = buf.indexOf(TOOL_USE); at !== -1; at = buf.indexOf(TOOL_USE, at + TOOL_USE.length))
-    n++;
+  for (let at = buf.indexOf(TOOL_USE); at !== -1; at = buf.indexOf(TOOL_USE, at + TOOL_USE.length)) n++;
   return n;
 }
 
@@ -71,9 +70,7 @@ export class ToolCounter {
         const { bytesRead } = await fh.read(buf, 0, buf.length, at);
         if (bytesRead === 0) break;
         at += bytesRead;
-        let data = carry.length
-          ? Buffer.concat([carry, buf.subarray(0, bytesRead)])
-          : buf.subarray(0, bytesRead);
+        let data = carry.length ? Buffer.concat([carry, buf.subarray(0, bytesRead)]) : buf.subarray(0, bytesRead);
         if (skipping) {
           const nl = data.indexOf(NEWLINE);
           if (nl === -1) {
@@ -120,10 +117,7 @@ const COUNT_CONCURRENCY = 4;
  * when any count changed, which is the caller's cue to hand the wall fresh
  * tiles.
  */
-export async function countSessions(
-  counter: ToolCounter,
-  sessions: ReadonlyArray<{ transcriptPath: string }>,
-): Promise<boolean> {
+export async function countSessions(counter: ToolCounter, sessions: ReadonlyArray<{ transcriptPath: string }>): Promise<boolean> {
   const paths = sessions.map((s) => s.transcriptPath).filter(Boolean);
   let changed = false;
   await forEachConcurrent(paths, COUNT_CONCURRENCY, async (path) => {
@@ -135,10 +129,7 @@ export async function countSessions(
 }
 
 /** {@link countSessions} over every session that exists, then forget the paths that are gone. */
-export async function syncToolCounts(
-  counter: ToolCounter,
-  sessions: ReadonlyArray<{ transcriptPath: string }>,
-): Promise<boolean> {
+export async function syncToolCounts(counter: ToolCounter, sessions: ReadonlyArray<{ transcriptPath: string }>): Promise<boolean> {
   const changed = await countSessions(counter, sessions);
   counter.retain(new Set(sessions.map((s) => s.transcriptPath).filter(Boolean)));
   return changed;

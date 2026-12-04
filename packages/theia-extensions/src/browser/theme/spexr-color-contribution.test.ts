@@ -4,14 +4,7 @@ import { SpexrColorContribution } from "./spexr-color-contribution.js";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import {
-  ACCENT,
-  ACCENT_FILL,
-  accentText,
-  accentTextActive,
-  fillStep,
-  labelOn,
-} from "./spexr-accent.js";
+import { ACCENT, ACCENT_FILL, accentText, accentTextActive, fillStep, labelOn } from "./spexr-accent.js";
 import { SPEXR_NEUTRALS } from "./spexr-neutrals.js";
 import { TERMINAL_ANSI_IDS, terminalColors } from "./spexr-terminal-palette.js";
 
@@ -36,10 +29,7 @@ describe("SpexrColorContribution", () => {
 
   it("registers the labelled fills on the registered fill and its hover by the kit's step rule, with the kit's label", () => {
     expect(colors.get("button.background")).toEqual(ACCENT_FILL);
-    expect(colors.get("button.hoverBackground")).toEqual({
-      dark: fillStep(ACCENT_FILL.dark, "hover"),
-      light: fillStep(ACCENT_FILL.light, "hover"),
-    });
+    expect(colors.get("button.hoverBackground")).toEqual({ dark: fillStep(ACCENT_FILL.dark, "hover"), light: fillStep(ACCENT_FILL.light, "hover") });
     expect(colors.get("badge.background")).toEqual(ACCENT_FILL);
     const label = { dark: labelOn(ACCENT_FILL.dark), light: labelOn(ACCENT_FILL.light) };
     expect(colors.get("button.foreground")).toEqual(label);
@@ -48,32 +38,18 @@ describe("SpexrColorContribution", () => {
 
   it("registers the accent as text from the registry, as the kit derives it", () => {
     const text = { dark: accentText("dark"), light: accentText("light") };
-    for (const id of [
-      "textLink.foreground",
-      "editorLink.activeForeground",
-      "inputOption.activeForeground",
-      "pickerGroup.foreground",
-    ]) {
+    for (const id of ["textLink.foreground", "editorLink.activeForeground", "inputOption.activeForeground", "pickerGroup.foreground"]) {
       expect(colors.get(id), id).toEqual(text);
     }
-    expect(colors.get("textLink.activeForeground")).toEqual({
-      dark: accentTextActive("dark"),
-      light: accentTextActive("light"),
-    });
+    expect(colors.get("textLink.activeForeground")).toEqual({ dark: accentTextActive("dark"), light: accentTextActive("light") });
     expect(colors.get("focusBorder")).toEqual(ACCENT);
   });
 
   it("registers the status bar on the canvas with the muted ink", () => {
     for (const id of ["statusBar.background", "statusBar.noFolderBackground"]) {
-      expect(colors.get(id), id).toEqual({
-        dark: SPEXR_NEUTRALS.dark.canvas,
-        light: SPEXR_NEUTRALS.light.canvas,
-      });
+      expect(colors.get(id), id).toEqual({ dark: SPEXR_NEUTRALS.dark.canvas, light: SPEXR_NEUTRALS.light.canvas });
     }
-    expect(colors.get("statusBar.foreground")).toEqual({
-      dark: SPEXR_NEUTRALS.dark.fgMuted,
-      light: SPEXR_NEUTRALS.light.fgMuted,
-    });
+    expect(colors.get("statusBar.foreground")).toEqual({ dark: SPEXR_NEUTRALS.dark.fgMuted, light: SPEXR_NEUTRALS.light.fgMuted });
   });
 
   // A plugin's status item is painted inline with the registry's literal,
@@ -81,19 +57,11 @@ describe("SpexrColorContribution", () => {
   // kit's theme files, not from spexr's own constants.
   it("registers a status item's error and warning grounds in the kit's tones, with the kit's label", () => {
     const tone = (theme: "light" | "dark", name: string): string =>
-      new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(
-        readFileSync(join(kitDir, `themes/${theme}.css`), "utf8"),
-      )![1]!;
-    for (const [item, name] of [
-      ["error", "danger"],
-      ["warning", "warning"],
-    ] as const) {
+      new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(readFileSync(join(kitDir, `themes/${theme}.css`), "utf8"))![1]!;
+    for (const [item, name] of [["error", "danger"], ["warning", "warning"]] as const) {
       const fill = { dark: tone("dark", name), light: tone("light", name) };
       expect(colors.get(`statusBarItem.${item}Background`), item).toEqual(fill);
-      expect(colors.get(`statusBarItem.${item}Foreground`), item).toEqual({
-        dark: labelOn(fill.dark),
-        light: labelOn(fill.light),
-      });
+      expect(colors.get(`statusBarItem.${item}Foreground`), item).toEqual({ dark: labelOn(fill.dark), light: labelOn(fill.light) });
     }
   });
 
@@ -103,10 +71,7 @@ describe("SpexrColorContribution", () => {
     const muted = { dark: SPEXR_NEUTRALS.dark.fgMuted, light: SPEXR_NEUTRALS.light.fgMuted };
     for (const item of ["prominent", "remote"]) {
       expect(colors.get(`statusBarItem.${item}Background`), item).toEqual(muted);
-      expect(colors.get(`statusBarItem.${item}Foreground`), item).toEqual({
-        dark: labelOn(muted.dark),
-        light: labelOn(muted.light),
-      });
+      expect(colors.get(`statusBarItem.${item}Foreground`), item).toEqual({ dark: labelOn(muted.dark), light: labelOn(muted.light) });
     }
   });
 
@@ -131,29 +96,14 @@ describe("SpexrColorContribution", () => {
     const dark = terminalColors("dark");
     const light = terminalColors("light");
     expect(Object.keys(dark)).toHaveLength(19);
-    for (const id of [
-      ...TERMINAL_ANSI_IDS,
-      "terminal.foreground",
-      "terminalCursor.foreground",
-      "terminal.selectionBackground",
-    ]) {
+    for (const id of [...TERMINAL_ANSI_IDS, "terminal.foreground", "terminalCursor.foreground", "terminal.selectionBackground"]) {
       expect(colors.get(id)?.dark, id).toBe(dark[id]);
       expect(colors.get(id)?.light, id).toBe(light[id]);
     }
   });
 
   it("hands high contrast Theia's own terminal colours back", () => {
-    const text = readFileSync(
-      join(
-        dirname(
-          createRequire(import.meta.url).resolve(
-            "@theia/terminal/lib/common/terminal-preferences.js",
-          ),
-        ),
-        "terminal-preferences.js",
-      ),
-      "utf8",
-    );
+    const text = readFileSync(join(dirname(createRequire(import.meta.url).resolve("@theia/terminal/lib/common/terminal-preferences.js")), "terminal-preferences.js"), "utf8");
     const hcDark = /'terminal\.ansiRed': \{[\s\S]*?hcDark: '(#[0-9A-Fa-f]{6})'/.exec(text)?.[1];
     expect(hcDark, "Theia's hcDark red").toBeDefined();
     expect(colors.get("terminal.ansiRed")?.hcDark).toBe(hcDark);
@@ -164,9 +114,7 @@ describe("SpexrColorContribution", () => {
   });
 
   it("leaves the list selection and the main area's tab border to the CSS layer", () => {
-    expect(
-      [...colors.keys()].filter((id) => id.startsWith("list.") || id.startsWith("quickInputList.")),
-    ).toEqual([]);
+    expect([...colors.keys()].filter((id) => id.startsWith("list.") || id.startsWith("quickInputList."))).toEqual([]);
     expect(colors.has("tab.activeBorderTop")).toBe(false);
   });
 });

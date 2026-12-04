@@ -129,16 +129,10 @@ const WhatsNewPanel: React.FC<{ note: ReleaseNote }> = ({ note }) => {
   if (dismissed) return null;
 
   return (
-    <section
-      className={`spexr-whats-new ${CURTAIN_CARD}`}
-      data-sl-fx-live="on"
-      aria-labelledby="spexr-whats-new-title"
-    >
+    <section className={`spexr-whats-new ${CURTAIN_CARD}`} data-sl-fx-live="on" aria-labelledby="spexr-whats-new-title">
       <div className="spexr-whats-new__head">
         <div>
-          <p className="sl-eyebrow sl-eyebrow--accent spexr-whats-new__eyebrow">
-            What&rsquo;s new &mdash; v{note.version}
-          </p>
+          <p className="sl-eyebrow sl-eyebrow--accent spexr-whats-new__eyebrow">What&rsquo;s new &mdash; v{note.version}</p>
           {note.tagline && (
             <h2 id="spexr-whats-new-title" className="spexr-whats-new__title">
               {note.tagline}
@@ -260,9 +254,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
             {/* The kit's corner art, on the first card only (one piece beside the
                 weave). It paints on ::after, which the card's glass already
                 owns, so it rides on a child of its own. */}
-            {cardIndex === 0 ? (
-              <span className="sl-art-corner spexr-welcome-card__corner" aria-hidden />
-            ) : null}
+            {cardIndex === 0 ? <span className="sl-art-corner spexr-welcome-card__corner" aria-hidden /> : null}
           </button>
         ))}
       </section>

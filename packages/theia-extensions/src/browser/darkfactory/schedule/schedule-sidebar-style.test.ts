@@ -5,10 +5,7 @@ import { fileURLToPath } from "node:url";
 
 /** The declarations of the first rule whose selector is exactly `selector` in spexr.css. */
 function rule(selector: string): string {
-  const css = readFileSync(
-    fileURLToPath(new URL("../../style/spexr.css", import.meta.url)),
-    "utf8",
-  );
+  const css = readFileSync(fileURLToPath(new URL("../../style/spexr.css", import.meta.url)), "utf8");
   const start = css.indexOf(`\n${selector} {`);
   expect(start, `${selector} not found in spexr.css`).toBeGreaterThanOrEqual(0);
   return css.slice(start, css.indexOf("}", start));
@@ -38,21 +35,15 @@ describe(".spexr-sched", () => {
 describe(".spexr-sched__picker", () => {
   it("bottom-aligns its buttons with a select of the same height", () => {
     expect(rule(".spexr-sched__picker")).toMatch(/align-items:\s*flex-end/);
-    expect(rule(".spexr-sched__picker .sl-field__input")).toMatch(
-      /height:\s*var\(--df-control-height\)/,
-    );
+    expect(rule(".spexr-sched__picker .sl-field__input")).toMatch(/height:\s*var\(--df-control-height\)/);
   });
 });
 
 // Fields inside "Model and permissions" touched each other and the summary.
 describe(".spexr-sched__advanced", () => {
   it("spaces the summary and the fields it reveals", () => {
-    expect(rule(".spexr-sched__advanced[open] > summary")).toMatch(
-      /margin-bottom:\s*var\(--sl-space-3\)/,
-    );
-    expect(rule(".spexr-sched__advanced > :not(summary) + :not(summary)")).toMatch(
-      /margin-top:\s*var\(--sl-space-3\)/,
-    );
+    expect(rule(".spexr-sched__advanced[open] > summary")).toMatch(/margin-bottom:\s*var\(--sl-space-3\)/);
+    expect(rule(".spexr-sched__advanced > :not(summary) + :not(summary)")).toMatch(/margin-top:\s*var\(--sl-space-3\)/);
   });
 });
 
@@ -61,25 +52,16 @@ describe(".spexr-sched__advanced", () => {
 // kept the canvas danger as text where the band needs its band-safe ink.
 describe("danger buttons", () => {
   it("leave the danger tone to the kit", () => {
-    const css = readFileSync(
-      fileURLToPath(new URL("../../style/spexr.css", import.meta.url)),
-      "utf8",
-    );
+    const css = readFileSync(fileURLToPath(new URL("../../style/spexr.css", import.meta.url)), "utf8");
     expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/\.sl-(icon-)?btn--danger\b/);
   });
 
   it("carry the kit's danger ink and tint at rest", () => {
-    const kit = readFileSync(
-      createRequire(import.meta.url).resolve("@sondalab/ui-kit/components.css"),
-      "utf8",
-    );
-    const rest =
-      /\.sl-btn--danger:not\(\.sl-btn--primary\),\s*\.sl-icon-btn--danger\s*\{([^}]*)\}/.exec(kit);
+    const kit = readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/components.css"), "utf8");
+    const rest = /\.sl-btn--danger:not\(\.sl-btn--primary\),\s*\.sl-icon-btn--danger\s*\{([^}]*)\}/.exec(kit);
     expect(rest, "the kit's resting danger rule").not.toBeNull();
     expect(rest![1]).toMatch(/color:\s*var\(--slc-danger-text, var\(--slc-danger\)\)/);
-    expect(rest![1]).toMatch(
-      /background-color:\s*color-mix\(in srgb, currentColor 12%, transparent\)/,
-    );
+    expect(rest![1]).toMatch(/background-color:\s*color-mix\(in srgb, currentColor 12%, transparent\)/);
   });
 });
 
@@ -104,14 +86,8 @@ describe("icon-only buttons", () => {
 // a red edge sat inside the accent ring and halo. aria-invalid on the control
 // is the kit's invalid state, so its edge, ring and halo turn danger together.
 describe("invalid schedule fields", () => {
-  const css = readFileSync(
-    fileURLToPath(new URL("../../style/spexr.css", import.meta.url)),
-    "utf8",
-  );
-  const source = readFileSync(
-    fileURLToPath(new URL("./schedule-sidebar.tsx", import.meta.url)),
-    "utf8",
-  );
+  const css = readFileSync(fileURLToPath(new URL("../../style/spexr.css", import.meta.url)), "utf8");
+  const source = readFileSync(fileURLToPath(new URL("./schedule-sidebar.tsx", import.meta.url)), "utf8");
 
   it("leave the invalid edge to the kit", () => {
     expect(css).not.toMatch(/data-invalid/);
@@ -122,11 +98,7 @@ describe("invalid schedule fields", () => {
     const calls = [...source.matchAll(/field\(\n\s+"[^"]+",\n\s+"([^"]+)",\n([\s\S]*?),\n\s*\)/g)];
     expect(calls.length).toBeGreaterThanOrEqual(10);
     for (const [, name, control] of calls) {
-      expect(control, `the ${name} field`).toMatch(
-        new RegExp(
-          `className="sl-field__input[^"]*"\\s+aria-invalid=\\{invalid\\("${name!.replace(/\./g, "\\.")}"\\)\\}`,
-        ),
-      );
+      expect(control, `the ${name} field`).toMatch(new RegExp(`className="sl-field__input[^"]*"\\s+aria-invalid=\\{invalid\\("${name!.replace(/\./g, "\\.")}"\\)\\}`));
     }
   });
 });

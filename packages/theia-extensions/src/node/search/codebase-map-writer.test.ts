@@ -2,16 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildCodebaseMapMarkdown } from "./codebase-map-writer.js";
 import type { MapRow } from "./codebase-map-writer.js";
 
-const rec = (
-  path: string,
-  category: string,
-  description: string,
-  aiDescription?: string,
-): MapRow => ({
-  path,
-  category,
-  description,
-  aiDescription,
+const rec = (path: string, category: string, description: string, aiDescription?: string): MapRow => ({
+  path, category, description, aiDescription,
 });
 
 describe("buildCodebaseMapMarkdown", () => {

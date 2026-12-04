@@ -9,7 +9,7 @@
 
 - TDD for the new opencode logic; test-after for pure moves (shims, type
   relocation). Every task ends with `pnpm run typecheck && pnpm run lint &&
-pnpm exec vitest run` green in `packages/theia-extensions`.
+  pnpm exec vitest run` green in `packages/theia-extensions`.
 - One commit per task, Conventional Commits. No behavior change to the Claude
   path at any step (AC-6 is checked continuously, not just at the end).
 - The `opencode db` SELECT string is hardcoded exactly as in the spike — never
@@ -54,8 +54,8 @@ Commit: `feat(harness): add session members to HarnessAdapter; ClaudeHarness par
 - [x] `isResumableId`: `/^ses_[A-Za-z0-9]+$/`.
 - [x] `buildResumeArgs(id, fork)`: `["--session", id]` + `"--fork"` when fork.
 - [x] `listSessions()`: `execFile("opencode", ["db", "--format", "json",
-    "SELECT id, directory, parent_id, title, agent, model, time_created,
-    time_updated FROM session ORDER BY time_updated DESC"])`; parse JSON rows →
+      "SELECT id, directory, parent_id, title, agent, model, time_created,
+      time_updated FROM session ORDER BY time_updated DESC"])`; parse JSON rows →
       `HarnessSessionRef` (`sessionId: row.id`, `projectPath: row.directory`,
       `mtimeMs: row.time_updated`). Catch all failures → `[]`.
 - [x] `parseTranscript(ref)`: `execFile("opencode", ["export", ref.sessionId])`,
@@ -90,7 +90,7 @@ Commit: `feat(harness): normalize opencode export to transcript entries`
 - [x] Add a `DetectFn` seam to `DarkfactoryDeps` (default: resolve each harness
       binary via login-shell `command -v`, cached).
 - [x] Backend resolves `installedHarnesses([claudeHarness, opencodeHarness],
-    detect)`; `listTranscripts` merges every installed harness's
+      detect)`; `listTranscripts` merges every installed harness's
       `listSessions()`; `liveDirs` uses the union of installed harnesses'
       `processNames()`.
 - [x] Tile pipeline consumes the merged refs: Claude refs keep their bounded
@@ -110,7 +110,7 @@ Commit: `feat(darkfactory): route backend scan through HarnessRegistry`
       claude, `ses_…` → opencode); use that harness's `isResumableId` /
       `buildResumeArgs`.
 - [x] Opencode resume shell line: `cd <projectPath>; opencode --session <id>
-    [--fork]; exec "$SHELL" -i` (login shell, no `CLAUDE_CONFIG_DIR` export).
+      [--fork]; exec "$SHELL" -i` (login shell, no `CLAUDE_CONFIG_DIR` export).
 - [x] Terminal id stays `spexr-df-${sessionId}` (unique per session across
       harnesses — ids can't collide: UUID vs `ses_…`).
 - [x] Tests: opencode line shape; claude line unchanged; invalid id → undefined.

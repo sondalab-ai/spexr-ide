@@ -1,10 +1,6 @@
 import { inject, injectable } from "@theia/core/shared/inversify";
 import { type FrontendApplicationContribution } from "@theia/core/lib/browser";
-import {
-  StatusBar,
-  StatusBarAlignment,
-  type StatusBarEntry,
-} from "@theia/core/lib/browser/status-bar/status-bar";
+import { StatusBar, StatusBarAlignment, type StatusBarEntry } from "@theia/core/lib/browser/status-bar/status-bar";
 import { SpexrGitScmRegistry } from "./git-scm-registry.js";
 import { GitCommands } from "./git-commands-contribution.js";
 import { applyGitEntries, planGitEntries } from "./git-status-bar-format.js";
@@ -45,22 +41,14 @@ export class GitStatusBarContribution implements FrontendApplicationContribution
    */
   private renderActive(): void {
     const active = this.registry.active;
-    applyGitEntries<StatusBarEntry>(
-      this.statusBar,
-      planGitEntries(active?.lastStatus, active?.fetchOutcome ?? "unknown"),
-      (id, parts) => ({
-        text: parts.text,
-        alignment: StatusBarAlignment.LEFT,
-        tooltip: parts.tooltip,
-        ...(parts.label ? { accessibilityInformation: { label: parts.label } } : {}),
-        ...(id === "branch"
-          ? { className: STATUS_BRANCH, priority: 200, command: GitCommands.CHECKOUT.id }
-          : {}),
-        ...(id === "divergence"
-          ? { className: STATUS_DIVERGENCE, priority: 199, command: GitCommands.CHECKOUT.id }
-          : {}),
-        ...(id === "sync" ? { priority: 190, command: GitCommands.FETCH.id } : {}),
-      }),
-    );
+    applyGitEntries<StatusBarEntry>(this.statusBar, planGitEntries(active?.lastStatus, active?.fetchOutcome ?? "unknown"), (id, parts) => ({
+      text: parts.text,
+      alignment: StatusBarAlignment.LEFT,
+      tooltip: parts.tooltip,
+      ...(parts.label ? { accessibilityInformation: { label: parts.label } } : {}),
+      ...(id === "branch" ? { className: STATUS_BRANCH, priority: 200, command: GitCommands.CHECKOUT.id } : {}),
+      ...(id === "divergence" ? { className: STATUS_DIVERGENCE, priority: 199, command: GitCommands.CHECKOUT.id } : {}),
+      ...(id === "sync" ? { priority: 190, command: GitCommands.FETCH.id } : {}),
+    }));
   }
 }

@@ -38,9 +38,7 @@ export const THEIA_THEME_BY_SPEXR: Readonly<Record<string, string>> = {
  * the spexr themes, the legacy ids that alias them, and high contrast.
  */
 export const SPEXR_THEME_BY_THEIA: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(
-    Object.entries(THEIA_THEME_BY_SPEXR).map(([spexr, theia]) => [theia, spexr]),
-  ),
+  ...Object.fromEntries(Object.entries(THEIA_THEME_BY_SPEXR).map(([spexr, theia]) => [theia, spexr])),
   ...LEGACY_THEME_ALIASES,
 };
 

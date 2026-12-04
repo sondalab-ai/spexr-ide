@@ -85,22 +85,18 @@ describe("trafficLightPosition", () => {
   it.each([
     ["before macOS 26", LIGHTS_BEFORE_TAHOE, { x: 15, y: 14 }],
     ["from macOS 26", LIGHTS_TAHOE, { x: 16, y: 15 }],
-  ])(
-    "%s at 100% starts the first circle on the bar's padding and centres it on the bar",
-    (_name, geometry, position) => {
-      const at = trafficLightPosition(geometry);
-      expect(at).toEqual(position);
-      expect(circles(geometry, at).left).toBe(TITLE_BAR_PADDING);
-      expect(circles(geometry, at).centreY).toBe(TITLE_BAR_HEIGHT / 2);
-    },
-  );
+  ])("%s at 100% starts the first circle on the bar's padding and centres it on the bar", (_name, geometry, position) => {
+    const at = trafficLightPosition(geometry);
+    expect(at).toEqual(position);
+    expect(circles(geometry, at).left).toBe(TITLE_BAR_PADDING);
+    expect(circles(geometry, at).centreY).toBe(TITLE_BAR_HEIGHT / 2);
+  });
 
   // Electron sizes the system's title bar container from the live frame;
   // equal to the bar, the whole bar is title bar for double-click, and none
   // of the page below it is.
   it("makes the system's container the bar at 100%", () => {
-    for (const g of [LIGHTS_BEFORE_TAHOE, LIGHTS_TAHOE])
-      expect(circles(g, trafficLightPosition(g)).container).toBe(TITLE_BAR_HEIGHT);
+    for (const g of [LIGHTS_BEFORE_TAHOE, LIGHTS_TAHOE]) expect(circles(g, trafficLightPosition(g)).container).toBe(TITLE_BAR_HEIGHT);
   });
 
   it("follows the bar's centre through every zoom level, the container within a point of the bar", () => {
@@ -110,9 +106,7 @@ describe("trafficLightPosition", () => {
         const at = trafficLightPosition(g, zoomFactor(level));
         expect(Number.isInteger(at.y), `level ${level}`).toBe(true);
         expect(at.x, `level ${level}`).toBe(TITLE_BAR_PADDING - g.circle.insetX);
-        expect(Math.abs(circles(g, at).centreY - barPt / 2), `level ${level}`).toBeLessThanOrEqual(
-          0.5,
-        );
+        expect(Math.abs(circles(g, at).centreY - barPt / 2), `level ${level}`).toBeLessThanOrEqual(0.5);
         expect(Math.abs(circles(g, at).container - barPt), `level ${level}`).toBeLessThanOrEqual(1);
       }
     }
@@ -156,33 +150,20 @@ describe("lightsRoom", () => {
   });
 
   it("reaches the page as :root custom properties, the room and one light's height, to the hundredth of a pixel", () => {
-    expect(lightsCss(LIGHTS_BEFORE_TAHOE)).toBe(
-      `:root { ${LIGHTS_ROOM_PROPERTY}: 52px; ${LIGHT_SIZE_PROPERTY}: 12px; }`,
-    );
-    expect(lightsCss(LIGHTS_BEFORE_TAHOE, zoomFactor(-1))).toBe(
-      `:root { ${LIGHTS_ROOM_PROPERTY}: 65.6px; ${LIGHT_SIZE_PROPERTY}: 14.4px; }`,
-    );
-    expect(lightsCss(LIGHTS_TAHOE)).toBe(
-      `:root { ${LIGHTS_ROOM_PROPERTY}: 60px; ${LIGHT_SIZE_PROPERTY}: 14px; }`,
-    );
+    expect(lightsCss(LIGHTS_BEFORE_TAHOE)).toBe(`:root { ${LIGHTS_ROOM_PROPERTY}: 52px; ${LIGHT_SIZE_PROPERTY}: 12px; }`);
+    expect(lightsCss(LIGHTS_BEFORE_TAHOE, zoomFactor(-1))).toBe(`:root { ${LIGHTS_ROOM_PROPERTY}: 65.6px; ${LIGHT_SIZE_PROPERTY}: 14.4px; }`);
+    expect(lightsCss(LIGHTS_TAHOE)).toBe(`:root { ${LIGHTS_ROOM_PROPERTY}: 60px; ${LIGHT_SIZE_PROPERTY}: 14px; }`);
   });
 });
 
 describe("macWindowChrome", () => {
   it("hides macOS's title bar and places the lights for the running macOS", () => {
-    expect(macWindowChrome("darwin", "23.6.0")).toEqual({
-      titleBarStyle: "hiddenInset",
-      trafficLightPosition: { x: 15, y: 14 },
-    });
-    expect(macWindowChrome("darwin", "25.6.0")).toEqual({
-      titleBarStyle: "hiddenInset",
-      trafficLightPosition: { x: 16, y: 15 },
-    });
+    expect(macWindowChrome("darwin", "23.6.0")).toEqual({ titleBarStyle: "hiddenInset", trafficLightPosition: { x: 15, y: 14 } });
+    expect(macWindowChrome("darwin", "25.6.0")).toEqual({ titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 15 } });
   });
 
   it("adds nothing elsewhere, leaving S5b-1's frame alone", () => {
-    for (const platform of ["linux", "win32", "freebsd"])
-      expect(Object.keys(macWindowChrome(platform, "25.6.0")), platform).toHaveLength(0);
+    for (const platform of ["linux", "win32", "freebsd"]) expect(Object.keys(macWindowChrome(platform, "25.6.0")), platform).toHaveLength(0);
   });
 });
 
@@ -229,11 +210,7 @@ describe("followFullScreen", () => {
     const { core, calls } = fakeCore(true);
     const shown: boolean[] = [];
     followFullScreen(true, core, (lights) => shown.push(lights));
-    expect(calls).toEqual([
-      `subscribe ${FULL_SCREEN_EVENTS.enter}`,
-      `subscribe ${FULL_SCREEN_EVENTS.leave}`,
-      "read",
-    ]);
+    expect(calls).toEqual([`subscribe ${FULL_SCREEN_EVENTS.enter}`, `subscribe ${FULL_SCREEN_EVENTS.leave}`, "read"]);
     expect(shown).toEqual([false]);
   });
 
@@ -247,10 +224,7 @@ describe("followFullScreen", () => {
 });
 
 describe("the full-screen events", () => {
-  const api = readFileSync(
-    createRequire(import.meta.url).resolve("@theia/core/lib/electron-common/electron-api.d.ts"),
-    "utf8",
-  );
+  const api = readFileSync(createRequire(import.meta.url).resolve("@theia/core/lib/electron-common/electron-api.d.ts"), "utf8");
 
   it("are two names of spexr's own", () => {
     expect(FULL_SCREEN_EVENTS.enter).not.toBe(FULL_SCREEN_EVENTS.leave);

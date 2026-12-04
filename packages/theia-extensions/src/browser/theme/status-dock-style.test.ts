@@ -2,12 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  STATUS_BRANCH,
-  STATUS_DATA,
-  STATUS_DIVERGENCE,
-  STATUS_LIVE,
-} from "../shell/status-dock.js";
+import { STATUS_BRANCH, STATUS_DATA, STATUS_DIVERGENCE, STATUS_LIVE } from "../shell/status-dock.js";
 
 const resolve = createRequire(import.meta.url).resolve;
 const css = readFileSync(fileURLToPath(new URL("../style/spexr.css", import.meta.url)), "utf8");
@@ -24,9 +19,7 @@ function rule(selector: string): string {
 const dock = (() => {
   const start = css.indexOf("/* ══ THE STATUS DOCK");
   expect(start).toBeGreaterThanOrEqual(0);
-  return css
-    .slice(start, css.indexOf("/* ══ TOASTS AND THE NOTIFICATION CENTER", start))
-    .replace(/\/\*[\s\S]*?\*\//g, "");
+  return css.slice(start, css.indexOf("/* ══ TOASTS AND THE NOTIFICATION CENTER", start)).replace(/\/\*[\s\S]*?\*\//g, "");
 })();
 
 const ITEM = "#theia-statusBar .area:is(.left, .right) > .element";
@@ -36,21 +29,13 @@ const ITEM = "#theia-statusBar .area:is(.left, .right) > .element";
 // entries by those ids and spexr's by their className.
 describe("the status dock's hooks", () => {
   it("are the ids Theia gives its entries", () => {
-    expect(theia("@theia/core/src/browser/status-bar/status-bar.tsx")).toContain(
-      "attrs.id = 'status-bar-' + viewEntry.id;",
-    );
+    expect(theia("@theia/core/src/browser/status-bar/status-bar.tsx")).toContain("attrs.id = 'status-bar-' + viewEntry.id;");
     const editor = theia("@theia/editor/src/browser/editor-contribution.ts");
     expect(editor).toContain("statusBar.setElement('editor-status-cursor-position'");
     expect(editor).toContain("statusBar.setElement('editor-status-encoding'");
-    expect(theia("@theia/monaco/src/browser/monaco-status-bar-contribution.ts")).toContain(
-      "EDITOR_STATUS_EOL = 'editor-status-eol'",
-    );
-    expect(theia("@theia/markers/src/browser/problem/problem-contribution.ts")).toContain(
-      "this.statusBar.setElement('problem-marker-status'",
-    );
-    expect(theia("@theia/messages/src/browser/notifications-contribution.ts")).toContain(
-      "protected readonly id = 'theia-notification-center';",
-    );
+    expect(theia("@theia/monaco/src/browser/monaco-status-bar-contribution.ts")).toContain("EDITOR_STATUS_EOL = 'editor-status-eol'");
+    expect(theia("@theia/markers/src/browser/problem/problem-contribution.ts")).toContain("this.statusBar.setElement('problem-marker-status'");
+    expect(theia("@theia/messages/src/browser/notifications-contribution.ts")).toContain("protected readonly id = 'theia-notification-center';");
   });
 
   it("read spexr's own class hooks", () => {
@@ -74,9 +59,7 @@ describe("the status dock", () => {
   // S5c: the kit's 28px bar (Lumen's 30 on the grid), each item its 20px
   // pill centred in it, through the variable only Theia's bar reads.
   it("is the kit's 28px bar, each item a 20px pill centred in it", () => {
-    expect(rule(":root {\n  --theia-statusBar-height")).toMatch(
-      /--theia-statusBar-height:\s*28px;/,
-    );
+    expect(rule(":root {\n  --theia-statusBar-height")).toMatch(/--theia-statusBar-height:\s*28px;/);
     const bar = theia("@theia/core/src/browser/style/status-bar.css");
     expect(bar).toMatch(/#theia-statusBar \{[^}]*min-height:\s*var\(--theia-statusBar-height\)/);
     expect(rule("#theia-statusBar {")).not.toMatch(/height/);
@@ -111,21 +94,15 @@ describe("the status dock", () => {
     expect(text).toMatch(/text-overflow:\s*ellipsis/);
     // An ellipsis inside "0 errors 2 warnings" says nothing: an entry of
     // several runs keeps its width.
-    expect(rule(`${ITEM}:has(> span:not(.codicon, .fa) ~ span:not(.codicon, .fa)),`)).toMatch(
-      /flex-shrink:\s*0/,
-    );
+    expect(rule(`${ITEM}:has(> span:not(.codicon, .fa) ~ span:not(.codicon, .fa)),`)).toMatch(/flex-shrink:\s*0/);
     // A live state's progress ends its words: it keeps its width too.
-    expect(css).toContain(
-      `${ITEM}:has(> span:not(.codicon, .fa) ~ span:not(.codicon, .fa)),\n${ITEM}.${STATUS_LIVE} {`,
-    );
+    expect(css).toContain(`${ITEM}:has(> span:not(.codicon, .fa) ~ span:not(.codicon, .fa)),\n${ITEM}.${STATUS_LIVE} {`);
   });
 
   // The offline bar is the kit's warning: the accent dot read 1.13:1 on it,
   // so it takes the bar's label.
   it("draws the live dot in the offline bar's label", () => {
-    expect(rule(`.theia-mod-offline ${ITEM}.${STATUS_LIVE}::after {`)).toMatch(
-      /background-color:\s*currentColor/,
-    );
+    expect(rule(`.theia-mod-offline ${ITEM}.${STATUS_LIVE}::after {`)).toMatch(/background-color:\s*currentColor/);
   });
 
   it("sets only the branch's name and a marked fact in the mono at the primary ink, never on the offline bar or a ground of its own (S6d, D15)", () => {
@@ -133,19 +110,12 @@ describe("the status dock", () => {
     expect(start).toBeGreaterThanOrEqual(0);
     const selector = css.slice(start, css.indexOf("{", start));
     // The caret's place, the encoding, the line ends and the problem count are the bar's muted sans now.
-    for (const id of [
-      "editor-status-cursor-position",
-      "editor-status-encoding",
-      "editor-status-eol",
-      "problem-marker-status",
-    ]) {
+    for (const id of ["editor-status-cursor-position", "editor-status-encoding", "editor-status-eol", "problem-marker-status"]) {
       expect(selector, id).not.toContain(`#status-bar-${id}`);
     }
     expect(selector).not.toContain("#status-bar-theia-notification-center");
     expect(selector).toContain(`.${STATUS_DATA}:not(.has-background) > span:not(.codicon, .fa)`);
-    expect(selector).toContain(
-      `.${STATUS_BRANCH}:not(.has-background) > .codicon:first-child + span`,
-    );
+    expect(selector).toContain(`.${STATUS_BRANCH}:not(.has-background) > .codicon:first-child + span`);
     const data = css.slice(css.indexOf("{", start), css.indexOf("}", start));
     expect(data).toMatch(/font-family:\s*var\(--sl-font-mono\)/);
     expect(data).toMatch(/font-weight:\s*500/);
@@ -153,17 +123,11 @@ describe("the status dock", () => {
   });
 
   it("sets a pill's leading glyph at the pill's padding, as Lumen's items measure (S6d)", () => {
-    expect(
-      rule(
-        "#theia-statusBar .area:is(.left, .right) > .element > .codicon:first-child:has(+ span) {",
-      ),
-    ).toMatch(/margin-inline-start:\s*0/);
+    expect(rule("#theia-statusBar .area:is(.left, .right) > .element > .codicon:first-child:has(+ span) {")).toMatch(/margin-inline-start:\s*0/);
   });
 
   it("draws the warning glyph in the kit's warning tone, on the problem count and the failed fetch only", () => {
-    const warn = rule(
-      "#theia-statusBar .area:is(.left, .right) > :is(#status-bar-problem-marker-status, #status-bar-spexr-git-sync):not(.has-background) > .codicon-warning {",
-    );
+    const warn = rule("#theia-statusBar .area:is(.left, .right) > :is(#status-bar-problem-marker-status, #status-bar-spexr-git-sync):not(.has-background) > .codicon-warning {");
     expect(warn).toMatch(/color:\s*var\(--sl-status-warning\)/);
   });
 
@@ -173,16 +137,10 @@ describe("the status dock", () => {
     expect(dock).not.toMatch(/border-left:/);
     expect(dock).not.toMatch(/margin-left:\s*0\.5625rem/);
     // Theia pulls a left item with a ground, and a compacted entry, 6px left into its old gap.
-    const reset = rule(
-      "#theia-statusBar.lm-Widget .area:is(.left, .right) > .element.has-background:not(#session-preference-status),",
-    );
+    const reset = rule("#theia-statusBar.lm-Widget .area:is(.left, .right) > .element.has-background:not(#session-preference-status),");
     expect(reset).toMatch(/margin-left:\s*0/);
-    expect(css).toContain(
-      `#theia-statusBar.lm-Widget .area:is(.left, .right) > .element.has-background:not(#session-preference-status),\n${ITEM} + .element.compact-right {`,
-    );
-    expect(theia("@theia/core/src/browser/style/status-bar.css")).toMatch(
-      /\.element\.compact-right \{\s*margin-left: calc\(-1 \* var\(--theia-ui-padding\)\);/,
-    );
+    expect(css).toContain(`#theia-statusBar.lm-Widget .area:is(.left, .right) > .element.has-background:not(#session-preference-status),\n${ITEM} + .element.compact-right {`);
+    expect(theia("@theia/core/src/browser/style/status-bar.css")).toMatch(/\.element\.compact-right \{\s*margin-left: calc\(-1 \* var\(--theia-ui-padding\)\);/);
   });
 
   it("marks a live state with a 6px dot of the accent before its words, in CanvasText under forced colours", () => {
@@ -192,9 +150,7 @@ describe("the status dock", () => {
     expect(dot).toMatch(/height:\s*6px/);
     expect(dot).toMatch(/border-radius:\s*50%/);
     expect(dot).toMatch(/background-color:\s*var\(--slc-accent-text\)/);
-    expect(dock).toMatch(
-      /@media \(forced-colors: active\)\s*\{\s*#theia-statusBar[^{]*spexr-status--live::after\s*\{[^}]*background-color:\s*CanvasText/,
-    );
+    expect(dock).toMatch(/@media \(forced-colors: active\)\s*\{\s*#theia-statusBar[^{]*spexr-status--live::after\s*\{[^}]*background-color:\s*CanvasText/);
   });
 
   it("never sets the accent anywhere but the live dot", () => {

@@ -1,5 +1,8 @@
 import { WebSocketConnectionProvider } from "@theia/core/lib/browser/messaging/ws-connection-provider";
-import { AGENT_SESSION_SERVICE_PATH, type SpexrAgentService } from "../../common/agent-protocol.js";
+import {
+  AGENT_SESSION_SERVICE_PATH,
+  type SpexrAgentService,
+} from "../../common/agent-protocol.js";
 
 /**
  * Symbol used to inject the backend `SpexrAgentService` proxy in the frontend.

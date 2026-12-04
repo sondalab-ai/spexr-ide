@@ -2,13 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  CLAUDE_STARTUP_PROMPT_MS,
-  everyMs,
-  findClaudeTranscript,
-  watchClaudeTask,
-  type WatchEvent,
-} from "./claude-task-watcher.js";
+import { CLAUDE_STARTUP_PROMPT_MS, everyMs, findClaudeTranscript, watchClaudeTask, type WatchEvent } from "./claude-task-watcher.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -25,12 +19,8 @@ describe("findClaudeTranscript", () => {
     const h = await home();
     await mkdir(join(h, ".claude", "projects", "-repo"), { recursive: true });
     await writeFile(join(h, ".claude", "projects", "-repo", "abc.jsonl"), "");
-    expect(await findClaudeTranscript("", "abc", h)).toBe(
-      join(h, ".claude", "projects", "-repo", "abc.jsonl"),
-    );
-    expect(await findClaudeTranscript("~/.claude", "abc", h)).toBe(
-      join(h, ".claude", "projects", "-repo", "abc.jsonl"),
-    );
+    expect(await findClaudeTranscript("", "abc", h)).toBe(join(h, ".claude", "projects", "-repo", "abc.jsonl"));
+    expect(await findClaudeTranscript("~/.claude", "abc", h)).toBe(join(h, ".claude", "projects", "-repo", "abc.jsonl"));
     expect(await findClaudeTranscript("", "nope", h)).toBeUndefined();
   });
 });
@@ -100,8 +90,7 @@ describe("watchClaudeTask", () => {
   const ends = (events: WatchEvent[]): string[] =>
     events.flatMap((e) => (e.type === "turn-ended" ? [e.reply] : []));
   const user = (content: string) => L({ message: { role: "user", content } });
-  const said = (text: string) =>
-    L({ message: { role: "assistant", content: [{ type: "text", text }] } });
+  const said = (text: string) => L({ message: { role: "assistant", content: [{ type: "text", text }] } });
 
   it("after a paste, never counts the reply still on screen again (re-arm, R1)", async () => {
     let batch: string[] | undefined = [user("p"), said("one")];
@@ -162,13 +151,7 @@ describe("watchClaudeTask after stop()", () => {
               resolve({
                 lines: [
                   L({ message: { role: "user", content: "p" } }),
-                  L({
-                    message: {
-                      role: "assistant",
-                      content: [{ type: "text", text: "done" }],
-                      stop_reason: "end_turn",
-                    },
-                  }),
+                  L({ message: { role: "assistant", content: [{ type: "text", text: "done" }], stop_reason: "end_turn" } }),
                 ],
                 cursor: undefined,
               });

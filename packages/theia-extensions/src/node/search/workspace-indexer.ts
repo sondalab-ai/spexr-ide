@@ -45,17 +45,12 @@ export function buildEmbeddingInput(relPath: string, content: string): string {
 
 /** Display snippet: first non-empty line, trimmed and capped. */
 export function buildSnippet(content: string): string {
-  const line =
-    content
-      .split("\n")
-      .map((l) => l.trim())
-      .find((l) => l.length > 0) ?? "";
+  const line = content.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
   return line.slice(0, MAX_SNIPPET_CHARS);
 }
 
 /** Comment lines that describe tooling, not the file's purpose. */
-const NOISE_RE =
-  /copyright|license|^\(c\)|eslint|prettier|tslint|jshint|jslint|istanbul|ts-(?:ignore|nocheck|expect-error)|@ts-|use strict|@flow|@jsx|@vitest-environment|webpack|chunkname/i;
+const NOISE_RE = /copyright|license|^\(c\)|eslint|prettier|tslint|jshint|jslint|istanbul|ts-(?:ignore|nocheck|expect-error)|@ts-|use strict|@flow|@jsx|@vitest-environment|webpack|chunkname/i;
 
 /** Strip a `/* … *\/` block to its meaningful prose lines. */
 function cleanBlockComment(block: string[]): string {
@@ -100,10 +95,7 @@ function extractFileHeaderDoc(content: string): string | null {
       const block: string[] = [];
       while (i < lines.length) {
         block.push(lines[i]!);
-        if (lines[i]!.includes("*/")) {
-          i++;
-          break;
-        }
+        if (lines[i]!.includes("*/")) { i++; break; }
         i++;
       }
       const text = cleanBlockComment(block);
@@ -136,11 +128,8 @@ function buildStructuralDescription(content: string): string {
 
   const exports = [
     ...new Set(
-      [
-        ...content.matchAll(
-          /^export (?:default )?(?:abstract )?(?:class|function|const|interface|type|enum) (\w+)/gm,
-        ),
-      ].map((m) => m[1]!),
+      [...content.matchAll(/^export (?:default )?(?:abstract )?(?:class|function|const|interface|type|enum) (\w+)/gm)]
+        .map((m) => m[1]!)
     ),
   ].slice(0, 5);
   if (exports.length) return `Exports ${exports.join(", ")}.`.slice(0, MAX_DESC_CHARS);
@@ -169,10 +158,7 @@ export class WorkspaceIndexer {
   private readonly embedder: Embedder;
   private readonly classifier: FileClassifier;
 
-  constructor(
-    private readonly root: string,
-    embedder: Embedder,
-  ) {
+  constructor(private readonly root: string, embedder: Embedder) {
     this.embedder = embedder;
     this.classifier = new FileClassifier(embedder);
   }

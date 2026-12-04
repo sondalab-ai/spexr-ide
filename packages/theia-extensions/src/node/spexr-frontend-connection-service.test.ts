@@ -90,9 +90,9 @@ describe("the desktop app's connection timeout across sleep", () => {
   // the backend dropped the window's connection there and then, the reconnect
   // found nothing to resume, and every terminal went dead.
   test("a ping timeout keeps the connection, and the reconnect after wake resumes it", () => {
-    const service = serviceUnderTest(
-      new SpexrWebsocketFrontendConnectionService(),
-    ) as unknown as ReturnType<typeof serviceUnderTest> & {
+    const service = serviceUnderTest(new SpexrWebsocketFrontendConnectionService()) as unknown as ReturnType<
+      typeof serviceUnderTest
+    > & {
       handleSocketDisconnect(socket: unknown, channel: unknown, frontEndId: string): void;
       handleConnection(socket: unknown, onChannel: (channel: unknown) => void): Promise<void>;
     };

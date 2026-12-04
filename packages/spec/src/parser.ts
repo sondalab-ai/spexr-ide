@@ -70,8 +70,7 @@ function readFrontmatter(data: Record<string, unknown>): SpecFrontmatter {
     ...(Array.isArray(data.forcedSteps)
       ? {
           forcedSteps: data.forcedSteps.filter(
-            (v): v is WorkflowStep =>
-              typeof v === "string" && VALID_WORKFLOW_STEPS.has(v as WorkflowStep),
+            (v): v is WorkflowStep => typeof v === "string" && VALID_WORKFLOW_STEPS.has(v as WorkflowStep),
           ),
         }
       : {}),

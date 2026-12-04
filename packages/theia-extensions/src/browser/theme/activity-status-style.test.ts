@@ -6,8 +6,7 @@ import { WORKBENCH } from "../shell/workbench-geometry.js";
 import { ACCENT_FILL, KIT_STATUS_TONES, labelOn } from "./spexr-accent.js";
 import { contrastRatio } from "./contrast-util.js";
 
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css");
 
 /** The declarations of the first rule whose selector contains `selector`. */
@@ -25,26 +24,20 @@ function px(block: string, name: string): number {
 
 describe("the activity bar and the status bar in spexr.css (S6d)", () => {
   it("is the table's count badge: 16px high, 20px wide at least, r6", () => {
-    const badge = rule(
-      ':root:not([data-sl-theme="high-contrast"]) .lm-TabBar.theia-app-sides .theia-badge-decorator-sidebar',
-    );
+    const badge = rule(':root:not([data-sl-theme="high-contrast"]) .lm-TabBar.theia-app-sides .theia-badge-decorator-sidebar');
     expect(px(badge, "height")).toBe(WORKBENCH.activityBadge);
     expect(px(badge, "min-width")).toBe(WORKBENCH.activityBadgeMinWidth);
     expect(px(badge, "border-radius")).toBe(6);
   });
 
   it("is the table's status item: 8px in at each side", () => {
-    expect(px(rule("#theia-statusBar .area:is(.left, .right) > .element"), "padding-inline")).toBe(
-      WORKBENCH.statusItemPadding,
-    );
+    expect(px(rule("#theia-statusBar .area:is(.left, .right) > .element"), "padding-inline")).toBe(WORKBENCH.statusItemPadding);
   });
 
   it("takes the title bar's crumb root as the project switch: a no-drag button", () => {
     const root = rule(".spexr-titlebar-host .spexr-titlebar__root");
     expect(root).toMatch(/app-region:\s*no-drag/);
-    expect(read("../commands/spexr-commands-contribution.ts")).toContain(
-      'SWITCH_PROJECT: { id: "spexr.project.switch"',
-    );
+    expect(read("../commands/spexr-commands-contribution.ts")).toContain('SWITCH_PROJECT: { id: "spexr.project.switch"');
   });
 });
 

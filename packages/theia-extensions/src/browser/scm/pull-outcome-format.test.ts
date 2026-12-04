@@ -34,19 +34,13 @@ describe("formatPullOutcome", () => {
     // The case this clause exists for: a big pull next to a full panel read as
     // the pull having brought the panel's rows in.
     expect(
-      formatPullOutcome(
-        { changedFiles: 312, insertions: 890, deletions: 140 },
-        local({ untracked: 49 }),
-      ),
+      formatPullOutcome({ changedFiles: 312, insertions: 890, deletions: 140 }, local({ untracked: 49 })),
     ).toBe("Pulled 312 files (+890 -140). 49 untracked files were already in the working tree.");
   });
 
   it("names both kinds of row when both are there", () => {
     expect(
-      formatPullOutcome(
-        { changedFiles: 3, insertions: 4, deletions: 1 },
-        local({ untracked: 49, modified: 2 }),
-      ),
+      formatPullOutcome({ changedFiles: 3, insertions: 4, deletions: 1 }, local({ untracked: 49, modified: 2 })),
     ).toBe(
       "Pulled 3 files (+4 -1). 49 untracked files and 2 local changes were already in the working tree.",
     );
@@ -69,10 +63,7 @@ describe("formatPullOutcome", () => {
 
   it("reports conflicts instead — the one kind of row a pull does create", () => {
     expect(
-      formatPullOutcome(
-        { changedFiles: 8, insertions: 20, deletions: 3 },
-        local({ conflicted: 3, untracked: 49 }),
-      ),
+      formatPullOutcome({ changedFiles: 8, insertions: 20, deletions: 3 }, local({ conflicted: 3, untracked: 49 })),
     ).toBe("Pulled 8 files (+20 -3). 3 files have conflicts to resolve.");
     expect(formatPullOutcome(undefined, local({ conflicted: 1 }))).toBe(
       "Already up to date. 1 file has a conflict to resolve.",

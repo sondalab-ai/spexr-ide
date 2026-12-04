@@ -8,10 +8,7 @@ const SEP = /[/.-]/;
  * in their own order, so the locale decides which field is which.
  */
 export function parseDate(raw: string, locale: Locale): Date {
-  const parts = raw
-    .trim()
-    .split(SEP)
-    .map((p) => Number(p));
+  const parts = raw.trim().split(SEP).map((p) => Number(p));
   if (parts.length !== 3 || parts.some((p) => !Number.isInteger(p))) {
     throw new Error(`not a date: "${raw}"`);
   }

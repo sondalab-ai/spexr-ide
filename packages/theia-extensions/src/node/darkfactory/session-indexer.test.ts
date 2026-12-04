@@ -181,24 +181,13 @@ describe("runSessionIndex tool counts", () => {
     const { ToolCounter } = await import("./tool-count.js");
     const dir = mkdtempSync(join(tmpdir(), "spexr-indexer-"));
     try {
-      const use =
-        JSON.stringify({
-          message: { role: "assistant", content: [{ type: "tool_use", id: "a", name: "Read" }] },
-        }) + "\n";
+      const use = JSON.stringify({ message: { role: "assistant", content: [{ type: "tool_use", id: "a", name: "Read" }] } }) + "\n";
       const path = join(dir, "a.jsonl");
       writeFileSync(path, use + use);
       const counter = new ToolCounter();
       const moved = vi.fn();
       const listed = { ...session("a", 1, "goal"), transcriptPath: path };
-      const run = (): Promise<void> =>
-        runSessionIndex({
-          index: new SessionIndex(),
-          embed,
-          list: async () => [listed],
-          save: async () => {},
-          counter,
-          onToolCounts: moved,
-        });
+      const run = (): Promise<void> => runSessionIndex({ index: new SessionIndex(), embed, list: async () => [listed], save: async () => {}, counter, onToolCounts: moved });
       await run();
       expect(counter.cached(path)).toBe(2);
       expect(moved).toHaveBeenCalledTimes(1);

@@ -15,10 +15,7 @@ export interface ChoiceStorage {
  * silently send the session to a config dir that no longer exists. Otherwise the
  * default one, which the backend already puts first.
  */
-export function pickConfigDir(
-  stored: string | null,
-  available: readonly ClaudeConfigDir[],
-): string {
+export function pickConfigDir(stored: string | null, available: readonly ClaudeConfigDir[]): string {
   if (stored && available.some((c) => c.path === stored)) return stored;
   return (available.find((c) => c.isDefault) ?? available[0])?.path ?? "";
 }

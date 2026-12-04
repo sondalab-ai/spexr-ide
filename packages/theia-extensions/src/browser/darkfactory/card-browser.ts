@@ -26,10 +26,7 @@ function request(state: CardBrowserState, url: string): BrowserRequest {
 }
 
 /** Open the pane: back on the page it showed, or on the session's newest link. */
-export function openBrowser(
-  state: CardBrowserState,
-  links: readonly SessionLink[],
-): CardBrowserState {
+export function openBrowser(state: CardBrowserState, links: readonly SessionLink[]): CardBrowserState {
   if (state.request) return { ...state, open: true };
   const newest = links[0];
   return newest
@@ -46,10 +43,7 @@ export function closeBrowser(state: CardBrowserState): CardBrowserState {
  * not yet acted on replaces the page; otherwise the state is returned as is,
  * so callers can skip a re-render.
  */
-export function applyLinks(
-  state: CardBrowserState,
-  links: readonly SessionLink[],
-): CardBrowserState {
+export function applyLinks(state: CardBrowserState, links: readonly SessionLink[]): CardBrowserState {
   const newest = links[0];
   if (!state.open || !state.following || !newest || newest.url === state.followed) return state;
   return { ...state, request: request(state, newest.url), followed: newest.url };

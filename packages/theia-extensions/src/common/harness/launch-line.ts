@@ -23,9 +23,7 @@ export function buildLaunchLine(o: {
   const account = o.plan.exportConfigDir
     ? `export CLAUDE_CONFIG_DIR=${shellQuoteConfigDir(o.plan.exportConfigDir)}`
     : "unset CLAUDE_CONFIG_DIR";
-  const prefix = [o.ownsAccount ? account : "", o.cwd ? `cd ${shellQuote(o.cwd)}` : ""]
-    .filter(Boolean)
-    .join("; ");
+  const prefix = [o.ownsAccount ? account : "", o.cwd ? `cd ${shellQuote(o.cwd)}` : ""].filter(Boolean).join("; ");
   const bin = o.plan.unquoted ? o.plan.command : shellQuote(o.plan.command);
   const run = [bin, ...o.args.map(shellQuote)].join(" ");
   return `${prefix ? `${prefix}; ` : ""}${run}${o.keepShell ? `; exec "$SHELL" -i` : ""}`;

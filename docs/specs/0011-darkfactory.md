@@ -6,7 +6,6 @@ createdAt: 2026-07-17
 workflowStep: ship
 updatedAt: 2026-07-19
 ---
-
 > **What is this file.** Implementation contract for the Darkfactory view — a wall that monitors every local Claude Code session across all config dirs and lets the user resume or follow each one. Audience: SPEXR contributors. Owner: marcello.barile. This spec is the implementation contract; the trade-offs, alternatives, and v1→v2 history live in the companion design docs `docs/superpowers/specs/2026-07-17-darkfactory-design.md` (v1, grouped list) and `2026-07-17-darkfactory-v2-design.md` (v2, this wall). Where the v2 design and this spec disagree, this spec is authoritative — it records the shipped behavior, which evolved past the design during implementation (session state, model runtime, and the launch mechanism in particular).
 
 ## Goal
@@ -40,32 +39,32 @@ A running `claude` agent leaves no live handle on its transcript, so there is no
 
 ### Backend (`packages/theia-extensions/src/node/darkfactory/`)
 
-| File                                   | Role                                                                                                       |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `config-dirs.ts`                       | Discover every `~/.claude*` config dir with a `projects/` subdir, plus the default and `CLAUDE_CONFIG_DIR` |
-| `process-scanner.ts`                   | `ps` + `lsof -a -p <pid> -d cwd` → live project set; `lsofCwdArgs(pid)` (AC-2)                             |
-| `transcript-parser.ts`                 | Parse transcript header (cwd, goal, mode, permissionMode, interactive)                                     |
-| `session-state.ts`                     | Pure: `classifySession` + `isTurnOpen`/`lastTurn` → `{ state, needsYou, needsYouCertain }` (AC-3)          |
-| `action-distiller.ts`                  | Pure: transcript entries → distilled action line, tool chip, `describeToolUse`                             |
-| `turns.ts`                             | `buildTurnsText` (model input) and `buildFollowEvents` (typed follow events, AC-9)                         |
-| `spexr-darkfactory-backend-service.ts` | Orchestrates scan, state, summaries (cached), follow subscriptions                                         |
+| File | Role |
+|------|------|
+| `config-dirs.ts` | Discover every `~/.claude*` config dir with a `projects/` subdir, plus the default and `CLAUDE_CONFIG_DIR` |
+| `process-scanner.ts` | `ps` + `lsof -a -p <pid> -d cwd` → live project set; `lsofCwdArgs(pid)` (AC-2) |
+| `transcript-parser.ts` | Parse transcript header (cwd, goal, mode, permissionMode, interactive) |
+| `session-state.ts` | Pure: `classifySession` + `isTurnOpen`/`lastTurn` → `{ state, needsYou, needsYouCertain }` (AC-3) |
+| `action-distiller.ts` | Pure: transcript entries → distilled action line, tool chip, `describeToolUse` |
+| `turns.ts` | `buildTurnsText` (model input) and `buildFollowEvents` (typed follow events, AC-9) |
+| `spexr-darkfactory-backend-service.ts` | Orchestrates scan, state, summaries (cached), follow subscriptions |
 
 ### Model (`packages/theia-extensions/src/node/search/`)
 
-| File                              | Role                                                                 |
-| --------------------------------- | -------------------------------------------------------------------- |
-| `worker-description-generator.ts` | Forks the model worker with a real Node (AC-6); crash-respawn        |
-| `description-worker.ts`           | Loads the pipeline on WebGPU (CPU fallback); one inference at a time |
-| `description-format.ts`           | Two-level summary prompt + `parseSessionSummary`                     |
+| File | Role |
+|------|------|
+| `worker-description-generator.ts` | Forks the model worker with a real Node (AC-6); crash-respawn |
+| `description-worker.ts` | Loads the pipeline on WebGPU (CPU fallback); one inference at a time |
+| `description-format.ts` | Two-level summary prompt + `parseSessionSummary` |
 
 ### Frontend (`packages/theia-extensions/src/browser/darkfactory/`)
 
-| File                              | Role                                                                                                |
-| --------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `darkfactory-wall-widget.tsx`     | Tile grid + attention sort + pinned card + summary refresh queue                                    |
-| `agent-tile.tsx`                  | `AgentTileCard`, `AgentCondensedRow`, `AgentPinnedCard`, `TerminalMount`, `FollowTranscript`        |
+| File | Role |
+|------|------|
+| `darkfactory-wall-widget.tsx` | Tile grid + attention sort + pinned card + summary refresh queue |
+| `agent-tile.tsx` | `AgentTileCard`, `AgentCondensedRow`, `AgentPinnedCard`, `TerminalMount`, `FollowTranscript` |
 | `darkfactory-terminal-manager.ts` | `openEmbedded` — session-keyed resume/fork terminal, login-shell + authoritative account/cwd (AC-8) |
-| `darkfactory-format.ts`           | State labels, relative time, attention sort                                                         |
+| `darkfactory-format.ts` | State labels, relative time, attention sort |
 
 ### Superseded during implementation
 

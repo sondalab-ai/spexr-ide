@@ -57,11 +57,7 @@ function isUnder(path: string, root: string): boolean {
  * not belong to. Paths are URI paths (forward
  * slashes).
  */
-export function titleCrumb(
-  roots: readonly string[],
-  file?: string,
-  fold: number = CRUMB_FOLDERS,
-): string[] {
+export function titleCrumb(roots: readonly string[], file?: string, fold: number = CRUMB_FOLDERS): string[] {
   if (!file) return roots[0] ? [baseName(roots[0])] : [];
   const root = roots.filter((r) => isUnder(file, r)).sort((a, b) => b.length - a.length)[0];
   const segments = file.split("/").filter(Boolean);

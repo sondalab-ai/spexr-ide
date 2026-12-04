@@ -1,5 +1,5 @@
 {
-  "spexr.claude.activeProfile": "",
-  "spexr.claude.executablePath": "/usr/local/bin/claude",
-  "spexr.experts.activeId": ""
+    "spexr.claude.activeProfile": "",
+    "spexr.claude.executablePath": "/usr/local/bin/claude",
+    "spexr.experts.activeId": ""
 }

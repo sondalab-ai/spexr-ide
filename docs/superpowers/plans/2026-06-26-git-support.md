@@ -22,12 +22,10 @@
 ### Task 1: Install dependencies
 
 **Files:**
-
 - Modify: `apps/desktop/package.json`
 - Modify: `packages/theia-extensions/package.json`
 
 **Interfaces:**
-
 - Produces: `@theia/scm` and `simple-git` available for import in subsequent tasks.
 
 - [ ] **Step 1: Add `@theia/scm` to desktop app**
@@ -77,11 +75,9 @@ git commit -m "chore(deps): add @theia/scm and simple-git for git support"
 ### Task 2: Git RPC protocol
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/common/git-protocol.ts`
 
 **Interfaces:**
-
 - Produces: `GIT_SERVICE_PATH`, `GitFileState`, `GitFileChangeDto`, `GitStatusDto`, `GitBranchDto`, `GitLogEntryDto`, `SpexrGitService` — all used by Tasks 3, 4, and 5.
 
 - [ ] **Step 1: Create the file**
@@ -159,13 +155,11 @@ git commit -m "feat(git): add RPC protocol types and SpexrGitService interface"
 ### Task 3: Backend git service
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Create: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-backend-module.ts`
 
 **Interfaces:**
-
 - Consumes: `GIT_SERVICE_PATH`, `SpexrGitService`, `GitStatusDto`, `GitFileChangeDto`, `GitFileState` from `'../common/git-protocol.js'`.
 - Produces: `SpexrGitBackendService` class (injectable singleton, implements `SpexrGitService`).
 
@@ -306,20 +300,13 @@ import type {
 
 function mapStateChar(char: string): GitFileState | undefined {
   switch (char) {
-    case "A":
-      return "A";
-    case "M":
-      return "M";
-    case "D":
-      return "D";
-    case "R":
-      return "R";
-    case "C":
-      return "C";
-    case "U":
-      return "C"; // merge conflict → treat as conflicted
-    default:
-      return undefined;
+    case "A": return "A";
+    case "M": return "M";
+    case "D": return "D";
+    case "R": return "R";
+    case "C": return "C";
+    case "U": return "C"; // merge conflict → treat as conflicted
+    default: return undefined;
   }
 }
 
@@ -331,7 +318,8 @@ function mapFileChange(
   if (indexChar === "?" && workingDirChar === "?") {
     return { path: filePath, unstagedState: "U" };
   }
-  const stagedState = indexChar !== " " && indexChar !== "?" ? mapStateChar(indexChar) : undefined;
+  const stagedState =
+    indexChar !== " " && indexChar !== "?" ? mapStateChar(indexChar) : undefined;
   const unstagedState =
     workingDirChar !== " " && workingDirChar !== "?" ? mapStateChar(workingDirChar) : undefined;
   if (!stagedState && !unstagedState) return undefined;
@@ -485,11 +473,9 @@ git commit -m "feat(git): implement SpexrGitBackendService with simple-git and r
 ### Task 4: Agent context — inject git status into system prompt
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/node/spexr-agent-backend-service.ts`
 
 **Interfaces:**
-
 - Consumes: `SpexrGitBackendService` from `'./spexr-git-backend-service.js'`; `GitStatusDto` from `'../common/git-protocol.js'`.
 - Produces: `buildLaunchContext` appends a `## Git Status` section to the system prompt when the workspace is a git repo.
 
@@ -498,26 +484,21 @@ git commit -m "feat(git): implement SpexrGitBackendService with simple-git and r
 In `packages/theia-extensions/src/node/spexr-agent-backend-service.ts`:
 
 Change line 1 from:
-
 ```typescript
 import { injectable } from "@theia/core/shared/inversify";
 ```
-
 to:
-
 ```typescript
 import { injectable, inject } from "@theia/core/shared/inversify";
 ```
 
 Add import after the existing `@spexr/*` imports:
-
 ```typescript
 import { SpexrGitBackendService } from "./spexr-git-backend-service.js";
 import type { GitStatusDto } from "../common/git-protocol.js";
 ```
 
 Add the injected property inside `SpexrAgentBackendService` class, before the first method:
-
 ```typescript
 @inject(SpexrGitBackendService)
 private readonly gitService!: SpexrGitBackendService;
@@ -530,7 +511,9 @@ Add this module-level function at the bottom of the file (before the last `}`), 
 ```typescript
 export function formatGitContext(status: GitStatusDto): string {
   const staged = status.files.filter((f) => f.stagedState).length;
-  const modified = status.files.filter((f) => f.unstagedState && f.unstagedState !== "U").length;
+  const modified = status.files.filter(
+    (f) => f.unstagedState && f.unstagedState !== "U",
+  ).length;
   const untracked = status.files.filter((f) => f.unstagedState === "U").length;
 
   const header = `Git: branch=${status.branch}${status.upstream ? `, upstream=${status.upstream}` : ""}, ahead=${status.ahead}, behind=${status.behind}`;
@@ -549,29 +532,27 @@ export function formatGitContext(status: GitStatusDto): string {
 - [ ] **Step 3: Update `buildLaunchContext` to append git context**
 
 Find this block inside `buildLaunchContext` (lines ~70–73):
-
 ```typescript
-const tmpFile = path.join(os.tmpdir(), `spexr-system-prompt-${Date.now()}.txt`);
-fs.writeFileSync(tmpFile, prompt, "utf8");
+      const tmpFile = path.join(os.tmpdir(), `spexr-system-prompt-${Date.now()}.txt`);
+      fs.writeFileSync(tmpFile, prompt, "utf8");
 
-return { appendSystemPromptFile: tmpFile };
+      return { appendSystemPromptFile: tmpFile };
 ```
 
 Replace with:
-
 ```typescript
-let gitSection = "";
-try {
-  const gitStatus = await this.gitService.getStatus(workspaceRoot);
-  gitSection = `\n\n## Git Status\n\n${formatGitContext(gitStatus)}`;
-} catch {
-  // Non-git workspace: skip silently
-}
+      let gitSection = "";
+      try {
+        const gitStatus = await this.gitService.getStatus(workspaceRoot);
+        gitSection = `\n\n## Git Status\n\n${formatGitContext(gitStatus)}`;
+      } catch {
+        // Non-git workspace: skip silently
+      }
 
-const tmpFile = path.join(os.tmpdir(), `spexr-system-prompt-${Date.now()}.txt`);
-fs.writeFileSync(tmpFile, prompt + gitSection, "utf8");
+      const tmpFile = path.join(os.tmpdir(), `spexr-system-prompt-${Date.now()}.txt`);
+      fs.writeFileSync(tmpFile, prompt + gitSection, "utf8");
 
-return { appendSystemPromptFile: tmpFile };
+      return { appendSystemPromptFile: tmpFile };
 ```
 
 - [ ] **Step 4: Add test for `formatGitContext`**
@@ -588,11 +569,7 @@ import type { GitStatusDto } from "../common/git-protocol.js";
 describe("formatGitContext", () => {
   it("shows clean when no files changed", () => {
     const status: GitStatusDto = {
-      branch: "main",
-      ahead: 0,
-      behind: 0,
-      files: [],
-      isClean: true,
+      branch: "main", ahead: 0, behind: 0, files: [], isClean: true,
     };
     const result = formatGitContext(status);
     expect(result).toContain("branch=main");
@@ -601,10 +578,7 @@ describe("formatGitContext", () => {
 
   it("shows staged/modified/untracked counts", () => {
     const status: GitStatusDto = {
-      branch: "feat/x",
-      upstream: "origin/feat/x",
-      ahead: 1,
-      behind: 0,
+      branch: "feat/x", upstream: "origin/feat/x", ahead: 1, behind: 0,
       isClean: false,
       files: [
         { path: "a.ts", stagedState: "A" },
@@ -652,14 +626,12 @@ git commit -m "feat(git): inject git status into Claude agent system prompt"
 ### Task 5: Frontend SCM provider, proxy, commands, and DI wiring
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/browser/scm/git-service-proxy.ts`
 - Create: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Create: `packages/theia-extensions/src/browser/scm/git-commands-contribution.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 
 **Interfaces:**
-
 - Consumes: `GIT_SERVICE_PATH`, `SpexrGitService`, `GitFileState`, `GitFileChangeDto` from `'../../common/git-protocol.js'`.
 - Produces: `SpexrGitScmProvider` (singleton, `FrontendApplicationContribution`), `SpexrGitCommandsContribution` (singleton, `CommandContribution`).
 
@@ -698,12 +670,7 @@ import { SpexrGitServiceProxySymbol } from "./git-service-proxy.js";
 import type { SpexrGitService, GitFileState, GitFileChangeDto } from "../../common/git-protocol.js";
 
 const STATE_LETTER: Record<GitFileState, string> = {
-  A: "A",
-  M: "M",
-  D: "D",
-  R: "R",
-  U: "U",
-  C: "C",
+  A: "A", M: "M", D: "D", R: "R", U: "U", C: "C",
 };
 
 class GitScmResource implements ScmResource {
@@ -792,7 +759,9 @@ export class SpexrGitScmProvider implements ScmProvider, FrontendApplicationCont
     this.rootPath = roots[0].resource.path.toString();
 
     this.toDispose.push(this.scmService.registerScmProvider(this));
-    this.toDispose.push(this.fileSystemWatcher.onFilesChanged(() => this.scheduleRefresh()));
+    this.toDispose.push(
+      this.fileSystemWatcher.onFilesChanged(() => this.scheduleRefresh()),
+    );
 
     await this.refresh();
   }
@@ -809,9 +778,7 @@ export class SpexrGitScmProvider implements ScmProvider, FrontendApplicationCont
       const root = this.rootPath;
 
       const staged = status.files
-        .filter(
-          (f): f is GitFileChangeDto & { stagedState: GitFileState } => f.stagedState !== undefined,
-        )
+        .filter((f): f is GitFileChangeDto & { stagedState: GitFileState } => f.stagedState !== undefined)
         .map(
           (f) =>
             new GitScmResource(this.indexGroup, buildFileUri(root, f.path), {
@@ -821,10 +788,7 @@ export class SpexrGitScmProvider implements ScmProvider, FrontendApplicationCont
         );
 
       const unstaged = status.files
-        .filter(
-          (f): f is GitFileChangeDto & { unstagedState: GitFileState } =>
-            f.unstagedState !== undefined,
-        )
+        .filter((f): f is GitFileChangeDto & { unstagedState: GitFileState } => f.unstagedState !== undefined)
         .map(
           (f) =>
             new GitScmResource(this.workingTreeGroup, buildFileUri(root, f.path), {
@@ -921,12 +885,8 @@ function buildFileUri(root: string, filePath: string): URI {
 
 function stateLabel(state: GitFileState): string {
   const labels: Record<GitFileState, string> = {
-    A: "Added",
-    M: "Modified",
-    D: "Deleted",
-    R: "Renamed",
-    U: "Untracked",
-    C: "Conflicted",
+    A: "Added", M: "Modified", D: "Deleted",
+    R: "Renamed", U: "Untracked", C: "Conflicted",
   };
   return labels[state];
 }
@@ -982,7 +942,9 @@ export class SpexrGitCommandsContribution implements CommandContribution {
     });
     commands.registerCommand(GitCommands.COMMIT_FROM_PANEL, {
       execute: (message: unknown) =>
-        this.runGitOp(() => this.provider.commit(typeof message === "string" ? message : "")),
+        this.runGitOp(() =>
+          this.provider.commit(typeof message === "string" ? message : ""),
+        ),
     });
     commands.registerCommand(GitCommands.PUSH, {
       execute: () => this.runGitOp(() => this.provider.push()),
@@ -1002,19 +964,17 @@ export class SpexrGitCommandsContribution implements CommandContribution {
   }
 
   private async stageAll(): Promise<void> {
-    const paths =
-      this.provider.groups
-        .find((g) => g.id === "workingTree")
-        ?.resources.map((r) => r.sourceUri.path.toString()) ?? [];
+    const paths = this.provider.groups
+      .find((g) => g.id === "workingTree")
+      ?.resources.map((r) => r.sourceUri.path.toString()) ?? [];
     if (paths.length === 0) return;
     await this.provider.stage(paths);
   }
 
   private async unstageAll(): Promise<void> {
-    const paths =
-      this.provider.groups
-        .find((g) => g.id === "index")
-        ?.resources.map((r) => r.sourceUri.path.toString()) ?? [];
+    const paths = this.provider.groups
+      .find((g) => g.id === "index")
+      ?.resources.map((r) => r.sourceUri.path.toString()) ?? [];
     if (paths.length === 0) return;
     await this.provider.unstage(paths);
   }
@@ -1087,19 +1047,19 @@ Note: `WebSocketConnectionProvider` is already imported in the file — do not d
 Add these bindings inside the `ContainerModule` callback, before the final `});`:
 
 ```typescript
-// --- Git SCM ---
-bind(SpexrGitServiceProxySymbol)
-  .toDynamicValue((ctx) => {
-    const connection = ctx.container.get(WebSocketConnectionProvider);
-    return connection.createProxy(GIT_SERVICE_PATH);
-  })
-  .inSingletonScope();
+  // --- Git SCM ---
+  bind(SpexrGitServiceProxySymbol)
+    .toDynamicValue((ctx) => {
+      const connection = ctx.container.get(WebSocketConnectionProvider);
+      return connection.createProxy(GIT_SERVICE_PATH);
+    })
+    .inSingletonScope();
 
-bind(SpexrGitScmProvider).toSelf().inSingletonScope();
-bind(FrontendApplicationContribution).toService(SpexrGitScmProvider);
+  bind(SpexrGitScmProvider).toSelf().inSingletonScope();
+  bind(FrontendApplicationContribution).toService(SpexrGitScmProvider);
 
-bind(SpexrGitCommandsContribution).toSelf().inSingletonScope();
-bind(CommandContribution).toService(SpexrGitCommandsContribution);
+  bind(SpexrGitCommandsContribution).toSelf().inSingletonScope();
+  bind(CommandContribution).toService(SpexrGitCommandsContribution);
 ```
 
 Also add `ScmService` binding. **Check first if `ScmService` is already bound by `@theia/scm`'s own module** — if it is (it will be, since `@theia/scm` is a Theia extension), do NOT rebind it. The `inject(ScmService)` in `SpexrGitScmProvider` will resolve automatically.
@@ -1180,11 +1140,11 @@ git commit -m "chore: verify git support build and integration"
 
 ## Summary
 
-| Task | Deliverable                      | Testable by                       |
-| ---- | -------------------------------- | --------------------------------- |
-| 1    | Dependencies installed           | `pnpm install` + `pnpm typecheck` |
-| 2    | Protocol types                   | `pnpm typecheck`                  |
-| 3    | Backend git service              | `pnpm test` (11 unit tests)       |
-| 4    | Agent git context                | `pnpm test` (2 new unit tests)    |
-| 5    | Frontend SCM provider + commands | `pnpm typecheck` + manual         |
-| 6    | Full integration                 | Manual app test                   |
+| Task | Deliverable | Testable by |
+|---|---|---|
+| 1 | Dependencies installed | `pnpm install` + `pnpm typecheck` |
+| 2 | Protocol types | `pnpm typecheck` |
+| 3 | Backend git service | `pnpm test` (11 unit tests) |
+| 4 | Agent git context | `pnpm test` (2 new unit tests) |
+| 5 | Frontend SCM provider + commands | `pnpm typecheck` + manual |
+| 6 | Full integration | Manual app test |

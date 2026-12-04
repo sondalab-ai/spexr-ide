@@ -23,21 +23,12 @@ describe("titleCrumb", () => {
   const ws = "/home/me/probe-engine";
 
   it("names the root and the active file's folders, never the file", () => {
-    expect(titleCrumb([ws], `${ws}/src/probe/resolve.ts`)).toEqual([
-      "probe-engine",
-      "src",
-      "probe",
-    ]);
+    expect(titleCrumb([ws], `${ws}/src/probe/resolve.ts`)).toEqual(["probe-engine", "src", "probe"]);
     expect(titleCrumb([ws], `${ws}/README.md`)).toEqual(["probe-engine"]);
   });
 
   it("folds folders past the last two into an ellipsis", () => {
-    expect(titleCrumb([ws], `${ws}/a/b/c/d.ts`)).toEqual([
-      "probe-engine",
-      CRUMB_ELLIPSIS,
-      "b",
-      "c",
-    ]);
+    expect(titleCrumb([ws], `${ws}/a/b/c/d.ts`)).toEqual(["probe-engine", CRUMB_ELLIPSIS, "b", "c"]);
   });
 
   it("is the first root alone with no active editor, and empty with no workspace", () => {
@@ -47,10 +38,7 @@ describe("titleCrumb", () => {
   });
 
   it("picks the deepest root holding the file in a multi-root workspace", () => {
-    expect(titleCrumb([ws, `${ws}/packages/core`], `${ws}/packages/core/src/a.ts`)).toEqual([
-      "core",
-      "src",
-    ]);
+    expect(titleCrumb([ws, `${ws}/packages/core`], `${ws}/packages/core/src/a.ts`)).toEqual(["core", "src"]);
   });
 
   it("never claims a root the file is not in, a sibling with the same prefix included", () => {
@@ -64,10 +52,7 @@ describe("titleCrumb", () => {
 function registry(meta: boolean, bound = true): KeyBindings {
   const p: Key = { code: "KeyP", keyCode: 80, easyString: "p" };
   return {
-    getKeybindingsForCommand: (id: string) =>
-      bound && id === QUICK_OPEN_COMMAND
-        ? [{ command: id, keybinding: "ctrlcmd+p" } as Keybinding]
-        : [],
+    getKeybindingsForCommand: (id: string) => (bound && id === QUICK_OPEN_COMMAND ? [{ command: id, keybinding: "ctrlcmd+p" } as Keybinding] : []),
     resolveKeybinding: () => [{ key: p, ctrl: !meta, shift: false, alt: false, meta } as KeyCode],
     acceleratorForKey: (key: Key) => (key.code === "KeyP" ? "P" : key.code),
   };
@@ -75,48 +60,23 @@ function registry(meta: boolean, bound = true): KeyBindings {
 
 describe("fieldKeys", () => {
   it("shows Quick Open's real keys: ⌘ P on macOS, Ctrl P elsewhere, and names them for ARIA", () => {
-    expect(fieldKeys(boundKeyCaps(registry(true), QUICK_OPEN_COMMAND, "mac"))).toEqual({
-      caps: ["⌘", "P"],
-      aria: "Meta+P",
-    });
-    expect(fieldKeys(boundKeyCaps(registry(false), QUICK_OPEN_COMMAND, "linux"))).toEqual({
-      caps: ["Ctrl", "P"],
-      aria: "Control+P",
-    });
-    expect(fieldKeys(boundKeyCaps(registry(false), QUICK_OPEN_COMMAND, "windows"))).toEqual({
-      caps: ["Ctrl", "P"],
-      aria: "Control+P",
-    });
+    expect(fieldKeys(boundKeyCaps(registry(true), QUICK_OPEN_COMMAND, "mac"))).toEqual({ caps: ["⌘", "P"], aria: "Meta+P" });
+    expect(fieldKeys(boundKeyCaps(registry(false), QUICK_OPEN_COMMAND, "linux"))).toEqual({ caps: ["Ctrl", "P"], aria: "Control+P" });
+    expect(fieldKeys(boundKeyCaps(registry(false), QUICK_OPEN_COMMAND, "windows"))).toEqual({ caps: ["Ctrl", "P"], aria: "Control+P" });
   });
 
   it("shows no keys once the user unbinds Quick Open", () => {
-    expect(
-      fieldKeys(boundKeyCaps(registry(false, false), QUICK_OPEN_COMMAND, "linux")),
-    ).toBeUndefined();
+    expect(fieldKeys(boundKeyCaps(registry(false, false), QUICK_OPEN_COMMAND, "linux"))).toBeUndefined();
   });
 
   it("flattens a chord sequence and names none, which ARIA cannot express", () => {
-    expect(
-      fieldKeys({
-        chords: [
-          ["Ctrl", "K"],
-          ["Ctrl", "P"],
-        ],
-      }),
-    ).toEqual({ caps: ["Ctrl", "K", "Ctrl", "P"] });
+    expect(fieldKeys({ chords: [["Ctrl", "K"], ["Ctrl", "P"]] })).toEqual({ caps: ["Ctrl", "K", "Ctrl", "P"] });
   });
 });
 
 describe("the agents badge", () => {
   it("counts the working sessions only", () => {
-    expect(
-      runningAgents([
-        { state: "working" },
-        { state: "idle" },
-        { state: "working" },
-        { state: "done" },
-      ]),
-    ).toBe(2);
+    expect(runningAgents([{ state: "working" }, { state: "idle" }, { state: "working" }, { state: "done" }])).toBe(2);
     expect(runningAgents([])).toBe(0);
   });
 
@@ -140,14 +100,9 @@ describe("crumbFolders", () => {
 
 describe("the crumb root's button (S6d)", () => {
   it("runs the command Spexr registers under that id, bound to Ctrl/Cmd+Alt+P", () => {
-    const own = readFileSync(
-      fileURLToPath(new URL("../commands/spexr-commands-contribution.ts", import.meta.url)),
-      "utf8",
-    );
+    const own = readFileSync(fileURLToPath(new URL("../commands/spexr-commands-contribution.ts", import.meta.url)), "utf8");
     expect(own).toContain(`SWITCH_PROJECT: { id: "${SWITCH_PROJECT_COMMAND}"`);
-    expect(own).toMatch(
-      /command: SpexrCommands\.SWITCH_PROJECT\.id,\s*keybinding: "ctrlcmd\+alt\+p"/,
-    );
+    expect(own).toMatch(/command: SpexrCommands\.SWITCH_PROJECT\.id,\s*keybinding: "ctrlcmd\+alt\+p"/);
   });
 });
 

@@ -17,16 +17,9 @@ vi.mock("node:child_process", async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
   return {
     ...actual,
-    execFile: vi.fn(
-      (
-        _file: string,
-        _args: readonly string[],
-        _opts: unknown,
-        cb: (err: Error | null, stdout: string) => void,
-      ) => {
-        setImmediate(() => cb(null, `${process.execPath}\n`));
-      },
-    ),
+    execFile: vi.fn((_file: string, _args: readonly string[], _opts: unknown, cb: (err: Error | null, stdout: string) => void) => {
+      setImmediate(() => cb(null, `${process.execPath}\n`));
+    }),
   };
 });
 

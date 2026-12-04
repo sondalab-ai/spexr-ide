@@ -7,11 +7,7 @@
  * Pure, so the order is tested without Theia: `ids` are the bar's widget ids
  * in their current order.
  */
-export function pinnedOrder(
-  ids: readonly string[],
-  leading: readonly string[],
-  trailing: readonly string[],
-): string[] {
+export function pinnedOrder(ids: readonly string[], leading: readonly string[], trailing: readonly string[]): string[] {
   const present = new Set(ids);
   const head = leading.filter((id) => present.has(id));
   const tail = trailing.filter((id) => present.has(id) && !head.includes(id));

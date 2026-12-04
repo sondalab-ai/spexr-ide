@@ -69,10 +69,7 @@ export function runCheck(req: CheckRequest, o: CheckOptions = {}): Promise<Check
         stdio: ["ignore", "pipe", "pipe"],
       });
     } catch (err) {
-      resolve({
-        ok: false,
-        tail: `The check could not start: ${err instanceof Error ? err.message : String(err)}`,
-      });
+      resolve({ ok: false, tail: `The check could not start: ${err instanceof Error ? err.message : String(err)}` });
       return;
     }
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -116,9 +113,7 @@ export function runCheck(req: CheckRequest, o: CheckOptions = {}): Promise<Check
       const done = (): void =>
         finish(
           !exitTimedOut && code === 0,
-          exitTimedOut
-            ? `[the check timed out after ${req.timeoutMs / 1000} s and was stopped]`
-            : undefined,
+          exitTimedOut ? `[the check timed out after ${req.timeoutMs / 1000} s and was stopped]` : undefined,
         );
       child.once("close", done);
       timers.push(setTimeout(done, DRAIN_MS));

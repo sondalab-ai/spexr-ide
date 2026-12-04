@@ -1,9 +1,6 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { isOSX } from "@theia/core/lib/common/os";
-import type {
-  PreferenceContribution,
-  PreferenceSchemaService,
-} from "@theia/core/lib/common/preferences/preference-schema";
+import type { PreferenceContribution, PreferenceSchemaService } from "@theia/core/lib/common/preferences/preference-schema";
 import { PREF_WINDOW_TITLE_BAR_STYLE } from "@theia/core/lib/electron-common/electron-window-preferences";
 
 /**

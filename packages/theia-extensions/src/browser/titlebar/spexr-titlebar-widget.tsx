@@ -100,22 +100,18 @@ export class SpexrTitleBarWidget extends ReactWidget {
     this.toDispose.push(this.keybindings.onKeybindingsChanged(() => this.readKeys()));
 
     this.readCrumb();
-    this.toDispose.push(
-      this.workspace.onWorkspaceChanged(() => {
-        this.readCrumb();
-        void this.readUserName();
-      }),
-    );
+    this.toDispose.push(this.workspace.onWorkspaceChanged(() => {
+      this.readCrumb();
+      void this.readUserName();
+    }));
     this.toDispose.push(this.editors.onCurrentEditorChanged(() => this.readCrumb()));
     void this.readUserName();
 
-    this.toDispose.push(
-      this.notifications.onUpdated((e) => {
-        this.notificationCount = e.notifications.length;
-        this.centerOpen = e.visibilityState === "center";
-        this.update();
-      }),
-    );
+    this.toDispose.push(this.notifications.onUpdated((e) => {
+      this.notificationCount = e.notifications.length;
+      this.centerOpen = e.visibilityState === "center";
+      this.update();
+    }));
 
     // The count is the window's one (SpexrAgentsCountService), shared with the Agent tile's badge.
     this.toDispose.push(this.agentsService.onDidChange(() => this.update()));
@@ -168,12 +164,8 @@ export class SpexrTitleBarWidget extends ReactWidget {
   }
 
   private readKeys(): void {
-    this.keys = fieldKeys(
-      boundKeyCaps(this.keybindings, QUICK_OPEN_COMMAND, keyPlatform(isOSX, isWindows)),
-    );
-    this.switchKeys = fieldKeys(
-      boundKeyCaps(this.keybindings, SWITCH_PROJECT_COMMAND, keyPlatform(isOSX, isWindows)),
-    );
+    this.keys = fieldKeys(boundKeyCaps(this.keybindings, QUICK_OPEN_COMMAND, keyPlatform(isOSX, isWindows)));
+    this.switchKeys = fieldKeys(boundKeyCaps(this.keybindings, SWITCH_PROJECT_COMMAND, keyPlatform(isOSX, isWindows)));
     this.update();
   }
 
@@ -228,18 +220,13 @@ export class SpexrTitleBarWidget extends ReactWidget {
     });
   }
 
-  private readonly onMenu = (e: React.MouseEvent<HTMLElement>): void =>
-    this.openMenu(MAIN_MENU_BAR, e.currentTarget);
-  private readonly onManage = (e: React.MouseEvent<HTMLElement>): void =>
-    this.openMenu(MANAGE_MENU, e.currentTarget);
+  private readonly onMenu = (e: React.MouseEvent<HTMLElement>): void => this.openMenu(MAIN_MENU_BAR, e.currentTarget);
+  private readonly onManage = (e: React.MouseEvent<HTMLElement>): void => this.openMenu(MANAGE_MENU, e.currentTarget);
   private readonly onQuickOpen = (): void => void this.commands.executeCommand(QUICK_OPEN_COMMAND);
   /** The crumb's root is the project: a click switches it (S6d, S1; the status bar's project item is gone). */
-  private readonly onSwitchProject = (): void =>
-    void this.commands.executeCommand(SWITCH_PROJECT_COMMAND);
-  private readonly onRightPanel = (): void =>
-    void this.commands.executeCommand(CommonCommands.TOGGLE_RIGHT_PANEL.id);
-  private readonly onBell = (): void =>
-    void this.commands.executeCommand(NotificationsCommands.TOGGLE.id);
+  private readonly onSwitchProject = (): void => void this.commands.executeCommand(SWITCH_PROJECT_COMMAND);
+  private readonly onRightPanel = (): void => void this.commands.executeCommand(CommonCommands.TOGGLE_RIGHT_PANEL.id);
+  private readonly onBell = (): void => void this.commands.executeCommand(NotificationsCommands.TOGGLE.id);
 
   protected render(): React.ReactNode {
     const agents = agentsLabel(this.agentsService.count);
@@ -248,9 +235,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
     return (
       <header className="sl-titlebar" data-parity="title">
         <div className="sl-titlebar__l" data-parity="title.left">
-          {this.trafficLights && (
-            <span className="spexr-titlebar__lights" aria-hidden="true" data-parity="title.dots" />
-          )}
+          {this.trafficLights && <span className="spexr-titlebar__lights" aria-hidden="true" data-parity="title.dots" />}
           {this.menuButton !== false && (
             <button
               type="button"
@@ -265,8 +250,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
             </button>
           )}
           <span className="sl-titlebar__mark" data-parity="title.mark">
-            spexr
-            <span className="sl-titlebar__dot" aria-hidden="true" />
+            spexr<span className="sl-titlebar__dot" aria-hidden="true" />
           </span>
           {this.crumb.length > 0 && (
             <span className="sl-titlebar__crumb" data-parity="title.crumb">
@@ -302,11 +286,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
           onClick={this.onQuickOpen}
           data-parity="title.cmd"
         >
-          <span
-            className="codicon codicon-search"
-            aria-hidden="true"
-            data-parity="title.cmd.icon"
-          />
+          <span className="codicon codicon-search" aria-hidden="true" data-parity="title.cmd.icon" />
           <span className="sl-titlebar__cmd-text" data-parity="title.cmd.text">
             Search files, run a command
           </span>
@@ -358,11 +338,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
             onClick={this.onManage}
             data-parity="title.avatar"
           >
-            {monogram ? (
-              <span>{monogram}</span>
-            ) : (
-              <span className="codicon codicon-account" aria-hidden="true" />
-            )}
+            {monogram ? <span>{monogram}</span> : <span className="codicon codicon-account" aria-hidden="true" />}
           </button>
         </div>
       </header>

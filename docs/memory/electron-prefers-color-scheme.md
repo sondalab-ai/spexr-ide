@@ -18,6 +18,6 @@ There are therefore two different answers depending on when you ask:
 - "Follow the OS" is effectively dead in Electron once `themeSource` is pinned: a genuine OS change fires no event, because the renderer is no longer on `system`.
 - Theia's restored color theme is the source of truth when the user expressed no SPEXR-specific choice — it is the only thing that actually persists a decision. `spexr.theme` means "the user chose this", and its absence is what keeps the OS path alive; `spexr.theme.last` records what was rendered, for the startup guard only.
 
-**What this is not.** This was wrongly blamed for the startup colour flash, and the fixes built on that theory did nothing. The flash was the Electron window's own background — see [[electron-window-background-flash]]. Keep the two apart: this note is about _theme resolution_, not about what is painted before the document exists.
+**What this is not.** This was wrongly blamed for the startup colour flash, and the fixes built on that theory did nothing. The flash was the Electron window's own background — see [[electron-window-background-flash]]. Keep the two apart: this note is about *theme resolution*, not about what is painted before the document exists.
 
 See [[theia-colors-css-vs-registry]] for a related trap, and [[theme-architecture]] for the token layer.

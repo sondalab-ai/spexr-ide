@@ -2,11 +2,7 @@ import { inject, injectable } from "@theia/core/shared/inversify";
 import { type FrontendApplicationContribution } from "@theia/core/lib/browser";
 import { StatusBar, StatusBarAlignment } from "@theia/core/lib/browser/status-bar/status-bar";
 import type { ResourceUsage, SpexrResourceService } from "../../common/resource-protocol.js";
-import {
-  formatResourceEntry,
-  formatResourceLabel,
-  renderResourceTooltip,
-} from "./resource-status-format.js";
+import { formatResourceEntry, formatResourceLabel, renderResourceTooltip } from "./resource-status-format.js";
 import { isPowerSaving } from "../power/power-save-dom.js";
 import { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
 import { SPEXR_STATUS_RESOURCES_PREFERENCE } from "../preferences/spexr-preferences.js";

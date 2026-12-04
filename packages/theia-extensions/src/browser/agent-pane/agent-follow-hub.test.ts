@@ -3,11 +3,7 @@ import { AgentFollowHub, type FollowState } from "./agent-follow-hub.js";
 
 describe("AgentFollowHub", () => {
   it("starts with nothing followed", () => {
-    expect(new AgentFollowHub().current).toEqual({
-      followed: undefined,
-      viewing: false,
-      snapshot: undefined,
-    });
+    expect(new AgentFollowHub().current).toEqual({ followed: undefined, viewing: false, snapshot: undefined });
   });
 
   it("hands every listener what the pane publishes, and keeps it as the current state", () => {

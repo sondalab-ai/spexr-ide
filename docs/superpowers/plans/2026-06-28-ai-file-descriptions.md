@@ -24,13 +24,11 @@
 ### Task 1: Extract a shared offline model-dir resolver
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/node/search/models-dir.ts`
 - Create: `packages/theia-extensions/src/node/search/models-dir.test.ts`
 - Modify: `packages/theia-extensions/src/node/search/embedding-model.ts` (replace local `resolveModelsDir` with the shared one)
 
 **Interfaces:**
-
 - Produces: `resolveModelsDir(): string` — directory holding vendored ONNX models. Used by the embedder and the new generator.
 
 - [ ] **Step 1: Write the failing test**
@@ -41,9 +39,7 @@ import { describe, expect, it, afterEach } from "vitest";
 import { resolveModelsDir } from "./models-dir.js";
 
 describe("resolveModelsDir", () => {
-  afterEach(() => {
-    delete process.env.SPEXR_MODELS_DIR;
-  });
+  afterEach(() => { delete process.env.SPEXR_MODELS_DIR; });
 
   it("honors the SPEXR_MODELS_DIR override", () => {
     process.env.SPEXR_MODELS_DIR = "/custom/models";
@@ -80,16 +76,7 @@ export function resolveModelsDir(): string {
   if (process.env.SPEXR_MODELS_DIR) return process.env.SPEXR_MODELS_DIR;
   const fromSource = resolve(__dirname, "..", "..", "..", "resources", "models");
   if (existsSync(fromSource)) return fromSource;
-  return resolve(
-    __dirname,
-    "..",
-    "..",
-    "node_modules",
-    "@spexr",
-    "theia-extensions",
-    "resources",
-    "models",
-  );
+  return resolve(__dirname, "..", "..", "node_modules", "@spexr", "theia-extensions", "resources", "models");
 }
 ```
 
@@ -120,12 +107,10 @@ git commit -m "refactor(search): extract shared resolveModelsDir"
 ### Task 2: Add `aiDescription` to the index record
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/node/search/vector-index.ts`
 - Create: `packages/theia-extensions/src/node/search/vector-index.aidesc.test.ts`
 
 **Interfaces:**
-
 - Produces: `IndexRecord.aiDescription?: string`; helpers `VectorIndex.setAiDescription(path, text)` and round-trip persistence of the field.
 
 - [ ] **Step 1: Write the failing test**
@@ -136,15 +121,8 @@ import { describe, expect, it } from "vitest";
 import { VectorIndex } from "./vector-index.js";
 
 function rec(path: string) {
-  return {
-    path,
-    vector: new Float32Array([1, 0]),
-    mtimeMs: 1,
-    hash: "h1",
-    snippet: "s",
-    category: "backend",
-    description: "d",
-  };
+  return { path, vector: new Float32Array([1, 0]), mtimeMs: 1, hash: "h1",
+           snippet: "s", category: "backend", description: "d" };
 }
 
 describe("VectorIndex aiDescription", () => {
@@ -183,13 +161,11 @@ Expected: FAIL — `setAiDescription` is not a function.
 In `vector-index.ts`:
 
 Bump the version constant:
-
 ```ts
 export const INDEX_VERSION = 7;
 ```
 
 Add the field to `IndexRecord`, `SerializedRecord`:
-
 ```ts
 export interface IndexRecord {
   path: string;
@@ -202,7 +178,6 @@ export interface IndexRecord {
   aiDescription?: string;
 }
 ```
-
 ```ts
 interface SerializedRecord {
   path: string;
@@ -217,7 +192,6 @@ interface SerializedRecord {
 ```
 
 Add the setter (after `upsert`):
-
 ```ts
 /** Attach an AI-generated description to an existing record, if present. */
 setAiDescription(path: string, text: string): void {
@@ -248,12 +222,10 @@ git commit -m "feat(search): persist aiDescription on index records"
 ### Task 3: DescriptionGenerator (model wrapper + queue)
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/node/search/description-generator.ts`
 - Create: `packages/theia-extensions/src/node/search/description-generator.test.ts`
 
 **Interfaces:**
-
 - Produces:
   - `interface DescriptionGenerator { generate(relPath: string, content: string): Promise<string | null>; isAvailable(): boolean; }`
   - `const DescriptionGeneratorToken: symbol`
@@ -299,20 +271,15 @@ describe("TransformersDescriptionGenerator", () => {
   });
 
   it("serializes generation: never more than one inference at a time", async () => {
-    let active = 0,
-      maxActive = 0;
+    let active = 0, maxActive = 0;
     const fn: TextGenerateFn = async () => {
-      active++;
-      maxActive = Math.max(maxActive, active);
+      active++; maxActive = Math.max(maxActive, active);
       await new Promise((r) => setTimeout(r, 5));
-      active--;
-      return "desc.";
+      active--; return "desc.";
     };
     const gen = new TransformersDescriptionGenerator(async () => fn);
     await Promise.all([
-      gen.generate("a.ts", "x"),
-      gen.generate("b.ts", "y"),
-      gen.generate("c.ts", "z"),
+      gen.generate("a.ts", "x"), gen.generate("b.ts", "y"), gen.generate("c.ts", "z"),
     ]);
     expect(maxActive).toBe(1);
   });
@@ -325,9 +292,7 @@ describe("TransformersDescriptionGenerator", () => {
   });
 
   it("becomes unavailable after a load failure and returns null without retrying", async () => {
-    const loader = vi.fn(async (): Promise<TextGenerateFn> => {
-      throw new Error("no model");
-    });
+    const loader = vi.fn(async (): Promise<TextGenerateFn> => { throw new Error("no model"); });
     const gen = new TransformersDescriptionGenerator(loader);
     expect(await gen.generate("a.ts", "x")).toBeNull();
     expect(await gen.generate("b.ts", "y")).toBeNull();
@@ -336,9 +301,7 @@ describe("TransformersDescriptionGenerator", () => {
   });
 
   it("returns null (not throwing) when a single generation fails", async () => {
-    const fn: TextGenerateFn = async () => {
-      throw new Error("boom");
-    };
+    const fn: TextGenerateFn = async () => { throw new Error("boom"); };
     const gen = new TransformersDescriptionGenerator(async () => fn);
     expect(await gen.generate("a.ts", "x")).toBeNull();
     expect(gen.isAvailable()).toBe(true);
@@ -390,15 +353,8 @@ export function buildPrompt(relPath: string, content: string): string {
 }
 
 export function cleanGenerated(raw: string): string {
-  const firstLine =
-    raw
-      .split("\n")
-      .map((l) => l.trim())
-      .find((l) => l.length > 0) ?? "";
-  return firstLine
-    .replace(/^["'`]+|["'`]+$/g, "")
-    .trim()
-    .slice(0, MAX_DESC_CHARS);
+  const firstLine = raw.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+  return firstLine.replace(/^["'`]+|["'`]+$/g, "").trim().slice(0, MAX_DESC_CHARS);
 }
 
 /** Default loader: an offline Qwen2.5-Coder ONNX text-generation pipeline. */
@@ -491,14 +447,12 @@ git commit -m "feat(search): local description generator with serialized queue"
 ### Task 4: `describeFile` RPC method
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/common/search-protocol.ts`
 - Modify: `packages/theia-extensions/src/node/search/spexr-search-backend-service.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-backend-module.ts`
 - Modify: `packages/theia-extensions/src/node/search/spexr-search-backend-service.test.ts`
 
 **Interfaces:**
-
 - Consumes: `DescriptionGenerator` (Task 3), `VectorIndex.setAiDescription` + `IndexRecord.aiDescription` (Task 2).
 - Produces: `SpexrSearchService.describeFile(root: string, path: string): Promise<string | null>`.
 
@@ -547,9 +501,7 @@ it("describeFile returns null for an unknown path", async () => {
 
 it("describeFile returns null when the model is unavailable", async () => {
   await writeFile(join(root, "auth.ts"), "auth");
-  const generator = new TransformersDescriptionGenerator(async () => {
-    throw new Error("no model");
-  });
+  const generator = new TransformersDescriptionGenerator(async () => { throw new Error("no model"); });
   const service = new SpexrSearchBackendService(new FakeEmbedder(), generator);
   await service.ensureIndexed(root);
   await waitReady(service);
@@ -565,7 +517,6 @@ Expected: FAIL — constructor arity / `describeFile` not a function.
 - [ ] **Step 3: Add the protocol method**
 
 In `search-protocol.ts`, inside `SpexrSearchService`, after `reindex`:
-
 ```ts
   /**
    * Return an AI-generated description for a file, generating and caching it on
@@ -580,17 +531,14 @@ In `search-protocol.ts`, inside `SpexrSearchService`, after `reindex`:
 In `spexr-search-backend-service.ts`:
 
 Add imports:
-
 ```ts
 import { DescriptionGeneratorToken, type DescriptionGenerator } from "./description-generator.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 ```
-
 (If `readFile`/`join` are already imported, do not duplicate them.)
 
 Extend the constructor:
-
 ```ts
 constructor(
   @inject(EmbedderToken) private readonly embedder: EmbedderType,
@@ -599,7 +547,6 @@ constructor(
 ```
 
 Add the method (place it after `reindex`):
-
 ```ts
 async describeFile(root: string, path: string): Promise<string | null> {
   const ws = this.workspaces.get(root);
@@ -624,17 +571,11 @@ async describeFile(root: string, path: string): Promise<string | null> {
 - [ ] **Step 5: Bind the generator in the backend module**
 
 In `spexr-backend-module.ts`:
-
 ```ts
 import { EmbedderToken, TransformersEmbedder } from "./search/embedding-model.js";
-import {
-  DescriptionGeneratorToken,
-  TransformersDescriptionGenerator,
-} from "./search/description-generator.js";
+import { DescriptionGeneratorToken, TransformersDescriptionGenerator } from "./search/description-generator.js";
 ```
-
 After `bind(EmbedderToken).to(TransformersEmbedder).inSingletonScope();` add:
-
 ```ts
 bind(DescriptionGeneratorToken).to(TransformersDescriptionGenerator).inSingletonScope();
 ```
@@ -656,17 +597,14 @@ git commit -m "feat(search): describeFile RPC with hash-keyed caching"
 ### Task 5: Feature preference (default on)
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/browser/preferences/spexr-preferences.ts`
 
 **Interfaces:**
-
 - Produces: `SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE = "spexr.search.aiDescriptions.enabled"` (boolean, default `true`).
 
 - [ ] **Step 1: Add the preference key + schema property**
 
 In `spexr-preferences.ts`, add the exported key near the others:
-
 ```ts
 /**
  * Toggle for locally-generated AI file descriptions in search results.
@@ -676,7 +614,6 @@ export const SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE = "spexr.search.aiDescripti
 ```
 
 Add the property inside `SpexrPreferencesSchema.properties`:
-
 ```ts
 [SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE]: {
   type: "boolean",
@@ -706,12 +643,10 @@ git commit -m "feat(search): add spexr.search.aiDescriptions.enabled preference"
 ### Task 6: Widget — request, swap, and AI icon
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/browser/search/smart-search-widget.tsx`
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css`
 
 **Interfaces:**
-
 - Consumes: `SpexrSearchService.describeFile` (Task 4), `SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE` (Task 5).
 - Produces: per-hit AI description state in the widget (no external interface).
 
@@ -720,21 +655,18 @@ This task is React UI; it is verified by typecheck + build + manual run (no unit
 - [ ] **Step 1: Inject the preference service and add per-hit state**
 
 In `smart-search-widget.tsx` add imports:
-
 ```ts
 import { PreferenceService } from "@theia/core/lib/browser";
 import { SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE } from "../preferences/spexr-preferences.js";
 ```
 
 Add the injection alongside the others:
-
 ```ts
 @inject(PreferenceService)
 private readonly preferences!: PreferenceService;
 ```
 
 Add state fields next to `private hits`:
-
 ```ts
 /** path → AI description text once resolved. */
 private aiDescriptions = new Map<string, string>();
@@ -745,20 +677,16 @@ private aiPending = new Set<string>();
 - [ ] **Step 2: Reset per-hit state on each new search**
 
 In `doSearch`, after `this.hits = await this.service.search(root, q);` add:
-
 ```ts
 this.aiDescriptions.clear();
 this.aiPending.clear();
 ```
-
 Then after `this.update();` at the end of `doSearch`, kick off generation:
-
 ```ts
 this.requestAiDescriptions(root);
 ```
 
 Also, in the early-return branch of `doSearch` (empty query) clear the maps too:
-
 ```ts
 this.hits = [];
 this.aiDescriptions.clear();
@@ -770,7 +698,6 @@ return;
 - [ ] **Step 3: Add the request method (gated by preference, top-N only)**
 
 Add to the class:
-
 ```ts
 private static readonly AI_TOP_N = 10;
 
@@ -796,21 +723,15 @@ private requestAiDescriptions(root: string): void {
 - [ ] **Step 4: Render the AI icon + swapped text**
 
 Replace the description line in `renderHit`:
-
 ```ts
 {hit.description && <div className="spexr-smart-search__hit-desc">{hit.description}</div>}
 ```
-
 with:
-
 ```ts
-{
-  this.renderDesc(hit);
-}
+{this.renderDesc(hit)}
 ```
 
 Add the helper:
-
 ```ts
 private renderDesc(hit: SearchHit): React.ReactNode {
   const ai = this.aiDescriptions.get(hit.path);
@@ -835,7 +756,6 @@ private renderDesc(hit: SearchHit): React.ReactNode {
 - [ ] **Step 5: Add CSS for the icon + pulse**
 
 Append to `spexr.css`:
-
 ```css
 .spexr-smart-search__ai-icon {
   margin-right: 4px;
@@ -847,13 +767,8 @@ Append to `spexr.css`:
   animation: spexr-ai-pulse 1.1s ease-in-out infinite;
 }
 @keyframes spexr-ai-pulse {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
 }
 ```
 
@@ -874,17 +789,14 @@ git commit -m "feat(search): show AI descriptions with pulsing icon in results"
 ### Task 7: Vendor the generation model at build time
 
 **Files:**
-
 - Modify: `packages/theia-extensions/scripts/fetch-search-model.mjs`
 
 **Interfaces:**
-
 - Produces: the Qwen2.5-Coder ONNX model under `resources/models`, packaged by the existing electron-builder globs.
 
 - [ ] **Step 1: Extend the fetch script**
 
 Replace the body of `fetch-search-model.mjs` with a version that fetches both models:
-
 ```js
 // Downloads the quantized models into resources/models so the app runs fully
 // offline: all-MiniLM-L6-v2 (embeddings) and Qwen2.5-Coder-1.5B-Instruct

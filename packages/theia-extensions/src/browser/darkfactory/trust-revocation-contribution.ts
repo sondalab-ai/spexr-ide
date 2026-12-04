@@ -25,10 +25,7 @@ export class SpexrTrustRevocationContribution implements FrontendApplicationCont
 
   private async warn(): Promise<void> {
     const snapshot = await this.schedules.snapshot().catch(() => undefined);
-    const text = trustRevokedMessage({
-      agent: this.terminal.isRunning(),
-      scheduledTasks: snapshot ? runningScheduledTasks(snapshot) : 0,
-    });
+    const text = trustRevokedMessage({ agent: this.terminal.isRunning(), scheduledTasks: snapshot ? runningScheduledTasks(snapshot) : 0 });
     if (text) this.messages.warn(text);
   }
 }

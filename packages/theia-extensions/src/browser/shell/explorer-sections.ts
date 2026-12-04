@@ -67,11 +67,7 @@ export interface MigrationStore {
  * later) is left for the next run. Returns the ids hidden by this run.
  * Idempotent: a second run, in this launch or any later one, hides nothing.
  */
-export function hideSectionsOnce(
-  store: MigrationStore,
-  sections: ExplorerSections,
-  ids: readonly string[] = HIDDEN_BY_DEFAULT_SECTIONS,
-): Promise<string[]> {
+export function hideSectionsOnce(store: MigrationStore, sections: ExplorerSections, ids: readonly string[] = HIDDEN_BY_DEFAULT_SECTIONS): Promise<string[]> {
   return serializedMigration(async () => {
     const migrated = parseMigrated(await store.load());
     const toHide = ids.filter((id) => !migrated.includes(id) && sections.has(id));
@@ -86,11 +82,7 @@ export function hideSectionsOnce(
  * Run `action` the first time only, and record `id`. Returns whether it ran.
  * An action that throws is not recorded, so the next launch tries again.
  */
-export function runMigrationOnce(
-  store: MigrationStore,
-  id: string,
-  action: () => void | Promise<void>,
-): Promise<boolean> {
+export function runMigrationOnce(store: MigrationStore, id: string, action: () => void | Promise<void>): Promise<boolean> {
   return serializedMigration(async () => {
     const migrated = parseMigrated(await store.load());
     if (migrated.includes(id)) return false;

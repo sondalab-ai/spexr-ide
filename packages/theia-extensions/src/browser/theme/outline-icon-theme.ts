@@ -1,18 +1,9 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { Disposable, DisposableCollection, Emitter, type MaybePromise } from "@theia/core";
-import type {
-  DidChangeLabelEvent,
-  LabelProviderContribution,
-} from "@theia/core/lib/browser/label-provider";
+import type { DidChangeLabelEvent, LabelProviderContribution } from "@theia/core/lib/browser/label-provider";
 import type { IconTheme, IconThemeService } from "@theia/core/lib/browser/icon-theme-service";
 import type { IconThemeContribution } from "@theia/core/lib/browser/icon-theme-contribution";
-import {
-  OUTLINE_ICON_THEME_ID,
-  outlineCanHandle,
-  outlineIconClass,
-  outlineKindOf,
-  type IconElement,
-} from "./outline-icons.js";
+import { OUTLINE_ICON_THEME_ID, outlineCanHandle, outlineIconClass, outlineKindOf, type IconElement } from "./outline-icons.js";
 
 /**
  * "spexr outline", the file icon theme Lumen draws (S6f, D10), and the default
@@ -25,9 +16,7 @@ import {
  * it answers for nothing.
  */
 @injectable()
-export class SpexrOutlineIconTheme
-  implements IconTheme, LabelProviderContribution, IconThemeContribution
-{
+export class SpexrOutlineIconTheme implements IconTheme, LabelProviderContribution, IconThemeContribution {
   readonly id = OUTLINE_ICON_THEME_ID;
   readonly label = "spexr outline";
   readonly description = "Monochrome outline file and folder icons";

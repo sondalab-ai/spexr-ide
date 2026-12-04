@@ -1,9 +1,5 @@
 import type { ClaudeConfigDir } from "../../../common/darkfactory-protocol.js";
-import type {
-  Schedule,
-  ScheduleTask,
-  TaskWorkspace,
-} from "../../../common/schedule/schedule-types.js";
+import type { Schedule, ScheduleTask, TaskWorkspace } from "../../../common/schedule/schedule-types.js";
 import { upstreamOf } from "../../../common/schedule/schedule-graph.js";
 
 export interface Choice {
@@ -27,12 +23,7 @@ export function needChoices(schedule: Schedule, taskId: string): NeedChoice[] {
     .map((x) => {
       const checked = task?.needs.includes(x.id) ?? false;
       const downstream = !checked && upstreamOf(schedule, x.id).has(taskId);
-      return {
-        id: x.id,
-        name: x.name,
-        checked,
-        ...(downstream ? { blockedBy: `${x.name} already waits for this task.` } : {}),
-      };
+      return { id: x.id, name: x.name, checked, ...(downstream ? { blockedBy: `${x.name} already waits for this task.` } : {}) };
     });
 }
 
@@ -48,9 +39,7 @@ export function workspaceOptions(schedule: Schedule, taskId: string): Choice[] {
   return [
     { value: "folder", label: "Project folder" },
     { value: "worktree", label: "New worktree" },
-    ...schedule.tasks
-      .filter((x) => up.has(x.id))
-      .map((x) => ({ value: `sameAs:${x.id}`, label: `Same as ${x.name}` })),
+    ...schedule.tasks.filter((x) => up.has(x.id)).map((x) => ({ value: `sameAs:${x.id}`, label: `Same as ${x.name}` })),
   ];
 }
 
@@ -69,10 +58,7 @@ export function staleWorkspaceOption(schedule: Schedule, value: string): Choice 
   if (!value.startsWith("sameAs:")) return undefined;
   const id = value.slice("sameAs:".length);
   const target = schedule.tasks.find((x) => x.id === id);
-  return {
-    value,
-    label: target ? `Same as ${target.name} (not waited for)` : `Unknown task: ${id}`,
-  };
+  return { value, label: target ? `Same as ${target.name} (not waited for)` : `Unknown task: ${id}` };
 }
 
 export function withWorkspace(task: ScheduleTask, value: string): ScheduleTask {
@@ -86,10 +72,7 @@ export function withWorkspace(task: ScheduleTask, value: string): ScheduleTask {
 }
 
 /** The hand-offs a prompt may use: each upstream task's reply and folder, in schedule order (spec, Hand-off). */
-export function placeholderChoices(
-  schedule: Schedule,
-  taskId: string,
-): { token: string; label: string }[] {
+export function placeholderChoices(schedule: Schedule, taskId: string): { token: string; label: string }[] {
   const up = upstreamOf(schedule, taskId);
   return schedule.tasks
     .filter((x) => up.has(x.id))
@@ -111,37 +94,23 @@ export function handOffRange(
   selectionStart: number,
   selectionEnd: number,
 ): { start: number; end: number } {
-  return focused
-    ? { start: selectionStart, end: selectionEnd }
-    : { start: textLength, end: textLength };
+  return focused ? { start: selectionStart, end: selectionEnd } : { start: textLength, end: textLength };
 }
 
 /** Put `token` in place of the selection `start..end`; returns the text and where the caret goes. */
-export function insertAt(
-  text: string,
-  start: number,
-  end: number,
-  token: string,
-): { text: string; caret: number } {
+export function insertAt(text: string, start: number, end: number, token: string): { text: string; caret: number } {
   const a = Math.max(0, Math.min(start, text.length));
   const b = Math.max(a, Math.min(end, text.length));
   return { text: text.slice(0, a) + token + text.slice(b), caret: a + token.length };
 }
 
 /** "Default account", then every account the launcher knows; a stored one no longer found stays visible. */
-export function accountOptions(
-  configs: readonly ClaudeConfigDir[],
-  current: string | undefined,
-): Choice[] {
+export function accountOptions(configs: readonly ClaudeConfigDir[], current: string | undefined): Choice[] {
   const options: Choice[] = [
     { value: "", label: "Default account" },
-    ...configs.map((c) => ({
-      value: c.path,
-      label: c.isDefault ? `${c.label} (default)` : c.label,
-    })),
+    ...configs.map((c) => ({ value: c.path, label: c.isDefault ? `${c.label} (default)` : c.label })),
   ];
-  if (current && !configs.some((c) => c.path === current))
-    options.push({ value: current, label: `${current} (not found)` });
+  if (current && !configs.some((c) => c.path === current)) options.push({ value: current, label: `${current} (not found)` });
   return options;
 }
 

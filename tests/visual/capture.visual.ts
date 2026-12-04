@@ -2,88 +2,14 @@ import { test } from "@playwright/test";
 import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
-import {
-  CONTENT,
-  closeApp,
-  hasWebgl2,
-  launch,
-  probeWindowSize,
-  readTheme,
-  sizeWindow,
-  waitForReady,
-  type Launched,
-} from "./app";
+import { CONTENT, closeApp, hasWebgl2, launch, probeWindowSize, readTheme, sizeWindow, waitForReady, type Launched } from "./app";
 import { OUT_ROOT, provenance, type CaptureMeta } from "./meta";
 import { lateFontScene } from "./late-font";
 import { nativeCapture } from "./native";
-import {
-  agentSession,
-  liveAgentDirs,
-  prepareRun,
-  touchTranscripts,
-  type Os,
-  type PreparedRun,
-  type Theme,
-} from "./prepare";
-import {
-  checkTerminalBlocks,
-  checkTerminalSuccessBlock,
-  probeTerminalBlocks,
-  checkOutlineIcons,
-  probeOutlineIcons,
-  DEMO_AGENTS_PILL,
-  DEMO_SESSION_ROWS,
-  checkAgentLog,
-  checkInlineDiagnostics,
-  probeInlineDiagnostics,
-  checkSessions,
-  probeAgentLog,
-  probeSessions,
-  checkBottomPanel,
-  probeBottomPanel,
-  checkActivityStatus,
-  probeActivityStatus,
-  SEEDED_DRAFT,
-  checkAlignedStrips,
-  checkEditorStrip,
-  probeEditorStrip,
-  checkAgentPane,
-  checkEdge,
-  checkLeftIsland,
-  checkLeftViews,
-  islandSizes,
-  leftIslandIs,
-  showLeftView,
-  probeLeftIsland,
-  checkFixture,
-  checkLitRim,
-  checkPalette,
-  checkToast,
-  edgePoints,
-  probeAgentPane,
-  probeFixtureState,
-  probeLitRim,
-  samplePixels,
-} from "./checks";
+import { agentSession, liveAgentDirs, prepareRun, touchTranscripts, type Os, type PreparedRun, type Theme } from "./prepare";
+import { checkTerminalBlocks, checkTerminalSuccessBlock, probeTerminalBlocks, checkOutlineIcons, probeOutlineIcons, DEMO_AGENTS_PILL, DEMO_SESSION_ROWS, checkAgentLog, checkInlineDiagnostics, probeInlineDiagnostics, checkSessions, probeAgentLog, probeSessions, checkBottomPanel, probeBottomPanel, checkActivityStatus, probeActivityStatus, SEEDED_DRAFT, checkAlignedStrips, checkEditorStrip, probeEditorStrip, checkAgentPane, checkEdge, checkLeftIsland, checkLeftViews, islandSizes, leftIslandIs, showLeftView, probeLeftIsland, checkFixture, checkLitRim, checkPalette, checkToast, edgePoints, probeAgentPane, probeFixtureState, probeLitRim, samplePixels } from "./checks";
 import { probeProcesses, startLiveStubs, type LiveStubs } from "./stubs";
-import {
-  AGENT_LOG_REGIONS,
-  AGENT_PANE_REGIONS,
-  SESSIONS_REGIONS,
-  EDITOR_REGIONS,
-  PALETTE_REGIONS,
-  RIGHT_PANEL_REGIONS,
-  TOAST_REGIONS,
-  probeEditor,
-  probeEditorPadding,
-  probeFullScreen,
-  probeLights,
-  probeLog,
-  probeMain,
-  probePage,
-  probeRegions,
-  probeZoom,
-} from "./probes";
+import { AGENT_LOG_REGIONS, AGENT_PANE_REGIONS, SESSIONS_REGIONS, EDITOR_REGIONS, PALETTE_REGIONS, RIGHT_PANEL_REGIONS, TOAST_REGIONS, probeEditor, probeEditorPadding, probeFullScreen, probeLights, probeLog, probeMain, probePage, probeRegions, probeZoom } from "./probes";
 import {
   captureCrop,
   captureStable,
@@ -129,15 +55,8 @@ for (const theme of THEMES) {
     const out = path.join(OUT_ROOT, `${OS}-${theme}`);
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
-    const meta: CaptureMeta = {
-      os: OS,
-      theme,
-      content: CONTENT,
-      provenance: provenance(),
-      scenes: [],
-    };
-    const writeMeta = (): void =>
-      fs.writeFileSync(path.join(out, "meta.json"), JSON.stringify(meta, null, 2));
+    const meta: CaptureMeta = { os: OS, theme, content: CONTENT, provenance: provenance(), scenes: [] };
+    const writeMeta = (): void => fs.writeFileSync(path.join(out, "meta.json"), JSON.stringify(meta, null, 2));
 
     let launched: Launched | undefined;
     // S6a: the live agents' stand-in processes, one set per launch attempt.
@@ -204,11 +123,7 @@ for (const theme of THEMES) {
       // The demo shows the bottom panel; spexr can start with it collapsed.
       meta.bottomPanelOpened = await page.evaluate(() => {
         const panel = document.getElementById("theia-bottom-content-panel");
-        return (
-          !panel ||
-          panel.classList.contains("lm-mod-hidden") ||
-          panel.getBoundingClientRect().height < 10
-        );
+        return !panel || panel.classList.contains("lm-mod-hidden") || panel.getBoundingClientRect().height < 10;
       });
       if (meta.bottomPanelOpened) await runCommand(page, "View: Toggle Bottom Panel");
       // Never dragged (S5c): the capture shows spexr's own default sizes as a
@@ -222,36 +137,25 @@ for (const theme of THEMES) {
       const pnpm: Record<string, number | undefined> = {};
       await runCommand(page, "Parity: Shell: first command");
       await waitForAck(ackDir, "shell");
-      pnpm["test-probe"] = (
-        (await waitForAck(ackDir, "pnpm-test-probe", 60_000)) as { exit?: number }
-      ).exit;
+      pnpm["test-probe"] = ((await waitForAck(ackDir, "pnpm-test-probe", 60_000)) as { exit?: number }).exit;
       await runCommand(page, "Parity: Shell: second command");
       await waitForAck(ackDir, "shell2");
-      pnpm["sl-audit"] = (
-        (await waitForAck(ackDir, "pnpm-sl-audit", 60_000)) as { exit?: number }
-      ).exit;
+      pnpm["sl-audit"] = ((await waitForAck(ackDir, "pnpm-sl-audit", 60_000)) as { exit?: number }).exit;
 
       // S6h: the agent terminal's Claude stub writes the "Refactor the audit"
       // transcript under the --session-id the product gave it, which the agent
       // pane follows. The terminal starts before the layout is ready, so this
       // is normally already there.
       const agentWait = Date.now();
-      while (!agentSession(prepared) && Date.now() - agentWait < 90_000)
-        await page.waitForTimeout(500);
+      while (!agentSession(prepared) && Date.now() - agentWait < 90_000) await page.waitForTimeout(500);
       const agent = agentSession(prepared);
-      if (!agent)
-        throw new Error(
-          "fixture: the agent terminal's claude stub never wrote its session (agent-session.json): the terminal did not start it with --session-id",
-        );
+      if (!agent) throw new Error("fixture: the agent terminal's claude stub never wrote its session (agent-session.json): the terminal did not start it with --session-id");
 
       // base: resolve.ts in front, cursor 41:18, line 45 selected, line 36 at the top.
       touchTranscripts(prepared);
       await runCommand(page, "Parity: Base scene");
       const baseAck = (await waitForAck(ackDir, "base")) as SceneAck;
-      await page
-        .locator(".monaco-editor .cursors-layer .cursor")
-        .first()
-        .waitFor({ state: "attached", timeout: 15_000 });
+      await page.locator(".monaco-editor .cursors-layer .cursor").first().waitFor({ state: "attached", timeout: 15_000 });
       // S6a: the title pill reads the backend's scan, which lands in its own
       // time and counts a live agent only while its transcript is under ten
       // minutes old; the transcripts are touched again until it reads 2.
@@ -263,10 +167,7 @@ for (const theme of THEMES) {
         fixtureState = await probeFixtureState(page);
       }
       if (fixtureState.agentsPill !== "2 agents running") {
-        const ps = probeProcesses(
-          (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", timeout: 10_000 }),
-          stubs[stubs.length - 1]!.pids,
-        );
+        const ps = probeProcesses((cmd, args) => execFileSync(cmd, args, { encoding: "utf8", timeout: 10_000 }), stubs[stubs.length - 1]!.pids);
         throw new Error(
           `fixture: the title pill still reads ${JSON.stringify(fixtureState.agentsPill)} after ${Math.round((Date.now() - waited) / 1000)} s, want "2 agents running"; ` +
             `ps comm=claude: ${JSON.stringify(ps.psClaude)}, stub cwds: ${JSON.stringify(ps.cwd)}`,
@@ -276,68 +177,35 @@ for (const theme of THEMES) {
       // one running), and the composer holds the demo's draft. The draft is set
       // as a keystroke would set it but without focusing the field: focus would
       // light the right island, and the base scene's lit island is the editor's.
-      await page
-        .locator("#theia-right-content-panel .spexr-agent-tool")
-        .first()
-        .waitFor({ state: "visible", timeout: 60_000 });
-      await page
-        .locator('#theia-right-content-panel .spexr-agent-tool[data-state="run"]')
-        .first()
-        .waitFor({ state: "visible", timeout: 30_000 });
-      await page
-        .locator("#theia-right-content-panel .spexr-agent-composer__input")
-        .evaluate((el, text) => {
-          const field = el as HTMLTextAreaElement;
-          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
-            field,
-            text,
-          );
-          field.dispatchEvent(new Event("input", { bubbles: true }));
-        }, SEEDED_DRAFT);
-      await page.waitForFunction(
-        (text) =>
-          document.querySelector<HTMLTextAreaElement>(
-            "#theia-right-content-panel .spexr-agent-composer__input",
-          )?.value === text,
-        SEEDED_DRAFT,
-      );
+      await page.locator("#theia-right-content-panel .spexr-agent-tool").first().waitFor({ state: "visible", timeout: 60_000 });
+      await page.locator('#theia-right-content-panel .spexr-agent-tool[data-state="run"]').first().waitFor({ state: "visible", timeout: 30_000 });
+      await page.locator("#theia-right-content-panel .spexr-agent-composer__input").evaluate((el, text) => {
+        const field = el as HTMLTextAreaElement;
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }, SEEDED_DRAFT);
+      await page.waitForFunction((text) => document.querySelector<HTMLTextAreaElement>("#theia-right-content-panel .spexr-agent-composer__input")?.value === text, SEEDED_DRAFT);
       // S6j: the Sessions part and the status bar's two agent items. The rows' tool
       // counts and the pill's total land with the backend's indexer crawl, so
       // they are waited for; what is still missing then is the check's to report.
       const sessionsWait = Date.now();
       const sessionsReady = async (): Promise<boolean> => {
         const s = await probeSessions(page);
-        return (
-          JSON.stringify(s.rows.map((r) => [r.name, r.meta])) ===
-            JSON.stringify(DEMO_SESSION_ROWS) &&
-          s.pill === DEMO_AGENTS_PILL &&
-          s.model !== null
-        );
+        return JSON.stringify(s.rows.map((r) => [r.name, r.meta])) === JSON.stringify(DEMO_SESSION_ROWS) && s.pill === DEMO_AGENTS_PILL && s.model !== null;
       };
       while (!(await sessionsReady()) && Date.now() - sessionsWait < 120_000) {
         touchTranscripts(prepared);
         await page.waitForTimeout(2_000);
       }
       // S6l: the two commands the driver ran are framed (the shell's integration marks them as they finish).
-      await page
-        .locator('#theia-bottom-content-panel .spexr-term-block[data-frame="true"][data-exit="1"]')
-        .first()
-        .waitFor({ state: "visible", timeout: 60_000 })
-        .catch(() => undefined);
+      await page.locator('#theia-bottom-content-panel .spexr-term-block[data-frame="true"][data-exit="1"]').first().waitFor({ state: "visible", timeout: 60_000 }).catch(() => undefined);
       // S6k: the inline diagnostic is drawn after the language server's markers and a pause.
-      await page
-        .locator(".spexr-inline-diag")
-        .first()
-        .waitFor({ state: "visible", timeout: 60_000 });
+      await page.locator(".spexr-inline-diag").first().waitFor({ state: "visible", timeout: 60_000 });
       await shoot("base", baseAck);
       {
         const sessionsState = await probeSessions(page);
         const sessionsRegions = await probeRegions(page, SESSIONS_REGIONS);
-        meta.sessions = {
-          state: sessionsState,
-          regions: sessionsRegions,
-          waitedMs: Date.now() - sessionsWait,
-        };
+        meta.sessions = { state: sessionsState, regions: sessionsRegions, waitedMs: Date.now() - sessionsWait };
         check("sessions", checkSessions(sessionsState, sessionsRegions));
         // S6k: the chip after line 46's code, drawn from the warning the parity driver set.
         meta.terminalBlocks = await probeTerminalBlocks(page);
@@ -347,8 +215,7 @@ for (const theme of THEMES) {
         writeMeta();
       }
       fixtureState = await probeFixtureState(page);
-      const execText = (cmd: string, args: string[]): string =>
-        execFileSync(cmd, args, { encoding: "utf8", timeout: 10_000 });
+      const execText = (cmd: string, args: string[]): string => execFileSync(cmd, args, { encoding: "utf8", timeout: 10_000 });
       const stubSet = stubs[stubs.length - 1]!;
       meta.fixture = {
         state: fixtureState,
@@ -356,11 +223,7 @@ for (const theme of THEMES) {
         report: {
           base: (baseAck as { fixture?: { problems?: number; dirty?: string[] } }).fixture,
           pnpm,
-          processes: {
-            pids: stubSet.pids,
-            dirs: stubSet.dirs,
-            ...probeProcesses(execText, stubSet.pids),
-          },
+          processes: { pids: stubSet.pids, dirs: stubSet.dirs, ...probeProcesses(execText, stubSet.pids) },
         },
       };
       writeMeta();
@@ -370,37 +233,19 @@ for (const theme of THEMES) {
       // scene has it, then the tool card expanded (the agent-pane scene). The
       // pane follows the session its terminal started, so it is waited for.
       meta.agentPane = { sessionId: agent.sessionId };
-      meta.agentPane.base = {
-        state: await probeAgentPane(page),
-        regions: await probeRegions(page, AGENT_PANE_REGIONS),
-      };
-      check(
-        "agent pane",
-        checkAgentPane(meta.agentPane.base.state, meta.agentPane.base.regions, false),
-      );
+      meta.agentPane.base = { state: await probeAgentPane(page), regions: await probeRegions(page, AGENT_PANE_REGIONS) };
+      check("agent pane", checkAgentPane(meta.agentPane.base.state, meta.agentPane.base.regions, false));
       writeMeta();
       const fold = page.locator("#theia-right-content-panel .spexr-agent-tools__fold");
       // Dispatched, not clicked: a real click would focus the right island and light it, and the base scene's lit island is the editor's.
       await fold.dispatchEvent("click");
-      await page
-        .locator("#theia-right-content-panel .spexr-agent-tool")
-        .nth(10)
-        .waitFor({ state: "visible", timeout: 15_000 });
+      await page.locator("#theia-right-content-panel .spexr-agent-tool").nth(10).waitFor({ state: "visible", timeout: 15_000 });
       await shoot("agent-pane");
-      meta.agentPane.expanded = {
-        state: await probeAgentPane(page),
-        regions: await probeRegions(page, AGENT_PANE_REGIONS),
-      };
-      check(
-        "agent pane (expanded)",
-        checkAgentPane(meta.agentPane.expanded.state, meta.agentPane.expanded.regions, true),
-      );
+      meta.agentPane.expanded = { state: await probeAgentPane(page), regions: await probeRegions(page, AGENT_PANE_REGIONS) };
+      check("agent pane (expanded)", checkAgentPane(meta.agentPane.expanded.state, meta.agentPane.expanded.regions, true));
       writeMeta();
       await fold.dispatchEvent("click");
-      await page
-        .locator("#theia-right-content-panel .spexr-agent-tool")
-        .nth(4)
-        .waitFor({ state: "detached", timeout: 15_000 });
+      await page.locator("#theia-right-content-panel .spexr-agent-tool").nth(4).waitFor({ state: "detached", timeout: 15_000 });
 
       // S6h: the agent-needs-you scene. The audit's agent asks for permission
       // when its mode is not an auto-approving one and its last call has no
@@ -409,12 +254,7 @@ for (const theme of THEMES) {
       // long before it counts as a prompt). The pane shows "Waiting for you in
       // the terminal"; the mode is put back after.
       const needsTranscript = agent.path;
-      const modeRecord = (mode: string): string =>
-        JSON.stringify({
-          type: "permission-mode",
-          permissionMode: mode,
-          sessionId: agent.sessionId,
-        }) + "\n";
+      const modeRecord = (mode: string): string => JSON.stringify({ type: "permission-mode", permissionMode: mode, sessionId: agent.sessionId }) + "\n";
       const dated = (secondsAgo: number): void => {
         const at = new Date(Date.now() - secondsAgo * 1000);
         fs.utimesSync(needsTranscript, at, at);
@@ -432,10 +272,8 @@ for (const theme of THEMES) {
       const needsState = await probeAgentPane(page);
       const needsProblems: string[] = [];
       if (!needsState.needsYou) needsProblems.push("agent pane: no needs-you row");
-      if (!(await needs.getByRole("button", { name: "Reveal" }).isVisible()))
-        needsProblems.push("agent pane: the needs-you row has no Reveal button");
-      if (!/Waiting for you in the terminal/.test(await needs.innerText()))
-        needsProblems.push("agent pane: the needs-you row does not say what it waits for");
+      if (!(await needs.getByRole("button", { name: "Reveal" }).isVisible())) needsProblems.push("agent pane: the needs-you row has no Reveal button");
+      if (!/Waiting for you in the terminal/.test(await needs.innerText())) needsProblems.push("agent pane: the needs-you row does not say what it waits for");
       check("agent pane (needs you)", needsProblems);
       fs.appendFileSync(needsTranscript, modeRecord("auto"));
       touchTranscripts(prepared);
@@ -446,11 +284,8 @@ for (const theme of THEMES) {
       meta.main = await probeMain(app);
       if (OS === "mac") {
         meta.native = await nativeCapture(app, path.join(out, "native-base"));
-        const shot =
-          meta.native.find((s) => s.ok && s.mode === "window -l") ?? meta.native.find((s) => s.ok);
-        const width = await app.evaluate(
-          ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getBounds().width ?? 0,
-        );
+        const shot = meta.native.find((s) => s.ok && s.mode === "window -l") ?? meta.native.find((s) => s.ok);
+        const width = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getBounds().width ?? 0);
         if (shot) meta.lights = await probeLights(path.join(out, shot.file), page, width);
       }
       writeMeta();
@@ -472,43 +307,15 @@ for (const theme of THEMES) {
       // island and rings the composer in the focus colour. Focus is then
       // handed back to the editor, whose island the later scenes expect lit.
       await page.locator("#theia-right-content-panel .spexr-agent-composer__input").focus();
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector("#theia-right-content-panel .spexr-agent-composer")
-            ?.matches(":focus-within") === true,
-      );
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector<HTMLElement>('.spexr-island[data-island="right"]')
-            ?.hasAttribute("data-lit") === true,
-      );
+      await page.waitForFunction(() => document.querySelector("#theia-right-content-panel .spexr-agent-composer")?.matches(":focus-within") === true);
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('.spexr-island[data-island="right"]')?.hasAttribute("data-lit") === true);
       await shoot("composer-focus");
       const focusState = await probeAgentPane(page);
-      meta.agentPane.focus = {
-        state: focusState,
-        regions: await probeRegions(page, AGENT_PANE_REGIONS),
-      };
-      check(
-        "composer focus",
-        checkAgentPane(focusState, meta.agentPane.focus.regions, false, true),
-      );
+      meta.agentPane.focus = { state: focusState, regions: await probeRegions(page, AGENT_PANE_REGIONS) };
+      check("composer focus", checkAgentPane(focusState, meta.agentPane.focus.regions, false, true));
       writeMeta();
-      await page.evaluate(() =>
-        (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus(),
-      );
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector<HTMLElement>('.spexr-island[data-island="main"]')
-            ?.hasAttribute("data-lit") === true &&
-          !document
-            .querySelector<HTMLElement>('.spexr-island[data-island="right"]')
-            ?.hasAttribute("data-lit"),
-        undefined,
-        { timeout: 15_000 },
-      );
+      await page.evaluate(() => (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus());
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('.spexr-island[data-island="main"]')?.hasAttribute("data-lit") === true && !document.querySelector<HTMLElement>('.spexr-island[data-island="right"]')?.hasAttribute("data-lit"), undefined, { timeout: 15_000 });
 
       // S6c: the editor strip against the table, and its crop for the side-by-side.
       {
@@ -517,11 +324,7 @@ for (const theme of THEMES) {
         const rows = [strip.row, strip.crumbsRow].filter((r): r is NonNullable<typeof r> => !!r);
         if (rows.length) {
           const file = path.join(out, "tabs-crumbs.png");
-          meta.scenes.push({
-            scene: "tabs-crumbs",
-            file: path.basename(file),
-            ...(await captureCrop(page, file, rows)),
-          });
+          meta.scenes.push({ scene: "tabs-crumbs", file: path.basename(file), ...(await captureCrop(page, file, rows)) });
         }
         check("editor strip", checkEditorStrip(strip));
         writeMeta();
@@ -538,18 +341,10 @@ for (const theme of THEMES) {
       {
         const panel = await probeBottomPanel(page);
         meta.bottomPanelProbe = panel;
-        const bar = (
-          await probeRegions(page, [
-            { key: "bottom", selector: '.spexr-island[data-island="bottom"]' },
-          ])
-        )["bottom"]?.[0];
+        const bar = (await probeRegions(page, [{ key: "bottom", selector: '.spexr-island[data-island="bottom"]' }]))["bottom"]?.[0];
         if (bar) {
           const file = path.join(out, "bottom-panel.png");
-          meta.scenes.push({
-            scene: "bottom-panel",
-            file: path.basename(file),
-            ...(await captureCrop(page, file, [bar])),
-          });
+          meta.scenes.push({ scene: "bottom-panel", file: path.basename(file), ...(await captureCrop(page, file, [bar])) });
         }
         check("bottom panel", checkBottomPanel(panel));
         writeMeta();
@@ -559,16 +354,10 @@ for (const theme of THEMES) {
       // status bar's crop for the side-by-side.
       {
         const read = await probeActivityStatus(page);
-        const bar = (await probeRegions(page, [{ key: "status", selector: "#theia-statusBar" }]))[
-          "status"
-        ]?.[0];
+        const bar = (await probeRegions(page, [{ key: "status", selector: "#theia-statusBar" }]))["status"]?.[0];
         if (bar) {
           const file = path.join(out, "status.png");
-          meta.scenes.push({
-            scene: "status",
-            file: path.basename(file),
-            ...(await captureCrop(page, file, [bar])),
-          });
+          meta.scenes.push({ scene: "status", file: path.basename(file), ...(await captureCrop(page, file, [bar])) });
         }
         check("activity and status", checkActivityStatus(read));
         writeMeta();
@@ -578,13 +367,8 @@ for (const theme of THEMES) {
       // events of the agent's own session, each with its time. A click raises
       // the tab and lights the bottom island; the terminal's tab is put back
       // and focus returns to the editor, whose island the later scenes expect lit.
-      await page
-        .locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: "Agent log" })
-        .click();
-      await page
-        .locator(".spexr-agent-log .spexr-df-term__line")
-        .first()
-        .waitFor({ state: "visible", timeout: 30_000 });
+      await page.locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: "Agent log" }).click();
+      await page.locator(".spexr-agent-log .spexr-df-term__line").first().waitFor({ state: "visible", timeout: 30_000 });
       await shoot("agent-log");
       {
         const logState = await probeAgentLog(page);
@@ -593,24 +377,9 @@ for (const theme of THEMES) {
         check("agent log", checkAgentLog(logState, logRegions));
         writeMeta();
       }
-      await page
-        .locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: /^Terminal/ })
-        .first()
-        .click();
-      await page.evaluate(() =>
-        (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus(),
-      );
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector<HTMLElement>('.spexr-island[data-island="main"]')
-            ?.hasAttribute("data-lit") === true &&
-          !document
-            .querySelector<HTMLElement>('.spexr-island[data-island="bottom"]')
-            ?.hasAttribute("data-lit"),
-        undefined,
-        { timeout: 15_000 },
-      );
+      await page.locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: /^Terminal/ }).first().click();
+      await page.evaluate(() => (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus());
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('.spexr-island[data-island="main"]')?.hasAttribute("data-lit") === true && !document.querySelector<HTMLElement>('.spexr-island[data-island="bottom"]')?.hasAttribute("data-lit"), undefined, { timeout: 15_000 });
 
       // S6l: terminal-blocks. `true` typed last in the bottom terminal gives a success block beside the
       // failing block's tail. A real click and real keys, as a user: the bottom island is lit meanwhile, and
@@ -618,115 +387,51 @@ for (const theme of THEMES) {
       await page.locator("#theia-bottom-content-panel .xterm").first().click();
       await page.keyboard.type("true");
       await page.keyboard.press("Enter");
-      await page
-        .locator('#theia-bottom-content-panel .spexr-term-block[data-frame="true"][data-exit="0"]')
-        .first()
-        .waitFor({ state: "visible", timeout: 30_000 })
-        .catch(() => undefined);
+      await page.locator('#theia-bottom-content-panel .spexr-term-block[data-frame="true"][data-exit="0"]').first().waitFor({ state: "visible", timeout: 30_000 }).catch(() => undefined);
       await shoot("terminal-blocks");
       meta.terminalBlocksSuccess = await probeTerminalBlocks(page);
       check("terminal blocks (success)", checkTerminalSuccessBlock(meta.terminalBlocksSuccess));
       writeMeta();
-      await page.evaluate(() =>
-        (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus(),
-      );
-      await page.waitForFunction(
-        () =>
-          document
-            .querySelector<HTMLElement>('.spexr-island[data-island="main"]')
-            ?.hasAttribute("data-lit") === true &&
-          !document
-            .querySelector<HTMLElement>('.spexr-island[data-island="bottom"]')
-            ?.hasAttribute("data-lit"),
-        undefined,
-        { timeout: 15_000 },
-      );
+      await page.evaluate(() => (document.querySelector(".monaco-editor textarea") as HTMLElement | null)?.focus());
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('.spexr-island[data-island="main"]')?.hasAttribute("data-lit") === true && !document.querySelector<HTMLElement>('.spexr-island[data-island="bottom"]')?.hasAttribute("data-lit"), undefined, { timeout: 15_000 });
 
       // palette: the command palette open on a query that finds several
       // commands, some with a shortcut, the first one selected. Placed against
       // the editor island, which is measured with it (S5f).
       const paletteInput = await openCommandPalette(page);
       await paletteInput.fill(">toggle");
-      await page
-        .locator(".quick-input-list .monaco-list-row.focused")
-        .first()
-        .waitFor({ state: "visible", timeout: 30_000 });
-      await page
-        .locator(".quick-input-list .monaco-keybinding-key")
-        .first()
-        .waitFor({ state: "visible", timeout: 30_000 });
+      await page.locator(".quick-input-list .monaco-list-row.focused").first().waitFor({ state: "visible", timeout: 30_000 });
+      await page.locator(".quick-input-list .monaco-keybinding-key").first().waitFor({ state: "visible", timeout: 30_000 });
       await shoot("palette");
       meta.paletteParity = await probeRegions(page, PALETTE_REGIONS);
       writeMeta();
       const paletteBox = meta.paletteParity["palette"]?.[0];
-      if (paletteBox)
-        check(
-          "palette edge",
-          checkEdge(
-            "palette",
-            await samplePixels(page, path.join(out, "palette.png"), edgePoints(paletteBox)),
-          ),
-        );
-      check(
-        "palette",
-        checkPalette(
-          meta.paletteParity,
-          meta.editorIsland,
-          await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })),
-        ),
-      );
+      if (paletteBox) check("palette edge", checkEdge("palette", await samplePixels(page, path.join(out, "palette.png"), edgePoints(paletteBox))));
+      check("palette", checkPalette(meta.paletteParity, meta.editorIsland, await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }))));
       await page.keyboard.press("Escape");
       await paletteInput.waitFor({ state: "hidden", timeout: 15_000 });
 
       // toast: an info message with an Undo action.
       await runCommand(page, "Parity: Toast scene");
       const toastAck = (await waitForAck(ackDir, "toast")) as SceneAck;
-      await page
-        .locator(".theia-notification-list-item", { hasText: "Probe saved" })
-        .first()
-        .waitFor({ state: "visible", timeout: 15_000 });
+      await page.locator(".theia-notification-list-item", { hasText: "Probe saved" }).first().waitFor({ state: "visible", timeout: 15_000 });
       await shoot("toast", toastAck);
       meta.toastParity = await probeRegions(page, TOAST_REGIONS);
       writeMeta();
-      check(
-        "toast",
-        checkToast(
-          meta.toastParity,
-          meta.editorIsland,
-          await page.evaluate(() => window.innerHeight),
-        ),
-      );
+      check("toast", checkToast(meta.toastParity, meta.editorIsland, await page.evaluate(() => window.innerHeight)));
       const toastBox = meta.toastParity["toast"]?.[0];
-      if (toastBox)
-        check(
-          "toast edge",
-          checkEdge(
-            "toast",
-            await samplePixels(page, path.join(out, "toast.png"), edgePoints(toastBox)),
-          ),
-        );
+      if (toastBox) check("toast edge", checkEdge("toast", await samplePixels(page, path.join(out, "toast.png"), edgePoints(toastBox))));
 
       // focus-tree: the Explorer focused, resolve.ts its selected row.
       await runCommand(page, "Parity: Focus tree scene");
       const treeAck = (await waitForAck(ackDir, "focusTree")) as SceneAck;
-      await page
-        .waitForFunction(
-          () => !!document.activeElement?.closest("#files, .theia-Files, .theia-FileTree"),
-          undefined,
-          { timeout: 15_000 },
-        )
-        .catch(() => undefined);
-      meta.treeFocused = await page.evaluate(
-        () => !!document.activeElement?.closest("#files, .theia-Files, .theia-FileTree"),
-      );
+      await page.waitForFunction(() => !!document.activeElement?.closest("#files, .theia-Files, .theia-FileTree"), undefined, { timeout: 15_000 }).catch(() => undefined);
+      meta.treeFocused = await page.evaluate(() => !!document.activeElement?.closest("#files, .theia-Files, .theia-FileTree"));
       await shoot("focus-tree", treeAck);
 
       // After every scene: reading the editor's padding clicks into it and goes
       // to line 1, so no capture follows it.
-      meta.editor = {
-        ...(meta.editor ?? (await probeEditor(page))),
-        paddingTop: (await probeEditorPadding(page))?.paddingTop ?? null,
-      };
+      meta.editor = { ...(meta.editor ?? (await probeEditor(page))), paddingTop: (await probeEditorPadding(page))?.paddingTop ?? null };
       writeMeta();
 
       // The right island with each of its three views in front (S5e). The
@@ -739,12 +444,7 @@ for (const theme of THEMES) {
         fs.mkdirSync(path.dirname(path.join(ws, rel)), { recursive: true });
         fs.writeFileSync(path.join(ws, rel), text);
       };
-      const showRightView = async (
-        toggle: string,
-        root: string,
-        ready: string,
-        refresh = false,
-      ): Promise<void> => {
+      const showRightView = async (toggle: string, root: string, ready: string, refresh = false): Promise<void> => {
         const view = page.locator(`#theia-right-content-panel ${root}`);
         await runCommand(page, toggle);
         if (!(await view.isVisible().catch(() => false))) await runCommand(page, toggle);
@@ -752,10 +452,7 @@ for (const theme of THEMES) {
         // Experts and Memory read their folders on a Theia file operation, not
         // on a write from outside, so the view is told to read what was seeded.
         if (refresh) await view.getByRole("button", { name: "Refresh" }).click();
-        await page
-          .locator(`#theia-right-content-panel ${ready}`)
-          .first()
-          .waitFor({ state: "visible", timeout: 30_000 });
+        await page.locator(`#theia-right-content-panel ${ready}`).first().waitFor({ state: "visible", timeout: 30_000 });
       };
       meta.rightPanel = {};
 
@@ -768,62 +465,27 @@ for (const theme of THEMES) {
       // Two installed experts, the first active (a folder setting, which the
       // view follows), so the first and last rows of the card, the current
       // row's seam and its tile are all on screen.
-      for (const [id, name, icon] of [
-        ["backend-architect", "backend-architect", "codicon-server"],
-        ["reviewer", "reviewer", "codicon-eye"],
-      ] as const) {
-        seed(
-          `docs/agents/${id}.md`,
-          `---\nid: ${id}\nname: ${name}\nicon: ${icon}\n---\n\nYou are a ${name}.\n`,
-        );
+      for (const [id, name, icon] of [["backend-architect", "backend-architect", "codicon-server"], ["reviewer", "reviewer", "codicon-eye"]] as const) {
+        seed(`docs/agents/${id}.md`, `---\nid: ${id}\nname: ${name}\nicon: ${icon}\n---\n\nYou are a ${name}.\n`);
       }
       // The active expert is read without a folder while no agent runs, so
       // the user's settings carry it (the folder's own file too).
-      seed(
-        ".theia/settings.json",
-        JSON.stringify({ "spexr.experts.activeId": "backend-architect" }, null, 2),
-      );
+      seed(".theia/settings.json", JSON.stringify({ "spexr.experts.activeId": "backend-architect" }, null, 2));
       const userSettings = path.join(meta.run.configDir, "settings.json");
       fs.writeFileSync(
         userSettings,
-        JSON.stringify(
-          {
-            ...JSON.parse(fs.readFileSync(userSettings, "utf8")),
-            "spexr.experts.activeId": "backend-architect",
-          },
-          null,
-          2,
-        ) + "\n",
+        JSON.stringify({ ...JSON.parse(fs.readFileSync(userSettings, "utf8")), "spexr.experts.activeId": "backend-architect" }, null, 2) + "\n",
       );
-      await showRightView(
-        "View: Toggle Experts",
-        ".spexr-experts-panel",
-        '.spexr-experts-list__item[aria-current="true"]',
-        true,
-      );
-      await page
-        .locator("#theia-right-content-panel .spexr-experts-list__item")
-        .nth(1)
-        .waitFor({ state: "visible", timeout: 15_000 });
+      await showRightView("View: Toggle Experts", ".spexr-experts-panel", '.spexr-experts-list__item[aria-current="true"]', true);
+      await page.locator("#theia-right-content-panel .spexr-experts-list__item").nth(1).waitFor({ state: "visible", timeout: 15_000 });
       await shoot("right-experts");
       meta.rightPanel["experts"] = await probeRegions(page, RIGHT_PANEL_REGIONS);
       writeMeta();
 
-      for (const [file, name, type] of [
-        ["user_role.md", "senior-engineer", "user"],
-        ["feedback_db.md", "no-mocks-for-the-db", "feedback"],
-      ] as const) {
-        seed(
-          `docs/memory/${file}`,
-          `---\nname: ${name}\ndescription: A note the agent loads on every session.\ntype: ${type}\n---\n\nBody.\n`,
-        );
+      for (const [file, name, type] of [["user_role.md", "senior-engineer", "user"], ["feedback_db.md", "no-mocks-for-the-db", "feedback"]] as const) {
+        seed(`docs/memory/${file}`, `---\nname: ${name}\ndescription: A note the agent loads on every session.\ntype: ${type}\n---\n\nBody.\n`);
       }
-      await showRightView(
-        "View: Toggle Memory",
-        ".spexr-memory-panel",
-        ".spexr-memory-list__item",
-        true,
-      );
+      await showRightView("View: Toggle Memory", ".spexr-memory-panel", ".spexr-memory-list__item", true);
       await shoot("right-memory");
       meta.rightPanel["memory"] = await probeRegions(page, RIGHT_PANEL_REGIONS);
       writeMeta();
@@ -845,20 +507,12 @@ for (const theme of THEMES) {
         const before = await islandSizes(page);
         const steps: Array<{ step: string; left: number | null; want: number }> = [];
         await showLeftView(page, "spexr-claude");
-        steps.push({
-          step: "agent terminal in front",
-          left: await leftIslandIs(page, 432),
-          want: 432,
-        });
+        steps.push({ step: "agent terminal in front", left: await leftIslandIs(page, 432), want: 432 });
         await shoot("agent-front");
         await showLeftView(page, "explorer-view-container");
         steps.push({ step: "Explorer in front", left: await leftIslandIs(page, 264), want: 264 });
         await showLeftView(page, "spexr-claude");
-        steps.push({
-          step: "agent terminal in front again",
-          left: await leftIslandIs(page, 432),
-          want: 432,
-        });
+        steps.push({ step: "agent terminal in front again", left: await leftIslandIs(page, 432), want: 432 });
         await showLeftView(page, "search-view-container");
         steps.push({ step: "Search in front", left: await leftIslandIs(page, 264), want: 264 });
         await shoot("left-search");
@@ -874,38 +528,19 @@ for (const theme of THEMES) {
       {
         // Through the panel's own "+", with the first terminal in front: the palette command opens the new
         // terminal beside whatever has the focus (the left island, after the last scene).
-        await page
-          .locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: /^Terminal$/ })
-          .first()
-          .click();
-        await page
-          .locator("#theia-bottom-content-panel .lm-TabBar-toolbar .codicon-add")
-          .first()
-          .click();
-        await page
-          .locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: "Terminal 2" })
-          .first()
-          .waitFor({ state: "visible", timeout: 30_000 });
+        await page.locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: /^Terminal$/ }).first().click();
+        await page.locator("#theia-bottom-content-panel .lm-TabBar-toolbar .codicon-add").first().click();
+        await page.locator("#theia-bottom-content-panel .lm-TabBar-tab", { hasText: "Terminal 2" }).first().waitFor({ state: "visible", timeout: 30_000 });
         const panel = await probeBottomPanel(page);
         meta.bottomTerminal = panel;
-        const bar = (
-          await probeRegions(page, [
-            { key: "bottom", selector: '.spexr-island[data-island="bottom"]' },
-          ])
-        )["bottom"]?.[0];
+        const bar = (await probeRegions(page, [{ key: "bottom", selector: '.spexr-island[data-island="bottom"]' }]))["bottom"]?.[0];
         if (bar) {
           const file = path.join(out, "bottom-terminal.png");
-          meta.scenes.push({
-            scene: "bottom-terminal",
-            file: path.basename(file),
-            ...(await captureCrop(page, file, [bar])),
-          });
+          meta.scenes.push({ scene: "bottom-terminal", file: path.basename(file), ...(await captureCrop(page, file, [bar])) });
         }
         const found = checkBottomPanel(panel);
-        if (!panel.plus)
-          found.push("bottom panel: the second terminal is in front and there is no + button");
-        if (!panel.tabs.some((t) => t.label === "Terminal 2"))
-          found.push("bottom panel: no tab titled Terminal 2");
+        if (!panel.plus) found.push("bottom panel: the second terminal is in front and there is no + button");
+        if (!panel.tabs.some((t) => t.label === "Terminal 2")) found.push("bottom panel: no tab titled Terminal 2");
         check("bottom panel (terminal in front)", found);
         writeMeta();
       }
@@ -927,17 +562,11 @@ for (const theme of THEMES) {
       // looking at.
       // S6c: no scene but the exempt ones (checks.ts) needed a tab strip scrolled into place.
       check("aligned strips", checkAlignedStrips(meta.scenes));
-      const problems = Object.entries(meta.sceneProblems ?? {}).map(
-        ([scene, found]) => `${scene}: ${found.join("; ")}`,
-      );
+      const problems = Object.entries(meta.sceneProblems ?? {}).map(([scene, found]) => `${scene}: ${found.join("; ")}`);
       if (OS === "mac") {
         problems.push(
-          ...(meta.lights ? meta.lights.problems : ["no native capture to find the lights in"]).map(
-            (p) => `macOS traffic lights: ${p}`,
-          ),
-          ...(meta.zoom?.problems ?? []).map(
-            (p) => `macOS traffic lights, zoom ${meta.zoom?.level}: ${p}`,
-          ),
+          ...(meta.lights ? meta.lights.problems : ["no native capture to find the lights in"]).map((p) => `macOS traffic lights: ${p}`),
+          ...(meta.zoom?.problems ?? []).map((p) => `macOS traffic lights, zoom ${meta.zoom?.level}: ${p}`),
         );
       }
       // late-font: the code-font wait's capped path, end to end. After every
@@ -950,18 +579,13 @@ for (const theme of THEMES) {
     } catch (err) {
       meta.error = String(err instanceof Error ? err.stack : err);
       if (launched) {
-        await launched.page
-          .screenshot({ path: path.join(out, "failure.png") })
-          .catch(() => undefined);
+        await launched.page.screenshot({ path: path.join(out, "failure.png") }).catch(() => undefined);
       }
       throw err;
     } finally {
       if (launched) meta.close = await closeApp(launched.app);
       for (const set of stubs) set.stop();
-      meta.log = probeLog(
-        path.join(out, meta.backendLog ?? "backend.log"),
-        meta.run?.configDir ?? "",
-      );
+      meta.log = probeLog(path.join(out, meta.backendLog ?? "backend.log"), meta.run?.configDir ?? "");
       writeMeta();
     }
   });

@@ -9,9 +9,7 @@ import { exceedsShare, partShareWeights } from "./part-share.js";
  */
 function contentSize(measured: number | undefined): number | undefined {
   if (measured === undefined) return undefined;
-  return measured > ViewContainerPart.HEADER_HEIGHT
-    ? measured - ViewContainerPart.HEADER_HEIGHT
-    : measured;
+  return measured > ViewContainerPart.HEADER_HEIGHT ? measured - ViewContainerPart.HEADER_HEIGHT : measured;
 }
 
 /**
@@ -32,11 +30,7 @@ function contentSize(measured: number | undefined): number | undefined {
  * and `setPartSizes` on a zero-height container silently does nothing. The
  * listener is one-shot, so it cannot fight a size the user sets later.
  */
-export function applyPartShare(
-  container: ViewContainer,
-  part: ViewContainerPart,
-  share: number,
-): void {
+export function applyPartShare(container: ViewContainer, part: ViewContainerPart, share: number): void {
   const layout = container.containerLayout;
   const apply = (): boolean => {
     const available = layout.getAvailableSize();

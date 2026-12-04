@@ -71,12 +71,7 @@ export function CardBrowserPane(props: CardBrowserProps): React.ReactElement {
       if (url) void wv.loadURL(url).catch(() => {});
       sync();
     });
-    for (const event of [
-      "did-navigate",
-      "did-navigate-in-page",
-      "did-start-loading",
-      "did-stop-loading",
-    ]) {
+    for (const event of ["did-navigate", "did-navigate-in-page", "did-start-loading", "did-stop-loading"]) {
       wv.addEventListener(event, () => {
         if (ready.current) sync();
       });
@@ -134,9 +129,7 @@ export function CardBrowserPane(props: CardBrowserProps): React.ReactElement {
           disabled={!state.request}
           onClick={() => view.current?.reload()}
         >
-          <i
-            className={`codicon ${nav.loading ? "codicon-loading codicon-modifier-spin" : "codicon-refresh"}`}
-          />
+          <i className={`codicon ${nav.loading ? "codicon-loading codicon-modifier-spin" : "codicon-refresh"}`} />
         </button>
         <form className="spexr-df-browser__address" onSubmit={submit}>
           <input
@@ -204,11 +197,7 @@ export function CardBrowserPane(props: CardBrowserProps): React.ReactElement {
           The embedded browser needs the desktop app.
           {links.length > 0 ? " Open one of the session's links in your system browser:" : ""}
           {links.map((l) => (
-            <button
-              key={l.url}
-              className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press"
-              onClick={() => onOpenExternal(l.url)}
-            >
+            <button key={l.url} className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={() => onOpenExternal(l.url)}>
               {l.label}
             </button>
           ))}

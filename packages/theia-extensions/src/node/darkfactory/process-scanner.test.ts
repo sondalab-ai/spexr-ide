@@ -1,11 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  parseClaudePids,
-  parseAgentPids,
-  parseCwd,
-  liveProjectDirs,
-  lsofCwdArgs,
-} from "./process-scanner.js";
+import { parseClaudePids, parseAgentPids, parseCwd, liveProjectDirs, lsofCwdArgs } from "./process-scanner.js";
 
 describe("process-scanner", () => {
   test("lsofCwdArgs ANDs the pid and cwd selectors with -a (else lsof ORs → cwd '/')", () => {

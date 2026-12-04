@@ -3,21 +3,14 @@ import { createRequire } from "node:module";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  OPEN_APPLICATION_MENU_COMMAND,
-  OPEN_APPLICATION_MENU_KEYS,
-} from "./application-menu-command.js";
+import { OPEN_APPLICATION_MENU_COMMAND, OPEN_APPLICATION_MENU_KEYS } from "./application-menu-command.js";
 
 const resolve = createRequire(import.meta.url).resolve;
-const own = (file: string): string =>
-  readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
+const own = (file: string): string => readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
 
 /** A chord in one spelling: modifiers sorted, ctrlcmd as ctrl. */
 function normal(chord: string): string {
-  const parts = chord
-    .toLowerCase()
-    .replace(/ctrlcmd/g, "ctrl")
-    .split("+");
+  const parts = chord.toLowerCase().replace(/ctrlcmd/g, "ctrl").split("+");
   const key = parts.pop()!;
   return [...parts.sort(), key].join("+");
 }
@@ -38,11 +31,7 @@ function sources(dir: string): string[] {
  * string) is not seen.
  */
 function bindings(text: string): string[] {
-  return [
-    ...text.matchAll(
-      /keybinding['"]?\s*:\s*(?:isOSX\s*\?\s*['"][^'"]*['"]\s*:\s*)?['"]([^'"]+)['"]/g,
-    ),
-  ].map((m) => normal(m[1]!.split(" ")[0]!));
+  return [...text.matchAll(/keybinding['"]?\s*:\s*(?:isOSX\s*\?\s*['"][^'"]*['"]\s*:\s*)?['"]([^'"]+)['"]/g)].map((m) => normal(m[1]!.split(" ")[0]!));
 }
 
 describe("the application menu command", () => {
@@ -65,21 +54,18 @@ describe("the application menu command", () => {
       } catch {
         continue;
       }
-      for (const file of sources(lib))
-        for (const b of bindings(readFileSync(file, "utf8"))) taken.set(b, file);
+      for (const file of sources(lib)) for (const b of bindings(readFileSync(file, "utf8"))) taken.set(b, file);
     }
     expect(taken.get("f10"), "the scan sees Theia's bindings").toMatch(/@theia[\\/]debug/);
     expect(taken.has(chord), taken.get(chord)).toBe(false);
 
     const spexr = fileURLToPath(new URL("..", import.meta.url));
     const ours = sources(spexr).filter((f) => !f.endsWith("application-menu-command.ts"));
-    for (const file of ours)
-      expect(bindings(readFileSync(file, "utf8")), file).not.toContain(chord);
+    for (const file of ours) expect(bindings(readFileSync(file, "utf8")), file).not.toContain(chord);
 
     // Monaco binds by key code: Alt is 512, Shift 1024, M 43.
     const monaco = join(dirname(resolve("@theia/monaco-editor-core/package.json")), "esm", "vs");
-    const altShiftM =
-      /512 \/\* KeyMod\.Alt \*\/ \| 1024 \/\* KeyMod\.Shift \*\/ \| 43 \/\* KeyCode\.KeyM \*\/|1024 \/\* KeyMod\.Shift \*\/ \| 512 \/\* KeyMod\.Alt \*\/ \| 43 \/\* KeyCode\.KeyM \*\//;
+    const altShiftM = /512 \/\* KeyMod\.Alt \*\/ \| 1024 \/\* KeyMod\.Shift \*\/ \| 43 \/\* KeyCode\.KeyM \*\/|1024 \/\* KeyMod\.Shift \*\/ \| 512 \/\* KeyMod\.Alt \*\/ \| 43 \/\* KeyCode\.KeyM \*\//;
     expect(sources(monaco).some((f) => altShiftM.test(readFileSync(f, "utf8")))).toBe(false);
   });
 
@@ -88,14 +74,8 @@ describe("the application menu command", () => {
     expect(contribution).toContain("registry.registerCommand(OPEN_APPLICATION_MENU_COMMAND, {");
     expect(contribution).toContain("execute: () => this.titleBar.openApplicationMenu(),");
     expect(contribution).toContain("isEnabled: () => this.titleBar.hasMenuButton(),");
-    expect(contribution).toContain(
-      "if (!isOSX) registry.registerKeybinding({ command: OPEN_APPLICATION_MENU_COMMAND.id, keybinding: OPEN_APPLICATION_MENU_KEYS });",
-    );
-    expect(contribution).toMatch(
-      /override registerCommands\(registry: CommandRegistry\): void \{\s*super\.registerCommands\(registry\);/,
-    );
-    expect(contribution).toMatch(
-      /override registerKeybindings\(registry: KeybindingRegistry\): void \{\s*super\.registerKeybindings\(registry\);/,
-    );
+    expect(contribution).toContain("if (!isOSX) registry.registerKeybinding({ command: OPEN_APPLICATION_MENU_COMMAND.id, keybinding: OPEN_APPLICATION_MENU_KEYS });");
+    expect(contribution).toMatch(/override registerCommands\(registry: CommandRegistry\): void \{\s*super\.registerCommands\(registry\);/);
+    expect(contribution).toMatch(/override registerKeybindings\(registry: KeybindingRegistry\): void \{\s*super\.registerKeybindings\(registry\);/);
   });
 });

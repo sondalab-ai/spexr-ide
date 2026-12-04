@@ -11,17 +11,12 @@ import { crumbText } from "./breadcrumb-model.js";
  */
 @injectable()
 export class SpexrBreadcrumbRenderer extends DefaultBreadcrumbRenderer {
-  override render(
-    breadcrumb: Breadcrumb,
-    onMouseDown?: (breadcrumb: Breadcrumb, event: React.MouseEvent) => void,
-  ): React.ReactNode {
+  override render(breadcrumb: Breadcrumb, onMouseDown?: (breadcrumb: Breadcrumb, event: React.MouseEvent) => void): React.ReactNode {
     return (
       <li
         key={breadcrumb.id}
         title={breadcrumb.longLabel}
-        className={
-          Styles.BREADCRUMB_ITEM + (onMouseDown ? ` ${Styles.BREADCRUMB_ITEM_HAS_POPUP}` : "")
-        }
+        className={Styles.BREADCRUMB_ITEM + (onMouseDown ? ` ${Styles.BREADCRUMB_ITEM_HAS_POPUP}` : "")}
         onMouseDown={(event) => onMouseDown?.(breadcrumb, event)}
         tabIndex={0}
         data-breadcrumb-id={breadcrumb.id}

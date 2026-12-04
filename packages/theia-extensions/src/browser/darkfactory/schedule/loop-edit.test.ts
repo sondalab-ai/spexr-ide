@@ -1,23 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ScheduleTask } from "../../../common/schedule/schedule-types.js";
-import {
-  DEFAULT_LOOP,
-  patchLoop,
-  withCheck,
-  withCheckTimeout,
-  withLoop,
-  withMaxIterations,
-} from "./loop-edit.js";
+import { DEFAULT_LOOP, patchLoop, withCheck, withCheckTimeout, withLoop, withMaxIterations } from "./loop-edit.js";
 
-const t: ScheduleTask = {
-  id: "a",
-  name: "A",
-  needs: [],
-  project: "/r",
-  workspace: { kind: "folder" },
-  harness: "claude",
-  prompt: "p",
-};
+const t: ScheduleTask = { id: "a", name: "A", needs: [], project: "/r", workspace: { kind: "folder" }, harness: "claude", prompt: "p" };
 
 describe("loop editing", () => {
   it("switches the loop on with defaults, keeps it when already on, and drops every loop setting when off", () => {

@@ -54,11 +54,7 @@ export const MODEL_DOWNLOAD_ENV = "SPEXR_MODEL_DOWNLOAD";
 
 function defaultWorkerFactory(repo: string, modelsDir: string): DecisionWorkerLike {
   const node = resolveNodeBinary();
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    SPEXR_MODELS_DIR: modelsDir,
-    [DECISION_REPO_ENV]: repo,
-  };
+  const env: NodeJS.ProcessEnv = { ...process.env, SPEXR_MODELS_DIR: modelsDir, [DECISION_REPO_ENV]: repo };
   if (node) delete env.ELECTRON_RUN_AS_NODE;
   else env.ELECTRON_RUN_AS_NODE = "1";
   const child = fork(resolveDecisionWorkerPath(), [], {
@@ -80,9 +76,7 @@ function defaultWorkerFactory(repo: string, modelsDir: string): DecisionWorkerLi
  * has them. SPEXR_MODELS_DIR, when set, is the only place looked at.
  */
 function locateWeights(repo: string): string | undefined {
-  const dirs = process.env.SPEXR_MODELS_DIR
-    ? [resolveModelsDir()]
-    : [resolveModelsDir(), userModelsDir()];
+  const dirs = process.env.SPEXR_MODELS_DIR ? [resolveModelsDir()] : [resolveModelsDir(), userModelsDir()];
   return dirs.find((dir) => existsSync(join(dir, repo, "config.json")));
 }
 
@@ -102,8 +96,7 @@ export interface DecisionServiceDeps {
 const DEFAULT_DEPS: DecisionServiceDeps = {
   factory: defaultWorkerFactory,
   locate: locateWeights,
-  download: (repo, onProgress, signal) =>
-    downloadModel(repo, userModelsDir(), { onProgress, signal }),
+  download: (repo, onProgress, signal) => downloadModel(repo, userModelsDir(), { onProgress, signal }),
   downloads: process.env[MODEL_DOWNLOAD_ENV] !== "off",
   downloadDelayMs: DOWNLOAD_DELAY_MS,
   timeoutMs: DECIDE_TIMEOUT_MS,
@@ -251,13 +244,7 @@ export class SpexrDecisionBackendService implements SpexrDecisionService {
     this.download?.abort.abort();
     this.download = undefined;
     if (!needed || !this.deps.downloads) return;
-    const job: DownloadJob = {
-      repo,
-      abort: new AbortController(),
-      state: "waiting",
-      received: 0,
-      total: 0,
-    };
+    const job: DownloadJob = { repo, abort: new AbortController(), state: "waiting", received: 0, total: 0 };
     this.download = job;
     const timer = setTimeout(() => void this.runDownload(job), this.deps.downloadDelayMs);
     timer.unref?.();

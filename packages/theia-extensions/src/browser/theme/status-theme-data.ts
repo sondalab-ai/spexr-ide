@@ -23,9 +23,7 @@ export const STATUS_GROUND_COLORS = [
 export const SPEXR_EDITOR_THEMES = ["light-theia", "dark-theia"] as const;
 
 /** A theme's colours without the status grounds spexr registers; a new object, the input untouched. */
-export function withoutStatusGrounds(
-  colors: Readonly<Record<string, string>>,
-): Record<string, string> {
+export function withoutStatusGrounds(colors: Readonly<Record<string, string>>): Record<string, string> {
   const ids = new Set<string>(STATUS_GROUND_COLORS);
   return Object.fromEntries(Object.entries(colors).filter(([id]) => !ids.has(id)));
 }

@@ -1,9 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  buildProjectTargets,
-  normalizeProjectPath,
-  type SessionOrigin,
-} from "./project-switch-targets.js";
+import { buildProjectTargets, normalizeProjectPath, type SessionOrigin } from "./project-switch-targets.js";
 
 const session = (projectPath: string, lastActivityMs: number, projectName = ""): SessionOrigin => ({
   projectPath,
@@ -52,19 +48,12 @@ describe("buildProjectTargets", () => {
   });
 
   test("matches paths that differ only by a trailing slash", () => {
-    const targets = buildProjectTargets(
-      ["/home/me/app/"],
-      [session("/home/me/app", 900)],
-      "/home/me/other/",
-    );
+    const targets = buildProjectTargets(["/home/me/app/"], [session("/home/me/app", 900)], "/home/me/other/");
     expect(targets.map((t) => t.path)).toEqual(["/home/me/app"]);
   });
 
   test("names a target from the session, falling back to the last path segment", () => {
-    const targets = buildProjectTargets(
-      ["/home/me/from-recents"],
-      [session("/home/me/app", 1, "Nice Name")],
-    );
+    const targets = buildProjectTargets(["/home/me/from-recents"], [session("/home/me/app", 1, "Nice Name")]);
     expect(targets.map((t) => t.name)).toEqual(["Nice Name", "from-recents"]);
   });
 

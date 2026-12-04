@@ -7,10 +7,7 @@ import { TerminalService } from "@theia/terminal/lib/browser/base/terminal-servi
 import { TerminalWidget } from "@theia/terminal/lib/browser/base/terminal-widget";
 import { SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE } from "../preferences/spexr-preferences.js";
 import { TerminalBlocks, type XtermLike } from "./command-blocks-controller.js";
-import {
-  SpexrTerminalBlocksServiceProxy,
-  type SpexrTerminalBlocksService,
-} from "./terminal-blocks-service-proxy.js";
+import { SpexrTerminalBlocksServiceProxy, type SpexrTerminalBlocksService } from "./terminal-blocks-service-proxy.js";
 import { terminalKindOf } from "./terminal-style.js";
 
 /** Theia's switch for its shell integration: xterm's proposed API (markers, decorations) and the OSC 133 marks come with it. */
@@ -49,10 +46,7 @@ export class SpexrCommandBlocksContribution implements FrontendApplicationContri
 
   /** Whether each terminal has its shell's nonce: for the attribute that answers "why no blocks?". */
   private readonly nonceState = new WeakMap<TerminalWidget, string>();
-  private readonly attached = new Map<
-    TerminalWidget,
-    { blocks: TerminalBlocks; dispose: DisposableCollection }
-  >();
+  private readonly attached = new Map<TerminalWidget, { blocks: TerminalBlocks; dispose: DisposableCollection }>();
 
   onStart(): void {
     void this.pushEnabled();
@@ -62,28 +56,18 @@ export class SpexrCommandBlocksContribution implements FrontendApplicationContri
     for (const widget of this.terminals.all) this.attach(widget);
     this.preferences.onPreferenceChanged((e) => {
       if (e.preferenceName === SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE) void this.pushEnabled();
-      if (
-        e.preferenceName === SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE ||
-        e.preferenceName === COMMAND_HISTORY
-      )
-        this.refresh();
+      if (e.preferenceName === SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE || e.preferenceName === COMMAND_HISTORY) this.refresh();
     });
   }
 
   /** Tell the backend whether new shells get spexr's marks at all: the setting then really turns the feature off. */
   private async pushEnabled(): Promise<void> {
-    const on =
-      this.preferences.get<boolean>(SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE, true) !== false;
-    await this.service
-      .setEnabled(on)
-      .catch((err) => console.warn("[spexr] could not tell the backend about command blocks", err));
+    const on = this.preferences.get<boolean>(SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE, true) !== false;
+    await this.service.setEnabled(on).catch((err) => console.warn("[spexr] could not tell the backend about command blocks", err));
   }
 
   private enabled(): boolean {
-    return (
-      this.preferences.get<boolean>(SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE, true) !== false &&
-      this.preferences.get<boolean>(COMMAND_HISTORY, false) === true
-    );
+    return this.preferences.get<boolean>(SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE, true) !== false && this.preferences.get<boolean>(COMMAND_HISTORY, false) === true;
   }
 
   /** Attach to the terminals that qualify, let go of the rest, and put the handler back in front where Theia has re-registered its own. */
@@ -100,20 +84,14 @@ export class SpexrCommandBlocksContribution implements FrontendApplicationContri
   }
 
   private attach(widget: TerminalWidget): void {
-    if (this.attached.has(widget) || !this.enabled() || terminalKindOf(widget.kind) !== "editor")
-      return;
+    if (this.attached.has(widget) || !this.enabled() || terminalKindOf(widget.kind) !== "editor") return;
     const xterm = (widget as unknown as XtermHost).getTerminal?.();
     if (!xterm) return;
     try {
       const dispose = new DisposableCollection();
       // The marks met so far, readable on the terminal's element: the answer to "why are there no blocks here?".
       const report = (): void =>
-        void widget.node.setAttribute(
-          "data-spexr-blocks",
-          `${Object.entries(blocks.stats)
-            .map(([k, v]) => `${k}:${v}`)
-            .join(" ")} nonce:${this.nonceState.get(widget) ?? "pending"}`,
-        );
+        void widget.node.setAttribute("data-spexr-blocks", `${Object.entries(blocks.stats).map(([k, v]) => `${k}:${v}`).join(" ")} nonce:${this.nonceState.get(widget) ?? "pending"}`);
       const blocks = new TerminalBlocks(xterm, report);
       dispose.push({ dispose: () => blocks.dispose() });
       report();
@@ -133,16 +111,11 @@ export class SpexrCommandBlocksContribution implements FrontendApplicationContri
    * nonce). A shell with none (no spexr scripts: fish, a command run) gets no
    * blocks, and nothing in what the terminal prints can give it one.
    */
-  private async learnNonce(
-    widget: TerminalWidget,
-    blocks: TerminalBlocks,
-    report: () => void,
-  ): Promise<void> {
+  private async learnNonce(widget: TerminalWidget, blocks: TerminalBlocks, report: () => void): Promise<void> {
     try {
       const started = widget as unknown as StartedTerminal;
       for (let waited = 0; started.terminalId < 0; waited += START_POLL_MS) {
-        if (waited >= START_TIMEOUT_MS || !this.attached.get(widget))
-          throw new Error("terminal never started");
+        if (waited >= START_TIMEOUT_MS || !this.attached.get(widget)) throw new Error("terminal never started");
         await new Promise((resolve) => setTimeout(resolve, START_POLL_MS));
       }
       const nonce = await this.service.nonce(started.terminalId);
@@ -151,10 +124,7 @@ export class SpexrCommandBlocksContribution implements FrontendApplicationContri
       report();
     } catch (err) {
       // The backend does not know this terminal: it has no blocks.
-      this.nonceState.set(
-        widget,
-        `error(${err instanceof Error ? err.message : String(err)})`.slice(0, 80),
-      );
+      this.nonceState.set(widget, `error(${err instanceof Error ? err.message : String(err)})`.slice(0, 80));
       report();
     }
   }

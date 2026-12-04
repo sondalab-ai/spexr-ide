@@ -3,12 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  WorkspaceIndexer,
-  buildEmbeddingInput,
-  buildSnippet,
-  extractDescription,
-} from "./workspace-indexer.js";
+import { WorkspaceIndexer, buildEmbeddingInput, buildSnippet, extractDescription } from "./workspace-indexer.js";
 import type { Embedder } from "./embedding-model.js";
 
 // Deterministic fake: vector = [length-of-text, count-of-letter-a], padded.
@@ -50,7 +45,7 @@ describe("extractDescription", () => {
   it("uses a contiguous // file header that precedes any code", () => {
     const src = `// Hybrid retrieval combining BM25 and dense vectors.\n// Ranks results by reciprocal rank fusion.\nexport function search() {}`;
     expect(extractDescription(src)).toBe(
-      "Hybrid retrieval combining BM25 and dense vectors. Ranks results by reciprocal rank fusion.",
+      "Hybrid retrieval combining BM25 and dense vectors. Ranks results by reciprocal rank fusion."
     );
   });
 
@@ -122,16 +117,16 @@ describe("WorkspaceIndexer", () => {
   it("updateFile/removeFile report whether the index actually changed", async () => {
     const indexer = new WorkspaceIndexer(root, new FakeEmbedder());
     await writeFile(join(root, "a.ts"), "alpha");
-    expect(await indexer.updateFile("a.ts")).toBe(true); // new record
-    expect(await indexer.updateFile("a.ts")).toBe(false); // unchanged content (hash dedup)
+    expect(await indexer.updateFile("a.ts")).toBe(true);   // new record
+    expect(await indexer.updateFile("a.ts")).toBe(false);  // unchanged content (hash dedup)
     await writeFile(join(root, "a.ts"), "beta");
-    expect(await indexer.updateFile("a.ts")).toBe(true); // content changed
+    expect(await indexer.updateFile("a.ts")).toBe(true);   // content changed
 
     // A heavy-dir path is never indexed → no mutation.
     expect(await indexer.updateFile(".git/config")).toBe(false);
 
-    expect(indexer.removeFile("a.ts")).toBe(true); // was present
-    expect(indexer.removeFile("a.ts")).toBe(false); // already gone
+    expect(indexer.removeFile("a.ts")).toBe(true);   // was present
+    expect(indexer.removeFile("a.ts")).toBe(false);  // already gone
     expect(indexer.removeFile("never.ts")).toBe(false);
   });
 
@@ -146,9 +141,7 @@ describe("WorkspaceIndexer", () => {
 
   it("updateFile skips a nested node_modules path, not just a root-level one (regression: only the first path segment was checked)", async () => {
     const indexer = new WorkspaceIndexer(root, new FakeEmbedder());
-    await mkdir(join(root, "packages", "theia-extensions", "node_modules", "vite"), {
-      recursive: true,
-    });
+    await mkdir(join(root, "packages", "theia-extensions", "node_modules", "vite"), { recursive: true });
     const nested = "packages/theia-extensions/node_modules/vite/index.js";
     await writeFile(join(root, nested), "export default {}");
     expect(await indexer.updateFile(nested)).toBe(false);

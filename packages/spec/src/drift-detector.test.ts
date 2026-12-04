@@ -21,9 +21,7 @@ describe("extractLinkedPaths", () => {
 
   it("extracts inline code paths", () => {
     const body = "Modified `packages/theia-extensions/src/browser/spec-widget.tsx:42`.";
-    expect(extractLinkedPaths(body)).toContain(
-      "packages/theia-extensions/src/browser/spec-widget.tsx",
-    );
+    expect(extractLinkedPaths(body)).toContain("packages/theia-extensions/src/browser/spec-widget.tsx");
   });
 
   it("strips line-number from inline code paths", () => {
@@ -51,25 +49,16 @@ describe("parseDriftVerdicts", () => {
   it("parses a clean JSON array", () => {
     const json = JSON.stringify([
       { criterionId: "AC-1", severity: "ok", message: "Passes." },
-      {
-        criterionId: "AC-2",
-        severity: "warn",
-        message: "Missing edge case.",
-        suggestion: "Add test.",
-      },
+      { criterionId: "AC-2", severity: "warn", message: "Missing edge case.", suggestion: "Add test." },
     ]);
     const findings = parseDriftVerdicts(json);
     expect(findings).toHaveLength(2);
     expect(findings[0]).toMatchObject({ criterionId: "AC-1", severity: "info" });
-    expect(findings[1]).toMatchObject({
-      criterionId: "AC-2",
-      severity: "warn",
-      suggestion: "Add test.",
-    });
+    expect(findings[1]).toMatchObject({ criterionId: "AC-2", severity: "warn", suggestion: "Add test." });
   });
 
   it("strips markdown code fences", () => {
-    const text = '```json\n[{"criterionId":"AC-1","severity":"block","message":"Broken."}]\n```';
+    const text = "```json\n[{\"criterionId\":\"AC-1\",\"severity\":\"block\",\"message\":\"Broken.\"}]\n```";
     const findings = parseDriftVerdicts(text);
     expect(findings).toHaveLength(1);
     expect(findings[0]!.severity).toBe("block");

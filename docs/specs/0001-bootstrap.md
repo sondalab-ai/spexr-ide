@@ -8,7 +8,6 @@ workflowStep: ship
 updatedAt: 2026-07-19
 forcedSteps: [implement, validate, ship]
 ---
-
 ## Goal
 
 Establish a working monorepo skeleton for SPEXR so subsequent specs can land features without re-deciding structural questions.

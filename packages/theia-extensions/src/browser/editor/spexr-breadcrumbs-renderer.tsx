@@ -27,9 +27,7 @@ export class SpexrBreadcrumbsRenderer extends BreadcrumbsRenderer {
 
   /** The row without the outline's trailing "…" (a lone one stays). */
   protected override renderBreadcrumbs(): React.ReactNode {
-    return visibleCrumbs(this.breadcrumbs).map((breadcrumb) =>
-      this.breadcrumbRenderer.render(breadcrumb, this.togglePopup),
-    );
+    return visibleCrumbs(this.breadcrumbs).map((breadcrumb) => this.breadcrumbRenderer.render(breadcrumb, this.togglePopup));
   }
 
   protected override doRender(): React.ReactNode {
@@ -38,11 +36,7 @@ export class SpexrBreadcrumbsRenderer extends BreadcrumbsRenderer {
       <>
         {super.doRender()}
         {text && this.active && (
-          <span
-            className="spexr-breadcrumbs-meta"
-            data-parity="crumbs.meta"
-            title="Changed since the last commit"
-          >
+          <span className="spexr-breadcrumbs-meta" data-parity="crumbs.meta" title="Changed since the last commit">
             {text}
           </span>
         )}

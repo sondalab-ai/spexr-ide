@@ -34,9 +34,7 @@ describe("saveSessionNames / loadSessionNames", () => {
   it("creates missing directories and round-trips the names", async () => {
     const path = await tempPath();
     await saveSessionNames(new Map([["a", "Typography fix"]]), path);
-    expect(loadSessionNamesEntries(await loadSessionNames(path))).toEqual([
-      ["a", "Typography fix"],
-    ]);
+    expect(loadSessionNamesEntries(await loadSessionNames(path))).toEqual([["a", "Typography fix"]]);
   });
 
   it("returns an empty map for a missing file", async () => {

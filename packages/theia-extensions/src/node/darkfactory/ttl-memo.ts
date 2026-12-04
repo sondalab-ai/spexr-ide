@@ -3,11 +3,7 @@
  * Concurrent callers share one in-flight call; a rejection is not kept, so
  * the next call retries.
  */
-export function memoizeFor<T>(
-  ttlMs: number,
-  now: () => number,
-  fn: () => Promise<T>,
-): () => Promise<T> {
+export function memoizeFor<T>(ttlMs: number, now: () => number, fn: () => Promise<T>): () => Promise<T> {
   let last: { at: number; value: Promise<T> } | undefined;
   return () => {
     const t = now();

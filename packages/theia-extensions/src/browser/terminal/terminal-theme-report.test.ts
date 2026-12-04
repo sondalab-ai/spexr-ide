@@ -7,10 +7,7 @@ import {
 } from "./terminal-theme-report.js";
 
 /** A parser stand-in that feeds `CSI ? … h/l` sequences to the registered handlers, like xterm's. */
-function fakeParser(): CsiParserLike & {
-  feed(final: "h" | "l", ...params: number[]): boolean[];
-  live: number;
-} {
+function fakeParser(): CsiParserLike & { feed(final: "h" | "l", ...params: number[]): boolean[]; live: number } {
   const handlers: { final: string; prefix?: string; callback: CsiHandler }[] = [];
   return {
     get live() {
@@ -22,9 +19,7 @@ function fakeParser(): CsiParserLike & {
       return { dispose: () => void handlers.splice(handlers.indexOf(entry), 1) };
     },
     feed(final, ...params) {
-      return handlers
-        .filter((h) => h.prefix === "?" && h.final === final)
-        .map((h) => h.callback(params));
+      return handlers.filter((h) => h.prefix === "?" && h.final === final).map((h) => h.callback(params));
     },
   };
 }
@@ -77,3 +72,4 @@ describe("themeReport", () => {
     expect(themeReport(false)).toBe("\x1b[?997;2n");
   });
 });
+

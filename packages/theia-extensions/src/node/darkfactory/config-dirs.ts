@@ -34,10 +34,7 @@ function defaultHasProjects(dir: string): boolean {
  * under exactly one config dir, and `claude --resume` must run against the one
  * that owns it.
  */
-export function configDirs(
-  env: NodeJS.ProcessEnv = process.env,
-  deps: ConfigDirDeps = {},
-): string[] {
+export function configDirs(env: NodeJS.ProcessEnv = process.env, deps: ConfigDirDeps = {}): string[] {
   const home = deps.home ?? homedir();
   const listHome = deps.listHome ?? defaultListHome;
   const hasProjects = deps.hasProjects ?? defaultHasProjects;

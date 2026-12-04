@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  openTerminalAt,
-  type DockShellLike,
-  type TerminalOpenerLike,
-} from "./project-terminal-open.js";
+import { openTerminalAt, type DockShellLike, type TerminalOpenerLike } from "./project-terminal-open.js";
 import { terminalKindOf } from "./terminal-style.js";
 
 function makeHarness(): {

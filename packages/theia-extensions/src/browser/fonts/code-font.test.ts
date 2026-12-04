@@ -28,10 +28,7 @@ import {
 /** The preference defaults the desktop app ships (theia.frontend.config.preferences). */
 function desktopPreferences(): Record<string, unknown> {
   const pkg = JSON.parse(
-    readFileSync(
-      fileURLToPath(new URL("../../../../../apps/desktop/package.json", import.meta.url)),
-      "utf8",
-    ),
+    readFileSync(fileURLToPath(new URL("../../../../../apps/desktop/package.json", import.meta.url)), "utf8"),
   ) as { theia: { frontend: { config: { preferences: Record<string, unknown> } } } };
   return pkg.theia.frontend.config.preferences;
 }
@@ -39,19 +36,12 @@ function desktopPreferences(): Record<string, unknown> {
 /** A custom property's value in the installed kit's tokens.css, comments removed. */
 function kitToken(name: string): string | undefined {
   const effects = createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js");
-  const css = readFileSync(join(dirname(effects), "tokens.css"), "utf8").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
+  const css = readFileSync(join(dirname(effects), "tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   return new RegExp(`${name}:\\s*([^;]+);`).exec(css)?.[1]?.trim();
 }
 
 /** A promise settled from outside, to put the load and the cap in a chosen order. */
-function deferred<T>(): {
-  promise: Promise<T>;
-  resolve: (v: T) => void;
-  reject: (e: unknown) => void;
-} {
+function deferred<T>(): { promise: Promise<T>; resolve: (v: T) => void; reject: (e: unknown) => void } {
   let resolve!: (v: T) => void;
   let reject!: (e: unknown) => void;
   const promise = new Promise<T>((res, rej) => {
@@ -125,9 +115,7 @@ function fakeXterm(fontFamily: string | undefined, withAtlas = true) {
       changes.push(String(value));
     },
   };
-  const term: XtermFontLike = withAtlas
-    ? { options, clearTextureAtlas: () => void atlasCleared++ }
-    : { options };
+  const term: XtermFontLike = withAtlas ? { options, clearTextureAtlas: () => void atlasCleared++ } : { options };
   return { term, changes, atlasCleared: () => atlasCleared };
 }
 
@@ -163,10 +151,7 @@ function hooks() {
   const failures: unknown[] = [];
   let remeasured = 0;
   return {
-    hooks: {
-      remeasured: () => void remeasured++,
-      failed: (err: unknown) => void failures.push(err),
-    },
+    hooks: { remeasured: () => void remeasured++, failed: (err: unknown) => void failures.push(err) },
     remeasured: () => remeasured,
     failures,
   };
@@ -174,13 +159,7 @@ function hooks() {
 
 describe("the code face", () => {
   it("is Geist Mono, then system monos", () => {
-    expect(families(CODE_FONT_STACK)).toEqual([
-      "Geist Mono",
-      "ui-monospace",
-      "SF Mono",
-      "Menlo",
-      "monospace",
-    ]);
+    expect(families(CODE_FONT_STACK)).toEqual(["Geist Mono", "ui-monospace", "SF Mono", "Menlo", "monospace"]);
     expect(CODE_FONT_FAMILY).toBe("Geist Mono");
   });
 
@@ -197,12 +176,7 @@ describe("the code face", () => {
   });
 
   it("gates the UI face, Geist, in the weights spexr's chrome sets", () => {
-    expect(UI_FONT_LOADS).toEqual([
-      '400 13px "Geist"',
-      '500 13px "Geist"',
-      '600 13px "Geist"',
-      '700 13px "Geist"',
-    ]);
+    expect(UI_FONT_LOADS).toEqual(['400 13px "Geist"', '500 13px "Geist"', '600 13px "Geist"', '700 13px "Geist"']);
     expect(families(kitToken("--sl-font-sans") ?? "")[0]).toBe("Geist");
   });
 
@@ -227,9 +201,7 @@ describe("the desktop app's code font preferences", () => {
   // the cursor shape are not font metrics and stay out.
   it("set no font metric the code face does not pin", () => {
     const metric = /^(editor|terminal\.integrated)\.(font\w*|lineHeight|letterSpacing)$/;
-    const extra = Object.keys(desktopPreferences()).filter(
-      (key) => metric.test(key) && !(key in CODE_FONT_PREFERENCES),
-    );
+    const extra = Object.keys(desktopPreferences()).filter((key) => metric.test(key) && !(key in CODE_FONT_PREFERENCES));
     expect(extra).toEqual([]);
   });
 
@@ -241,9 +213,7 @@ describe("the desktop app's code font preferences", () => {
   });
 
   it("give the terminal the editor's face, at 12.5px, with xterm's own spacing", () => {
-    expect(CODE_FONT_PREFERENCES["terminal.integrated.fontFamily"]).toBe(
-      CODE_FONT_PREFERENCES["editor.fontFamily"],
-    );
+    expect(CODE_FONT_PREFERENCES["terminal.integrated.fontFamily"]).toBe(CODE_FONT_PREFERENCES["editor.fontFamily"]);
     expect(CODE_FONT_PREFERENCES["terminal.integrated.fontSize"]).toBe(12.5);
     // Theia's default is 1px, which xterm adds to every cell.
     expect(CODE_FONT_PREFERENCES["terminal.integrated.letterSpacing"]).toBe(0);
@@ -296,21 +266,18 @@ describe("settleCodeFont", () => {
     expect(calls).toEqual([true]);
   });
 
-  it.each(["fails", "matches nothing"])(
-    "re-measures nothing when a face that missed the cap then %s",
-    async (how) => {
-      const load = deferred<readonly (readonly unknown[])[]>();
-      const cap = deferred<void>();
-      const calls: boolean[] = [];
-      const settled = settleCodeFont(load.promise, cap.promise, (late) => calls.push(late));
-      cap.resolve();
-      expect(await settled).toBe<CodeFontOutcome>("timeout");
-      if (how === "fails") load.reject(new Error("network"));
-      else load.resolve([[], []]);
-      await flush();
-      expect(calls).toEqual([]);
-    },
-  );
+  it.each(["fails", "matches nothing"])("re-measures nothing when a face that missed the cap then %s", async (how) => {
+    const load = deferred<readonly (readonly unknown[])[]>();
+    const cap = deferred<void>();
+    const calls: boolean[] = [];
+    const settled = settleCodeFont(load.promise, cap.promise, (late) => calls.push(late));
+    cap.resolve();
+    expect(await settled).toBe<CodeFontOutcome>("timeout");
+    if (how === "fails") load.reject(new Error("network"));
+    else load.resolve([[], []]);
+    await flush();
+    expect(calls).toEqual([]);
+  });
 
   // document.fonts.load resolves an empty list, not a rejection, when no
   // declared face matches: the stylesheet with the @font-face never loaded.
@@ -320,22 +287,14 @@ describe("settleCodeFont", () => {
     ["nothing was asked for", []],
   ])("is missing, and re-measures nothing, when %s", async (_why, lists) => {
     const calls: boolean[] = [];
-    const outcome = await settleCodeFont(
-      Promise.resolve(lists as unknown[][]),
-      new Promise<void>(() => undefined),
-      (late) => calls.push(late),
-    );
+    const outcome = await settleCodeFont(Promise.resolve(lists as unknown[][]), new Promise<void>(() => undefined), (late) => calls.push(late));
     expect(outcome).toBe<CodeFontOutcome>("missing");
     expect(calls).toEqual([]);
   });
 
   it("has failed, and re-measures nothing, when the load is refused", async () => {
     const calls: boolean[] = [];
-    const outcome = await settleCodeFont(
-      Promise.reject(new Error("decode")),
-      new Promise<void>(() => undefined),
-      (late) => calls.push(late),
-    );
+    const outcome = await settleCodeFont(Promise.reject(new Error("decode")), new Promise<void>(() => undefined), (late) => calls.push(late));
     expect(outcome).toBe<CodeFontOutcome>("failed");
     expect(calls).toEqual([]);
   });
@@ -370,13 +329,7 @@ describe("gateCodeFont", () => {
 
   it("caps the wait at CODE_FONT_WAIT_MS", () => {
     const t = fakeTimers();
-    void gateCodeFont({
-      load: new Promise(() => undefined),
-      uiLoad: SETTLED,
-      timers: t.timers,
-      remeasure: () => undefined,
-      mark: () => undefined,
-    });
+    void gateCodeFont({ load: new Promise(() => undefined), uiLoad: SETTLED, timers: t.timers, remeasure: () => undefined, mark: () => undefined });
     expect(t.scheduled).toEqual([1500]);
   });
 
@@ -401,13 +354,7 @@ describe("gateCodeFont", () => {
     const t = fakeTimers();
     const load = deferred<readonly (readonly unknown[])[]>();
     const marks: CodeFontMark[] = [];
-    const gated = gateCodeFont({
-      load: load.promise,
-      uiLoad: SETTLED,
-      timers: t.timers,
-      remeasure: () => undefined,
-      mark: (m) => marks.push(m),
-    });
+    const gated = gateCodeFont({ load: load.promise, uiLoad: SETTLED, timers: t.timers, remeasure: () => undefined, mark: (m) => marks.push(m) });
     t.fire();
     expect(await gated).toBe<CodeFontOutcome>("timeout");
     expect(marks).toEqual(["timeout"]);
@@ -419,10 +366,7 @@ describe("gateCodeFont", () => {
   // The faces can land in the same turn as the cap: the late re-measure then
   // runs before the gate marks its own outcome, and must not be overwritten.
   it("keeps late when the faces arrive before the timeout is marked", async () => {
-    const immediate: Timers = {
-      setTimeout: (handler) => (handler(), 0),
-      clearTimeout: () => undefined,
-    };
+    const immediate: Timers = { setTimeout: (handler) => (handler(), 0), clearTimeout: () => undefined };
     const load = deferred<readonly (readonly unknown[])[]>();
     const marks: CodeFontMark[] = [];
     const calls: boolean[] = [];
@@ -451,13 +395,7 @@ describe("gateCodeFont and the UI face", () => {
     const t = fakeTimers();
     const marks: CodeFontMark[] = [];
     const calls: boolean[] = [];
-    const outcome = await gateCodeFont({
-      load: Promise.resolve(FOUND),
-      uiLoad,
-      timers: t.timers,
-      remeasure: (late) => calls.push(late),
-      mark: (m) => marks.push(m),
-    });
+    const outcome = await gateCodeFont({ load: Promise.resolve(FOUND), uiLoad, timers: t.timers, remeasure: (late) => calls.push(late), mark: (m) => marks.push(m) });
     expect(outcome).toBe<CodeFontOutcome>("loaded");
     expect(calls).toEqual([false]);
     expect(marks).toEqual(["loaded"]);
@@ -465,13 +403,7 @@ describe("gateCodeFont and the UI face", () => {
 
   it("is missing when the code face is, whatever the UI face does", async () => {
     const t = fakeTimers();
-    const outcome = await gateCodeFont({
-      load: Promise.resolve([[], []]),
-      uiLoad: SETTLED,
-      timers: t.timers,
-      remeasure: () => undefined,
-      mark: () => undefined,
-    });
+    const outcome = await gateCodeFont({ load: Promise.resolve([[], []]), uiLoad: SETTLED, timers: t.timers, remeasure: () => undefined, mark: () => undefined });
     expect(outcome).toBe<CodeFontOutcome>("missing");
   });
 
@@ -499,13 +431,9 @@ describe("gateCodeFont and the UI face", () => {
     const t = fakeTimers();
     const ui = deferred<unknown>();
     let resolved = false;
-    void gateCodeFont({
-      load: Promise.resolve(FOUND),
-      uiLoad: ui.promise,
-      timers: t.timers,
-      remeasure: () => undefined,
-      mark: () => undefined,
-    }).then(() => (resolved = true));
+    void gateCodeFont({ load: Promise.resolve(FOUND), uiLoad: ui.promise, timers: t.timers, remeasure: () => undefined, mark: () => undefined }).then(
+      () => (resolved = true),
+    );
     await flush();
     expect(resolved).toBe(false);
     ui.resolve([]);

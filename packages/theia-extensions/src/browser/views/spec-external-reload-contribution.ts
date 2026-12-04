@@ -8,6 +8,7 @@ import { WorkspaceService } from "@theia/workspace/lib/browser";
 import type URI from "@theia/core/lib/common/uri";
 import { locateSpec } from "../spec/spec-roots.js";
 
+
 /**
  * Debounce window before deciding a dirty spec editor conflicts with disk.
  *

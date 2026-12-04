@@ -17,14 +17,7 @@ import {
 } from "../../common/schedule/schedule-prompt.js";
 
 export type EngineEvent =
-  | {
-      type: "started";
-      task: string;
-      terminalId: number;
-      processId: number;
-      workspace: string;
-      sessionId?: string;
-    }
+  | { type: "started"; task: string; terminalId: number; processId: number; workspace: string; sessionId?: string }
   | { type: "start-failed"; task: string; error: string }
   | { type: "session-found"; task: string; sessionId: string }
   | { type: "session-missing"; task: string }
@@ -59,20 +52,13 @@ export function sessionName(schedule: Schedule, taskId: string, iteration: numbe
 }
 
 /** A new run with every task pending, and the first ready tasks started. */
-export function startRun(
-  schedule: Schedule,
-  launches: Record<string, TaskLaunch>,
-  runId: string,
-  nowMs: number,
-): StepResult {
+export function startRun(schedule: Schedule, launches: Record<string, TaskLaunch>, runId: string, nowMs: number): StepResult {
   const run: RunState = {
     scheduleId: schedule.id,
     runId,
     status: "running",
     startedAtMs: nowMs,
-    tasks: Object.fromEntries(
-      schedule.tasks.map((t) => [t.id, { status: "pending" as const, iteration: 0 }]),
-    ),
+    tasks: Object.fromEntries(schedule.tasks.map((t) => [t.id, { status: "pending" as const, iteration: 0 }])),
     launches,
   };
   const effects: Effect[] = [];
@@ -106,22 +92,16 @@ export function step(schedule: Schedule, prev: RunState, event: EngineEvent): St
     case "session-found":
       if (!task || !ACTIVE_STATUSES.has(task.status)) break;
       task.sessionId = event.sessionId;
-      effects.push({
-        type: "name",
-        sessionId: event.sessionId,
-        name: sessionName(schedule, event.task, task.iteration),
-      });
+      effects.push({ type: "name", sessionId: event.sessionId, name: sessionName(schedule, event.task, task.iteration) });
       break;
     case "start-failed":
       if (task?.status === "starting") fail(run, event.task, event.error);
       break;
     case "session-missing":
-      if (task && ACTIVE_STATUSES.has(task.status))
-        fail(run, event.task, "The session's transcript never appeared.");
+      if (task && ACTIVE_STATUSES.has(task.status)) fail(run, event.task, "The session's transcript never appeared.");
       break;
     case "exited":
-      if (task && ACTIVE_STATUSES.has(task.status))
-        fail(run, event.task, "The session ended before the task converged.");
+      if (task && ACTIVE_STATUSES.has(task.status)) fail(run, event.task, "The session ended before the task converged.");
       break;
     case "turn-ended":
       if (task?.status === "held") {
@@ -171,11 +151,7 @@ export function step(schedule: Schedule, prev: RunState, event: EngineEvent): St
       if (!task || !RETRYABLE_STATUSES.has(task.status)) break;
       // R13: the failed attempt's session may still be open in the folder the
       // retry works in. An interrupted one's terminal died with the old backend.
-      if (
-        task.status === "failed" &&
-        task.terminalId !== undefined &&
-        task.processId !== undefined
-      ) {
+      if (task.status === "failed" && task.terminalId !== undefined && task.processId !== undefined) {
         effects.push({ type: "close", terminalId: task.terminalId, processId: task.processId });
       }
       run.launches[event.task] = event.launch;
@@ -203,11 +179,7 @@ export function step(schedule: Schedule, prev: RunState, event: EngineEvent): St
         }
       }
       // An operator pause wins over a failure (R3): never overwrite it here; resume() recomputes the failure pause.
-      if (
-        run.pausedBy !== "operator" &&
-        Object.values(run.tasks).some((t) => t.status === "interrupted")
-      )
-        run.pausedBy = "failure";
+      if (run.pausedBy !== "operator" && Object.values(run.tasks).some((t) => t.status === "interrupted")) run.pausedBy = "failure";
       return { run, effects };
   }
   advance(schedule, run, effects);
@@ -219,13 +191,7 @@ function taskOf(schedule: Schedule, taskId: string): ScheduleTask {
 }
 
 /** Judge a finished turn: converge, run the check, or go round again. */
-function turnEnded(
-  schedule: Schedule,
-  run: RunState,
-  taskId: string,
-  reply: string,
-  effects: Effect[],
-): void {
+function turnEnded(schedule: Schedule, run: RunState, taskId: string, reply: string, effects: Effect[]): void {
   const t = taskOf(schedule, taskId);
   const state = run.tasks[taskId]!;
   state.reply = reply;
@@ -255,13 +221,7 @@ function turnEnded(
 }
 
 /** Paste the follow-up (with a failed check's output) for one more iteration, or fail once none are left. */
-function iterate(
-  schedule: Schedule,
-  run: RunState,
-  taskId: string,
-  checkTail: string | undefined,
-  effects: Effect[],
-): void {
+function iterate(schedule: Schedule, run: RunState, taskId: string, checkTail: string | undefined, effects: Effect[]): void {
   const t = taskOf(schedule, taskId);
   const state = run.tasks[taskId]!;
   delete state.checkTail;
@@ -277,20 +237,13 @@ function iterate(
   state.iteration += 1;
   state.status = "running";
   if (state.sessionId) {
-    effects.push({
-      type: "name",
-      sessionId: state.sessionId,
-      name: sessionName(schedule, taskId, state.iteration),
-    });
+    effects.push({ type: "name", sessionId: state.sessionId, name: sessionName(schedule, taskId, state.iteration) });
   }
   effects.push({
     type: "paste",
     task: taskId,
     terminalId: state.terminalId!,
-    text: followUpPrompt(
-      t,
-      checkTail === undefined ? undefined : { command: t.loop!.check!, tail: checkTail },
-    ),
+    text: followUpPrompt(t, checkTail === undefined ? undefined : { command: t.loop!.check!, tail: checkTail }),
   });
 }
 
@@ -306,21 +259,10 @@ function recomputeFailurePause(run: RunState): void {
 }
 
 /** Start one task from a bare state at iteration 1 (R12), its hand-offs filled from upstream. */
-function startTask(
-  schedule: Schedule,
-  run: RunState,
-  t: ScheduleTask,
-  effects: Effect[],
-  reuse: boolean,
-): void {
+function startTask(schedule: Schedule, run: RunState, t: ScheduleTask, effects: Effect[], reuse: boolean): void {
   run.tasks[t.id] = { status: "starting", iteration: 1 };
   const filled = fillPlaceholders(t.prompt, (id, field) => handOff(run, id, field));
-  effects.push({
-    type: "start",
-    task: t.id,
-    prompt: firstPrompt(t, filled),
-    ...(reuse ? { reuse: true as const } : {}),
-  });
+  effects.push({ type: "start", task: t.id, prompt: firstPrompt(t, filled), ...(reuse ? { reuse: true as const } : {}) });
 }
 
 /** What a placeholder receives: nothing from a skipped task (AC-14), else its reply without the marker, or its folder. */
@@ -340,9 +282,7 @@ function fail(run: RunState, taskId: string, error: string): void {
 
 function ready(schedule: Schedule, run: RunState): ScheduleTask[] {
   return schedule.tasks.filter(
-    (t) =>
-      run.tasks[t.id]?.status === "pending" &&
-      t.needs.every((n) => SETTLED_STATUSES.has(run.tasks[n]?.status ?? "pending")),
+    (t) => run.tasks[t.id]?.status === "pending" && t.needs.every((n) => SETTLED_STATUSES.has(run.tasks[n]?.status ?? "pending")),
   );
 }
 
@@ -351,12 +291,10 @@ function advance(schedule: Schedule, run: RunState, effects: Effect[]): void {
   if (!run.pausedBy) {
     for (const t of ready(schedule, run)) startTask(schedule, run, t, effects, false);
   }
-  if (schedule.tasks.every((t) => SETTLED_STATUSES.has(run.tasks[t.id]?.status ?? "pending")))
-    run.status = "finished";
+  if (schedule.tasks.every((t) => SETTLED_STATUSES.has(run.tasks[t.id]?.status ?? "pending"))) run.status = "finished";
 }
 
-export type WorkspacePlan =
-  { kind: "path"; path: string } | { kind: "worktree" } | { kind: "missing"; reason: string };
+export type WorkspacePlan = { kind: "path"; path: string } | { kind: "worktree" } | { kind: "missing"; reason: string };
 
 /**
  * Where a task runs, from the schedule and what its run recorded: its project,
@@ -383,8 +321,7 @@ export function workspacePlan(schedule: Schedule, run: RunState, taskId: string)
         reason: `"${t.name}" never got its worktree, so there is no workspace to share. Retry it, or give this task its own workspace.`,
       };
     }
-    if (seen.has(id))
-      return { kind: "missing", reason: "The shared workspaces point at each other." };
+    if (seen.has(id)) return { kind: "missing", reason: "The shared workspaces point at each other." };
     seen.add(id);
     id = t.workspace.task;
   }

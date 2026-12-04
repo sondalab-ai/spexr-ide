@@ -18,13 +18,7 @@ export function resolveSchedulesPath(env: NodeJS.ProcessEnv = process.env): stri
 
 function isScheduleFile(raw: unknown): raw is ScheduleFile {
   const f = raw as Partial<ScheduleFile> | null;
-  return (
-    !!f &&
-    f.version === 1 &&
-    Array.isArray(f.schedules) &&
-    typeof f.runs === "object" &&
-    f.runs !== null
-  );
+  return !!f && f.version === 1 && Array.isArray(f.schedules) && typeof f.runs === "object" && f.runs !== null;
 }
 
 /**
@@ -54,10 +48,7 @@ export async function loadSchedules(path: string = resolveSchedulesPath()): Prom
 }
 
 /** Write through a temporary file in the same folder, so a crash never leaves half a file. */
-export async function saveSchedules(
-  file: ScheduleFile,
-  path: string = resolveSchedulesPath(),
-): Promise<void> {
+export async function saveSchedules(file: ScheduleFile, path: string = resolveSchedulesPath()): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
   await writeFile(tmp, JSON.stringify(file, null, 2), "utf8");

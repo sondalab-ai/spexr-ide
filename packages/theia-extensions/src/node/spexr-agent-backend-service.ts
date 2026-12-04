@@ -554,11 +554,7 @@ async function checkDriftImpl(
 
   const runOpts = { cwd: workspaceRoot, input: prompt, timeoutMs: 120_000 };
   const claudeResult = viaShell
-    ? await runWithInput(
-        process.env["SHELL"] || "/bin/zsh",
-        loginShellArgs(launch!, printArgs),
-        runOpts,
-      )
+    ? await runWithInput(process.env["SHELL"] || "/bin/zsh", loginShellArgs(launch!, printArgs), runOpts)
     : await runWithInput(claudeExec as string, printArgs, runOpts);
 
   let agentFindings: DriftFindingDto[] = [];

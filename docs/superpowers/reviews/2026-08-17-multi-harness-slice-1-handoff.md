@@ -24,15 +24,15 @@ and the "preferred harness not installed" warning.
 
 ## Commits under review
 
-| Commit    | Content                                                                                                                                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `8433b27` | Task 1 — `HarnessAdapter` interface + `HarnessId` (`common/harness/harness-types.ts`)                                                                                          |
-| `0414b9c` | Task 2 — resume helpers moved to `common/harness/resume-args.ts`; `node/darkfactory/resume-args.ts` → re-export shim                                                           |
-| `3937693` | Task 3 — `claudeHarness` descriptor delegating to the moved helpers                                                                                                            |
-| `7d87d0b` | Task 4 — `installedHarnesses` / `resolveActiveHarness` + `DetectFn` seam                                                                                                       |
-| `36ec8bd` | Task 5 — `parseAgentPids(psStdout, names)`; `parseClaudePids` wrapper; `liveProjectDirs` optional `names` (default `["claude"]`)                                               |
+| Commit | Content |
+|--------|---------|
+| `8433b27` | Task 1 — `HarnessAdapter` interface + `HarnessId` (`common/harness/harness-types.ts`) |
+| `0414b9c` | Task 2 — resume helpers moved to `common/harness/resume-args.ts`; `node/darkfactory/resume-args.ts` → re-export shim |
+| `3937693` | Task 3 — `claudeHarness` descriptor delegating to the moved helpers |
+| `7d87d0b` | Task 4 — `installedHarnesses` / `resolveActiveHarness` + `DetectFn` seam |
+| `36ec8bd` | Task 5 — `parseAgentPids(psStdout, names)`; `parseClaudePids` wrapper; `liveProjectDirs` optional `names` (default `["claude"]`) |
 | `27893ad` | Task 6 — backend live-scan default feeds `claudeHarness.processNames()`; terminal manager drops inline UUID/resume dup, uses `claudeHarness.isResumableId` / `buildResumeArgs` |
-| `b2e8e1b` | Docs only — plan checkboxes + spec status (not part of the code diff)                                                                                                          |
+| `b2e8e1b` | Docs only — plan checkboxes + spec status (not part of the code diff) |
 
 ## Verification evidence (run 2026-08-17, post-Task 6)
 

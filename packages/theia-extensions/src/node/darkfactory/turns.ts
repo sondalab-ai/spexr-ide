@@ -32,7 +32,9 @@ function textOf(content: unknown): string {
 function resultText(content: unknown): string {
   if (typeof content === "string") return collapse(content);
   if (Array.isArray(content)) {
-    return collapse(content.map((b) => (b as { text?: string }).text ?? "").join(" "));
+    return collapse(
+      content.map((b) => ((b as { text?: string }).text ?? "")).join(" "),
+    );
   }
   return "";
 }
@@ -52,15 +54,9 @@ function renderEvent(entry: TurnEntry): string {
     const segs: string[] = [];
     if (Array.isArray(content)) {
       for (const b of content) {
-        const block = b as {
-          type?: string;
-          text?: string;
-          name?: string;
-          input?: Record<string, unknown>;
-        };
+        const block = b as { type?: string; text?: string; name?: string; input?: Record<string, unknown> };
         if (block.type === "text" && block.text?.trim()) segs.push(collapse(block.text));
-        else if (block.type === "tool_use" && block.name)
-          segs.push(`[${describeToolUse(block.name, block.input)}]`);
+        else if (block.type === "tool_use" && block.name) segs.push(`[${describeToolUse(block.name, block.input)}]`);
       }
     } else {
       const t = textOf(content);
@@ -71,10 +67,7 @@ function renderEvent(entry: TurnEntry): string {
 
   if (role === "user") {
     // A user message is either a tool_result carrier or a typed prompt.
-    if (
-      Array.isArray(content) &&
-      content.some((b) => (b as { type?: string }).type === "tool_result")
-    ) {
+    if (Array.isArray(content) && content.some((b) => (b as { type?: string }).type === "tool_result")) {
       const errs: string[] = [];
       for (const b of content) {
         const block = b as { type?: string; is_error?: boolean; content?: unknown };
@@ -133,11 +126,7 @@ export function sessionGoal(entries: TurnEntry[]): string {
     const msg = e.message;
     if (msg?.role !== "user") continue;
     const content = msg.content;
-    if (
-      Array.isArray(content) &&
-      content.some((b) => (b as { type?: string }).type === "tool_result")
-    )
-      continue;
+    if (Array.isArray(content) && content.some((b) => (b as { type?: string }).type === "tool_result")) continue;
     const t = textOf(content);
     if (t && isGenuinePrompt(e.isMeta === true, t)) return t;
   }
@@ -172,16 +161,9 @@ export function buildFollowEvents(entries: TurnEntry[], maxEvents: number): Foll
     if (msg?.role === "assistant") {
       if (Array.isArray(content)) {
         for (const b of content) {
-          const block = b as {
-            type?: string;
-            text?: string;
-            name?: string;
-            input?: Record<string, unknown>;
-          };
-          if (block.type === "text" && block.text?.trim())
-            events.push({ kind: "assistant", text: collapse(block.text), ...at });
-          else if (block.type === "tool_use" && block.name)
-            events.push({ kind: "tool", text: toolText(block.name, block.input), ...at });
+          const block = b as { type?: string; text?: string; name?: string; input?: Record<string, unknown> };
+          if (block.type === "text" && block.text?.trim()) events.push({ kind: "assistant", text: collapse(block.text), ...at });
+          else if (block.type === "tool_use" && block.name) events.push({ kind: "tool", text: toolText(block.name, block.input), ...at });
         }
       } else {
         const t = textOf(content);
@@ -191,10 +173,7 @@ export function buildFollowEvents(entries: TurnEntry[], maxEvents: number): Foll
     }
 
     if (msg?.role === "user") {
-      if (
-        Array.isArray(content) &&
-        content.some((b) => (b as { type?: string }).type === "tool_result")
-      ) {
+      if (Array.isArray(content) && content.some((b) => (b as { type?: string }).type === "tool_result")) {
         for (const b of content) {
           const block = b as { type?: string; is_error?: boolean; content?: unknown };
           if (block.type !== "tool_result") continue;
@@ -204,8 +183,7 @@ export function buildFollowEvents(entries: TurnEntry[], maxEvents: number): Foll
         }
       } else {
         const t = textOf(content);
-        if (t && isGenuinePrompt(e.isMeta === true, t))
-          events.push({ kind: "prompt", text: t.slice(0, 2000), ...at });
+        if (t && isGenuinePrompt(e.isMeta === true, t)) events.push({ kind: "prompt", text: t.slice(0, 2000), ...at });
       }
     }
   }

@@ -54,10 +54,7 @@ describe("VectorIndex", () => {
   });
 
   it("fromJSON returns an empty index on a version mismatch", () => {
-    const stale = {
-      version: INDEX_VERSION + 1,
-      records: [{ path: "a", vector: [1, 0], mtimeMs: 1, hash: "h", snippet: "a" }],
-    };
+    const stale = { version: INDEX_VERSION + 1, records: [{ path: "a", vector: [1, 0], mtimeMs: 1, hash: "h", snippet: "a" }] };
     expect(VectorIndex.fromJSON(stale).size).toBe(0);
   });
 
@@ -87,24 +84,8 @@ describe("VectorIndex", () => {
 describe("allRecords", () => {
   it("returns every upserted record in insertion order", () => {
     const idx = new VectorIndex();
-    idx.upsert({
-      path: "b.ts",
-      vector: new Float32Array([1]),
-      mtimeMs: 0,
-      hash: "h1",
-      snippet: "",
-      category: "other",
-      description: "B",
-    });
-    idx.upsert({
-      path: "a.ts",
-      vector: new Float32Array([1]),
-      mtimeMs: 0,
-      hash: "h2",
-      snippet: "",
-      category: "other",
-      description: "A",
-    });
+    idx.upsert({ path: "b.ts", vector: new Float32Array([1]), mtimeMs: 0, hash: "h1", snippet: "", category: "other", description: "B" });
+    idx.upsert({ path: "a.ts", vector: new Float32Array([1]), mtimeMs: 0, hash: "h2", snippet: "", category: "other", description: "A" });
     expect(idx.allRecords().map((r) => r.path)).toEqual(["b.ts", "a.ts"]);
   });
 });

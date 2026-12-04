@@ -11,65 +11,31 @@ import {
   type TitleBarStore,
 } from "./title-bar-style.js";
 
-const base: TitleBarInputs = {
-  platform: "linux",
-  forceCustom: false,
-  storedFrame: undefined,
-  migrated: false,
-  configured: undefined,
-};
+const base: TitleBarInputs = { platform: "linux", forceCustom: false, storedFrame: undefined, migrated: false, configured: undefined };
 const decide = (over: Partial<TitleBarInputs>) => decideTitleBarStyle({ ...base, ...over });
 
 describe("decideTitleBarStyle", () => {
   it("gives a fresh install the custom frame on Linux and Windows, and marks the migration done", () => {
-    expect(decide({ platform: "linux" })).toEqual({
-      style: "custom",
-      dropStoredFrame: false,
-      markMigrated: true,
-    });
-    expect(decide({ platform: "win32" })).toEqual({
-      style: "custom",
-      dropStoredFrame: false,
-      markMigrated: true,
-    });
+    expect(decide({ platform: "linux" })).toEqual({ style: "custom", dropStoredFrame: false, markMigrated: true });
+    expect(decide({ platform: "win32" })).toEqual({ style: "custom", dropStoredFrame: false, markMigrated: true });
   });
 
   it("ignores, once, the native frame Theia's old Linux default stored, and drops it from the store", () => {
-    expect(decide({ platform: "linux", storedFrame: true })).toEqual({
-      style: "custom",
-      dropStoredFrame: true,
-      markMigrated: true,
-    });
+    expect(decide({ platform: "linux", storedFrame: true })).toEqual({ style: "custom", dropStoredFrame: true, markMigrated: true });
   });
 
   it("keeps a native frame stored after the migration: the user's window.titleBarStyle, the escape hatch", () => {
-    expect(decide({ platform: "linux", storedFrame: true, migrated: true })).toEqual({
-      style: "native",
-      dropStoredFrame: false,
-      markMigrated: false,
-    });
+    expect(decide({ platform: "linux", storedFrame: true, migrated: true })).toEqual({ style: "native", dropStoredFrame: false, markMigrated: false });
   });
 
   it("keeps a stored custom frame, and writes nothing once migrated", () => {
-    expect(decide({ platform: "linux", storedFrame: false, migrated: true })).toEqual({
-      style: "custom",
-      dropStoredFrame: false,
-      markMigrated: false,
-    });
-    expect(decide({ platform: "linux", storedFrame: false })).toEqual({
-      style: "custom",
-      dropStoredFrame: false,
-      markMigrated: true,
-    });
+    expect(decide({ platform: "linux", storedFrame: false, migrated: true })).toEqual({ style: "custom", dropStoredFrame: false, markMigrated: false });
+    expect(decide({ platform: "linux", storedFrame: false })).toEqual({ style: "custom", dropStoredFrame: false, markMigrated: true });
   });
 
   // Windows already defaulted to custom, so a stored native frame there was chosen.
   it("keeps a native frame stored on Windows, even on the first run", () => {
-    expect(decide({ platform: "win32", storedFrame: true })).toEqual({
-      style: "native",
-      dropStoredFrame: false,
-      markMigrated: true,
-    });
+    expect(decide({ platform: "win32", storedFrame: true })).toEqual({ style: "native", dropStoredFrame: false, markMigrated: true });
   });
 
   // "native" is Theia's frame semantics: the system menu bar, native context
@@ -77,9 +43,7 @@ describe("decideTitleBarStyle", () => {
   // system's title bar, through its window options (macWindowChrome).
   it("keeps macOS native, whatever is stored or configured", () => {
     expect(decide({ platform: "darwin" }).style).toBe("native");
-    expect(decide({ platform: "darwin", storedFrame: false, configured: "custom" }).style).toBe(
-      "native",
-    );
+    expect(decide({ platform: "darwin", storedFrame: false, configured: "custom" }).style).toBe("native");
     expect(decide({ platform: "darwin", storedFrame: true }).dropStoredFrame).toBe(false);
   });
 
@@ -90,9 +54,7 @@ describe("decideTitleBarStyle", () => {
 
   it("reads the application config after the stored frame, and only its two values", () => {
     expect(decide({ configured: "native" }).style).toBe("native");
-    expect(decide({ configured: "native", storedFrame: false, migrated: true }).style).toBe(
-      "custom",
-    );
+    expect(decide({ configured: "native", storedFrame: false, migrated: true }).style).toBe("custom");
     expect(decide({ configured: "bogus" }).style).toBe("custom");
   });
 
@@ -102,10 +64,7 @@ describe("decideTitleBarStyle", () => {
 });
 
 /** An in-memory electron-store that counts its writes and can be told to fail one key. */
-function fakeStore(
-  initial: Record<string, unknown>,
-  failing?: string,
-): TitleBarStore & { data: Record<string, unknown>; writes: string[] } {
+function fakeStore(initial: Record<string, unknown>, failing?: string): TitleBarStore & { data: Record<string, unknown>; writes: string[] } {
   const data: Record<string, unknown> = structuredClone(initial);
   const writes: string[] = [];
   return {
@@ -175,16 +134,8 @@ describe("applyTitleBarStyle", () => {
   });
 });
 
-const theiaMain = readFileSync(
-  createRequire(import.meta.url).resolve(
-    "@theia/core/lib/electron-main/electron-main-application.js",
-  ),
-  "utf8",
-);
-const ours = readFileSync(
-  fileURLToPath(new URL("./spexr-electron-main-application.ts", import.meta.url)),
-  "utf8",
-);
+const theiaMain = readFileSync(createRequire(import.meta.url).resolve("@theia/core/lib/electron-main/electron-main-application.js"), "utf8");
+const ours = readFileSync(fileURLToPath(new URL("./spexr-electron-main-application.ts", import.meta.url)), "utf8");
 
 /** The body of a method of Theia's ElectronMainApplication, from its compiled source. */
 function method(signature: string): string {
@@ -199,21 +150,14 @@ function method(signature: string): string {
 describe("Theia's title bar style, which the main application overrides", () => {
   it("reads the forcing variable, macOS, the stored frame and the config, in that order", () => {
     const body = method("getTitleBarStyle(config)");
-    const order = [
-      "THEIA_ELECTRON_DISABLE_NATIVE_ELEMENTS",
-      "isOSX",
-      "this.electronStore.get('windowstate')?.frame",
-      "config.preferences['window.titleBarStyle']",
-    ];
+    const order = ["THEIA_ELECTRON_DISABLE_NATIVE_ELEMENTS", "isOSX", "this.electronStore.get('windowstate')?.frame", "config.preferences['window.titleBarStyle']"];
     const at = order.map((needle) => body.indexOf(needle));
     for (const [i, pos] of at.entries()) expect(pos, order[i]).toBeGreaterThanOrEqual(0);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
   it("is called once at start, and spreads the stored window state over the frame it computed", () => {
-    expect(theiaMain).toContain(
-      "this.useNativeWindowFrame = this.getTitleBarStyle(config) === 'native';",
-    );
+    expect(theiaMain).toContain("this.useNativeWindowFrame = this.getTitleBarStyle(config) === 'native';");
     const options = method("async getLastWindowOptions()");
     expect(options).toMatch(/frame: this\.useNativeWindowFrame,[\s\S]*\.\.\.windowState/);
   });
@@ -224,19 +168,12 @@ describe("Theia's title bar style, which the main application overrides", () => 
   });
 
   it("is overridden through applyTitleBarStyle on Theia's own store", () => {
-    expect(ours).toMatch(
-      /protected override getTitleBarStyle\(config: ElectronMainApplication\["config"\]\): TitleBarStyle/,
-    );
-    expect(ours).toContain(
-      "return applyTitleBarStyle(this.electronStore as unknown as TitleBarStore, {",
-    );
+    expect(ours).toMatch(/protected override getTitleBarStyle\(config: ElectronMainApplication\["config"\]\): TitleBarStyle/);
+    expect(ours).toContain("return applyTitleBarStyle(this.electronStore as unknown as TitleBarStore, {");
   });
 });
 
-const theiaApiMain = readFileSync(
-  createRequire(import.meta.url).resolve("@theia/core/lib/electron-main/electron-api-main.js"),
-  "utf8",
-);
+const theiaApiMain = readFileSync(createRequire(import.meta.url).resolve("@theia/core/lib/electron-main/electron-api-main.js"), "utf8");
 
 /** The body of `startMarker`'s block in Theia's main application, up to `endMarker`. */
 function between(source: string, startMarker: string, endMarker: string): string {
@@ -254,9 +191,7 @@ function between(source: string, startMarker: string, endMarker: string): string
 describe("Theia's window options, which carry macOS's title bar", () => {
   it("start every main window from getDefaultOptions, new or restored", () => {
     expect(method("getDefaultTheiaWindowOptions()")).toContain("...this.getDefaultOptions(),");
-    expect(method("async getLastWindowOptions()")).toMatch(
-      /\.\.\.this\.getDefaultOptions\(\),\s*\.\.\.windowState/,
-    );
+    expect(method("async getLastWindowOptions()")).toMatch(/\.\.\.this\.getDefaultOptions\(\),\s*\.\.\.windowState/);
   });
 
   it("store bounds and the frame, never a title bar style, so the restored state cannot undo it", () => {
@@ -268,57 +203,39 @@ describe("Theia's window options, which carry macOS's title bar", () => {
   // A secondary window holds one view and no title bar of its own: with a
   // hidden system title bar it could not be dragged.
   it("build a secondary window without the defaults, in the system's frame", () => {
-    const secondary = between(
-      theiaMain,
-      "webContents.setWindowOpenHandler(details => {",
-      "return {",
-    );
+    const secondary = between(theiaMain, "webContents.setWindowOpenHandler(details => {", "return {");
     expect(secondary).toContain("frame: true,");
     expect(secondary).toContain("minWidth: defaultOptions.minWidth,");
     expect(secondary).not.toMatch(/\.\.\.(this\.getDefaultOptions\(\)|defaultOptions)\b/);
   });
 
   it("open every main window through createWindow, where spexr reports full screen", () => {
-    expect(method("showInitialWindow(urlToOpen)")).toContain(
-      "this.initialWindow = await this.createWindow({ ...options });",
-    );
-    expect(method("async reuseOrCreateWindow(asyncOptions)")).toContain(
-      "return this.createWindow(asyncOptions);",
-    );
+    expect(method("showInitialWindow(urlToOpen)")).toContain("this.initialWindow = await this.createWindow({ ...options });");
+    expect(method("async reuseOrCreateWindow(asyncOptions)")).toContain("return this.createWindow(asyncOptions);");
   });
 
   it("send a window event to the page as its bare name, on Theia's window-event channel", () => {
-    expect(theiaApiMain).toMatch(
-      /function sendWindowEvent\(wc, event\) \{\s*wc\.send\(electron_api_1\.CHANNEL_ON_WINDOW_EVENT, event\);\s*\}/,
-    );
+    expect(theiaApiMain).toMatch(/function sendWindowEvent\(wc, event\) \{\s*wc\.send\(electron_api_1\.CHANNEL_ON_WINDOW_EVENT, event\);\s*\}/);
   });
 });
 
 describe("spexr's main application on macOS", () => {
   it("adds macWindowChrome to Theia's defaults, before the webview tag's web preferences", () => {
-    expect(ours).toContain(
-      "return { ...options, ...macWindowChrome(process.platform, release()), webPreferences: { ...options.webPreferences, webviewTag: true } };",
-    );
+    expect(ours).toContain("return { ...options, ...macWindowChrome(process.platform, release()), webPreferences: { ...options.webPreferences, webviewTag: true } };");
     expect(ours).toContain('import { release } from "node:os";');
   });
 
   it("keeps every macOS main window's lights, for the running macOS, and reports its full screen", () => {
-    expect(ours).toContain(
-      "private readonly macLights = new MacLights(lightsGeometry(darwinMajor(release())));",
-    );
+    expect(ours).toContain("private readonly macLights = new MacLights(lightsGeometry(darwinMajor(release())));");
     const create = between(ours, "override async createWindow(", "\n  }\n");
     expect(create).toContain("const window = await super.createWindow(asyncOptions);");
-    expect(create).toMatch(
-      /if \(process\.platform === "darwin"\) \{\s*this\.macLights\.add\(window, \(event\) => TheiaRendererAPI\.sendWindowEvent\(window\.webContents, event as WindowEvent\)\);/,
-    );
+    expect(create).toMatch(/if \(process\.platform === "darwin"\) \{\s*this\.macLights\.add\(window, \(event\) => TheiaRendererAPI\.sendWindowEvent\(window\.webContents, event as WindowEvent\)\);/);
   });
 
   it("hears every zoom change Theia makes first: a growing room at once, the lights a turn after Theia applies it", () => {
     const hook = between(ours, "protected override hookApplicationEvents(): void {", "\n  }\n");
     expect(hook).toContain("super.hookApplicationEvents();");
-    expect(hook).toContain(
-      'if (process.platform === "darwin") ipcMain.on(CHANNEL_SET_ZOOM_LEVEL, followZoom(this.macLights));',
-    );
+    expect(hook).toContain('if (process.platform === "darwin") ipcMain.on(CHANNEL_SET_ZOOM_LEVEL, followZoom(this.macLights));');
   });
 });
 
@@ -326,43 +243,21 @@ describe("spexr's main application on macOS", () => {
 // a zoom change could reach the page another way, or if the order that makes
 // the setTimeout necessary changes.
 describe("Theia's zoom, which the lights follow", () => {
-  const theiaPreload = readFileSync(
-    createRequire(import.meta.url).resolve("@theia/core/lib/electron-browser/preload.js"),
-    "utf8",
-  );
-  const theiaWindowService = readFileSync(
-    createRequire(import.meta.url).resolve(
-      "@theia/core/lib/electron-browser/window/electron-window-service.js",
-    ),
-    "utf8",
-  );
+  const theiaPreload = readFileSync(createRequire(import.meta.url).resolve("@theia/core/lib/electron-browser/preload.js"), "utf8");
+  const theiaWindowService = readFileSync(createRequire(import.meta.url).resolve("@theia/core/lib/electron-browser/window/electron-window-service.js"), "utf8");
 
   it("is applied in the main process, on the SetZoomLevel channel, with the level as its first argument", () => {
-    expect(theiaPreload).toMatch(
-      /setZoomLevel: function \(desired, windowName\) \{\s*ipcRenderer\.send\(electron_api_1\.CHANNEL_SET_ZOOM_LEVEL, desired, windowName\);/,
-    );
-    const handler = between(
-      theiaApiMain,
-      "ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL,",
-      "});",
-    );
+    expect(theiaPreload).toMatch(/setZoomLevel: function \(desired, windowName\) \{\s*ipcRenderer\.send\(electron_api_1\.CHANNEL_SET_ZOOM_LEVEL, desired, windowName\);/);
+    const handler = between(theiaApiMain, "ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL,", "});");
     expect(handler).toContain("electronWindow.webContents.setZoomLevel(zoomLevel);");
   });
 
   // spexr's setTimeout runs after Theia's handler only because that handler
   // applies the level synchronously, within the same emit.
   it("is applied synchronously, so a turn later it has landed", () => {
-    expect(theiaApiMain).toContain(
-      "ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL, (event, zoomLevel, windowName) => {",
-    );
-    const handler = between(
-      theiaApiMain,
-      "ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL,",
-      "});",
-    );
-    expect(handler).not.toMatch(
-      /\basync\b|\bawait\b|\.then\(|setTimeout|setImmediate|\bPromise\b|queueMicrotask/,
-    );
+    expect(theiaApiMain).toContain("ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL, (event, zoomLevel, windowName) => {");
+    const handler = between(theiaApiMain, "ipcMain.on(electron_api_1.CHANNEL_SET_ZOOM_LEVEL,", "});");
+    expect(handler).not.toMatch(/\basync\b|\bawait\b|\.then\(|setTimeout|setImmediate|\bPromise\b|queueMicrotask/);
   });
 
   it("comes from window.zoomLevel, which Theia's zoom commands set", () => {
@@ -375,11 +270,7 @@ describe("Theia's zoom, which the lights follow", () => {
   it("is heard by spexr before Theia applies it", () => {
     const start = between(theiaMain, "async start(config) {", "\n    getTitleBarStyle(");
     expect(start.indexOf("this.hookApplicationEvents();")).toBeGreaterThanOrEqual(0);
-    expect(start.indexOf("this.hookApplicationEvents();")).toBeLessThan(
-      start.indexOf("this.startContributions()"),
-    );
-    expect(theiaApiMain).toMatch(
-      /class TheiaMainApi \{[\s\S]*onStart\(application\) \{[\s\S]*CHANNEL_SET_ZOOM_LEVEL/,
-    );
+    expect(start.indexOf("this.hookApplicationEvents();")).toBeLessThan(start.indexOf("this.startContributions()"));
+    expect(theiaApiMain).toMatch(/class TheiaMainApi \{[\s\S]*onStart\(application\) \{[\s\S]*CHANNEL_SET_ZOOM_LEVEL/);
   });
 });

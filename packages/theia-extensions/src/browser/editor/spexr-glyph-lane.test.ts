@@ -3,26 +3,13 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  GlyphLaneModel,
-  explicitGlyphMargin,
-  glyphLane,
-  glyphMarginOption,
-  refreshGlyphLanes,
-  type GlyphLaneSources,
-  type InspectedValues,
-  type LaneEditor,
-} from "./spexr-glyph-lane.js";
+import { GlyphLaneModel, explicitGlyphMargin, glyphLane, glyphMarginOption, refreshGlyphLanes, type GlyphLaneSources, type InspectedValues, type LaneEditor } from "./spexr-glyph-lane.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const read = (path: string): string => readFileSync(path, "utf8");
 
-const sources = (over: {
-  inspect?: InspectedValues;
-  breakpoints?: Record<string, number>;
-  sessions?: number;
-}): GlyphLaneSources => ({
+const sources = (over: { inspect?: InspectedValues; breakpoints?: Record<string, number>; sessions?: number }): GlyphLaneSources => ({
   inspect: () => over.inspect,
   breakpointsIn: (uri) => over.breakpoints?.[uri] ?? 0,
   sessionCount: () => over.sessions ?? 0,
@@ -40,12 +27,8 @@ describe("the glyph lane", () => {
   });
 
   it("shows in every editor while a debug session is active, and hides again when it ends", () => {
-    expect(glyphMarginOption(sources({ sessions: 1 }), "file:///b.ts")).toEqual({
-      glyphMargin: true,
-    });
-    expect(glyphMarginOption(sources({ sessions: 0 }), "file:///b.ts")).toEqual({
-      glyphMargin: false,
-    });
+    expect(glyphMarginOption(sources({ sessions: 1 }), "file:///b.ts")).toEqual({ glyphMargin: true });
+    expect(glyphMarginOption(sources({ sessions: 0 }), "file:///b.ts")).toEqual({ glyphMargin: false });
   });
 
   it("hides again when the last breakpoint is removed", () => {
@@ -57,19 +40,8 @@ describe("the glyph lane", () => {
   });
 
   it("leaves the editor to the user's own preference, whatever debugging does", () => {
-    for (const inspect of [
-      { globalValue: true },
-      { globalValue: false },
-      { workspaceValue: false },
-      { workspaceFolderValue: true },
-    ]) {
-      expect(
-        glyphMarginOption(
-          sources({ inspect, sessions: 1, breakpoints: { "file:///a.ts": 3 } }),
-          "file:///a.ts",
-        ),
-        JSON.stringify(inspect),
-      ).toBeUndefined();
+    for (const inspect of [{ globalValue: true }, { globalValue: false }, { workspaceValue: false }, { workspaceFolderValue: true }]) {
+      expect(glyphMarginOption(sources({ inspect, sessions: 1, breakpoints: { "file:///a.ts": 3 } }), "file:///a.ts"), JSON.stringify(inspect)).toBeUndefined();
     }
   });
 
@@ -84,35 +56,20 @@ describe("the glyph lane", () => {
 
 describe("what the glyph lane relies on in Theia", () => {
   it("is driven by the breakpoint and session events and reads", () => {
-    const breakpoints = read(
-      require.resolve("@theia/debug/lib/browser/breakpoint/breakpoint-manager.js"),
-    );
-    expect(breakpoints).toMatch(
-      /this\.onDidChangeBreakpoints = this\.onDidChangeBreakpointsEmitter\.event/,
-    );
+    const breakpoints = read(require.resolve("@theia/debug/lib/browser/breakpoint/breakpoint-manager.js"));
+    expect(breakpoints).toMatch(/this\.onDidChangeBreakpoints = this\.onDidChangeBreakpointsEmitter\.event/);
     expect(breakpoints).toMatch(/getBreakpoints\(uri\)/);
     const sessions = read(require.resolve("@theia/debug/lib/browser/debug-session-manager.js"));
-    for (const name of ["onDidStartDebugSession", "onDidDestroyDebugSession"])
-      expect(sessions, name).toMatch(new RegExp(`this\\.${name} = `));
+    for (const name of ["onDidStartDebugSession", "onDidDestroyDebugSession"]) expect(sessions, name).toMatch(new RegExp(`this\\.${name} = `));
     expect(sessions).toMatch(/get sessions\(\)/);
-    expect(
-      read(require.resolve("@theia/core/lib/common/preferences/preference-service.js")),
-    ).toMatch(/inspect\(preferenceName/);
+    expect(read(require.resolve("@theia/core/lib/common/preferences/preference-service.js"))).toMatch(/inspect\(preferenceName/);
   });
 
   it("reads the value an editor holds from its control: getRawOptions exists and updateOptions merges into it", () => {
-    const widget = read(
-      require.resolve("@theia/monaco-editor-core/esm/vs/editor/browser/widget/codeEditor/codeEditorWidget.js"),
-    );
-    expect(widget).toMatch(
-      /getRawOptions\(\) \{\s+return this\._configuration\.getRawOptions\(\);/,
-    );
-    const configuration = read(
-      require.resolve("@theia/monaco-editor-core/esm/vs/editor/browser/config/editorConfiguration.js"),
-    );
-    expect(configuration).toMatch(
-      /EditorOptionsUtil\.applyUpdate\(this\._rawOptions, newOptions\)/,
-    );
+    const widget = read(require.resolve("@theia/monaco-editor-core/esm/vs/editor/browser/widget/codeEditor/codeEditorWidget.js"));
+    expect(widget).toMatch(/getRawOptions\(\) \{\s+return this\._configuration\.getRawOptions\(\);/);
+    const configuration = read(require.resolve("@theia/monaco-editor-core/esm/vs/editor/browser/config/editorConfiguration.js"));
+    expect(configuration).toMatch(/EditorOptionsUtil\.applyUpdate\(this\._rawOptions, newOptions\)/);
   });
 
   it("is wired: the provider asks for the option, the contribution updates open editors, the default stays off", () => {
@@ -128,13 +85,9 @@ describe("what the glyph lane relies on in Theia", () => {
     expect(service).toMatch(/@inject\(BreakpointManager\) @optional\(\)/);
     expect(service).toMatch(/@inject\(DebugSessionManager\) @optional\(\)/);
     expect(service).toMatch(/inspect<boolean>\("editor\.glyphMargin", uri\)/);
-    expect(module).toMatch(
-      /bind\(FrontendApplicationContribution\)\.toService\(SpexrGlyphLaneContribution\)/,
-    );
+    expect(module).toMatch(/bind\(FrontendApplicationContribution\)\.toService\(SpexrGlyphLaneContribution\)/);
     expect(module).toMatch(/bind\(SpexrGlyphLane\)\.toSelf\(\)\.inSingletonScope\(\)/);
-    const pkg = JSON.parse(read(join(here, "../../../../../apps/desktop/package.json"))) as {
-      theia: { frontend: { config: { preferences: Record<string, unknown> } } };
-    };
+    const pkg = JSON.parse(read(join(here, "../../../../../apps/desktop/package.json"))) as { theia: { frontend: { config: { preferences: Record<string, unknown> } } } };
     expect(pkg.theia.frontend.config.preferences["editor.glyphMargin"]).toBe(false);
   });
 });
@@ -166,14 +119,7 @@ describe("GlyphLaneModel and refreshGlyphLanes, with stub managers and editors",
     /** An editor holding `raw` as its glyphMargin; updateOptions records the call and merges, as Monaco's control does. */
     const editor = (uri: string, raw: boolean | undefined = false): LaneEditor => {
       const options: { glyphMargin?: boolean | undefined } = { glyphMargin: raw };
-      const control = {
-        getRawOptions: () => options,
-        updateOptions: (o: { glyphMargin: boolean }) => (
-          calls.push([uri, o]),
-          Object.assign(options, o),
-          undefined
-        ),
-      };
+      const control = { getRawOptions: () => options, updateOptions: (o: { glyphMargin: boolean }) => (calls.push([uri, o]), Object.assign(options, o), undefined) };
       return { uri: { toString: () => uri }, getControl: () => control };
     };
     return { model, breakpoints, state, bp, session, inspected, calls, editor };
@@ -196,10 +142,7 @@ describe("GlyphLaneModel and refreshGlyphLanes, with stub managers and editors",
     expect(t.calls).toHaveLength(1);
     t.state.sessions = 1;
     t.session.fire();
-    expect(t.calls).toEqual([
-      ["file:///a.ts", { glyphMargin: true }],
-      ["file:///b.ts", { glyphMargin: true }],
-    ]);
+    expect(t.calls).toEqual([["file:///a.ts", { glyphMargin: true }], ["file:///b.ts", { glyphMargin: true }]]);
     t.state.sessions = 0;
     t.breakpoints["file:///a.ts"] = 0;
     t.session.fire();

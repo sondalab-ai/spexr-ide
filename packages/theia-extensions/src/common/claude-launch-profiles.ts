@@ -205,7 +205,9 @@ export function accountForConfigDir(
  * to `~/.claude` *is* that account with a wrapper in front, and a profile
  * labelled `default` has taken the name the stored choice would use.
  */
-export function availableAccounts(profiles: readonly ClaudeLaunchProfile[]): ResolvedAccount[] {
+export function availableAccounts(
+  profiles: readonly ClaudeLaunchProfile[],
+): ResolvedAccount[] {
   const accounts = profiles.map((profile) => ({ profile, configDir: profile.configDir }));
   const covered = profiles.some(
     (p) =>

@@ -7,10 +7,7 @@ import { isOSX } from "@theia/core/lib/common/os";
 import { ElectronMenuContribution } from "@theia/core/lib/electron-browser/menu/electron-menu-contribution";
 import { SpexrTitleBarWidget } from "../browser/titlebar/spexr-titlebar-widget.js";
 import { followFullScreen } from "../common/mac-title-bar.js";
-import {
-  OPEN_APPLICATION_MENU_COMMAND,
-  OPEN_APPLICATION_MENU_KEYS,
-} from "./application-menu-command.js";
+import { OPEN_APPLICATION_MENU_COMMAND, OPEN_APPLICATION_MENU_KEYS } from "./application-menu-command.js";
 import { keyboardButton, WINDOW_CONTROL_LABELS } from "./window-controls.js";
 
 /** Theia's own compact-mode menu in the left sidebar (common-frontend-contribution.ts). */
@@ -63,9 +60,7 @@ export class SpexrElectronMenuContribution extends ElectronMenuContribution {
    * ends while the page starts, would otherwise go unseen.
    */
   protected watchFullScreen(): void {
-    followFullScreen(isOSX, window.electronTheiaCore, (lights) =>
-      this.titleBar.setTrafficLights(lights),
-    );
+    followFullScreen(isOSX, window.electronTheiaCore, (lights) => this.titleBar.setTrafficLights(lights));
   }
 
   /** Never hides the top panel: it is spexr's title bar in either style. Theia calls this first, at start. */
@@ -136,11 +131,7 @@ export class SpexrElectronMenuContribution extends ElectronMenuContribution {
 
   override registerKeybindings(registry: KeybindingRegistry): void {
     super.registerKeybindings(registry);
-    if (!isOSX)
-      registry.registerKeybinding({
-        command: OPEN_APPLICATION_MENU_COMMAND.id,
-        keybinding: OPEN_APPLICATION_MENU_KEYS,
-      });
+    if (!isOSX) registry.registerKeybinding({ command: OPEN_APPLICATION_MENU_COMMAND.id, keybinding: OPEN_APPLICATION_MENU_KEYS });
   }
 
   /**

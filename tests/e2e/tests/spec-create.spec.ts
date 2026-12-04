@@ -3,14 +3,7 @@
  * Verifies: spec file created, appears in list, stepper at "Specify" step,
  * advances to "Context" once real AC authored.
  */
-import {
-  test,
-  expect,
-  sel,
-  openSpecView,
-  waitForSpecList,
-  createSpecViaUI,
-} from "../fixtures/app.js";
+import { test, expect, sel, openSpecView, waitForSpecList, createSpecViaUI } from "../fixtures/app.js";
 import { listSpecFiles, readWorkspaceFile } from "../fixtures/fs-helpers.js";
 
 test.describe("Spec creation", () => {
@@ -20,7 +13,9 @@ test.describe("Spec creation", () => {
     await createSpecViaUI(page);
 
     // Spec file appears in docs/specs/
-    await expect.poll(() => listSpecFiles(workspace).length, { timeout: 10_000 }).toBe(1);
+    await expect
+      .poll(() => listSpecFiles(workspace).length, { timeout: 10_000 })
+      .toBe(1);
 
     const [filename] = listSpecFiles(workspace);
     expect(filename).toMatch(/^\d{4}-[a-z0-9][a-z0-9-]*\.md$/);

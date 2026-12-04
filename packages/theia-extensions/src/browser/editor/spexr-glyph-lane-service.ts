@@ -28,15 +28,8 @@ export class SpexrGlyphLane {
       breakpointsIn: (uri) => this.breakpoints?.getBreakpoints(new URI(uri)).length ?? 0,
       sessionCount: () => this.sessions?.sessions.length ?? 0,
       subscriptions: [
-        ...(this.breakpoints
-          ? [(l: () => void) => this.breakpoints!.onDidChangeBreakpoints(l)]
-          : []),
-        ...(this.sessions
-          ? [
-              (l: () => void) => this.sessions!.onDidStartDebugSession(l),
-              (l: () => void) => this.sessions!.onDidDestroyDebugSession(l),
-            ]
-          : []),
+        ...(this.breakpoints ? [(l: () => void) => this.breakpoints!.onDidChangeBreakpoints(l)] : []),
+        ...(this.sessions ? [(l: () => void) => this.sessions!.onDidStartDebugSession(l), (l: () => void) => this.sessions!.onDidDestroyDebugSession(l)] : []),
       ],
     });
   }

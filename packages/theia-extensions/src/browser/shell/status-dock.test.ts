@@ -22,18 +22,11 @@ describe("statusClass", () => {
 // Each of spexr's status entries carries its hook; the contributions need
 // Theia to run, so their sources are read.
 describe("spexr's status entries", () => {
-  const read = (file: string): string =>
-    readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
+  const read = (file: string): string => readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
 
   it.each([
-    [
-      "../search/description-job-status-bar-contribution.ts",
-      "className: statusClass({ live: entry.live }),",
-    ],
-    [
-      "../decision/decision-model-status-bar.ts",
-      "className: statusClass({ live: downloadStatusLive(s) }),",
-    ],
+    ["../search/description-job-status-bar-contribution.ts", "className: statusClass({ live: entry.live }),"],
+    ["../decision/decision-model-status-bar.ts", "className: statusClass({ live: downloadStatusLive(s) }),"],
   ])("%s sets %s", (file, hook) => {
     const source = read(file);
     const set = source.slice(source.indexOf("this.statusBar.setElement(ENTRY_ID, {"));

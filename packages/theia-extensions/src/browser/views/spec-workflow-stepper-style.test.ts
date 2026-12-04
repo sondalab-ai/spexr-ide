@@ -2,17 +2,13 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
 // The stepper's buttons were hand-drawn chips and badges with their own fills,
 // borders and shadows, so the Spec view never looked like the rest of the kit.
 describe("spec workflow stepper buttons", () => {
   const source = read("./spec-workflow-stepper.tsx");
-  const buttons = source
-    .split("<button")
-    .slice(1)
-    .map((b) => b.slice(0, b.indexOf(">")));
+  const buttons = source.split("<button").slice(1).map((b) => b.slice(0, b.indexOf(">")));
 
   it("renders every button as a kit button", () => {
     expect(buttons.length).toBeGreaterThanOrEqual(4);

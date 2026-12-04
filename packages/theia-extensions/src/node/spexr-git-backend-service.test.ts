@@ -144,18 +144,14 @@ describe("SpexrGitBackendService", () => {
       execSync(`git remote add origin "${remote}"`, { cwd: tmpDir });
       execSync("git fetch -q origin", { cwd: tmpDir });
       execSync(`git clone -q "${remote}" "${other}"`);
-      execSync("git -c user.email=t@t -c user.name=T commit -q --allow-empty -m ahead", {
-        cwd: other,
-      });
+      execSync('git -c user.email=t@t -c user.name=T commit -q --allow-empty -m ahead', { cwd: other });
       execSync("git push -q origin HEAD", { cwd: other });
       const pushed = execSync("git rev-parse HEAD", { cwd: other }).toString().trim();
       const branch = execSync("git branch --show-current", { cwd: tmpDir }).toString().trim();
 
       await service.backgroundFetch(tmpDir);
 
-      const tracking = execSync(`git rev-parse origin/${branch}`, { cwd: tmpDir })
-        .toString()
-        .trim();
+      const tracking = execSync(`git rev-parse origin/${branch}`, { cwd: tmpDir }).toString().trim();
       expect(tracking).toBe(pushed);
     } finally {
       fs.rmSync(remote, { recursive: true, force: true });
@@ -374,10 +370,7 @@ describe("SpexrGitBackendService", () => {
     it("prompts the model with the staged paths and declarations, never the file body", async () => {
       const gen = generator("tidy the helper");
       const svc = new SpexrGitBackendService({ generator: gen.fake });
-      stage(
-        "src/app/thing.ts",
-        "export function shinyHelper(): void {\n  const secretBody = 1;\n}\n",
-      );
+      stage("src/app/thing.ts", "export function shinyHelper(): void {\n  const secretBody = 1;\n}\n");
       await svc.generateCommitMessage(tmpDir);
       expect(gen.prompts[0]).toContain("src/app/thing.ts");
       expect(gen.prompts[0]).toContain("shinyHelper");
@@ -512,24 +505,16 @@ describe("SpexrGitBackendService", () => {
   });
 
   /** Run `body` with git's global config at a file of `home`, and no system config. */
-  async function withGlobalConfig(
-    body: (home: string, config: string) => Promise<void>,
-  ): Promise<void> {
+  async function withGlobalConfig(body: (home: string, config: string) => Promise<void>): Promise<void> {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), "spexr-git-global-"));
     const config = path.join(home, "gitconfig");
-    const saved = {
-      global: process.env.GIT_CONFIG_GLOBAL,
-      noSystem: process.env.GIT_CONFIG_NOSYSTEM,
-    };
+    const saved = { global: process.env.GIT_CONFIG_GLOBAL, noSystem: process.env.GIT_CONFIG_NOSYSTEM };
     process.env.GIT_CONFIG_GLOBAL = config;
     process.env.GIT_CONFIG_NOSYSTEM = "1";
     try {
       await body(home, config);
     } finally {
-      for (const [key, value] of [
-        ["GIT_CONFIG_GLOBAL", saved.global],
-        ["GIT_CONFIG_NOSYSTEM", saved.noSystem],
-      ] as const) {
+      for (const [key, value] of [["GIT_CONFIG_GLOBAL", saved.global], ["GIT_CONFIG_NOSYSTEM", saved.noSystem]] as const) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
       }

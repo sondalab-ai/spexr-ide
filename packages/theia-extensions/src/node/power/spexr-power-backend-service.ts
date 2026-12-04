@@ -70,10 +70,7 @@ export interface PowerSaveTargets {
  * running and the Dark Factory rescan, and on the way back resume exactly
  * the jobs it paused. Returns the subscription.
  */
-export function followPowerSaving(
-  power: SpexrPowerBackendService,
-  targets: PowerSaveTargets,
-): { dispose(): void } {
+export function followPowerSaving(power: SpexrPowerBackendService, targets: PowerSaveTargets): { dispose(): void } {
   let saving = false;
   let pausedRoots: string[] = [];
   return power.onDidChangeSaving(async (next) => {

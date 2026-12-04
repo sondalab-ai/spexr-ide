@@ -7,20 +7,14 @@ import kitNeutrals from "@sondalab/ui-kit/neutrals.json";
 import { AGENT_LOG, AGENTS_PILL, SESSIONS } from "../shell/workbench-geometry.js";
 import { contrastRatio, fromOklch, toOklch } from "./contrast-util.js";
 
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const kitDir = dirname(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js"));
 const kitFile = (name: string): string => readFileSync(join(kitDir, name), "utf8");
-const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
-  selector: m[1]!.trim().replace(/\s+/g, " "),
-  body: m[2]!,
-}));
+const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim().replace(/\s+/g, " "), body: m[2]! }));
 
 function rules(selector: string): string {
-  const found = RULES.filter((r) => r.selector.split(/\s*,\s*(?![^(]*\))/).includes(selector)).map(
-    (r) => r.body,
-  );
+  const found = RULES.filter((r) => r.selector.split(/\s*,\s*(?![^(]*\))/).includes(selector)).map((r) => r.body);
   expect(found.length, `${selector} not found in spexr.css`).toBeGreaterThan(0);
   return found.join("\n");
 }
@@ -31,9 +25,7 @@ function px(body: string, name: string): number {
   return Number(m![1]) * (m![2] === "rem" ? 16 : 1);
 }
 
-const OWN = RULES.filter((r) =>
-  /spexr-sessions|spexr-status--agents|spexr-agent-log|spexr-df-term__time/.test(r.selector),
-);
+const OWN = RULES.filter((r) => /spexr-sessions|spexr-status--agents|spexr-agent-log|spexr-df-term__time/.test(r.selector));
 
 // The numbers repeat SESSIONS, AGENTS_PILL and AGENT_LOG in shell/workbench-geometry.ts: CSS cannot read them.
 describe("the sessions part, the agents pill and the agent log in spexr.css", () => {
@@ -54,9 +46,7 @@ describe("the sessions part, the agents pill and the agent log in spexr.css", ()
     expect(px(list, "gap")).toBe(SESSIONS.rowGap);
     expect(px(list, "padding-inline")).toBe(SESSIONS.listPaddingInline);
     // 4 + 20 + 4 + 16 + 4: the row's parts add up to its height.
-    expect(
-      SESSIONS.rowPaddingBlock * 2 + SESSIONS.nameLine + SESSIONS.metaGap + SESSIONS.metaLine,
-    ).toBe(SESSIONS.rowHeight);
+    expect(SESSIONS.rowPaddingBlock * 2 + SESSIONS.nameLine + SESSIONS.metaGap + SESSIONS.metaLine).toBe(SESSIONS.rowHeight);
   });
 
   it("is the table's meta: the mono at 11px on a 16px line, 4px under the name", () => {
@@ -68,18 +58,7 @@ describe("the sessions part, the agents pill and the agent log in spexr.css", ()
   });
 
   it("keeps the table on the 4px grid", () => {
-    for (const v of [
-      SESSIONS.rowHeight,
-      SESSIONS.rowPaddingBlock,
-      SESSIONS.rowPaddingInline,
-      SESSIONS.listPaddingInline,
-      SESSIONS.nameLine,
-      SESSIONS.metaLine,
-      SESSIONS.metaGap,
-      AGENT_LOG.padding,
-      AGENT_LOG.line,
-      AGENT_LOG.gap,
-    ]) {
+    for (const v of [SESSIONS.rowHeight, SESSIONS.rowPaddingBlock, SESSIONS.rowPaddingInline, SESSIONS.listPaddingInline, SESSIONS.nameLine, SESSIONS.metaLine, SESSIONS.metaGap, AGENT_LOG.padding, AGENT_LOG.line, AGENT_LOG.gap]) {
       expect(v % 4, `${v}`).toBe(0);
     }
   });
@@ -89,17 +68,9 @@ describe("the sessions part, the agents pill and the agent log in spexr.css", ()
     expect(pill).toMatch(/background-color:\s*var\(--slc-sunken\)/);
     expect(pill).toMatch(/box-shadow:\s*0 0 0 1px var\(--slc-edge-control\)/);
     expect(px(pill, "border-radius")).toBe(AGENTS_PILL.radius);
-    expect(
-      rules(
-        "#theia-statusBar .area:is(.left, .right) > .element.spexr-status--agents > span:not(.codicon, .fa)",
-      ),
-    ).toMatch(/color:\s*var\(--slc-text\)/);
-    expect(read("../sessions/agents-status-contribution.ts")).toMatch(
-      /statusClass\(\{ live: true, agents: true \}\)/,
-    );
-    expect(css).toMatch(
-      new RegExp(`\\.element\\.spexr-status--live::after \\{[^}]*width:\\s*${AGENTS_PILL.dot}px`),
-    );
+    expect(rules("#theia-statusBar .area:is(.left, .right) > .element.spexr-status--agents > span:not(.codicon, .fa)")).toMatch(/color:\s*var\(--slc-text\)/);
+    expect(read("../sessions/agents-status-contribution.ts")).toMatch(/statusClass\(\{ live: true, agents: true \}\)/);
+    expect(css).toMatch(new RegExp(`\\.element\\.spexr-status--live::after \\{[^}]*width:\\s*${AGENTS_PILL.dot}px`));
   });
 
   it("is the log's gutter and line: 16px in, 20px lines, a time column of eight characters of the mono, 12px before the text", () => {
@@ -138,32 +109,22 @@ describe("the sessions part's sources", () => {
     expect(src).not.toMatch(/style=\{\{/);
   });
 
-  it('opens the Agents wall from the pill and from the list\'s "N more", and trust-gates opening a session inside the command', () => {
-    expect(read("../sessions/agents-status-contribution.ts")).toMatch(
-      /command: DARKFACTORY_OPEN_COMMAND\.id/,
-    );
-    expect(read("../sessions/sessions-widget.tsx")).toMatch(
-      /executeCommand\(DARKFACTORY_OPEN_COMMAND\.id\)/,
-    );
+  it("opens the Agents wall from the pill and from the list's \"N more\", and trust-gates opening a session inside the command", () => {
+    expect(read("../sessions/agents-status-contribution.ts")).toMatch(/command: DARKFACTORY_OPEN_COMMAND\.id/);
+    expect(read("../sessions/sessions-widget.tsx")).toMatch(/executeCommand\(DARKFACTORY_OPEN_COMMAND\.id\)/);
     const view = read("../darkfactory/darkfactory-view-contribution.ts");
-    const open = /registerCommand\(DARKFACTORY_OPEN_SESSION_COMMAND[\s\S]*?\n    \}\);/.exec(
-      view,
-    )![0];
+    const open = /registerCommand\(DARKFACTORY_OPEN_SESSION_COMMAND[\s\S]*?\n    \}\);/.exec(view)![0];
     expect(open.indexOf("getWorkspaceTrust()")).toBeGreaterThan(-1);
     expect(open.indexOf("getWorkspaceTrust()")).toBeLessThan(open.indexOf("openView"));
   });
 
   it("sends a session of another CLI to the wall, and only a Claude session to the pane", () => {
     const src = read("../sessions/sessions-widget.tsx");
-    expect(src).toMatch(
-      /row\.harness !== "claude"[\s\S]*?DARKFACTORY_OPEN_SESSION_COMMAND\.id[\s\S]*?return;[\s\S]*?requestView/,
-    );
+    expect(src).toMatch(/row\.harness !== "claude"[\s\S]*?DARKFACTORY_OPEN_SESSION_COMMAND\.id[\s\S]*?return;[\s\S]*?requestView/);
   });
 
   it("shows the log with the time before each line, through the follow transcript", () => {
-    expect(read("../sessions/agent-log-widget.tsx")).toMatch(
-      /<FollowTranscript events=\{this\.events\} showTime \/>/,
-    );
+    expect(read("../sessions/agent-log-widget.tsx")).toMatch(/<FollowTranscript events=\{this\.events\} showTime \/>/);
     const tile = read("../darkfactory/agent-tile.tsx");
     expect(tile).toMatch(/e\.atMs !== undefined \?\s*\(\s*<time className="spexr-df-term__time"/);
     // A line with no stamp keeps the column; a new day gets a separator; rows are keyed on the stamp and the index.
@@ -173,9 +134,7 @@ describe("the sessions part's sources", () => {
   });
 
   it("caps the rate at 500 tok/s on the backend, where the fixture's 86 and the demo's 1.2k are told apart", () => {
-    expect(read("../../node/darkfactory/agent-events.ts")).toMatch(
-      /MAX_PLAUSIBLE_TOK_PER_SEC = 500/,
-    );
+    expect(read("../../node/darkfactory/agent-events.ts")).toMatch(/MAX_PLAUSIBLE_TOK_PER_SEC = 500/);
   });
 
   it("opens a session that is not the agent's through Dark Factory, and only in a trusted workspace", () => {
@@ -197,8 +156,7 @@ const neutral = (theme: Theme, key: string): string => {
   return hex!;
 };
 
-const status = (theme: Theme, name: "success" | "danger"): string =>
-  new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
+const status = (theme: Theme, name: "success" | "danger"): string => new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
 
 // The owner's rules: text at least 4.5:1; a boundary or a state indicator at least 3:1.
 describe.each(THEMES)("the sessions part, the pill and the log on %s", (theme) => {
@@ -236,9 +194,7 @@ describe.each(THEMES)("the sessions part, the pill and the log on %s", (theme) =
   });
 
   it("reads a running row's meta, in the accent ink, at 4.5:1 on the island and on the selected tile", () => {
-    expect(rules('.spexr-sessions__row[data-state="running"] .spexr-sessions__meta')).toMatch(
-      /color:\s*var\(--slc-accent-text\)/,
-    );
+    expect(rules('.spexr-sessions__row[data-state="running"] .spexr-sessions__meta')).toMatch(/color:\s*var\(--slc-accent-text\)/);
     atLeast(4.5, accentInk, surface, "running meta");
     atLeast(4.5, accentInk, tile, "running meta, selected");
   });
@@ -264,8 +220,6 @@ describe.each(THEMES)("the sessions part, the pill and the log on %s", (theme) =
     atLeast(4.5, muted, surface, "result and time");
     atLeast(4.5, danger, surface, "failure");
     expect(rules(".spexr-df-term__time")).toMatch(/color:\s*var\(--slc-text-muted\)/);
-    expect(rules('.spexr-agent-log .spexr-df-term__line[data-kind="error"]')).toMatch(
-      /color:\s*var\(--slc-danger-text, var\(--slc-danger\)\)/,
-    );
+    expect(rules('.spexr-agent-log .spexr-df-term__line[data-kind="error"]')).toMatch(/color:\s*var\(--slc-danger-text, var\(--slc-danger\)\)/);
   });
 });

@@ -4,9 +4,7 @@ import { gateProblemDecoration } from "./problem-decoration-gate.js";
 describe("the problem marks' gate (S6b, L7)", () => {
   it("returns nothing while the preference is off, and does not ask the provider", () => {
     let asked = 0;
-    expect(
-      gateProblemDecoration(false, () => (asked++, { letter: "1", bubble: true })),
-    ).toBeUndefined();
+    expect(gateProblemDecoration(false, () => (asked++, { letter: "1", bubble: true }))).toBeUndefined();
     expect(asked).toBe(0);
   });
 

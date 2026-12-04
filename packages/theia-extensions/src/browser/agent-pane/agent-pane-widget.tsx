@@ -57,14 +57,10 @@ export class AgentPaneWidget extends ReactWidget {
       },
       (message, error) => console.warn(`[spexr] ${message}`, error),
     );
-    this.toDispose.push(
-      this.hub.onViewRequest((req) => void this.controller.view(req?.sessionId, req?.projectPath)),
-    );
+    this.toDispose.push(this.hub.onViewRequest((req) => void this.controller.view(req?.sessionId, req?.projectPath)));
     this.toDispose.push(this.client.onSnapshot$((s) => this.controller.snapshotPushed(s)));
     this.toDispose.push(this.client.onDelta$((d) => this.controller.deltaPushed(d)));
-    this.toDispose.push(
-      this.client.onSessionAdopted$(({ from, to }) => this.controller.adopted(from, to)),
-    );
+    this.toDispose.push(this.client.onSessionAdopted$(({ from, to }) => this.controller.adopted(from, to)));
     this.toDispose.push(
       this.terminal.onDidChangeSession(() => {
         // A new agent session is what the pane shows again, whatever it was looking at.
@@ -84,11 +80,7 @@ export class AgentPaneWidget extends ReactWidget {
 
   /** Say what the pane follows, for the Sessions part, the Agent log and the status bar. */
   private publish(): void {
-    this.hub.publish({
-      followed: this.controller.followed,
-      viewing: this.controller.viewing !== undefined,
-      snapshot: this.controller.snapshot,
-    });
+    this.hub.publish({ followed: this.controller.followed, viewing: this.controller.viewing !== undefined, snapshot: this.controller.snapshot });
   }
 
   /**
@@ -101,12 +93,7 @@ export class AgentPaneWidget extends ReactWidget {
     const id = this.controller.followed;
     if (!id) return;
     if (!(await this.terminal.isTrusted())) {
-      this.messages.info(
-        nls.localize(
-          "spexr/agentPane/trustResume",
-          "Trust this workspace to open a session in a terminal.",
-        ),
-      );
+      this.messages.info(nls.localize("spexr/agentPane/trustResume", "Trust this workspace to open a session in a terminal."));
       return;
     }
     await this.commands.executeCommand(DARKFACTORY_OPEN_SESSION_COMMAND.id, id);
@@ -121,21 +108,14 @@ export class AgentPaneWidget extends ReactWidget {
   protected render(): React.ReactNode {
     const snapshot = this.controller.snapshot;
     // "Waiting for you in the terminal" is about the agent's terminal: another session's wait is not asked of it.
-    const shown =
-      snapshot && this.controller.viewing !== undefined && snapshot.needsYou
-        ? { ...snapshot, needsYou: false }
-        : snapshot;
+    const shown = snapshot && this.controller.viewing !== undefined && snapshot.needsYou ? { ...snapshot, needsYou: false } : snapshot;
     return (
       <AgentPaneView
         snapshot={shown}
         loading={snapshot === undefined && this.controller.loading}
         expanded={this.controller.expanded}
         onToggleExpanded={() => this.controller.toggleExpanded()}
-        onReveal={() =>
-          void (this.controller.viewing === undefined
-            ? this.terminal.reveal()
-            : this.openFollowedInTerminal())
-        }
+        onReveal={() => void (this.controller.viewing === undefined ? this.terminal.reveal() : this.openFollowedInTerminal())}
       />
     );
   }

@@ -1,29 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type {
-  RunState,
-  Schedule,
-  ScheduleTask,
-  TaskLaunch,
-} from "../../common/schedule/schedule-types.js";
+import type { RunState, Schedule, ScheduleTask, TaskLaunch } from "../../common/schedule/schedule-types.js";
 import { firstPrompt, followUpPrompt } from "../../common/schedule/schedule-prompt.js";
 import { buildTaskArgs } from "../../common/schedule/task-args.js";
 import { startRun, step, workspacePlan } from "./schedule-engine.js";
 
-const launch: TaskLaunch = {
-  plan: { command: "claude", exportConfigDir: "", unquoted: true },
-  configDir: "",
-};
+const launch: TaskLaunch = { plan: { command: "claude", exportConfigDir: "", unquoted: true }, configDir: "" };
 function task(id: string, o: Partial<ScheduleTask> = {}): ScheduleTask {
-  return {
-    id,
-    name: id.toUpperCase(),
-    needs: [],
-    project: `/r-${id}`,
-    workspace: { kind: "folder" },
-    harness: "claude",
-    prompt: `do ${id}`,
-    ...o,
-  };
+  return { id, name: id.toUpperCase(), needs: [], project: `/r-${id}`, workspace: { kind: "folder" }, harness: "claude", prompt: `do ${id}`, ...o };
 }
 const sched = (...tasks: ScheduleTask[]): Schedule => ({ id: "s", name: "Nightly", tasks });
 const launches = (s: Schedule) => Object.fromEntries(s.tasks.map((t) => [t.id, launch]));
@@ -42,88 +25,44 @@ describe("startRun", () => {
 });
 
 describe("step", () => {
-  const s = sched(
-    task("a"),
-    task("c", { needs: ["a"], prompt: "after: {{a.reply}} in {{a.workspace}}" }),
-  );
+  const s = sched(task("a"), task("c", { needs: ["a"], prompt: "after: {{a.reply}} in {{a.workspace}}" }));
   const first = () => startRun(s, launches(s), "r1", 0).run;
   const started = () =>
-    step(s, first(), {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-    }).run;
+    step(s, first(), { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a" }).run;
 
   it("records the session id a Claude task was launched with", () => {
-    const run = step(s, first(), {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-      sessionId: "u0",
-    }).run;
+    const run = step(s, first(), { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a", sessionId: "u0" }).run;
     expect(run.tasks["a"]!.sessionId).toBe("u0");
   });
 
   it("records the terminal and names the session once it is found", () => {
     const run = started();
-    expect(run.tasks["a"]).toMatchObject({
-      status: "running",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-    });
+    expect(run.tasks["a"]).toMatchObject({ status: "running", terminalId: 7, processId: 70, workspace: "/r-a" });
     const found = step(s, run, { type: "session-found", task: "a", sessionId: "u1" });
     expect(found.run.tasks["a"]!.sessionId).toBe("u1");
     expect(found.effects).toEqual([{ type: "name", sessionId: "u1", name: "Nightly · A (1/1)" }]);
   });
 
   it("converges on a turn end and starts the dependent with the hand-off filled in", () => {
-    const { run, effects } = step(s, started(), {
-      type: "turn-ended",
-      task: "a",
-      reply: "shipped\nCONVERGED",
-    });
+    const { run, effects } = step(s, started(), { type: "turn-ended", task: "a", reply: "shipped\nCONVERGED" });
     expect(run.tasks["a"]).toMatchObject({ status: "converged", reply: "shipped\nCONVERGED" });
     expect(effects).toEqual([{ type: "start", task: "c", prompt: "after: shipped in /r-a" }]);
   });
 
   it("a hand-off that makes the prompt start with '-' reaches the start effect, and its launch args stay safe", () => {
     const s2 = sched(task("a"), task("c", { needs: ["a"], prompt: "{{a.reply}}" }));
-    const run = step(s2, startRun(s2, launches(s2), "r1", 0).run, {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-    }).run;
-    const { effects } = step(s2, run, {
-      type: "turn-ended",
-      task: "a",
-      reply: "- Changed the API\nCONVERGED",
-    });
+    const run = step(s2, startRun(s2, launches(s2), "r1", 0).run, { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a" }).run;
+    const { effects } = step(s2, run, { type: "turn-ended", task: "a", reply: "- Changed the API\nCONVERGED" });
     expect(effects).toEqual([{ type: "start", task: "c", prompt: "- Changed the API" }]);
     const start = effects[0] as { prompt: string };
     const c = s2.tasks[1]!;
     expect(buildTaskArgs(c, start.prompt, "u-1").at(-1)).toBe(" - Changed the API");
-    expect(buildTaskArgs({ ...c, harness: "opencode" }, start.prompt)).toEqual([
-      "--prompt",
-      " - Changed the API",
-    ]);
+    expect(buildTaskArgs({ ...c, harness: "opencode" }, start.prompt)).toEqual(["--prompt", " - Changed the API"]);
   });
 
   it("finishes the run when every task has converged", () => {
     let run = step(s, started(), { type: "turn-ended", task: "a", reply: "x" }).run;
-    run = step(s, run, {
-      type: "started",
-      task: "c",
-      terminalId: 8,
-      processId: 80,
-      workspace: "/r-c",
-    }).run;
+    run = step(s, run, { type: "started", task: "c", terminalId: 8, processId: 80, workspace: "/r-c" }).run;
     run = step(s, run, { type: "turn-ended", task: "c", reply: "y" }).run;
     expect(run.status).toBe("finished");
   });
@@ -131,9 +70,7 @@ describe("step", () => {
   it("marks waiting-on-you and back", () => {
     const waiting = step(s, started(), { type: "needs-you", task: "a" }).run;
     expect(waiting.tasks["a"]!.status).toBe("waiting-on-you");
-    expect(step(s, waiting, { type: "resumed-working", task: "a" }).run.tasks["a"]!.status).toBe(
-      "running",
-    );
+    expect(step(s, waiting, { type: "resumed-working", task: "a" }).run.tasks["a"]!.status).toBe("running");
   });
 
   it("fails the task and pauses the run when the session is missing, exits, or cannot start", () => {
@@ -187,25 +124,10 @@ describe("step — loop until converged (Slice 3)", () => {
   const [A, B] = s.tasks as [ScheduleTask, ScheduleTask, ScheduleTask];
   const started = (): RunState => {
     let run = startRun(s, launches(s), "r1", 0).run;
-    run = step(s, run, {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-      sessionId: "ua",
-    }).run;
-    return step(s, run, {
-      type: "started",
-      task: "b",
-      terminalId: 8,
-      processId: 80,
-      workspace: "/r-b",
-      sessionId: "ub",
-    }).run;
+    run = step(s, run, { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a", sessionId: "ua" }).run;
+    return step(s, run, { type: "started", task: "b", terminalId: 8, processId: 80, workspace: "/r-b", sessionId: "ub" }).run;
   };
-  const checking = (): RunState =>
-    step(s, started(), { type: "turn-ended", task: "a", reply: "done\nCONVERGED" }).run;
+  const checking = (): RunState => step(s, started(), { type: "turn-ended", task: "a", reply: "done\nCONVERGED" }).run;
 
   it("starts a looping task with the stop criteria and the marker instruction (AC-9)", () => {
     const { effects } = startRun(s, launches(s), "r1", 0);
@@ -215,16 +137,8 @@ describe("step — loop until converged (Slice 3)", () => {
   });
 
   it("a reply without the marker renames the session and pastes the follow-up (AC-9)", () => {
-    const { run, effects } = step(s, started(), {
-      type: "turn-ended",
-      task: "b",
-      reply: "working on it",
-    });
-    expect(run.tasks["b"]).toMatchObject({
-      status: "running",
-      iteration: 2,
-      reply: "working on it",
-    });
+    const { run, effects } = step(s, started(), { type: "turn-ended", task: "b", reply: "working on it" });
+    expect(run.tasks["b"]).toMatchObject({ status: "running", iteration: 2, reply: "working on it" });
     expect(effects).toEqual([
       { type: "name", sessionId: "ub", name: "Nightly · B (2/2)" },
       { type: "paste", task: "b", terminalId: 8, text: followUpPrompt(B) },
@@ -232,81 +146,37 @@ describe("step — loop until converged (Slice 3)", () => {
   });
 
   it("the marker runs the check in the workspace, verbatim (AC-10)", () => {
-    const { run, effects } = step(s, started(), {
-      type: "turn-ended",
-      task: "a",
-      reply: "done\nCONVERGED",
-    });
+    const { run, effects } = step(s, started(), { type: "turn-ended", task: "a", reply: "done\nCONVERGED" });
     expect(run.tasks["a"]!.status).toBe("checking");
-    expect(effects).toEqual([
-      { type: "check", task: "a", command: "pnpm test", cwd: "/r-a", timeoutSec: 600 },
-    ]);
+    expect(effects).toEqual([{ type: "check", task: "a", command: "pnpm test", cwd: "/r-a", timeoutSec: 600 }]);
   });
 
   it("never fills a placeholder into a check command, whatever an upstream reply holds (Security)", () => {
-    const h = sched(
-      task("u"),
-      task("d", { needs: ["u"], loop: { ...loop, check: "pnpm test -- {{u.reply}}" } }),
-    );
+    const h = sched(task("u"), task("d", { needs: ["u"], loop: { ...loop, check: "pnpm test -- {{u.reply}}" } }));
     let run = startRun(h, launches(h), "r", 0).run;
-    run = step(h, run, {
-      type: "started",
-      task: "u",
-      terminalId: 1,
-      processId: 10,
-      workspace: "/r-u",
-    }).run;
+    run = step(h, run, { type: "started", task: "u", terminalId: 1, processId: 10, workspace: "/r-u" }).run;
     run = step(h, run, { type: "turn-ended", task: "u", reply: "$(touch /tmp/pwned)" }).run;
-    run = step(h, run, {
-      type: "started",
-      task: "d",
-      terminalId: 2,
-      processId: 20,
-      workspace: "/r-d",
-    }).run;
+    run = step(h, run, { type: "started", task: "d", terminalId: 2, processId: 20, workspace: "/r-d" }).run;
     const { effects } = step(h, run, { type: "turn-ended", task: "d", reply: "ok\nCONVERGED" });
-    expect(effects).toEqual([
-      {
-        type: "check",
-        task: "d",
-        command: "pnpm test -- {{u.reply}}",
-        cwd: "/r-d",
-        timeoutSec: 600,
-      },
-    ]);
+    expect(effects).toEqual([{ type: "check", task: "d", command: "pnpm test -- {{u.reply}}", cwd: "/r-d", timeoutSec: 600 }]);
     expect(JSON.stringify(effects)).not.toContain("pwned");
   });
 
   it("the marker converges at once when there is no check", () => {
-    expect(
-      step(s, started(), { type: "turn-ended", task: "b", reply: "CONVERGED" }).run.tasks["b"]!
-        .status,
-    ).toBe("converged");
+    expect(step(s, started(), { type: "turn-ended", task: "b", reply: "CONVERGED" }).run.tasks["b"]!.status).toBe("converged");
   });
 
   it("a passing check converges the task and starts its dependent (AC-10)", () => {
-    const { run, effects } = step(s, checking(), {
-      type: "check-done",
-      task: "a",
-      ok: true,
-      tail: "",
-    });
+    const { run, effects } = step(s, checking(), { type: "check-done", task: "a", ok: true, tail: "" });
     expect(run.tasks["a"]!.status).toBe("converged");
     expect(effects).toEqual([{ type: "start", task: "c", prompt: "do c" }]);
   });
 
   it("a failing check goes round again, the follow-up carrying the command's output (AC-10)", () => {
-    const { run, effects } = step(s, checking(), {
-      type: "check-done",
-      task: "a",
-      ok: false,
-      tail: "FAIL src/x.test.ts",
-    });
+    const { run, effects } = step(s, checking(), { type: "check-done", task: "a", ok: false, tail: "FAIL src/x.test.ts" });
     expect(run.tasks["a"]).toMatchObject({ status: "running", iteration: 2 });
     const paste = effects.find((e) => e.type === "paste") as { text: string };
-    expect(paste.text).toBe(
-      followUpPrompt(A, { command: "pnpm test", tail: "FAIL src/x.test.ts" }),
-    );
+    expect(paste.text).toBe(followUpPrompt(A, { command: "pnpm test", tail: "FAIL src/x.test.ts" }));
     expect(paste.text).toContain("FAIL src/x.test.ts");
     expect(effects[0]).toEqual({ type: "name", sessionId: "ua", name: "Nightly · A (2/3)" });
   });
@@ -323,25 +193,17 @@ describe("step — loop until converged (Slice 3)", () => {
 
   it("ignores a check result for a task that is not checking", () => {
     const run = started();
-    expect(
-      step(s, run, { type: "check-done", task: "a", ok: true, tail: "" }).run.tasks["a"]!.status,
-    ).toBe("running");
+    expect(step(s, run, { type: "check-done", task: "a", ok: true, tail: "" }).run.tasks["a"]!.status).toBe("running");
   });
 
   it("an exit while checking fails the task", () => {
-    expect(step(s, checking(), { type: "exited", task: "a" }).run.tasks["a"]!.status).toBe(
-      "failed",
-    );
+    expect(step(s, checking(), { type: "exited", task: "a" }).run.tasks["a"]!.status).toBe("failed");
   });
 
   it("a failure pause does not stop a running looping task from pasting its follow-up on a non-converged turn end", () => {
     const failed = step(s, started(), { type: "exited", task: "b" }).run;
     expect(failed.pausedBy).toBe("failure");
-    const { run, effects } = step(s, failed, {
-      type: "turn-ended",
-      task: "a",
-      reply: "still going",
-    });
+    const { run, effects } = step(s, failed, { type: "turn-ended", task: "a", reply: "still going" });
     expect(run.tasks["a"]).toMatchObject({ status: "running", iteration: 2 });
     expect(effects.some((e) => e.type === "paste")).toBe(true);
   });
@@ -351,12 +213,7 @@ describe("step — loop until converged (Slice 3)", () => {
     run = step(s, run, { type: "turn-ended", task: "a", reply: "not yet 2" }).run; // iteration 2 -> 3 (== maxIterations)
     run = step(s, run, { type: "turn-ended", task: "a", reply: "done\nCONVERGED" }).run; // -> checking
     expect(run.tasks["a"]!.status).toBe("checking");
-    const { run: failed, effects } = step(s, run, {
-      type: "check-done",
-      task: "a",
-      ok: false,
-      tail: "still red",
-    });
+    const { run: failed, effects } = step(s, run, { type: "check-done", task: "a", ok: false, tail: "still red" });
     expect(failed.tasks["a"]!.status).toBe("failed");
     expect(failed.tasks["a"]!.error).toMatch(/3 iterations: the check still fails/);
     expect(failed.pausedBy).toBe("failure");
@@ -373,12 +230,7 @@ describe("step — loop until converged (Slice 3)", () => {
       const resumed = step(s, held.run, { type: "resume" });
       expect(resumed.run.pausedBy).toBeUndefined();
       expect(resumed.run.tasks["b"]).toMatchObject({ status: "running", iteration: 2 });
-      expect(resumed.effects).toContainEqual({
-        type: "paste",
-        task: "b",
-        terminalId: 8,
-        text: followUpPrompt(B),
-      });
+      expect(resumed.effects).toContainEqual({ type: "paste", task: "b", terminalId: 8, text: followUpPrompt(B) });
     });
 
     it("holds a marker turn end without running the check, and starts no dependent until resume", () => {
@@ -386,9 +238,7 @@ describe("step — loop until converged (Slice 3)", () => {
       expect(held.run.tasks["a"]!.status).toBe("held");
       expect(held.effects).toEqual([]);
       const resumed = step(s, held.run, { type: "resume" });
-      expect(resumed.effects).toEqual([
-        { type: "check", task: "a", command: "pnpm test", cwd: "/r-a", timeoutSec: 600 },
-      ]);
+      expect(resumed.effects).toEqual([{ type: "check", task: "a", command: "pnpm test", cwd: "/r-a", timeoutSec: 600 }]);
       const done = step(s, resumed.run, { type: "check-done", task: "a", ok: true, tail: "" });
       expect(done.effects).toEqual([{ type: "start", task: "c", prompt: "do c" }]);
     });
@@ -423,12 +273,7 @@ describe("step — loop until converged (Slice 3)", () => {
       expect(run.pausedBy).toBe("operator");
       const resumed = step(s, run, { type: "resume" });
       expect(resumed.run.pausedBy).toBe("failure");
-      expect(resumed.effects).toContainEqual({
-        type: "paste",
-        task: "b",
-        terminalId: 8,
-        text: followUpPrompt(B),
-      });
+      expect(resumed.effects).toContainEqual({ type: "paste", task: "b", terminalId: 8, text: followUpPrompt(B) });
     });
 
     it("pausing over a failure pause and resuming keeps the failure pause", () => {
@@ -471,43 +316,17 @@ describe("step — loop until converged (Slice 3)", () => {
 });
 
 describe("step — retry and skip (Slice 4)", () => {
-  const s = sched(
-    task("a"),
-    task("b"),
-    task("c", { needs: ["a"], prompt: "after {{a.reply}} in [{{a.workspace}}]" }),
-  );
-  const other: TaskLaunch = {
-    plan: { command: "claude-work", exportConfigDir: "", unquoted: true },
-    configDir: "/acct",
-  };
+  const s = sched(task("a"), task("b"), task("c", { needs: ["a"], prompt: "after {{a.reply}} in [{{a.workspace}}]" }));
+  const other: TaskLaunch = { plan: { command: "claude-work", exportConfigDir: "", unquoted: true }, configDir: "/acct" };
   const begin = (): RunState => {
     let run = startRun(s, launches(s), "r1", 0).run;
-    run = step(s, run, {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-      sessionId: "u-a",
-    }).run;
-    return step(s, run, {
-      type: "started",
-      task: "b",
-      terminalId: 8,
-      processId: 80,
-      workspace: "/r-b",
-      sessionId: "u-b",
-    }).run;
+    run = step(s, run, { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a", sessionId: "u-a" }).run;
+    return step(s, run, { type: "started", task: "b", terminalId: 8, processId: 80, workspace: "/r-b", sessionId: "u-b" }).run;
   };
-  const failed = (run: RunState, id: string): RunState =>
-    step(s, run, { type: "exited", task: id }).run;
+  const failed = (run: RunState, id: string): RunState => step(s, run, { type: "exited", task: id }).run;
 
   it("retry starts the task again from iteration 1 in a bare state, closes the failed session, and takes the new launch (R12, R13, R22)", () => {
-    const { run, effects } = step(s, failed(begin(), "a"), {
-      type: "retry",
-      task: "a",
-      launch: other,
-    });
+    const { run, effects } = step(s, failed(begin(), "a"), { type: "retry", task: "a", launch: other });
     expect(run.tasks["a"]).toEqual({ status: "starting", iteration: 1 });
     expect(run.launches["a"]).toEqual(other);
     expect(effects).toEqual([
@@ -547,13 +366,7 @@ describe("step — retry and skip (Slice 4)", () => {
       task("c", { needs: ["a"], prompt: "after {{a.reply}} in [{{a.workspace}}]" }),
     );
     let run = startRun(s2, launches(s2), "r1", 0).run;
-    run = step(s2, run, {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-    }).run;
+    run = step(s2, run, { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a" }).run;
     run = step(s2, run, { type: "turn-ended", task: "a", reply: "half of it" }).run;
     expect(run.tasks["a"]).toMatchObject({ status: "failed", reply: "half of it" });
     const out = step(s2, run, { type: "skip", task: "a" });
@@ -565,20 +378,8 @@ describe("step — retry and skip (Slice 4)", () => {
   it("a run finishes once every task has converged or been skipped", () => {
     const s3 = sched(task("a"), task("b"));
     let run = startRun(s3, launches(s3), "r1", 0).run;
-    run = step(s3, run, {
-      type: "started",
-      task: "a",
-      terminalId: 7,
-      processId: 70,
-      workspace: "/r-a",
-    }).run;
-    run = step(s3, run, {
-      type: "started",
-      task: "b",
-      terminalId: 8,
-      processId: 80,
-      workspace: "/r-b",
-    }).run;
+    run = step(s3, run, { type: "started", task: "a", terminalId: 7, processId: 70, workspace: "/r-a" }).run;
+    run = step(s3, run, { type: "started", task: "b", terminalId: 8, processId: 80, workspace: "/r-b" }).run;
     run = step(s3, run, { type: "turn-ended", task: "a", reply: "ok" }).run;
     run = step(s3, run, { type: "exited", task: "b" }).run;
     expect(run.status).toBe("running");
@@ -590,13 +391,7 @@ describe("step — retry and skip (Slice 4)", () => {
     const retried = step(s, paused, { type: "retry", task: "a", launch });
     expect(retried.run.pausedBy).toBe("operator");
     expect(retried.effects.map((e) => e.type)).toEqual(["close", "start"]);
-    let run = step(s, retried.run, {
-      type: "started",
-      task: "a",
-      terminalId: 9,
-      processId: 90,
-      workspace: "/r-a",
-    }).run;
+    let run = step(s, retried.run, { type: "started", task: "a", terminalId: 9, processId: 90, workspace: "/r-a" }).run;
     run = step(s, run, { type: "turn-ended", task: "a", reply: "done" }).run;
     expect(run.tasks["a"]!.status).toBe("held");
     expect(run.tasks["c"]!.status).toBe("pending");
@@ -635,11 +430,7 @@ describe("step — the graph (Slice 4)", () => {
   it("starts every ready task at once, and a task only once all its needs have converged (AC-12, AC-14)", () => {
     const first = startRun(d, launches(d), "r1", 0);
     expect(first.effects).toEqual([{ type: "start", task: "a", prompt: "do a" }]);
-    const afterA = step(d, step(d, first.run, started("a", 1, "/r-a")).run, {
-      type: "turn-ended",
-      task: "a",
-      reply: "base ready",
-    });
+    const afterA = step(d, step(d, first.run, started("a", 1, "/r-a")).run, { type: "turn-ended", task: "a", reply: "base ready" });
     expect(afterA.effects).toEqual([
       { type: "start", task: "b", prompt: "do b" },
       { type: "start", task: "c", prompt: "do c" },
@@ -650,9 +441,7 @@ describe("step — the graph (Slice 4)", () => {
     expect(afterB.effects).toEqual([]);
     expect(afterB.run.tasks["d"]!.status).toBe("pending");
     const afterC = step(d, afterB.run, { type: "turn-ended", task: "c", reply: "client done" });
-    expect(afterC.effects).toEqual([
-      { type: "start", task: "d", prompt: "b said api done; c worked in /wt/c" },
-    ]);
+    expect(afterC.effects).toEqual([{ type: "start", task: "d", prompt: "b said api done; c worked in /wt/c" }]);
   });
 
   it("lets running siblings finish during a failure pause, and starts the join only once the failure is skipped (AC-15)", () => {
@@ -667,9 +456,7 @@ describe("step — the graph (Slice 4)", () => {
     expect(cDone.run.tasks["c"]!.status).toBe("converged");
     expect(cDone.effects).toEqual([]);
     const skipped = step(d, cDone.run, { type: "skip", task: "b" });
-    expect(skipped.effects).toEqual([
-      { type: "start", task: "d", prompt: "b said ; c worked in /wt/c" },
-    ]);
+    expect(skipped.effects).toEqual([{ type: "start", task: "d", prompt: "b said ; c worked in /wt/c" }]);
   });
 });
 
@@ -688,21 +475,12 @@ describe("workspacePlan (R20)", () => {
     expect(workspacePlan(w, fresh(), "a")).toEqual({ kind: "worktree" });
   });
   it("runs a sameAs task in the folder its upstream actually used, through a chain", () => {
-    const run = step(w, fresh(), {
-      type: "started",
-      task: "a",
-      terminalId: 1,
-      processId: 10,
-      workspace: "/wt/app-spexr-s-a",
-    }).run;
+    const run = step(w, fresh(), { type: "started", task: "a", terminalId: 1, processId: 10, workspace: "/wt/app-spexr-s-a" }).run;
     expect(workspacePlan(w, run, "b")).toEqual({ kind: "path", path: "/wt/app-spexr-s-a" });
     expect(workspacePlan(w, run, "c")).toEqual({ kind: "path", path: "/wt/app-spexr-s-a" });
   });
   it("uses a folder upstream's project even before it ran, but never falls back to the project for a worktree nobody made", () => {
     expect(workspacePlan(w, fresh(), "g")).toEqual({ kind: "path", path: "/r-f" });
-    expect(workspacePlan(w, fresh(), "b")).toEqual({
-      kind: "missing",
-      reason: expect.stringContaining("never got its worktree"),
-    });
+    expect(workspacePlan(w, fresh(), "b")).toEqual({ kind: "missing", reason: expect.stringContaining("never got its worktree") });
   });
 });

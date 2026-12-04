@@ -1,11 +1,5 @@
 import { inject, injectable, named } from "@theia/core/shared/inversify";
-import {
-  ContributionProvider,
-  Prioritizeable,
-  type Command,
-  type CommandContribution,
-  type CommandRegistry,
-} from "@theia/core";
+import { ContributionProvider, Prioritizeable, type Command, type CommandContribution, type CommandRegistry } from "@theia/core";
 import type { Widget } from "@theia/core/shared/@lumino/widgets";
 import type {
   TabBarToolbarContribution,
@@ -18,10 +12,7 @@ import { SplitEditorContribution } from "@theia/editor/lib/browser/split-editor-
 export const SPLIT_TOOLBAR_ITEM_ID = "spexr.editor.split.toolbar";
 
 /** The command behind the button: split the editor the toolbar belongs to, to the right. */
-export const SPLIT_TOOLBAR_COMMAND: Command = {
-  id: "spexr.editor.splitRight",
-  label: "Split Editor Right (this tab bar's editor)",
-};
+export const SPLIT_TOOLBAR_COMMAND: Command = { id: "spexr.editor.splitRight", label: "Split Editor Right (this tab bar's editor)" };
 
 /**
  * A split button at the right end of the editor strip, as Lumen's "Split":
@@ -36,11 +27,8 @@ export const SPLIT_TOOLBAR_COMMAND: Command = {
  * decides whether the button is enabled.
  */
 @injectable()
-export class SpexrSplitToolbarContribution
-  implements TabBarToolbarContribution, CommandContribution
-{
-  @inject(ContributionProvider)
-  @named(SplitEditorContribution)
+export class SpexrSplitToolbarContribution implements TabBarToolbarContribution, CommandContribution {
+  @inject(ContributionProvider) @named(SplitEditorContribution)
   private readonly splitters!: ContributionProvider<SplitEditorContribution>;
 
   registerCommands(commands: CommandRegistry): void {
@@ -68,8 +56,6 @@ export class SpexrSplitToolbarContribution
 
   /** The contribution that can split this widget, by the priority it answers with. */
   private splitterFor(widget: Widget): SplitEditorContribution | undefined {
-    return Prioritizeable.prioritizeAllSync(this.splitters.getContributions(), (c) =>
-      c.canHandle(widget),
-    )[0]?.value;
+    return Prioritizeable.prioritizeAllSync(this.splitters.getContributions(), (c) => c.canHandle(widget))[0]?.value;
   }
 }

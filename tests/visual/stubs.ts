@@ -57,12 +57,7 @@ export function startLiveStubs(run: Pick<PreparedRun, "root">, dirs: readonly st
   };
   try {
     for (const cwd of dirs) {
-      const child = spawn(link, [String(STUB_LIFETIME_S)], {
-        cwd,
-        argv0: "claude",
-        detached: true,
-        stdio: "ignore",
-      });
+      const child = spawn(link, [String(STUB_LIFETIME_S)], { cwd, argv0: "claude", detached: true, stdio: "ignore" });
       child.on("error", () => undefined);
       child.unref();
       if (child.pid === undefined) throw new Error(`the claude stub did not start in ${cwd}`);
@@ -94,10 +89,7 @@ export interface ProcessProbe {
  * kept in meta.json: it is how this fixture's detection is verified on the
  * Linux and macOS runners.
  */
-export function probeProcesses(
-  execFile: (cmd: string, args: string[]) => string,
-  pids: readonly number[],
-): ProcessProbe {
+export function probeProcesses(execFile: (cmd: string, args: string[]) => string, pids: readonly number[]): ProcessProbe {
   try {
     const psClaude = execFile("ps", ["-Ao", "pid,comm"])
       .split("\n")
@@ -108,11 +100,7 @@ export function probeProcesses(
     for (const pid of pids) {
       try {
         const out = execFile("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
-        cwd[String(pid)] =
-          out
-            .split("\n")
-            .find((l) => l.startsWith("n"))
-            ?.slice(1) ?? null;
+        cwd[String(pid)] = out.split("\n").find((l) => l.startsWith("n"))?.slice(1) ?? null;
       } catch {
         lsof = false;
         cwd[String(pid)] = null;

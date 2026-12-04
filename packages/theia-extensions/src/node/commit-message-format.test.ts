@@ -50,27 +50,19 @@ describe("commitPrefix", () => {
   });
 
   test("a new file makes it a feature", () => {
-    expect(commitPrefix([file("src/app/thing.ts", "A"), file("src/app/other.ts")])).toBe(
-      "feat(app)",
-    );
+    expect(commitPrefix([file("src/app/thing.ts", "A"), file("src/app/other.ts")])).toBe("feat(app)");
   });
 
   test("a fix that adds only a regression test is still a fix", () => {
-    expect(commitPrefix([file("src/app/thing.ts"), file("src/app/thing.test.ts", "A")])).toBe(
-      "fix(app)",
-    );
+    expect(commitPrefix([file("src/app/thing.ts"), file("src/app/thing.test.ts", "A")])).toBe("fix(app)");
   });
 
   test("an all-test change is a test change, new files included", () => {
-    expect(commitPrefix([file("src/app/thing.test.ts", "A"), file("test/helpers.ts")])).toBe(
-      "test",
-    );
+    expect(commitPrefix([file("src/app/thing.test.ts", "A"), file("test/helpers.ts")])).toBe("test");
   });
 
   test("an all-markdown change is a docs change", () => {
-    expect(
-      commitPrefix([file("docs/specs/0014-git-hardening.md"), file("docs/specs/0012.md")]),
-    ).toBe("docs(specs)");
+    expect(commitPrefix([file("docs/specs/0014-git-hardening.md"), file("docs/specs/0012.md")])).toBe("docs(specs)");
   });
 
   test("no staged files yields no prefix", () => {
@@ -84,21 +76,15 @@ describe("cleanCommitSubject", () => {
   });
 
   test("strips a prefix the model wrote itself, since the caller composes one", () => {
-    expect(cleanCommitSubject("feat(darkfactory): group the wall by project")).toBe(
-      "group the wall by project",
-    );
+    expect(cleanCommitSubject("feat(darkfactory): group the wall by project")).toBe("group the wall by project");
   });
 
   test("strips quotes, markdown and a leading label", () => {
-    expect(cleanCommitSubject('**Commit message:** "add the toolbar button"')).toBe(
-      "add the toolbar button",
-    );
+    expect(cleanCommitSubject('**Commit message:** "add the toolbar button"')).toBe("add the toolbar button");
   });
 
   test("takes the first non-empty line of a chatty reply", () => {
-    expect(cleanCommitSubject("\nrename the scope helper\nThis change also...")).toBe(
-      "rename the scope helper",
-    );
+    expect(cleanCommitSubject("\nrename the scope helper\nThis change also...")).toBe("rename the scope helper");
   });
 
   test("an empty or label-only reply yields nothing", () => {
@@ -138,13 +124,9 @@ describe("splitDiffByFile", () => {
 
   test("names a deleted file by its pre-image path", () => {
     const out = splitDiffByFile(
-      [
-        "diff --git a/src/old.ts b/src/old.ts",
-        "--- a/src/old.ts",
-        "+++ /dev/null",
-        "@@ -1 +0,0 @@",
-        "-const x = 1;",
-      ].join("\n"),
+      ["diff --git a/src/old.ts b/src/old.ts", "--- a/src/old.ts", "+++ /dev/null", "@@ -1 +0,0 @@", "-const x = 1;"].join(
+        "\n",
+      ),
     );
     expect(out[0]!.path).toBe("src/old.ts");
   });
@@ -197,10 +179,7 @@ describe("buildCommitPrompt", () => {
       "@@ -1 +1,2 @@",
       "+const scaffoldingName = 1;",
     ].join("\n");
-    const prompt = buildCommitPrompt(
-      [file("src/app/thing.ts"), file("src/app/thing.test.ts", "A")],
-      withTest,
-    );
+    const prompt = buildCommitPrompt([file("src/app/thing.ts"), file("src/app/thing.test.ts", "A")], withTest);
     expect(prompt).toContain("shinyHelper");
     expect(prompt).not.toContain("scaffoldingName");
   });
@@ -244,13 +223,9 @@ describe("buildCommitPrompt", () => {
   });
 
   const proseDiff = (path: string, lines: readonly string[]): string =>
-    [
-      `diff --git a/${path} b/${path}`,
-      `--- a/${path}`,
-      `+++ b/${path}`,
-      "@@ -1 +1,2 @@",
-      ...lines.map((l) => `+${l}`),
-    ].join("\n");
+    [`diff --git a/${path} b/${path}`, `--- a/${path}`, `+++ b/${path}`, "@@ -1 +1,2 @@", ...lines.map((l) => `+${l}`)].join(
+      "\n",
+    );
 
   test("never shows the same added line twice", () => {
     const diff = [
@@ -263,10 +238,7 @@ describe("buildCommitPrompt", () => {
 
   test("lets every changed file speak before any file speaks twice", () => {
     const diff = [
-      proseDiff(
-        "docs/loud.md",
-        Array.from({ length: 12 }, (_, i) => `loud line ${i}`),
-      ),
+      proseDiff("docs/loud.md", Array.from({ length: 12 }, (_, i) => `loud line ${i}`)),
       proseDiff("docs/quiet.md", ["the one line that matters"]),
     ].join("\n");
     const prompt = buildCommitPrompt([file("docs/loud.md"), file("docs/quiet.md")], diff);

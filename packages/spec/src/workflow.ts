@@ -15,7 +15,9 @@ const PLACEHOLDER_CRITERION = /^\*\*[A-Za-z]+-\d+\*\*$/;
  * "specify is done" signal. Empty bullets and the scaffold's `**AC-1**` stub do
  * not count, so a freshly created draft stays on the specify step.
  */
-export function hasAuthoredAcceptanceCriteria(criteria: readonly AcceptanceCriterion[]): boolean {
+export function hasAuthoredAcceptanceCriteria(
+  criteria: readonly AcceptanceCriterion[],
+): boolean {
   return criteria.some((c) => {
     const text = c.text.trim();
     return text.length > 0 && !PLACEHOLDER_CRITERION.test(text);
@@ -169,12 +171,14 @@ export const WORKFLOW_STEP_PROMPT_PREVIEW: Record<WorkflowStep, string> = {
     'Opens the "Add context" picker to attach local files or links under the spec context folder. No agent prompt is sent.',
   clarify:
     "Sends a prompt asking the agent to list 5–10 open questions on the acceptance criteria, propose an answer for each from available context, and write the Q&A to clarifications.md.",
-  plan: "Sends a prompt asking the agent to draft an implementation plan — a table of step, description, AC covered, and files touched, plus a numbered task list. No code is written yet.",
+  plan:
+    "Sends a prompt asking the agent to draft an implementation plan — a table of step, description, AC covered, and files touched, plus a numbered task list. No code is written yet.",
   implement:
     "Sends a prompt telling the agent to execute the plan: edit files, reference AC IDs in each commit with a `Spec` trailer, and stop after each logical chunk for review.",
   validate:
     "Sends a prompt asking the agent to verify each acceptance criterion against the current code and run tests, plus the structural drift detector findings. Reports pass/fail per AC.",
-  ship: "Sends a prompt asking the agent to draft a PR title and body (change summary, AC covered, test plan) ending with a `Spec` trailer. It does not push.",
+  ship:
+    "Sends a prompt asking the agent to draft a PR title and body (change summary, AC covered, test plan) ending with a `Spec` trailer. It does not push.",
 };
 
 /**
@@ -191,10 +195,9 @@ const STEP_PERSISTED: Record<WorkflowStep, { status?: SpecStatus; workflowStep: 
   ship: { status: "validated", workflowStep: "ship" },
 };
 
-export function persistedStateForStep(step: WorkflowStep): {
-  status?: SpecStatus;
-  workflowStep: WorkflowStep;
-} {
+export function persistedStateForStep(
+  step: WorkflowStep,
+): { status?: SpecStatus; workflowStep: WorkflowStep } {
   return STEP_PERSISTED[step];
 }
 
@@ -206,8 +209,7 @@ export function effectiveCurrentStep(
   const forced = frontmatter.forcedSteps ?? [];
   if (forced.length === 0) return natural;
   const forcedIdx = WORKFLOW_STEP_ORDER.indexOf(forced[forced.length - 1]!);
-  const naturalIdx =
-    natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+  const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
   const idx = Math.max(naturalIdx, forcedIdx + 1);
   return idx >= WORKFLOW_STEP_ORDER.length ? "done" : WORKFLOW_STEP_ORDER[idx]!;
 }
@@ -284,8 +286,7 @@ export function computeEffectiveProgress(
   signals: WorkflowSignals,
 ): EffectiveWorkflowProgress {
   const natural = resolveCurrentStep(frontmatter, signals);
-  const naturalIdx =
-    natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+  const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
   const forcedSteps = frontmatter.forcedSteps ?? [];
   const progress = computeProgress(effectiveCurrentStep(frontmatter, signals));
   const unverifiedForcedSteps = forcedSteps.filter(

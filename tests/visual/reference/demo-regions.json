@@ -20,7 +20,10 @@
         "devicePixelRatio": 1,
         "zoom": "1",
         "slTheme": "dark",
-        "fonts": ["Geist 100 900 normal: loaded", "Geist Mono 100 900 normal: loaded"],
+        "fonts": [
+          "Geist 100 900 normal: loaded",
+          "Geist Mono 100 900 normal: loaded"
+        ],
         "animations": {
           "finished": 98,
           "paused": 2,
@@ -7432,7 +7435,10 @@
         "devicePixelRatio": 1,
         "zoom": "1",
         "slTheme": "light",
-        "fonts": ["Geist 100 900 normal: loaded", "Geist Mono 100 900 normal: loaded"],
+        "fonts": [
+          "Geist 100 900 normal: loaded",
+          "Geist Mono 100 900 normal: loaded"
+        ],
         "animations": {
           "finished": 97,
           "paused": 2,

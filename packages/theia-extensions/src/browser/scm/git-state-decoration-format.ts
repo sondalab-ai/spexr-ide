@@ -24,48 +24,13 @@ export interface StateDecoration {
 // semantic status colours where this table needs five distinct ones; the
 // letter ("D" vs "!") is what actually distinguishes the two states.
 const DECORATION_BY_STATE: Record<GitFileState, StateDecoration> = {
-  A: {
-    letter: "A",
-    colorId: "gitDecoration.addedResourceForeground",
-    tooltip: "Added",
-    bubble: false,
-  },
-  M: {
-    letter: "M",
-    colorId: "gitDecoration.modifiedResourceForeground",
-    tooltip: "Modified",
-    bubble: false,
-  },
-  D: {
-    letter: "D",
-    colorId: "gitDecoration.deletedResourceForeground",
-    tooltip: "Deleted",
-    bubble: false,
-  },
-  R: {
-    letter: "R",
-    colorId: "gitDecoration.renamedResourceForeground",
-    tooltip: "Renamed",
-    bubble: false,
-  },
-  C: {
-    letter: "C",
-    colorId: "gitDecoration.renamedResourceForeground",
-    tooltip: "Copied",
-    bubble: false,
-  },
-  U: {
-    letter: "!",
-    colorId: "gitDecoration.conflictingResourceForeground",
-    tooltip: "Conflicted",
-    bubble: false,
-  },
-  "?": {
-    letter: "U",
-    colorId: "gitDecoration.untrackedResourceForeground",
-    tooltip: "Untracked",
-    bubble: false,
-  },
+  A: { letter: "A", colorId: "gitDecoration.addedResourceForeground", tooltip: "Added", bubble: false },
+  M: { letter: "M", colorId: "gitDecoration.modifiedResourceForeground", tooltip: "Modified", bubble: false },
+  D: { letter: "D", colorId: "gitDecoration.deletedResourceForeground", tooltip: "Deleted", bubble: false },
+  R: { letter: "R", colorId: "gitDecoration.renamedResourceForeground", tooltip: "Renamed", bubble: false },
+  C: { letter: "C", colorId: "gitDecoration.renamedResourceForeground", tooltip: "Copied", bubble: false },
+  U: { letter: "!", colorId: "gitDecoration.conflictingResourceForeground", tooltip: "Conflicted", bubble: false },
+  "?": { letter: "U", colorId: "gitDecoration.untrackedResourceForeground", tooltip: "Untracked", bubble: false },
 };
 
 /**

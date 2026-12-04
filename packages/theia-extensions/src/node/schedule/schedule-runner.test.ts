@@ -8,24 +8,11 @@ import type { PasteOutcome } from "./pty-screen.js";
 import type { WorktreeRequest } from "./workspace.js";
 import { followUpPrompt } from "../../common/schedule/schedule-prompt.js";
 
-const launch: TaskLaunch = {
-  plan: { command: "claude", exportConfigDir: "", unquoted: true },
-  configDir: "",
-};
+const launch: TaskLaunch = { plan: { command: "claude", exportConfigDir: "", unquoted: true }, configDir: "" };
 const schedule: Schedule = {
   id: "s",
   name: "S",
-  tasks: [
-    {
-      id: "a",
-      name: "A",
-      needs: [],
-      project: "/repo",
-      workspace: { kind: "folder" },
-      harness: "claude",
-      prompt: "Go.",
-    },
-  ],
+  tasks: [{ id: "a", name: "A", needs: [], project: "/repo", workspace: { kind: "folder" }, harness: "claude", prompt: "Go." }],
 };
 
 function fakes() {
@@ -42,10 +29,7 @@ function fakes() {
   const ports: RunnerPorts = {
     launch: async (line) => (lines.push(line), { terminalId: 3, processId: 30 }),
     onExit: (_id, l) => ((exit = l), () => (exit = undefined)),
-    watchClaude: (_req, l) => (
-      (watch = l),
-      { stop: () => (watch = undefined), arm: () => void log.push("arm") }
-    ),
+    watchClaude: (_req, l) => ((watch = l), { stop: () => (watch = undefined), arm: () => void log.push("arm") }),
     watchOpencode: () => ({ stop: () => {}, arm: () => {} }),
     rename: async (id, name) => void names.push([id, name]),
     newSessionId: () => "u-1",
@@ -78,11 +62,7 @@ function fakes() {
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
-function deferred<T>(): {
-  promise: Promise<T>;
-  resolve: (v: T) => void;
-  reject: (err: unknown) => void;
-} {
+function deferred<T>(): { promise: Promise<T>; resolve: (v: T) => void; reject: (err: unknown) => void } {
   let resolve!: (v: T) => void;
   let reject!: (err: unknown) => void;
   const promise = new Promise<T>((res, rej) => {
@@ -98,9 +78,7 @@ describe("ScheduleRunner", () => {
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [schedule], runs: {} });
     expect(await runner.run("s", { a: launch })).toEqual([]);
     await settle();
-    expect(f.lines).toEqual([
-      `unset CLAUDE_CONFIG_DIR; cd '/repo'; claude '--session-id' 'u-1' 'Go.'`,
-    ]);
+    expect(f.lines).toEqual([`unset CLAUDE_CONFIG_DIR; cd '/repo'; claude '--session-id' 'u-1' 'Go.'`]);
     f.emit({ type: "session-found", sessionId: "u-1" });
     await settle();
     expect(f.names).toEqual([["u-1", "S · A (1/1)"]]);
@@ -117,9 +95,7 @@ describe("ScheduleRunner", () => {
     expect((await runner.run("s", { a: launch })).length).toBeGreaterThan(0);
     const ok = new ScheduleRunner(f.ports, { version: 1, schedules: [schedule], runs: {} });
     await ok.run("s", { a: launch });
-    expect(await ok.run("s", { a: launch })).toEqual([
-      { field: "run", message: "This schedule is already running." },
-    ]);
+    expect(await ok.run("s", { a: launch })).toEqual([{ field: "run", message: "This schedule is already running." }]);
   });
 
   it("fails the task when the pty exits first", async () => {
@@ -145,10 +121,7 @@ describe("ScheduleRunner", () => {
   it("starts only one run when two run() calls overlap on a busy queue", async () => {
     const f = fakes();
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [schedule], runs: {} });
-    const [first, second] = await Promise.all([
-      runner.run("s", { a: launch }),
-      runner.run("s", { a: launch }),
-    ]);
+    const [first, second] = await Promise.all([runner.run("s", { a: launch }), runner.run("s", { a: launch })]);
     await settle();
     expect(first).toEqual([]);
     expect(second).toEqual([{ field: "run", message: "This schedule is already running." }]);
@@ -198,13 +171,8 @@ describe("ScheduleRunner", () => {
   it("does not fail a rerun's task when the previous run's launch rejects late", async () => {
     const f = fakes();
     type Terminal = { terminalId: number; processId: number };
-    const pending: {
-      line: string;
-      resolve: (t: Terminal) => void;
-      reject: (err: unknown) => void;
-    }[] = [];
-    f.ports.launch = (line) =>
-      new Promise<Terminal>((resolve, reject) => pending.push({ line, resolve, reject }));
+    const pending: { line: string; resolve: (t: Terminal) => void; reject: (err: unknown) => void }[] = [];
+    f.ports.launch = (line) => new Promise<Terminal>((resolve, reject) => pending.push({ line, resolve, reject }));
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [schedule], runs: {} });
 
     await runner.run("s", { a: launch });
@@ -275,9 +243,7 @@ describe("ScheduleRunner", () => {
     expect(await runner.saveSchedule(schedule)).toEqual([
       { field: "run", message: "Abort the run before editing its schedule." },
     ]);
-    await expect(runner.removeSchedule("s")).rejects.toThrow(
-      "Abort the run before deleting its schedule.",
-    );
+    await expect(runner.removeSchedule("s")).rejects.toThrow("Abort the run before deleting its schedule.");
     expect(f.saved()!.schedules).toEqual([schedule]);
     expect(f.saved()!.runs["s"]).toBeDefined();
 
@@ -432,13 +398,7 @@ describe("ScheduleRunner", () => {
     tasks: [
       {
         ...schedule.tasks[0]!,
-        loop: {
-          stopCriteria: "tests pass",
-          followUp: "Keep going.",
-          maxIterations: 3,
-          check: "pnpm test",
-          checkTimeoutSec: 30,
-        },
+        loop: { stopCriteria: "tests pass", followUp: "Keep going.", maxIterations: 3, check: "pnpm test", checkTimeoutSec: 30 },
       },
     ],
   };
@@ -572,9 +532,7 @@ describe("ScheduleRunner", () => {
     f.ports.launch = async (line) => {
       launchCount += 1;
       f.lines.push(line);
-      return launchCount === 1
-        ? { terminalId: 3, processId: 30 }
-        : { terminalId: 4, processId: 40 };
+      return launchCount === 1 ? { terminalId: 3, processId: 30 } : { terminalId: 4, processId: 40 };
     };
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [schedule], runs: {} });
     await runner.run("s", { a: launch });
@@ -653,33 +611,9 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
     id: "s",
     name: "S",
     tasks: [
-      {
-        id: "a",
-        name: "A",
-        needs: [],
-        project: "/repo",
-        workspace: { kind: "worktree" },
-        harness: "claude",
-        prompt: "do a",
-      },
-      {
-        id: "b",
-        name: "B",
-        needs: [],
-        project: "/repo",
-        workspace: { kind: "worktree" },
-        harness: "claude",
-        prompt: "do b",
-      },
-      {
-        id: "c",
-        name: "C",
-        needs: ["a"],
-        project: "/repo",
-        workspace: { kind: "sameAs", task: "a" },
-        harness: "claude",
-        prompt: "review {{a.workspace}}",
-      },
+      { id: "a", name: "A", needs: [], project: "/repo", workspace: { kind: "worktree" }, harness: "claude", prompt: "do a" },
+      { id: "b", name: "B", needs: [], project: "/repo", workspace: { kind: "worktree" }, harness: "claude", prompt: "do b" },
+      { id: "c", name: "C", needs: ["a"], project: "/repo", workspace: { kind: "sameAs", task: "a" }, harness: "claude", prompt: "review {{a.workspace}}" },
     ],
   };
   const all = { a: launch, b: launch, c: launch };
@@ -694,13 +628,9 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
     let sessions = 0;
     let saved: ScheduleFile | undefined;
     const ports: RunnerPorts = {
-      launch: (line, cwd) =>
-        new Promise<Terminal>((resolve) => launched.push({ line, cwd, resolve })),
+      launch: (line, cwd) => new Promise<Terminal>((resolve) => launched.push({ line, cwd, resolve })),
       onExit: (id, l) => (exits.set(id, l), () => void exits.delete(id)),
-      watchClaude: (req, l) => (
-        watchers.set(req.sessionId, l),
-        { stop: () => void watchers.delete(req.sessionId), arm: () => {} }
-      ),
+      watchClaude: (req, l) => (watchers.set(req.sessionId, l), { stop: () => void watchers.delete(req.sessionId), arm: () => {} }),
       watchOpencode: () => ({ stop: () => {}, arm: () => {} }),
       rename: async () => {},
       newSessionId: () => `u-${++sessions}`,
@@ -719,8 +649,7 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
       exits,
       closes,
       /** Report a turn end on the session the launch `line` started. */
-      turnEnded: (line: string, reply: string) =>
-        watchers.get(sessionIn(line))!({ type: "turn-ended", reply }),
+      turnEnded: (line: string, reply: string) => watchers.get(sessionIn(line))!({ type: "turn-ended", reply }),
       run: () => saved!.runs["s"]!,
     };
   }
@@ -769,12 +698,7 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
     expect(await runner.retry("s", "b", launch)).toEqual([]);
     await settle();
     expect(f.closes).toEqual([[2, 20]]);
-    expect(f.worktrees[f.worktrees.length - 1]).toEqual({
-      project: "/repo",
-      scheduleId: "s",
-      taskId: "b",
-      reuse: true,
-    });
+    expect(f.worktrees[f.worktrees.length - 1]).toEqual({ project: "/repo", scheduleId: "s", taskId: "b", reuse: true });
     expect(f.launched[2]!.cwd).toBe("/wt/b");
     expect(f.run().tasks["b"]!.status).toBe("starting");
     expect(f.run().pausedBy).toBeUndefined();
@@ -783,8 +707,7 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
   it("an Abort while the worktree is still being made launches nothing once it arrives (R14)", async () => {
     const f = graphFakes();
     const pending: { req: WorktreeRequest; resolve: (path: string) => void }[] = [];
-    f.ports.prepareWorktree = (req) =>
-      new Promise<string>((resolve) => pending.push({ req, resolve }));
+    f.ports.prepareWorktree = (req) => new Promise<string>((resolve) => pending.push({ req, resolve }));
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [graph], runs: {} });
     expect(await runner.run("s", all)).toEqual([]);
     await settle();
@@ -801,10 +724,7 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
     const runner = await running(f);
     f.exits.get(2)!();
     await settle();
-    const fresh: TaskLaunch = {
-      plan: { command: "claude-next", exportConfigDir: "", unquoted: true },
-      configDir: "",
-    };
+    const fresh: TaskLaunch = { plan: { command: "claude-next", exportConfigDir: "", unquoted: true }, configDir: "" };
     expect(await runner.retry("s", "b", fresh)).toEqual([]);
     await settle();
     expect(f.launched).toHaveLength(3);
@@ -834,41 +754,25 @@ describe("ScheduleRunner — the graph (Slice 4)", () => {
     const runner = new ScheduleRunner(f.ports, { version: 1, schedules: [graph], runs: {} });
     await runner.run("s", all);
     await settle();
-    expect(f.run().tasks["a"]).toMatchObject({
-      status: "failed",
-      error: "/repo is not inside a git repository",
-    });
+    expect(f.run().tasks["a"]).toMatchObject({ status: "failed", error: "/repo is not inside a git repository" });
     await runner.skip("s", "a");
     await settle();
-    expect(f.run().tasks["c"]).toMatchObject({
-      status: "failed",
-      error: expect.stringContaining("never got its worktree"),
-    });
+    expect(f.run().tasks["c"]).toMatchObject({ status: "failed", error: expect.stringContaining("never got its worktree") });
     expect(f.launched.map((l) => l.cwd)).toEqual(["/wt/b"]);
   });
 
   it("refuses retry and skip on a task that is not failed or interrupted, a bad launch, or a run that is over (R21)", async () => {
     const f = graphFakes();
     const runner = await running(f);
-    const notFailed = [
-      {
-        task: "a",
-        field: "run",
-        message: "Only a failed or interrupted task can be retried or skipped.",
-      },
-    ];
+    const notFailed = [{ task: "a", field: "run", message: "Only a failed or interrupted task can be retried or skipped." }];
     expect(await runner.retry("s", "a", launch)).toEqual(notFailed);
     expect(await runner.skip("s", "a")).toEqual(notFailed);
     f.exits.get(1)!();
     await settle();
     const bad: TaskLaunch = { ...launch, plan: { ...launch.plan, command: "claude\nrm -rf ~" } };
-    expect(await runner.retry("s", "a", bad)).toEqual([
-      { field: "run", message: "A task has no usable launch command." },
-    ]);
+    expect(await runner.retry("s", "a", bad)).toEqual([{ field: "run", message: "A task has no usable launch command." }]);
     await runner.abort("s");
-    expect(await runner.skip("s", "a")).toEqual([
-      { field: "run", message: "This schedule is not running." },
-    ]);
+    expect(await runner.skip("s", "a")).toEqual([{ field: "run", message: "This schedule is not running." }]);
     expect(f.launched).toHaveLength(2);
   });
 });

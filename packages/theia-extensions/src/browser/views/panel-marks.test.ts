@@ -4,15 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PanelHead } from "./panel-head.js";
-import {
-  PANEL_MARK_GLYPHS,
-  PANEL_MARKS,
-  panelMarkClass,
-  type PanelMarkKey,
-} from "./panel-marks.js";
+import { PANEL_MARK_GLYPHS, PANEL_MARKS, panelMarkClass, type PanelMarkKey } from "./panel-marks.js";
 
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
 /** Every view that opens with a PanelHead, by its mark key, in tab order. */
 const SOURCES: Record<PanelMarkKey, string> = {
@@ -37,23 +31,12 @@ describe("the right island's eyebrow glyphs", () => {
   });
 
   it("puts the view's glyph on the head's eyebrow, with or without an aside", () => {
-    const plain = renderToStaticMarkup(
-      React.createElement(PanelHead, { eyebrow: "Memory", mark: "memory" }),
-    );
-    expect(plain).toContain(
-      '<p class="sl-eyebrow sl-eyebrow--mark sl-eyebrow--mark-square spexr-panel-head__eyebrow">Memory</p>',
-    );
+    const plain = renderToStaticMarkup(React.createElement(PanelHead, { eyebrow: "Memory", mark: "memory" }));
+    expect(plain).toContain('<p class="sl-eyebrow sl-eyebrow--mark sl-eyebrow--mark-square spexr-panel-head__eyebrow">Memory</p>');
     const aside = renderToStaticMarkup(
-      React.createElement(PanelHead, {
-        eyebrow: "Agent",
-        mark: "agent",
-        title: "t",
-        aside: React.createElement("span"),
-      }),
+      React.createElement(PanelHead, { eyebrow: "Agent", mark: "agent", title: "t", aside: React.createElement("span") }),
     );
-    expect(aside).toContain(
-      '<p class="sl-eyebrow sl-eyebrow--mark spexr-panel-head__eyebrow">Agent</p>',
-    );
+    expect(aside).toContain('<p class="sl-eyebrow sl-eyebrow--mark spexr-panel-head__eyebrow">Agent</p>');
   });
 
   // A view with two heads (loading and live, or empty and listed) keeps one glyph across its states.

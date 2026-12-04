@@ -144,11 +144,7 @@ export class SpexrWelcomeWidget extends ReactWidget {
           onNewProject={() => this.commands.executeCommand("spexr.project.new")}
           onOpenFolder={() => this.commands.executeCommand("workspace:openFolder")}
           onFocusAgent={() => this.commands.executeCommand(AGENT_FOCUS_COMMAND)}
-          agentShortcut={boundKeyCaps(
-            this.keybindings,
-            AGENT_FOCUS_COMMAND,
-            keyPlatform(isOSX, isWindows),
-          )}
+          agentShortcut={boundKeyCaps(this.keybindings, AGENT_FOCUS_COMMAND, keyPlatform(isOSX, isWindows))}
           onStartFirstSpec={() => this.commands.executeCommand("spexr.spec.create")}
         />
       </>

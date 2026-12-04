@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  AGENT_TAB_NAME_MAX,
-  AGENTS_TAB_ICON,
-  agentsTabLabel,
-  clipTabName,
-} from "./agents-tab-title.js";
+import { AGENT_TAB_NAME_MAX, AGENTS_TAB_ICON, agentsTabLabel, clipTabName } from "./agents-tab-title.js";
 
 describe("the Darkfactory tab's title", () => {
   it("is Agents for the wall", () => {
@@ -25,8 +20,7 @@ describe("the Darkfactory tab's title", () => {
 
 describe("a long name (S6c review)", () => {
   it("is cut to a tab's width with an ellipsis, on a word boundary where there is one", () => {
-    const long =
-      "Refactor the audit so that every colour literal outside the token file is reported with its line";
+    const long = "Refactor the audit so that every colour literal outside the token file is reported with its line";
     const label = agentsTabLabel(long);
     expect(label.startsWith("Agent · Refactor the audit")).toBe(true);
     expect(label.endsWith("…")).toBe(true);

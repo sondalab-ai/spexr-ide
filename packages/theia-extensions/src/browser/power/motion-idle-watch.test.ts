@@ -27,9 +27,7 @@ function setup() {
   const win = new FakeTarget();
   const doc = new FakeDocument();
   const applied: boolean[] = [];
-  const stop = watchMotionIdle(win as unknown as Window, doc as unknown as Document, (p) =>
-    applied.push(p),
-  );
+  const stop = watchMotionIdle(win as unknown as Window, doc as unknown as Document, (p) => applied.push(p));
   return { win, doc, applied, stop };
 }
 

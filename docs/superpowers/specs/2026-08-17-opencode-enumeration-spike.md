@@ -39,12 +39,12 @@ directories**, each row carrying the session `directory` (its working directory)
 
 ### Why this beats the three sketched options
 
-| Option                                         | Global?   | Calls                 | Verdict                                                   |
-| ---------------------------------------------- | --------- | --------------------- | --------------------------------------------------------- |
-| `opencode db` SELECT on `session` (**chosen**) | yes       | 1                     | Global, cheap, rich, CLI-only                             |
-| `session list` per directory                   | no        | N (one per known dir) | Needs a directory list we don't have; misses unknown dirs |
-| Derive dirs from live processes                | live only | N                     | Misses idle/historical sessions — fails parity            |
-| Open the `.db` file directly                   | yes       | —                     | **Excluded by design non-goal**                           |
+| Option | Global? | Calls | Verdict |
+|--------|---------|-------|---------|
+| `opencode db` SELECT on `session` (**chosen**) | yes | 1 | Global, cheap, rich, CLI-only |
+| `session list` per directory | no | N (one per known dir) | Needs a directory list we don't have; misses unknown dirs |
+| Derive dirs from live processes | live only | N | Misses idle/historical sessions — fails parity |
+| Open the `.db` file directly | yes | — | **Excluded by design non-goal** |
 
 ## Data model (verified)
 
@@ -73,7 +73,7 @@ flags are **not** symmetric); `--continue` resumes the last session.
 ## Residual risk & mitigations
 
 - **Schema coupling.** `opencode db` exposes opencode's internal table layout; a
-  future opencode release could rename `session` columns. _Mitigation:_ select
+  future opencode release could rename `session` columns. *Mitigation:* select
   only the minimal column set above; treat a failed/empty `opencode db` result
   as "enumeration unavailable" and fall back to the existing modified-time-only
   liveness path (same backstop Claude uses when process scanning fails). Record

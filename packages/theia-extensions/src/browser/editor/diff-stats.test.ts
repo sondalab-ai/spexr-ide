@@ -7,10 +7,7 @@ function reference(previous: string, current: string): { added: number; removed:
   const a = split(previous);
   const b = split(current);
   const table = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--)
-      table[i]![j] =
-        a[i] === b[j] ? table[i + 1]![j + 1]! + 1 : Math.max(table[i + 1]![j]!, table[i]![j + 1]!);
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) table[i]![j] = a[i] === b[j] ? table[i + 1]![j + 1]! + 1 : Math.max(table[i + 1]![j]!, table[i]![j + 1]!);
   const common = table[0]![0]!;
   return { added: b.length - common, removed: a.length - common };
 }
@@ -44,31 +41,22 @@ describe("the lines a file differs by (E7)", () => {
       return seed % n;
     };
     const alphabet = ["", "", "a", "b", "c", "d", "e"];
-    const text = (n: number): string =>
-      Array.from({ length: n }, () => alphabet[rand(alphabet.length)]!).join("\n") + "\n";
+    const text = (n: number): string => Array.from({ length: n }, () => alphabet[rand(alphabet.length)]!).join("\n") + "\n";
     for (let i = 0; i < 1500; i++) {
       const previous = text(rand(12));
       const edited = previous.split("\n");
       for (let k = rand(4); k > 0; k--) {
         const at = rand(edited.length + 1);
-        if (rand(2))
-          edited.splice(
-            at,
-            rand(3),
-            ...Array.from({ length: rand(3) }, () => alphabet[rand(alphabet.length)]!),
-          );
+        if (rand(2)) edited.splice(at, rand(3), ...Array.from({ length: rand(3) }, () => alphabet[rand(alphabet.length)]!));
         else edited.splice(at, rand(3));
       }
       const current = edited.join("\n");
-      expect(diffStats(previous, current), JSON.stringify({ previous, current })).toEqual(
-        reference(previous, current),
-      );
+      expect(diffStats(previous, current), JSON.stringify({ previous, current })).toEqual(reference(previous, current));
     }
   });
 
   it("is nothing for a rewrite over the budget, and cheap for a one-line edit in a long file", () => {
-    const rows = (n: number, tag: string): string =>
-      Array.from({ length: n }, (_, i) => `${tag}${i}`).join("\n");
+    const rows = (n: number, tag: string): string => Array.from({ length: n }, (_, i) => `${tag}${i}`).join("\n");
     const started = Date.now();
     expect(diffStats(rows(5000, "a"), rows(5000, "b"))).toBeUndefined();
     const long = rows(10_000, "x");

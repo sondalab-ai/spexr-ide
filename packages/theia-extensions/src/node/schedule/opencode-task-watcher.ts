@@ -54,12 +54,7 @@ export function watchOpencodeTask(
   const stopListening = source.onScanned((tiles) => {
     if (stopped) return;
     if (!sessionId) {
-      const found = tiles.find(
-        (t) =>
-          t.harness === "opencode" &&
-          norm(t.projectPath) === norm(req.workspace) &&
-          !known.has(t.sessionId),
-      );
+      const found = tiles.find((t) => t.harness === "opencode" && norm(t.projectPath) === norm(req.workspace) && !known.has(t.sessionId));
       if (!found) {
         if (deps.now() - startedAt >= OPENCODE_SESSION_WAIT_MS) {
           stop();
@@ -84,8 +79,7 @@ export function watchOpencodeTask(
       if (signal.type !== "turn-ended") listener(signal);
       else
         void source.scanEntries(sessionId).then((entries) => {
-          if (!stopped)
-            listener({ type: "turn-ended", reply: finalReply(entries as StateEntry[]) });
+          if (!stopped) listener({ type: "turn-ended", reply: finalReply(entries as StateEntry[]) });
         });
     }
   });

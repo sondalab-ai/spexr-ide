@@ -2,12 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, readdir, readFile, rm, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import {
-  loadSchedules,
-  resolveSchedulesPath,
-  saveSchedules,
-  type ScheduleFile,
-} from "./schedule-store.js";
+import { loadSchedules, resolveSchedulesPath, saveSchedules, type ScheduleFile } from "./schedule-store.js";
 
 const dirs: string[] = [];
 async function tempPath(): Promise<string> {
@@ -49,9 +44,7 @@ describe("loadSchedules / saveSchedules", () => {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, "{ not json", "utf8");
     expect(await loadSchedules(path)).toEqual({ version: 1, schedules: [], runs: {} });
-    const kept = (await readdir(dirname(path))).find((f) =>
-      f.startsWith("schedules.json.damaged-"),
-    );
+    const kept = (await readdir(dirname(path))).find((f) => f.startsWith("schedules.json.damaged-"));
     expect(kept).toBeDefined();
     expect(await readFile(join(dirname(path), kept!), "utf8")).toBe("{ not json");
   });
@@ -60,17 +53,13 @@ describe("loadSchedules / saveSchedules", () => {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, JSON.stringify({ version: 1, schedules: "nope" }), "utf8");
     expect((await loadSchedules(path)).schedules).toEqual([]);
-    expect(
-      (await readdir(dirname(path))).some((f) => f.startsWith("schedules.json.damaged-")),
-    ).toBe(true);
+    expect((await readdir(dirname(path))).some((f) => f.startsWith("schedules.json.damaged-"))).toBe(true);
   });
   it("moves an unreadable file aside (directory case)", async () => {
     const path = await tempPath();
     await mkdir(dirname(path), { recursive: true });
     await mkdir(path);
     expect(await loadSchedules(path)).toEqual({ version: 1, schedules: [], runs: {} });
-    expect(
-      (await readdir(dirname(path))).some((f) => f.startsWith("schedules.json.damaged-")),
-    ).toBe(true);
+    expect((await readdir(dirname(path))).some((f) => f.startsWith("schedules.json.damaged-"))).toBe(true);
   });
 });

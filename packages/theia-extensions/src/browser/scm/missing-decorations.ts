@@ -19,11 +19,7 @@ export class MissingDecorations {
    * The keys among `keys` that the service decorates and the adapter does not
    * know, asking the service only about keys neither known nor found plain.
    */
-  find(
-    keys: Iterable<string>,
-    known: (key: string) => boolean,
-    decorated: (key: string) => boolean,
-  ): string[] {
+  find(keys: Iterable<string>, known: (key: string) => boolean, decorated: (key: string) => boolean): string[] {
     const missing: string[] = [];
     for (const key of keys) {
       if (known(key) || this.none.has(key)) continue;

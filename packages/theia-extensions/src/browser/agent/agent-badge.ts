@@ -8,10 +8,7 @@ import { agentsLabel } from "../titlebar/titlebar-model.js";
  * and mutates nothing, so a terminal that rewrites its caption cannot undo it).
  * Nothing at 0, as the title bar's pill. Pure: the decorator feeds it the count.
  */
-export function agentBadge(
-  widgetId: string,
-  running: number,
-): Array<{ badge: number; tooltip: string }> {
+export function agentBadge(widgetId: string, running: number): Array<{ badge: number; tooltip: string }> {
   const tooltip = agentsLabel(running);
   return widgetId === CLAUDE_TERMINAL_ID && tooltip ? [{ badge: running, tooltip }] : [];
 }

@@ -13,10 +13,7 @@ const MARKER_REMINDER = `End your reply with a line containing only ${CONVERGED_
 
 /** The `{{task.field}}` references in a prompt, in order. */
 export function placeholdersIn(text: string): { task: string; field: "reply" | "workspace" }[] {
-  return [...text.matchAll(PLACEHOLDER)].map((m) => ({
-    task: m[1]!,
-    field: m[2] as "reply" | "workspace",
-  }));
+  return [...text.matchAll(PLACEHOLDER)].map((m) => ({ task: m[1]!, field: m[2] as "reply" | "workspace" }));
 }
 
 /**
@@ -41,10 +38,7 @@ export function firstPrompt(task: ScheduleTask, filled: string): string {
 }
 
 /** What is pasted on every later iteration; a failed check's output is carried along. */
-export function followUpPrompt(
-  task: ScheduleTask,
-  checkFailure?: { command: string; tail: string },
-): string {
+export function followUpPrompt(task: ScheduleTask, checkFailure?: { command: string; tail: string }): string {
   const parts = [task.loop?.followUp ?? ""];
   if (checkFailure) {
     parts.push(
@@ -56,10 +50,7 @@ export function followUpPrompt(
 }
 
 function lastLine(reply: string): string {
-  const lines = reply
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const lines = reply.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines[lines.length - 1] ?? "";
 }
 

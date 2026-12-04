@@ -1,15 +1,8 @@
 import { injectable, inject } from "@theia/core/shared/inversify";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
 import URI from "@theia/core/lib/common/uri";
-import {
-  SpexrDarkfactoryServiceProxy,
-  type SpexrDarkfactoryService,
-} from "../darkfactory/darkfactory-service-proxy.js";
-import {
-  buildProjectTargets,
-  normalizeProjectPath,
-  type ProjectTarget,
-} from "./project-switch-targets.js";
+import { SpexrDarkfactoryServiceProxy, type SpexrDarkfactoryService } from "../darkfactory/darkfactory-service-proxy.js";
+import { buildProjectTargets, normalizeProjectPath, type ProjectTarget } from "./project-switch-targets.js";
 import { rememberProjectLanding } from "./project-landing-intent.js";
 
 /**

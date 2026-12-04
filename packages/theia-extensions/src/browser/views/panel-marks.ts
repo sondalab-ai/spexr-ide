@@ -24,7 +24,5 @@ export type PanelMarkKey = keyof typeof PANEL_MARKS;
  */
 export function panelMarkClass(key: PanelMarkKey): string {
   const glyph: PanelMarkGlyph = PANEL_MARKS[key];
-  return glyph
-    ? `sl-eyebrow sl-eyebrow--mark sl-eyebrow--mark-${glyph}`
-    : "sl-eyebrow sl-eyebrow--mark";
+  return glyph ? `sl-eyebrow sl-eyebrow--mark sl-eyebrow--mark-${glyph}` : "sl-eyebrow sl-eyebrow--mark";
 }

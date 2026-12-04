@@ -3,20 +3,11 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import {
-  breadcrumbMeta,
-  visibleCrumbs,
-  crumbText,
-  isCallableSymbol,
-  isOutlineEllipsis,
-  MINUS,
-} from "./breadcrumb-model.js";
+import { breadcrumbMeta, visibleCrumbs, crumbText, isCallableSymbol, isOutlineEllipsis, MINUS } from "./breadcrumb-model.js";
 
 describe("the breadcrumbs' symbol names (E6)", () => {
   it("gives functions and methods a pair of parentheses, as Lumen's resolve()", () => {
-    expect(crumbText("resolve", "symbol-icon-center codicon codicon-symbol-function")).toBe(
-      "resolve()",
-    );
+    expect(crumbText("resolve", "symbol-icon-center codicon codicon-symbol-function")).toBe("resolve()");
     expect(crumbText("read", "symbol-icon-center codicon codicon-symbol-method")).toBe("read()");
   });
 
@@ -68,12 +59,7 @@ describe("the trailing ellipsis (E6)", () => {
   const crumb = (label: string, type: symbol) => ({ label, type });
 
   it("is dropped after a symbol crumb", () => {
-    const row = [
-      crumb("src", FILE),
-      crumb("resolve.ts", FILE),
-      crumb("resolve", OUTLINE),
-      crumb("…", OUTLINE),
-    ];
+    const row = [crumb("src", FILE), crumb("resolve.ts", FILE), crumb("resolve", OUTLINE), crumb("…", OUTLINE)];
     expect(visibleCrumbs(row).map((c) => c.label)).toEqual(["src", "resolve.ts", "resolve"]);
   });
 
@@ -83,22 +69,14 @@ describe("the trailing ellipsis (E6)", () => {
   });
 
   it("is not confused by a file crumb that is named '…'", () => {
-    expect(visibleCrumbs([crumb("…", FILE), crumb("a.ts", FILE)]).map((c) => c.label)).toEqual([
-      "…",
-      "a.ts",
-    ]);
+    expect(visibleCrumbs([crumb("…", FILE), crumb("a.ts", FILE)]).map((c) => c.label)).toEqual(["…", "a.ts"]);
   });
 
   it("is wired in the row, and pins what Theia's outline contribution writes", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const row = readFileSync(join(here, "spexr-breadcrumbs-renderer.tsx"), "utf8");
     expect(row).toContain("visibleCrumbs(this.breadcrumbs)");
-    const outline = readFileSync(
-      createRequire(import.meta.url).resolve(
-        "@theia/outline-view/src/browser/outline-breadcrumbs-contribution.tsx",
-      ),
-      "utf8",
-    );
+    const outline = readFileSync(createRequire(import.meta.url).resolve("@theia/outline-view/src/browser/outline-breadcrumbs-contribution.tsx"), "utf8");
     // The ellipsis crumb's label, and the icon class the callable test reads.
     expect(outline).toContain("'…',");
     expect(outline).toContain("'symbol-icon-center codicon codicon-symbol-' + node.iconClass");

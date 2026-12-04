@@ -17,7 +17,7 @@ correctly, then Electron exits after printing only
 Electron main: loading modules... [0.8 s since electron main start]
 ```
 
-and the already-running window — which is still executing the _previous_ build —
+and the already-running window — which is still executing the *previous* build —
 takes focus. Nothing looks broken, so the natural reading is "my change had no
 effect", and the next move is to debug a change that was never loaded.
 

@@ -38,9 +38,7 @@ export function worktreePath(toplevel: string, scheduleId: string, taskId: strin
  * out, and whether git considers it prunable (its folder is gone, but the entry is not removed
  * until something calls `git worktree remove`/`prune`).
  */
-export function parseWorktreeList(
-  porcelain: string,
-): { path: string; branch?: string; prunable?: boolean }[] {
+export function parseWorktreeList(porcelain: string): { path: string; branch?: string; prunable?: boolean }[] {
   const out: { path: string; branch?: string; prunable?: boolean }[] = [];
   for (const block of porcelain.split(/\n\n+/)) {
     let path: string | undefined;
@@ -48,8 +46,7 @@ export function parseWorktreeList(
     let prunable = false;
     for (const line of block.split("\n")) {
       if (line.startsWith("worktree ")) path = line.slice("worktree ".length);
-      else if (line.startsWith("branch "))
-        branch = line.slice("branch ".length).replace(/^refs\/heads\//, "");
+      else if (line.startsWith("branch ")) branch = line.slice("branch ".length).replace(/^refs\/heads\//, "");
       else if (line.startsWith("prunable")) prunable = true;
     }
     if (!path) continue;
@@ -64,23 +61,17 @@ export function parseWorktreeList(
 /** Run git with an argument list, never a shell: no path or id is ever read as shell syntax. */
 function git(cwd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(
-      "git",
-      ["-C", cwd, ...args],
-      { timeout: GIT_TIMEOUT_MS, maxBuffer: 4 * 1024 * 1024 },
-      (err, stdout, stderr) => {
-        if (err) reject(new Error(String(stderr).trim() || err.message));
-        else resolve(String(stdout));
-      },
-    );
+    execFile("git", ["-C", cwd, ...args], { timeout: GIT_TIMEOUT_MS, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) reject(new Error(String(stderr).trim() || err.message));
+      else resolve(String(stdout));
+    });
   });
 }
 
 /** The task's folder inside the worktree (R16); a folder git does not track has no copy there. */
 function inside(path: string, prefix: string): string {
   const cwd = prefix ? join(path, prefix) : path;
-  if (!existsSync(cwd))
-    throw new Error(`${cwd} does not exist in the worktree: git tracks nothing in that folder.`);
+  if (!existsSync(cwd)) throw new Error(`${cwd} does not exist in the worktree: git tracks nothing in that folder.`);
   return cwd;
 }
 
@@ -110,14 +101,10 @@ export class Workspaces {
   /** Make (or, on retry, reuse) the task's worktree; resolves the folder the task runs in. */
   async prepareWorktree(req: WorktreeRequest): Promise<string> {
     if (!SCHEDULE_ID_PATTERN.test(req.scheduleId)) {
-      throw new Error(
-        `Invalid schedule id "${req.scheduleId}": use 1–32 lowercase letters, digits or dashes.`,
-      );
+      throw new Error(`Invalid schedule id "${req.scheduleId}": use 1–32 lowercase letters, digits or dashes.`);
     }
     if (!SCHEDULE_ID_PATTERN.test(req.taskId)) {
-      throw new Error(
-        `Invalid task id "${req.taskId}": use 1–32 lowercase letters, digits or dashes.`,
-      );
+      throw new Error(`Invalid task id "${req.taskId}": use 1–32 lowercase letters, digits or dashes.`);
     }
     const repo = await this.repoOf(req.project);
     return this.serial(repo.commonDir, () => this.ensure(repo, req));
@@ -126,17 +113,9 @@ export class Workspaces {
   private async repoOf(project: string): Promise<Repo> {
     let out: string;
     try {
-      out = await git(project, [
-        "rev-parse",
-        "--path-format=absolute",
-        "--show-toplevel",
-        "--show-prefix",
-        "--git-common-dir",
-      ]);
+      out = await git(project, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--show-prefix", "--git-common-dir"]);
     } catch (err) {
-      throw new Error(
-        `${project} is not inside a git repository, so it cannot have a worktree (${(err as Error).message}).`,
-      );
+      throw new Error(`${project} is not inside a git repository, so it cannot have a worktree (${(err as Error).message}).`);
     }
     const [toplevel = "", prefix = "", commonDir = ""] = out.split("\n");
     return { toplevel, prefix: prefix.replace(/\/+$/, ""), commonDir };
@@ -157,14 +136,11 @@ export class Workspaces {
         `The branch ${branch} is left from an earlier run. Press Retry to continue on it, or remove it first:\n` +
           `${branchDeleteCmd(repo.toplevel, branch)}`,
       );
-    const onBranch = parseWorktreeList(
-      await git(repo.toplevel, ["worktree", "list", "--porcelain"]),
-    ).find((w) => w.branch === branch);
+    const onBranch = parseWorktreeList(await git(repo.toplevel, ["worktree", "list", "--porcelain"])).find(
+      (w) => w.branch === branch,
+    );
     if (onBranch) {
-      if (onBranch.path !== path)
-        throw new Error(
-          `${branch} is checked out in ${onBranch.path}; this task needs it in ${path}.`,
-        );
+      if (onBranch.path !== path) throw new Error(`${branch} is checked out in ${onBranch.path}; this task needs it in ${path}.`);
       if (!req.reuse) throw leftoverWorktree();
       if (onBranch.prunable) {
         // The operator (or something outside SPEXR) deleted the worktree's folder directly, so git
@@ -176,26 +152,13 @@ export class Workspaces {
       }
       return inside(path, repo.prefix);
     }
-    if (existsSync(path))
-      throw new Error(
-        `${path} already exists and is not this task's worktree. Move it away, or rename the task.`,
-      );
-    const branchExists = await git(repo.toplevel, [
-      "rev-parse",
-      "--verify",
-      "--quiet",
-      `refs/heads/${branch}`,
-    ]).then(
+    if (existsSync(path)) throw new Error(`${path} already exists and is not this task's worktree. Move it away, or rename the task.`);
+    const branchExists = await git(repo.toplevel, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]).then(
       () => true,
       () => false,
     );
     if (branchExists && !req.reuse) throw leftoverBranch();
-    await git(
-      repo.toplevel,
-      branchExists
-        ? ["worktree", "add", path, branch]
-        : ["worktree", "add", "-b", branch, path, "HEAD"],
-    );
+    await git(repo.toplevel, branchExists ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, "HEAD"]);
     return inside(path, repo.prefix);
   }
 

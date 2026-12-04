@@ -103,10 +103,7 @@ function loadFaces(faces: readonly string[]): Promise<readonly (readonly unknown
   return Promise.all(faces.map((face) => fonts.load(face)));
 }
 
-function setBodyData(
-  key: "spexrCodeFont" | "spexrCodeFontTerminals",
-  value: CodeFontMark | string,
-): void {
+function setBodyData(key: "spexrCodeFont" | "spexrCodeFontTerminals", value: CodeFontMark | string): void {
   try {
     document.body.dataset[key] = value;
   } catch {

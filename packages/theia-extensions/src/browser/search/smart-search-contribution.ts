@@ -6,7 +6,10 @@ import {
   type Command,
   MessageService,
 } from "@theia/core";
-import { type FrontendApplicationContribution, WidgetManager } from "@theia/core/lib/browser";
+import {
+  type FrontendApplicationContribution,
+  WidgetManager,
+} from "@theia/core/lib/browser";
 import { ViewContainer } from "@theia/core/lib/browser/view-container";
 import { EXPLORER_VIEW_CONTAINER_ID } from "@theia/navigator/lib/browser/navigator-widget-factory";
 import { FileService } from "@theia/filesystem/lib/browser/file-service";
@@ -19,27 +22,14 @@ import { SmartSearchWidget } from "./smart-search-widget.js";
 import { debounce, isSpexrCacheLoss } from "./smart-search-format.js";
 import { applyPartShare } from "../shell/apply-part-share.js";
 import { StorageService } from "@theia/core/lib/browser/storage-service";
-import {
-  SECTIONS_MIGRATION_KEY,
-  SMART_SEARCH_EVICTION_ID,
-  runMigrationOnce,
-} from "../shell/explorer-sections.js";
+import { SECTIONS_MIGRATION_KEY, SMART_SEARCH_EVICTION_ID, runMigrationOnce } from "../shell/explorer-sections.js";
 
 export const SmartSearchCommands = {
-  REINDEX: {
-    id: "spexr.search.reindex",
-    label: "Smart Search: Reindex Workspace",
-  } satisfies Command,
+  REINDEX: { id: "spexr.search.reindex", label: "Smart Search: Reindex Workspace" } satisfies Command,
   MAP: { id: "spexr.search.map", label: "Spexr: Understand the codebase" } satisfies Command,
   MAP_PAUSE: { id: "spexr.search.mapPause", label: "Spexr: Pause understanding" } satisfies Command,
-  MAP_RESUME: {
-    id: "spexr.search.mapResume",
-    label: "Spexr: Resume understanding",
-  } satisfies Command,
-  REGENERATE: {
-    id: "spexr.search.regenerateDescriptions",
-    label: "Spexr: Regenerate all descriptions",
-  } satisfies Command,
+  MAP_RESUME: { id: "spexr.search.mapResume", label: "Spexr: Resume understanding" } satisfies Command,
+  REGENERATE: { id: "spexr.search.regenerateDescriptions", label: "Spexr: Regenerate all descriptions" } satisfies Command,
 } as const;
 
 /**
@@ -90,28 +80,21 @@ export class SpexrSmartSearchContribution
   }
 
   async onDidInitializeLayout(): Promise<void> {
-    const container =
-      await this.widgetManager.getOrCreateWidget<ViewContainer>(SEARCH_VIEW_CONTAINER_ID);
+    const container = await this.widgetManager.getOrCreateWidget<ViewContainer>(SEARCH_VIEW_CONTAINER_ID);
     const explorer = this.widgetManager.tryGetWidget(EXPLORER_VIEW_CONTAINER_ID);
     // A layout stored before S6b holds Smart Search in the Explorer. Once (the
     // same done-list as the Explorer's sections, cleared by Reset Layout), the
     // part is removed, which disposes the widget; a fresh one is made for the
     // Search view. A user who later drags it back into the Explorer keeps it there.
     await runMigrationOnce(
-      {
-        load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
-        save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
-      },
+      { load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) },
       SMART_SEARCH_EVICTION_ID,
       () => {
         const stale = this.widgetManager.tryGetWidget(SmartSearchWidget.ID);
-        if (explorer instanceof ViewContainer && stale && explorer.getPartFor(stale))
-          explorer.removeWidget(stale);
+        if (explorer instanceof ViewContainer && stale && explorer.getPartFor(stale)) explorer.removeWidget(stale);
       },
     );
-    const widget = await this.widgetManager.getOrCreateWidget<SmartSearchWidget>(
-      SmartSearchWidget.ID,
-    );
+    const widget = await this.widgetManager.getOrCreateWidget<SmartSearchWidget>(SmartSearchWidget.ID);
     if (explorer instanceof ViewContainer && explorer.getPartFor(widget)) return;
     container.addWidget(widget, {
       order: -1,
@@ -130,8 +113,8 @@ export class SpexrSmartSearchContribution
     const root = this.root();
     if (!root) return;
     await this.service.ensureIndexed(root);
-    this.fileWatcher = this.fileService.onDidFilesChange((event) =>
-      this.onFilesChanged(event.changes),
+    this.fileWatcher = this.fileService.onDidFilesChange(
+      (event) => this.onFilesChanged(event.changes),
     );
   }
 
@@ -182,9 +165,7 @@ export class SpexrSmartSearchContribution
     try {
       await this.service.startDescriptionJob(root, { regenerate });
     } catch (err) {
-      this.messages.error(
-        `Understanding the codebase failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      this.messages.error(`Understanding the codebase failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

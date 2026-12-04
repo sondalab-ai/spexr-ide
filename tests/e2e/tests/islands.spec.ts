@@ -27,9 +27,7 @@ Light the island that holds the focus.
 /** The `data-island` of every lit island, in DOM order. */
 async function litIslands(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>(".spexr-island[data-lit]")].map(
-      (el) => el.dataset.island ?? "?",
-    ),
+    [...document.querySelectorAll<HTMLElement>(".spexr-island[data-lit]")].map((el) => el.dataset.island ?? "?"),
   );
 }
 
@@ -90,15 +88,9 @@ test.describe("Lumen islands", () => {
         () =>
           page.evaluate(() => {
             const active = document.activeElement;
-            const lit = [...document.querySelectorAll<HTMLElement>(".spexr-island[data-lit]")].map(
-              (el) => el.dataset.island,
-            );
+            const lit = [...document.querySelectorAll<HTMLElement>(".spexr-island[data-lit]")].map((el) => el.dataset.island);
             const focused = active?.closest<HTMLElement>(".spexr-island")?.dataset.island;
-            return {
-              oneLit: lit.length === 1,
-              litIsFocused: lit[0] !== undefined && lit[0] === focused,
-              inTerminal: !!active?.closest(".xterm"),
-            };
+            return { oneLit: lit.length === 1, litIsFocused: lit[0] !== undefined && lit[0] === focused, inTerminal: !!active?.closest(".xterm") };
           }),
         { timeout: 15_000 },
       )

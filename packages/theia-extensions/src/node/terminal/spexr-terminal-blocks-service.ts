@@ -9,9 +9,7 @@ const NONCE = /^[0-9a-f]{32}$/;
 
 /** The slice of a terminal process that holds the options it was started with. */
 interface ProcessWithOptions {
-  readonly options?: {
-    readonly options?: { readonly env?: Readonly<Record<string, string | undefined>> };
-  };
+  readonly options?: { readonly options?: { readonly env?: Readonly<Record<string, string | undefined>> } };
 }
 
 /**
@@ -37,9 +35,7 @@ export class SpexrTerminalBlocksBackend implements SpexrTerminalBlocksService {
     const value = process?.options?.options?.env?.[NONCE_ENV];
     const found = typeof value === "string" && NONCE.test(value);
     // Never the nonce itself: only whether the process is there and has one.
-    console.info(
-      `[spexr] command blocks nonce for terminal ${terminalId}: ${found ? "found" : process ? "the process has none" : "no such process"}`,
-    );
+    console.info(`[spexr] command blocks nonce for terminal ${terminalId}: ${found ? "found" : process ? "the process has none" : "no such process"}`);
     return found ? value : undefined;
   }
 }

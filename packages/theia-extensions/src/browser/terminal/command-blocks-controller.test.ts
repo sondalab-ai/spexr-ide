@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  MAX_BLOCKS,
-  MAX_PENDING,
-  RELAY_MS,
-  TerminalBlocks,
-  type BlockHost,
-  type XtermDecoration,
-  type XtermLike,
-  type XtermMarker,
-} from "./command-blocks-controller.js";
+import { MAX_BLOCKS, MAX_PENDING, RELAY_MS, TerminalBlocks, type BlockHost, type XtermDecoration, type XtermLike, type XtermMarker } from "./command-blocks-controller.js";
 
 const N = "0123456789abcdef0123456789abcdef";
 const T0 = 1_791_739_000_000;
@@ -24,15 +15,7 @@ class FakeMarker implements XtermMarker {
 class FakeDeco implements XtermDecoration {
   isDisposed = false;
   private listeners: Array<(h: BlockHost) => void> = [];
-  constructor(
-    readonly options: {
-      marker: XtermMarker;
-      x?: number;
-      width?: number;
-      height?: number;
-      layer?: string;
-    },
-  ) {}
+  constructor(readonly options: { marker: XtermMarker; x?: number; width?: number; height?: number; layer?: string }) {}
   dispose(): void {
     this.isDisposed = true;
   }
@@ -47,17 +30,7 @@ class FakeDeco implements XtermDecoration {
 }
 
 function host(): BlockHost & { appended: number } {
-  const make = (): {
-    className: string;
-    textContent: string | null;
-    setAttribute(): void;
-    appendChild(): void;
-  } => ({
-    className: "",
-    textContent: null,
-    setAttribute: () => undefined,
-    appendChild: () => undefined,
-  });
+  const make = (): { className: string; textContent: string | null; setAttribute(): void; appendChild(): void } => ({ className: "", textContent: null, setAttribute: () => undefined, appendChild: () => undefined });
   const h = { ...make(), appended: 0, ownerDocument: { createElement: make } };
   h.appendChild = () => void h.appended++;
   return h as unknown as BlockHost & { appended: number };
@@ -67,41 +40,18 @@ class FakeTerm implements XtermLike {
   cols = 80;
   line = 0;
   cursorX = 0;
-  buffer = {
-    active: {
-      get baseY() {
-        return 0;
-      },
-      get cursorY() {
-        return fake.line;
-      },
-      get cursorX() {
-        return fake.cursorX;
-      },
-    },
-  };
+  buffer = { active: { get baseY() { return 0; }, get cursorY() { return fake.line; }, get cursorX() { return fake.cursorX; } } };
   oscHandlers: Array<(d: string) => boolean | Promise<boolean>> = [];
   resizeListeners: Array<(s: { cols: number; rows: number }) => void> = [];
   markers: FakeMarker[] = [];
   decos: FakeDeco[] = [];
-  parser = {
-    registerOscHandler: (_id: number, h: (d: string) => boolean | Promise<boolean>) => (
-      this.oscHandlers.push(h),
-      { dispose: () => void this.oscHandlers.splice(this.oscHandlers.indexOf(h), 1) }
-    ),
-  };
+  parser = { registerOscHandler: (_id: number, h: (d: string) => boolean | Promise<boolean>) => (this.oscHandlers.push(h), { dispose: () => void this.oscHandlers.splice(this.oscHandlers.indexOf(h), 1) }) };
   registerMarker(): XtermMarker {
     const m = new FakeMarker(this.line);
     this.markers.push(m);
     return m;
   }
-  registerDecoration(o: {
-    marker: XtermMarker;
-    x?: number;
-    width?: number;
-    height?: number;
-    layer?: string;
-  }): XtermDecoration {
+  registerDecoration(o: { marker: XtermMarker; x?: number; width?: number; height?: number; layer?: string }): XtermDecoration {
     const d = new FakeDeco(o);
     this.decos.push(d);
     return d;
@@ -142,12 +92,7 @@ class Clock {
   }
 }
 
-function setup(nonce: string | null = N): {
-  term: FakeTerm;
-  blocks: TerminalBlocks;
-  clock: Clock;
-  changes: { n: number };
-} {
+function setup(nonce: string | null = N): { term: FakeTerm; blocks: TerminalBlocks; clock: Clock; changes: { n: number } } {
   fake = new FakeTerm();
   const clock = new Clock();
   const changes = { n: 0 };
@@ -158,17 +103,10 @@ function setup(nonce: string | null = N): {
 
 const prompt = `spexr_prompt;${N}`;
 const started = (ms = T0, nonce = N): string => `spexr_started;${nonce};${ms}`;
-const finished = (exit: number, ms: number, nonce = N): string =>
-  `spexr_finished;${nonce};${exit};${ms}`;
+const finished = (exit: number, ms: number, nonce = N): string => `spexr_finished;${nonce};${exit};${ms}`;
 
 /** One command the way the shell scripts mark it: a prompt, the command typed on its line, output, the end. */
-function command(
-  term: FakeTerm,
-  at: { ms: number },
-  exit: number,
-  outputLines: number,
-  ms = 2400,
-): void {
+function command(term: FakeTerm, at: { ms: number }, exit: number, outputLines: number, ms = 2400): void {
   term.osc(prompt);
   term.line += 1; // the command is typed on the prompt's line, and Enter moves down
   term.osc(started(at.ms));
@@ -249,13 +187,7 @@ describe("TerminalBlocks", () => {
     expect(term.decos).toHaveLength(0);
     expect(blocks.stats).toMatchObject({ prompts: 0, finished: 0, rejected: 0 });
     blocks.setNonce(N);
-    expect(blocks.stats).toMatchObject({
-      prompts: 1,
-      started: 1,
-      finished: 1,
-      rejected: 0,
-      drawn: 1,
-    });
+    expect(blocks.stats).toMatchObject({ prompts: 1, started: 1, finished: 1, rejected: 0, drawn: 1 });
     const framed = term.decos.filter((d) => d.options.height! > 1);
     expect(framed).toHaveLength(1);
     // From the prompt line where the prompt mark was met, not where the cursor is now.

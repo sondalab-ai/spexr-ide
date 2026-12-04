@@ -37,9 +37,7 @@ describe("the overlay edge check's sampling", () => {
 
   it("still fails an edge that is genuinely low-contrast against the ground or the fill", () => {
     const dim: Rgb = [30, 30, 34];
-    expect(checkEdge("toast", [...run(dim), ...run(GROUND), ...run(FILL)]).length).toBeGreaterThan(
-      0,
-    );
+    expect(checkEdge("toast", [...run(dim), ...run(GROUND), ...run(FILL)]).length).toBeGreaterThan(0);
     const onGround = checkEdge("toast", [...run(EDGE), ...run([105, 106, 110]), ...run(FILL)]);
     expect(onGround).toHaveLength(1);
     expect(onGround[0]).toContain("on the ground");
@@ -47,9 +45,7 @@ describe("the overlay edge check's sampling", () => {
 
   it("fails when the text covers most of the ground rows", () => {
     const text: Rgb = [105, 106, 110];
-    expect(
-      checkEdge("toast", [...run(EDGE), text, text, text, GROUND, GROUND, ...run(FILL)]).length,
-    ).toBeGreaterThan(0);
+    expect(checkEdge("toast", [...run(EDGE), text, text, text, GROUND, GROUND, ...run(FILL)]).length).toBeGreaterThan(0);
   });
 
   it("reports no pixels for an incomplete sample", () => {

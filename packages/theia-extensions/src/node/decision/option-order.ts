@@ -34,12 +34,8 @@ export function averageChoices(
 ): { choice: string; confidence: number; probabilities: Record<string, number> } {
   const probabilities: Record<string, number> = {};
   for (const o of options) {
-    probabilities[o] =
-      distributions.reduce((sum, d) => sum + (d[o] ?? 0), 0) / distributions.length;
+    probabilities[o] = distributions.reduce((sum, d) => sum + (d[o] ?? 0), 0) / distributions.length;
   }
-  const choice = options.reduce(
-    (best, o) => (probabilities[o]! > probabilities[best]! ? o : best),
-    options[0]!,
-  );
+  const choice = options.reduce((best, o) => (probabilities[o]! > probabilities[best]! ? o : best), options[0]!);
   return { choice, confidence: probabilities[choice]!, probabilities };
 }

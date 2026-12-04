@@ -3,29 +3,9 @@ import type { Readiness, ThemeState, WindowSizeOutcome } from "./app";
 import type { LateFontResult } from "./late-font";
 import type { NativeShot } from "./native";
 import type { Os, Theme } from "./prepare";
-import type {
-  TerminalBlocksState,
-  OutlineIcons,
-  InlineDiagState,
-  AgentLogState,
-  AgentPaneState,
-  BottomPanel,
-  FixtureReport,
-  EditorStrip,
-  FixtureState,
-  LeftIsland,
-  LitRim,
-  SessionsState,
-} from "./checks";
+import type { TerminalBlocksState, OutlineIcons, InlineDiagState, AgentLogState, AgentPaneState, BottomPanel, FixtureReport, EditorStrip, FixtureState, LeftIsland, LitRim, SessionsState } from "./checks";
 import type { LightsCheck } from "./lights";
-import type {
-  EditorProbe,
-  FullScreenProbe,
-  LogProbes,
-  MainProbes,
-  PageProbes,
-  ZoomProbe,
-} from "./probes";
+import type { EditorProbe, FullScreenProbe, LogProbes, MainProbes, PageProbes, ZoomProbe } from "./probes";
 import type { SceneResult } from "./scenes";
 
 /** Artifacts: one folder per OS and theme, uploaded as `screenshots-<os>-<theme>-<attempt>`. */
@@ -91,18 +71,11 @@ export interface CaptureMeta {
   /** S6f: the tab glyphs against their labels, and the tree's folder glyphs. */
   outlineIcons?: OutlineIcons;
   /** The left island across views, and the other islands before and after (S6b). */
-  leftViews?: {
-    steps: ReadonlyArray<{ step: string; left: number | null; want: number }>;
-    before: { left: number | null; right: number | null; bottom: number | null };
-    after: { left: number | null; right: number | null; bottom: number | null };
-  };
+  leftViews?: { steps: ReadonlyArray<{ step: string; left: number | null; want: number }>; before: { left: number | null; right: number | null; bottom: number | null }; after: { left: number | null; right: number | null; bottom: number | null } };
   /** The toast scene's toast and its stack, keyed like the demo's regions (S5c). */
   toastParity?: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
   /** The right-panel scenes' regions by view (`todo`, `experts`, `memory`), keyed `rp.*` (S5e). */
-  rightPanel?: Record<
-    string,
-    Record<string, Array<{ x: number; y: number; w: number; h: number }>>
-  >;
+  rightPanel?: Record<string, Record<string, Array<{ x: number; y: number; w: number; h: number }>>>;
   main?: MainProbes;
   native?: NativeShot[];
   treeFocused?: boolean;
@@ -120,32 +93,16 @@ export interface CaptureMeta {
   fixture?: { state?: FixtureState; report?: FixtureReport; waitedMs?: number; cleanup?: unknown };
   /** The agent pane in the base scene (folded) and in the agent-pane scene (expanded): what it shows and where its parts are (S6h). */
   agentPane?: {
-    base?: {
-      state: AgentPaneState;
-      regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
-    };
-    expanded?: {
-      state: AgentPaneState;
-      regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
-    };
+    base?: { state: AgentPaneState; regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>> };
+    expanded?: { state: AgentPaneState; regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>> };
     /** The composer-focus scene: the field focused, the composer ringed (S6i). */
-    focus?: {
-      state: AgentPaneState;
-      regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
-    };
+    focus?: { state: AgentPaneState; regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>> };
     sessionId?: string;
   };
   /** The Sessions part and the status bar's agent items in the base scene (S6j). */
-  sessions?: {
-    state: SessionsState;
-    regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
-    waitedMs: number;
-  };
+  sessions?: { state: SessionsState; regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>; waitedMs: number };
   /** The agent-log scene: what the log shows and where its parts are (S6j). */
-  agentLog?: {
-    state: AgentLogState;
-    regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>>;
-  };
+  agentLog?: { state: AgentLogState; regions: Record<string, Array<{ x: number; y: number; w: number; h: number }>> };
   /** The terminal command blocks in the base scene (S6l). */
   terminalBlocks?: TerminalBlocksState;
   /** The same after `true` was typed last, for the success block (S6l). */

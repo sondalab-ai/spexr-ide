@@ -39,25 +39,11 @@ export async function nativeCapture(app: ElectronApplication, base: string): Pro
 
 function run(mode: string, file: string, args: string[]): NativeShot {
   try {
-    execFileSync("screencapture", [...args, file], {
-      stdio: ["ignore", "ignore", "pipe"],
-      timeout: 30_000,
-    });
-    return {
-      mode,
-      file: file.split("/").pop() ?? file,
-      ok: fs.existsSync(file),
-      size: pngSize(file),
-    };
+    execFileSync("screencapture", [...args, file], { stdio: ["ignore", "ignore", "pipe"], timeout: 30_000 });
+    return { mode, file: file.split("/").pop() ?? file, ok: fs.existsSync(file), size: pngSize(file) };
   } catch (err) {
     const stderr = (err as { stderr?: Buffer }).stderr?.toString().trim();
-    return {
-      mode,
-      file: file.split("/").pop() ?? file,
-      ok: false,
-      size: pngSize(file),
-      error: stderr || String(err),
-    };
+    return { mode, file: file.split("/").pop() ?? file, ok: false, size: pngSize(file), error: stderr || String(err) };
   }
 }
 

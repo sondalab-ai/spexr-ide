@@ -81,7 +81,10 @@ test.describe("Tab switching smoke tests", () => {
     await expect(page.locator(sel.specPanel)).toBeVisible({ timeout: 5_000 });
   });
 
-  test("switching away from Spec tab and back preserves the panel", async ({ page, workspace }) => {
+  test("switching away from Spec tab and back preserves the panel", async ({
+    page,
+    workspace,
+  }) => {
     seedSpec(workspace);
     await openSpecView(page);
     await waitForSpecList(page);
@@ -114,7 +117,10 @@ test.describe("Tab switching smoke tests", () => {
     await waitForSpecList(page);
 
     // Open spec file in editor
-    const openBtn = page.locator(sel.specItem).first().locator('button[aria-label^="Open"]');
+    const openBtn = page
+      .locator(sel.specItem)
+      .first()
+      .locator('button[aria-label^="Open"]');
     await openBtn.click();
     // Editor tab should appear
     await page.waitForTimeout(1_500);
@@ -169,7 +175,10 @@ test.describe("Tab switching smoke tests", () => {
     await waitForSpecList(page);
 
     // Open spec in editor first (preview requires active spec editor)
-    const openBtn = page.locator(sel.specItem).first().locator('button[aria-label^="Open"]');
+    const openBtn = page
+      .locator(sel.specItem)
+      .first()
+      .locator('button[aria-label^="Open"]');
     await openBtn.click();
     await page.waitForTimeout(1_500);
 
@@ -189,14 +198,8 @@ test.describe("Tab switching smoke tests", () => {
     if (await preview.isVisible({ timeout: 3_000 }).catch(() => false)) {
       // Either empty state or body — both acceptable
       const hasContent =
-        (await page
-          .locator(sel.previewBody)
-          .isVisible()
-          .catch(() => false)) ||
-        (await page
-          .locator(sel.previewEmpty)
-          .isVisible()
-          .catch(() => false));
+        (await page.locator(sel.previewBody).isVisible().catch(() => false)) ||
+        (await page.locator(sel.previewEmpty).isVisible().catch(() => false));
       expect(hasContent).toBe(true);
     }
   });
@@ -209,7 +212,10 @@ test.describe("Tab switching smoke tests", () => {
     await openSpecView(page);
     await waitForSpecList(page);
 
-    const openBtn = page.locator(sel.specItem).first().locator('button[aria-label^="Open"]');
+    const openBtn = page
+      .locator(sel.specItem)
+      .first()
+      .locator('button[aria-label^="Open"]');
     await openBtn.click();
     await page.waitForTimeout(1_500);
 
@@ -223,7 +229,10 @@ test.describe("Tab switching smoke tests", () => {
       await page.waitForTimeout(400);
 
       // Open spec in editor again
-      const openBtn2 = page.locator(sel.specItem).first().locator('button[aria-label^="Open"]');
+      const openBtn2 = page
+        .locator(sel.specItem)
+        .first()
+        .locator('button[aria-label^="Open"]');
       await openBtn2.click();
       await page.waitForTimeout(1_000);
 

@@ -247,8 +247,7 @@ export class SpexrGitScmProvider implements ScmProvider {
 
   private clearInputNotice(): void {
     clearTimeout(this.noticeTimer);
-    if (this.repository?.input.issue?.type === ScmInputIssueType.Information)
-      this.repository.input.issue = undefined;
+    if (this.repository?.input.issue?.type === ScmInputIssueType.Information) this.repository.input.issue = undefined;
   }
 
   private noticeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -488,8 +487,7 @@ export class SpexrGitScmProvider implements ScmProvider {
 
   private readonly fetches = new FetchCoordinator({
     runManual: () => (this.rootFsPath ? this.gitService.fetch(this.rootFsPath) : Promise.resolve()),
-    runBackground: () =>
-      this.rootFsPath ? this.gitService.backgroundFetch(this.rootFsPath) : Promise.resolve(),
+    runBackground: () => (this.rootFsPath ? this.gitService.backgroundFetch(this.rootFsPath) : Promise.resolve()),
     changed: () => this._onDidChangeFetchStateEmitter.fire(),
   });
 

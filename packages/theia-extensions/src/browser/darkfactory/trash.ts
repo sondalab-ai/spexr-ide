@@ -34,9 +34,7 @@ export function readTrashed(storage: TrashStorage): string[] {
     return [];
   }
   if (!Array.isArray(parsed)) return [];
-  return parsed
-    .filter((id): id is string => typeof id === "string" && id.length > 0)
-    .slice(-TRASH_CAP);
+  return parsed.filter((id): id is string => typeof id === "string" && id.length > 0).slice(-TRASH_CAP);
 }
 
 /** Persist the trashed ids, newest last. Storage failures are ignored: the wall still hides them. */

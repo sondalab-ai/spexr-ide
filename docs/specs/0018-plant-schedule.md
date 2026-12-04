@@ -7,7 +7,6 @@ workflowStep: spec
 forcedSteps: []
 updatedAt: 2026-09-28
 ---
-
 > **What is this file.** Implementation contract for the "plant schedule": a
 > sidebar in the Dark Factory where the operator lays out a set of agent
 > sessions, says which waits for which, and runs them, each one optionally
@@ -65,16 +64,16 @@ wall: the operator can watch any of them and take over at any point.
 Recorded with the operator on 2026-09-27; the alternatives are listed so a
 later change reopens a decision knowingly.
 
-| Question                     | Decision                                                                                                                                                                                      | Alternatives not taken                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| How a task runs              | Interactive TUI in a pty, visible as a wall card                                                                                                                                              | Headless (`claude --print`, `opencode run`): precise exit status, but no live card and no take-over |
-| When a looping task is done  | Agent ends its reply with the convergence marker, guided by per-task stop criteria appended to the prompt; an optional check command must also pass; a maximum iteration count always applies | Check command only; a separate judge model                                                          |
-| What one loop iteration does | Paste a follow-up prompt into the same session                                                                                                                                                | A fresh session per iteration                                                                       |
-| Shape of a schedule          | Dependency graph                                                                                                                                                                              | Stages; a flat list with one mode                                                                   |
-| What a failure does          | Pause the run for the operator (retry, skip, abort); running siblings finish                                                                                                                  | Stop the run; carry on                                                                              |
-| Where a task works           | Per task: the project folder, a new worktree, or the workspace of an upstream task; tasks that may run at the same time must not share a folder                                               | Always a worktree; always the project folder                                                        |
-| Hand-off between tasks       | Placeholders in the prompt for an upstream task's reply and worktree                                                                                                                          | None                                                                                                |
-| How a run starts             | A Run button                                                                                                                                                                                  | Timed or recurring starts                                                                           |
+| Question | Decision | Alternatives not taken |
+|---|---|---|
+| How a task runs | Interactive TUI in a pty, visible as a wall card | Headless (`claude --print`, `opencode run`): precise exit status, but no live card and no take-over |
+| When a looping task is done | Agent ends its reply with the convergence marker, guided by per-task stop criteria appended to the prompt; an optional check command must also pass; a maximum iteration count always applies | Check command only; a separate judge model |
+| What one loop iteration does | Paste a follow-up prompt into the same session | A fresh session per iteration |
+| Shape of a schedule | Dependency graph | Stages; a flat list with one mode |
+| What a failure does | Pause the run for the operator (retry, skip, abort); running siblings finish | Stop the run; carry on |
+| Where a task works | Per task: the project folder, a new worktree, or the workspace of an upstream task; tasks that may run at the same time must not share a folder | Always a worktree; always the project folder |
+| Hand-off between tasks | Placeholders in the prompt for an upstream task's reply and worktree | None |
+| How a run starts | A Run button | Timed or recurring starts |
 
 ## Non-goals
 
@@ -96,33 +95,29 @@ later change reopens a decision knowingly.
 `common/schedule/schedule-types.ts` (browser-safe, no `node:` imports):
 
 ```ts
-interface Schedule {
-  id: string;
-  name: string;
-  tasks: ScheduleTask[];
-}
+interface Schedule { id: string; name: string; tasks: ScheduleTask[] }
 
 interface ScheduleTask {
-  id: string; // [a-z0-9-]{1,32}, unique in the schedule
+  id: string;                  // [a-z0-9-]{1,32}, unique in the schedule
   name: string;
-  needs: string[]; // ids of the tasks this one waits for
-  project: string; // absolute folder
+  needs: string[];             // ids of the tasks this one waits for
+  project: string;             // absolute folder
   workspace:
-    | { kind: "folder" } // the project folder as is
-    | { kind: "worktree" } // new worktree, branch spexr/<schedule>/<task>
-    | { kind: "sameAs"; task: string }; // an upstream task's workspace
-  harness: HarnessId; // "claude" | "opencode"
-  configDir?: string; // Claude account; ignored for opencode (spec 0013)
-  model?: string; // [A-Za-z0-9._/:\[\]-]{1,100}
-  permissionMode?: string; // claude: acceptEdits | auto | bypassPermissions | manual | dontAsk | plan;
-  // opencode: auto (maps to --auto)
-  prompt: string; // 1..20 000 characters, not starting with "-"
+    | { kind: "folder" }                       // the project folder as is
+    | { kind: "worktree" }                     // new worktree, branch spexr/<schedule>/<task>
+    | { kind: "sameAs"; task: string };        // an upstream task's workspace
+  harness: HarnessId;          // "claude" | "opencode"
+  configDir?: string;          // Claude account; ignored for opencode (spec 0013)
+  model?: string;              // [A-Za-z0-9._/:\[\]-]{1,100}
+  permissionMode?: string;     // claude: acceptEdits | auto | bypassPermissions | manual | dontAsk | plan;
+                               // opencode: auto (maps to --auto)
+  prompt: string;              // 1..20 000 characters, not starting with "-"
   loop?: {
-    stopCriteria: string; // appended to the first prompt
-    followUp: string; // pasted on every later iteration
-    maxIterations: number; // 1..50
-    check?: string; // shell command, run in the workspace
-    checkTimeoutSec?: number; // default 600
+    stopCriteria: string;      // appended to the first prompt
+    followUp: string;          // pasted on every later iteration
+    maxIterations: number;     // 1..50
+    check?: string;            // shell command, run in the workspace
+    checkTimeoutSec?: number;  // default 600
   };
 }
 ```
@@ -217,12 +212,12 @@ line ends when the harness does — it omits the `; exec "$SHELL" -i` the wall
 appends to keep a terminal open — so the harness exiting is seen as the pty
 exiting. The harness arguments:
 
-|              | claude                                     | opencode                                                                                    |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| First prompt | positional argument                        | `--prompt`                                                                                  |
-| Model        | `--model`                                  | `-m`                                                                                        |
-| Permissions  | `--permission-mode`                        | `--auto` when set to `auto`                                                                 |
-| Session id   | `--session-id <uuid>` chosen by the runner | the first session the wall's scan finds in the task's folder that it did not know at launch |
+| | claude | opencode |
+|---|---|---|
+| First prompt | positional argument | `--prompt` |
+| Model | `--model` | `-m` |
+| Permissions | `--permission-mode` | `--auto` when set to `auto` |
+| Session id | `--session-id <uuid>` chosen by the runner | the first session the wall's scan finds in the task's folder that it did not know at launch |
 
 The first prompt is the task prompt with placeholders filled in, then — when
 the task loops — the stop criteria, then a fixed instruction to end the reply
@@ -252,7 +247,7 @@ watches it.
 
 **Claude.** Until the transcript exists, the session may be waiting at a
 startup dialog (folder trust, bypass-mode confirmation): after 8 seconds
-without one the task shows _Needs you_, and it fails only if its pty exits.
+without one the task shows *Needs you*, and it fails only if its pty exits.
 The runner finds the transcript at
 `<account dir>/projects/*/<session id>.jsonl`, using the account directory the
 frontend resolved, and follows it with the incremental reader the wall already
@@ -469,7 +464,7 @@ Vitest, next to each module, with `--maxWorkers=2`
   - **A folder Claude has not seen shows a trust dialog before anything is
     written**, and its default answer is "No, exit". So a missing transcript
     in the first seconds usually means "waiting for the operator", not
-    "failed": the runner reports such a task as _Needs you_ after 8 seconds
+    "failed": the runner reports such a task as *Needs you* after 8 seconds
     without a transcript, and fails it only if the pty exits. Every new
     worktree (Slice 4) is a new folder and will ask once.
     The operator answers it in the task's card: choose "Yes" (the default
@@ -478,7 +473,7 @@ Vitest, next to each module, with `--maxWorkers=2`
     tasks is therefore not unattended.
   - `--permission-mode bypassPermissions` showed no extra dialog, but only
     because the account has `skipDangerousModePermissionPrompt: true`; other
-    accounts get a first-use confirmation, handled by the same _Needs you_ rule.
+    accounts get a first-use confirmation, handled by the same *Needs you* rule.
   - A bracketed paste (`ESC[200~…ESC[201~`) then Enter, sent to an idle
     Claude TUI, arrives as one user message with both lines. Confirmed for
     Claude; not tried for opencode.

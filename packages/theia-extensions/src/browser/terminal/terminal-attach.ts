@@ -30,11 +30,7 @@ export function detachWidget<W extends Attachable, H>(widget: W, ops: AttachOps<
 }
 
 /** Attach a widget into `host`, first clearing any attachment it was left with. */
-export function attachWidget<W extends Attachable, H>(
-  widget: W,
-  host: H,
-  ops: AttachOps<W, H>,
-): void {
+export function attachWidget<W extends Attachable, H>(widget: W, host: H, ops: AttachOps<W, H>): void {
   detachWidget(widget, ops);
   ops.attach(widget, host);
 }

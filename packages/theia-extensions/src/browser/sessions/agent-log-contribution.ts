@@ -1,8 +1,5 @@
 import { injectable } from "@theia/core/shared/inversify";
-import {
-  AbstractViewContribution,
-  type FrontendApplicationContribution,
-} from "@theia/core/lib/browser";
+import { AbstractViewContribution, type FrontendApplicationContribution } from "@theia/core/lib/browser";
 import { nls } from "@theia/core/lib/common/nls";
 import { AGENT_LOG_VIEW_ID, type AgentLogWidget } from "./agent-log-widget.js";
 
@@ -16,10 +13,7 @@ export const AGENT_LOG_RANK = 1000;
 
 /** The Agent log: a bottom-panel tab, added on every launch without taking the front. */
 @injectable()
-export class AgentLogViewContribution
-  extends AbstractViewContribution<AgentLogWidget>
-  implements FrontendApplicationContribution
-{
+export class AgentLogViewContribution extends AbstractViewContribution<AgentLogWidget> implements FrontendApplicationContribution {
   constructor() {
     super({
       widgetId: AGENT_LOG_VIEW_ID,

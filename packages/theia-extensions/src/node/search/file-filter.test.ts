@@ -14,21 +14,7 @@ describe("ALWAYS_SKIP_DIRS", () => {
     }
   });
   it("includes vendor trees and framework build/cache output", () => {
-    for (const dir of [
-      "vendor",
-      "bower_components",
-      "Pods",
-      ".venv",
-      "venv",
-      "__pycache__",
-      ".next",
-      ".nuxt",
-      ".svelte-kit",
-      ".astro",
-      ".gradle",
-      ".cache",
-      "coverage",
-    ]) {
+    for (const dir of ["vendor", "bower_components", "Pods", ".venv", "venv", "__pycache__", ".next", ".nuxt", ".svelte-kit", ".astro", ".gradle", ".cache", "coverage"]) {
       expect(ALWAYS_SKIP_DIRS.has(dir)).toBe(true);
     }
   });

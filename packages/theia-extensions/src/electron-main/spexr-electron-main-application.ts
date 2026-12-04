@@ -1,16 +1,8 @@
 import { release } from "node:os";
 import { injectable } from "@theia/core/shared/inversify";
-import {
-  ipcMain,
-  type BrowserWindow,
-  type Event as ElectronEvent,
-  type WebContents,
-} from "@theia/core/electron-shared/electron";
+import { ipcMain, type BrowserWindow, type Event as ElectronEvent, type WebContents } from "@theia/core/electron-shared/electron";
 import type { MaybePromise } from "@theia/core/lib/common/types";
-import {
-  CHANNEL_SET_ZOOM_LEVEL,
-  type WindowEvent,
-} from "@theia/core/lib/electron-common/electron-api";
+import { CHANNEL_SET_ZOOM_LEVEL, type WindowEvent } from "@theia/core/lib/electron-common/electron-api";
 import { TheiaRendererAPI } from "@theia/core/lib/electron-main/electron-api-main";
 import { ElectronMainApplication } from "@theia/core/lib/electron-main/electron-main-application";
 import type { TheiaBrowserWindowOptions } from "@theia/core/lib/electron-main/theia-electron-window";
@@ -54,11 +46,7 @@ export class SpexrElectronMainApplication extends ElectronMainApplication {
    */
   protected override getDefaultOptions(): TheiaBrowserWindowOptions {
     const options = super.getDefaultOptions();
-    return {
-      ...options,
-      ...macWindowChrome(process.platform, release()),
-      webPreferences: { ...options.webPreferences, webviewTag: true },
-    };
+    return { ...options, ...macWindowChrome(process.platform, release()), webPreferences: { ...options.webPreferences, webviewTag: true } };
   }
 
   /**
@@ -67,14 +55,10 @@ export class SpexrElectronMainApplication extends ElectronMainApplication {
    * channel: Theia's preload passes any name through to the page's
    * onWindowEvent, though its type lists only its own three.
    */
-  override async createWindow(
-    asyncOptions?: MaybePromise<TheiaBrowserWindowOptions>,
-  ): Promise<BrowserWindow> {
+  override async createWindow(asyncOptions?: MaybePromise<TheiaBrowserWindowOptions>): Promise<BrowserWindow> {
     const window = await super.createWindow(asyncOptions);
     if (process.platform === "darwin") {
-      this.macLights.add(window, (event) =>
-        TheiaRendererAPI.sendWindowEvent(window.webContents, event as WindowEvent),
-      );
+      this.macLights.add(window, (event) => TheiaRendererAPI.sendWindowEvent(window.webContents, event as WindowEvent));
     }
     return window;
   }
@@ -91,8 +75,7 @@ export class SpexrElectronMainApplication extends ElectronMainApplication {
    */
   protected override hookApplicationEvents(): void {
     super.hookApplicationEvents();
-    if (process.platform === "darwin")
-      ipcMain.on(CHANNEL_SET_ZOOM_LEVEL, followZoom(this.macLights));
+    if (process.platform === "darwin") ipcMain.on(CHANNEL_SET_ZOOM_LEVEL, followZoom(this.macLights));
   }
 
   /**

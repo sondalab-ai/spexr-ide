@@ -45,11 +45,7 @@ export class AgentsCount {
    * A read's result; undefined (nothing to show) when it failed or when an
    * update was accepted after it started.
    */
-  finishRead(
-    token: number,
-    tiles: readonly AgentTile[] | undefined,
-    now: number,
-  ): AgentsView | undefined {
+  finishRead(token: number, tiles: readonly AgentTile[] | undefined, now: number): AgentsView | undefined {
     if (this.reading === token) this.reading = undefined;
     if (!tiles || token !== this.generation) return undefined;
     this.generation++;

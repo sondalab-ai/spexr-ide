@@ -23,7 +23,6 @@
 ## File structure
 
 **Slice 1 — revert on-demand to single-file 0.5B:**
-
 - Modify `src/node/search/description-format.ts` — single-item types + `buildPrompt` + `generate`; remove batch helpers.
 - Modify `src/node/search/worker-description-generator.ts` — `generate` single.
 - Modify `src/node/search/description-worker.ts` — single-item handle.
@@ -31,7 +30,6 @@
 - Update tests: `description-format.test.ts`, `worker-description-generator.test.ts`, `spexr-search-backend-service.test.ts`.
 
 **Slice 2 — Claude Map engine:**
-
 - Create `src/node/search/claude-batch-describer.ts` — headless Claude chunk describer.
 - Create `src/node/search/map-token-estimator.ts` — pure token estimate.
 - Create `src/node/search/descriptions-store.ts` — `.spexr/descriptions.json` read/merge/lookup.
@@ -50,7 +48,6 @@
 This is one cohesive task: the worker protocol, the generator interface, the worker, and the backend caller all revert together so the build stays green. The previous batch helpers are deleted.
 
 **Files:**
-
 - Modify: `src/node/search/description-format.ts`
 - Modify: `src/node/search/worker-description-generator.ts`
 - Modify: `src/node/search/description-worker.ts`
@@ -58,7 +55,6 @@ This is one cohesive task: the worker protocol, the generator interface, the wor
 - Test: `src/node/search/description-format.test.ts`, `worker-description-generator.test.ts`, `spexr-search-backend-service.test.ts`
 
 **Interfaces produced:**
-
 - `DescriptionGenerator.generate(relPath: string, content: string): Promise<string | null>` (drop `generateBatch`)
 - `WorkerRequest { id: number; relPath: string; content: string }`
 - `WorkerResponse = { id; type:"done"; text: string | null } | { id; type:"error" }`
@@ -90,7 +86,8 @@ export interface WorkerRequest {
 
 /** worker → host */
 export type WorkerResponse =
-  { id: number; type: "done"; text: string | null } | { id: number; type: "error" };
+  | { id: number; type: "done"; text: string | null }
+  | { id: number; type: "error" };
 ```
 
 And restore the single-file prompt (place where `buildBatchPrompt` was):
@@ -126,7 +123,11 @@ describe("buildPrompt", () => {
 Replace `generateBatch` with `generate`, and the `Pending`/`onMessage`/`fail` to resolve a single `string | null`:
 
 ```ts
-import type { DescriptionGenerator, WorkerRequest, WorkerResponse } from "./description-format.js";
+import type {
+  DescriptionGenerator,
+  WorkerRequest,
+  WorkerResponse,
+} from "./description-format.js";
 // (keep the existing WorkerLike, defaultWorkerFactory, class scaffold)
 
 interface Pending {
@@ -194,9 +195,7 @@ it("becomes unavailable and resolves pending to null on crash", async () => {
 });
 
 it("returns null without spawning when the factory throws", async () => {
-  const gen = new WorkerDescriptionGenerator(() => {
-    throw new Error("spawn failed");
-  });
+  const gen = new WorkerDescriptionGenerator(() => { throw new Error("spawn failed"); });
   expect(await gen.generate("a.ts", "x")).toBeNull();
   expect(gen.isAvailable()).toBe(false);
 });
@@ -223,10 +222,10 @@ async function handle(req: WorkerRequest): Promise<void> {
   const { id, relPath, content } = req;
   try {
     const pipe = await getPipe();
-    const out = await pipe([{ role: "user", content: buildPrompt(relPath, content) }], {
-      max_new_tokens: MAX_NEW_TOKENS,
-      do_sample: false,
-    });
+    const out = await pipe(
+      [{ role: "user", content: buildPrompt(relPath, content) }],
+      { max_new_tokens: MAX_NEW_TOKENS, do_sample: false },
+    );
     const msgs = out[0]?.generated_text;
     const last = Array.isArray(msgs) ? msgs[msgs.length - 1] : undefined;
     const raw = typeof last?.content === "string" ? last.content : "";
@@ -277,18 +276,15 @@ Keep `resolveOrCollect` and `emit` as-is. (`getJob` and the job methods keep the
 The v1 `DescriptionJob.run()` calls `this.deps.generator.generateBatch(items)`, which no longer exists after Step 1 — that would break the build. Keep the `DescriptionJobDeps` shape unchanged (`{ index, generator, readContent, save, writeArtifacts, emit }`); only replace the inner batch call. In the `run()` loop, replace the batch block (build `items`, `generateBatch`, `forEach setAiDescription`) with a per-file loop over the same `batch` slice:
 
 ```ts
-for (const relPath of batch) {
-  let content: string;
-  try {
-    content = await this.deps.readContent(relPath);
-  } catch {
-    continue;
-  } // unreadable: skip; cursor still advances below
-  const text = await this.deps.generator.generate(relPath, content);
-  if (text) this.deps.index.setAiDescription(relPath, text);
-}
-this.cursor += batch.length;
-this.done = this.cursor;
+      for (const relPath of batch) {
+        let content: string;
+        try { content = await this.deps.readContent(relPath); }
+        catch { continue; } // unreadable: skip; cursor still advances below
+        const text = await this.deps.generator.generate(relPath, content);
+        if (text) this.deps.index.setAiDescription(relPath, text);
+      }
+      this.cursor += batch.length;
+      this.done = this.cursor;
 ```
 
 Keep `BATCH_SIZE`, the pause/availability checks, the periodic `save`, the completion `writeArtifacts`, and the try/catch resilience exactly as v1. (This keeps the 0.5B Map working — slower, per-file — and green; Slice 2 Task 5 replaces the whole engine with Claude.)
@@ -301,9 +297,7 @@ In `spexr-search-backend-service.test.ts`, replace `FakeGenerator.generateBatch`
 class FakeGenerator implements DescriptionGenerator {
   constructor(private readonly fn: (path: string) => string | null = () => "desc.") {}
   available = true;
-  isAvailable(): boolean {
-    return this.available;
-  }
+  isAvailable(): boolean { return this.available; }
   async generate(relPath: string, _content: string): Promise<string | null> {
     return this.fn(relPath);
   }
@@ -340,12 +334,10 @@ git commit -m "revert(search): per-file 0.5B descriptions for on-demand (drop ba
 ## Task 2: `map-token-estimator.ts` (pure)
 
 **Files:**
-
 - Create: `src/node/search/map-token-estimator.ts`
 - Test: `src/node/search/map-token-estimator.test.ts`
 
 **Interfaces produced:**
-
 - `interface MapEstimate { fileCount: number; chunkCount: number; inputTokens: number; outputTokens: number }`
 - `estimateMap(summaries: string[], chunkSize: number): MapEstimate`
 
@@ -361,7 +353,7 @@ describe("estimateMap", () => {
     const e = estimateMap(summaries, 75);
     expect(e.fileCount).toBe(2);
     expect(e.chunkCount).toBe(1);
-    expect(e.outputTokens).toBe(40); // 2 * 20
+    expect(e.outputTokens).toBe(40);            // 2 * 20
     expect(e.inputTokens).toBeGreaterThanOrEqual(50); // ~ (200 + overhead)/4
   });
 
@@ -413,12 +405,10 @@ export function estimateMap(summaries: string[], chunkSize: number): MapEstimate
 ## Task 3: `claude-batch-describer.ts`
 
 **Files:**
-
 - Create: `src/node/search/claude-batch-describer.ts`
 - Test: `src/node/search/claude-batch-describer.test.ts`
 
 **Interfaces produced:**
-
 - `interface DescribeItem { relPath: string; summary: string }`
 - `interface ClaudeDescriber { isAvailable(): boolean; describeChunk(items: DescribeItem[]): Promise<Map<string, string>> }`
 - `buildClaudePrompt(items: DescribeItem[]): string`
@@ -432,11 +422,7 @@ export function estimateMap(summaries: string[], chunkSize: number): MapEstimate
 
 ```ts
 import { describe, expect, it } from "vitest";
-import {
-  buildClaudePrompt,
-  parseClaudeResult,
-  ClaudeCliDescriber,
-} from "./claude-batch-describer.js";
+import { buildClaudePrompt, parseClaudeResult, ClaudeCliDescriber } from "./claude-batch-describer.js";
 
 describe("buildClaudePrompt", () => {
   it("lists each path with its summary and asks for JSON", () => {
@@ -450,15 +436,13 @@ describe("buildClaudePrompt", () => {
 describe("parseClaudeResult", () => {
   const paths = ["a.ts", "b.ts"];
   it("parses the envelope.result inner JSON keyed by path", () => {
-    const envelope = JSON.stringify({
-      result: JSON.stringify({ "a.ts": "Does A.", "b.ts": "Does B." }),
-    });
+    const envelope = JSON.stringify({ result: JSON.stringify({ "a.ts": "Does A.", "b.ts": "Does B." }) });
     const m = parseClaudeResult(envelope, paths);
     expect(m.get("a.ts")).toBe("Does A.");
     expect(m.get("b.ts")).toBe("Does B.");
   });
   it("tolerates prose around the JSON and ignores unknown keys", () => {
-    const inner = 'Here you go:\n{"a.ts":"Does A.","z.ts":"nope"}\nthanks';
+    const inner = "Here you go:\n{\"a.ts\":\"Does A.\",\"z.ts\":\"nope\"}\nthanks";
     const envelope = JSON.stringify({ result: inner });
     const m = parseClaudeResult(envelope, paths);
     expect(m.get("a.ts")).toBe("Does A.");
@@ -480,20 +464,12 @@ describe("ClaudeCliDescriber", () => {
     const d = new ClaudeCliDescriber("/usr/bin/claude", "/root", fakeRun);
     const m = await d.describeChunk([{ relPath: "a.ts", summary: "Symbols: foo" }]);
     expect(m.get("a.ts")).toBe("Does A.");
-    expect(calls[0]!.args).toEqual([
-      "--print",
-      "--output-format",
-      "json",
-      "--input-format",
-      "text",
-    ]);
+    expect(calls[0]!.args).toEqual(["--print", "--output-format", "json", "--input-format", "text"]);
     expect(calls[0]!.input).toContain("a.ts");
   });
 
   it("isAvailable reflects a resolved executable", () => {
-    expect(new ClaudeCliDescriber("/usr/bin/claude", "/root", async () => "").isAvailable()).toBe(
-      true,
-    );
+    expect(new ClaudeCliDescriber("/usr/bin/claude", "/root", async () => "").isAvailable()).toBe(true);
     expect(new ClaudeCliDescriber(undefined, "/root", async () => "").isAvailable()).toBe(false);
   });
 });
@@ -561,12 +537,8 @@ export function parseClaudeResult(stdout: string, paths: string[]): Map<string, 
 function defaultRunner(exe: string, cwd: string): ClaudeRunner {
   return (args, input) =>
     new Promise<string>((resolve, reject) => {
-      const child = execFile(
-        exe,
-        args,
-        { cwd, timeout: CALL_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 },
-        (err, stdout) => (err ? reject(err) : resolve(stdout)),
-      );
+      const child = execFile(exe, args, { cwd, timeout: CALL_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 },
+        (err, stdout) => (err ? reject(err) : resolve(stdout)));
       child.stdin?.end(input);
     });
 }
@@ -609,12 +581,10 @@ export class ClaudeCliDescriber implements ClaudeDescriber {
 ## Task 4: `descriptions-store.ts`
 
 **Files:**
-
 - Create: `src/node/search/descriptions-store.ts`
 - Test: `src/node/search/descriptions-store.test.ts`
 
 **Interfaces produced:**
-
 - `interface StoredDescription { description: string; category: string }`
 - `class DescriptionsStore { constructor(root: string); load(): Promise<void>; get(path: string): string | undefined; merge(entries: Map<string, StoredDescription>): Promise<void>; entries(): Map<string, StoredDescription> }`
 - Writes/reads `<root>/.spexr/descriptions.json` (`{ [path]: { description, category } }`).
@@ -629,12 +599,8 @@ import { join } from "node:path";
 import { DescriptionsStore } from "./descriptions-store.js";
 
 let root: string;
-beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "spexr-store-"));
-});
-afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
-});
+beforeEach(async () => { root = await mkdtemp(join(tmpdir(), "spexr-store-")); });
+afterEach(async () => { await rm(root, { recursive: true, force: true }); });
 
 describe("DescriptionsStore", () => {
   it("merges incrementally and persists JSON", async () => {
@@ -684,24 +650,16 @@ export class DescriptionsStore {
   private readonly map = new Map<string, StoredDescription>();
   constructor(private readonly root: string) {}
 
-  private get path(): string {
-    return join(this.root, ".spexr", "descriptions.json");
-  }
+  private get path(): string { return join(this.root, ".spexr", "descriptions.json"); }
 
   async load(): Promise<void> {
     try {
-      const obj = JSON.parse(await readFile(this.path, "utf8")) as Record<
-        string,
-        StoredDescription
-      >;
+      const obj = JSON.parse(await readFile(this.path, "utf8")) as Record<string, StoredDescription>;
       this.map.clear();
       for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v.description === "string")
-          this.map.set(k, { description: v.description, category: v.category ?? "other" });
+        if (v && typeof v.description === "string") this.map.set(k, { description: v.description, category: v.category ?? "other" });
       }
-    } catch {
-      /* missing/corrupt → empty */
-    }
+    } catch { /* missing/corrupt → empty */ }
   }
 
   get(path: string): string | undefined {
@@ -718,8 +676,7 @@ export class DescriptionsStore {
     const dir = join(this.root, ".spexr");
     await mkdir(dir, { recursive: true });
     const obj: Record<string, StoredDescription> = {};
-    for (const [k, v] of [...this.map.entries()].sort((a, b) => a[0].localeCompare(b[0])))
-      obj[k] = v;
+    for (const [k, v] of [...this.map.entries()].sort((a, b) => a[0].localeCompare(b[0]))) obj[k] = v;
     const tmp = `${this.path}.${randomBytes(4).toString("hex")}.tmp`;
     await writeFile(tmp, JSON.stringify(obj, null, 2), "utf8");
     await rename(tmp, this.path);
@@ -739,22 +696,20 @@ export class DescriptionsStore {
 > deps shape (red build). The controller dispatches 5+6 as a single implementer.
 
 **Files:**
-
 - Modify: `src/node/search/description-job.ts`
 - Test: `src/node/search/description-job.test.ts`
 
 **Interfaces:**
-
 - Consumes: `ClaudeDescriber`, `DescribeItem`, `CLAUDE_CHUNK_SIZE` (Task 3); `DescriptionsStore`, `StoredDescription` (Task 4); `buildSymbolSummary` (`description-format.js`); `IndexRecord` (`vector-index.js`); `DescriptionJobStatus` (protocol).
 - Produces: new `DescriptionJobDeps` shape:
 
 ```ts
 export interface DescriptionJobDeps {
-  records: () => IndexRecord[]; // live index records
+  records: () => IndexRecord[];                 // live index records
   readContent: (relPath: string) => Promise<string>;
   describer: ClaudeDescriber;
   store: DescriptionsStore;
-  writeMarkdown: () => Promise<void>; // CodebaseMapWriter md, from the store
+  writeMarkdown: () => Promise<void>;           // CodebaseMapWriter md, from the store
   emit: (status: DescriptionJobStatus) => void;
 }
 ```
@@ -780,33 +735,30 @@ this.targets = recs
 Replace the per-iteration body of the `while (this.cursor < this.targets.length)` loop (keep the pause check and the availability check at the top) with:
 
 ```ts
-if (!this.deps.describer.isAvailable()) {
-  this.state = "error";
-  this.message = "Claude CLI not available.";
-  this.deps.emit(this.status);
-  return;
-}
-const chunk = this.targets.slice(this.cursor, this.cursor + CLAUDE_CHUNK_SIZE);
-const items: DescribeItem[] = [];
-for (const relPath of chunk) {
-  try {
-    items.push({
-      relPath,
-      summary: buildSymbolSummary(relPath, await this.deps.readContent(relPath)),
-    });
-  } catch {
-    // unreadable file: skip generation but still count it (cursor advances)
-  }
-}
-const descs = await this.deps.describer.describeChunk(items);
-const merge = new Map<string, StoredDescription>();
-for (const [path, description] of descs) {
-  merge.set(path, { description, category: this.categoryByPath.get(path) ?? "other" });
-}
-if (merge.size > 0) await this.deps.store.merge(merge);
-this.cursor += chunk.length;
-this.done = this.cursor;
-this.deps.emit(this.status);
+      if (!this.deps.describer.isAvailable()) {
+        this.state = "error";
+        this.message = "Claude CLI not available.";
+        this.deps.emit(this.status);
+        return;
+      }
+      const chunk = this.targets.slice(this.cursor, this.cursor + CLAUDE_CHUNK_SIZE);
+      const items: DescribeItem[] = [];
+      for (const relPath of chunk) {
+        try {
+          items.push({ relPath, summary: buildSymbolSummary(relPath, await this.deps.readContent(relPath)) });
+        } catch {
+          // unreadable file: skip generation but still count it (cursor advances)
+        }
+      }
+      const descs = await this.deps.describer.describeChunk(items);
+      const merge = new Map<string, StoredDescription>();
+      for (const [path, description] of descs) {
+        merge.set(path, { description, category: this.categoryByPath.get(path) ?? "other" });
+      }
+      if (merge.size > 0) await this.deps.store.merge(merge);
+      this.cursor += chunk.length;
+      this.done = this.cursor;
+      this.deps.emit(this.status);
 ```
 
 On normal completion (after the loop) call `await this.deps.writeMarkdown();` then `this.state = "complete"; this.deps.emit(this.status);`. Keep the outer try/catch resilience from v1 (any throw → `state = "error"`, set message, emit). There is no vector-index save anywhere in the job — the store is the only persistence.
@@ -820,13 +772,11 @@ On normal completion (after the loop) call `await this.deps.writeMarkdown();` th
 > **ATOMIC with Task 5** (see note there). Same commit.
 
 **Files:**
-
 - Modify: `src/common/search-protocol.ts`
 - Modify: `src/node/search/spexr-search-backend-service.ts`
 - Test: `src/node/search/spexr-search-backend-service.test.ts`
 
 **Interfaces produced:**
-
 - protocol: `interface MapEstimate { fileCount; chunkCount; inputTokens; outputTokens }` (numbers); `SpexrSearchService.getMapEstimate(root: string): Promise<MapEstimate>`.
 
 - [ ] **Step 1: Add `MapEstimate` + `getMapEstimate` to the protocol** (after `DescriptionJobStatus`). Re-export the estimator's type or redefine the four-number shape verbatim.
@@ -855,7 +805,6 @@ On normal completion (after the loop) call `await this.deps.writeMarkdown();` th
 ## Task 7: Confirmation dialog + estimate wiring (frontend)
 
 **Files:**
-
 - Modify: `src/browser/search/smart-search-widget.tsx`
 
 **Interfaces:** Consumes `getMapEstimate` (Task 6) + existing `startDescriptionJob`.

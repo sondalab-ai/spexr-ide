@@ -29,14 +29,14 @@ Everything below is **Implemented (not delivered)**, on `feat/photo-backdrop`.
 
 ### Preferences
 
-| Key                                   | Type                                         | Default            | Meaning                                                                                                                                 |
-| ------------------------------------- | -------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `spexr.backdrop.kind`                 | `"life"` \| `"photo"`                        | `"life"`           | Which backdrop the Spec and Dark Factory panels draw.                                                                                   |
-| `spexr.backdrop.photoSource`          | `"openverse"` \| `"unsplash"` \| `"curated"` | `"openverse"`      | Where photos come from. `"unsplash"` without a key uses Openverse; `"curated"` never touches the network.                               |
-| `spexr.backdrop.photoQueries`         | `string[]`                                   | nine terms (below) | Search terms; each batch comes from one, picked at random.                                                                              |
-| `spexr.backdrop.photoIntervalSeconds` | `number`                                     | `60`               | Seconds each photo stays; at least 10 (each new photo gathers at the display rate for ≈2 s).                                            |
-| `spexr.backdrop.unsplashAccessKey`    | `string`                                     | `""`               | The access key of the user's own Unsplash app. Stored in plain text in settings.                                                        |
-| `spexr.backdrop.photos`               | `string[]`                                   | `[]`               | Picture URLs to cycle instead of any source. A URL on another origin must allow cross-origin resource sharing (CORS), or it is skipped. |
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `spexr.backdrop.kind` | `"life"` \| `"photo"` | `"life"` | Which backdrop the Spec and Dark Factory panels draw. |
+| `spexr.backdrop.photoSource` | `"openverse"` \| `"unsplash"` \| `"curated"` | `"openverse"` | Where photos come from. `"unsplash"` without a key uses Openverse; `"curated"` never touches the network. |
+| `spexr.backdrop.photoQueries` | `string[]` | nine terms (below) | Search terms; each batch comes from one, picked at random. |
+| `spexr.backdrop.photoIntervalSeconds` | `number` | `60` | Seconds each photo stays; at least 10 (each new photo gathers at the display rate for ≈2 s). |
+| `spexr.backdrop.unsplashAccessKey` | `string` | `""` | The access key of the user's own Unsplash app. Stored in plain text in settings. |
+| `spexr.backdrop.photos` | `string[]` | `[]` | Picture URLs to cycle instead of any source. A URL on another origin must allow cross-origin resource sharing (CORS), or it is skipped. |
 
 Default queries, chosen from sampled results (terms like "sci-fi", "robot" and "spaceship" returned
 posters and toys): cyberpunk city, neon city, nebula, milky way, rocket launch, long exposure city,
@@ -120,13 +120,13 @@ same rule.
 
 ### States
 
-| State                                        | Photo backdrop                                                      |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| Reduced motion                               | The settled frame, drawn once per photo; no gather, no drift.       |
+| State | Photo backdrop |
+| --- | --- |
+| Reduced motion | The settled frame, drawn once per photo; no gather, no drift. |
 | Motion paused (`data-spexr-motion="paused"`) | The clock stops; the frame holds; it resumes from where it stopped. |
-| Power saving (`data-spexr-power-save`)       | Same as motion paused.                                              |
-| High contrast                                | Nothing is drawn (the Life backdrop's rule, and the kit's).         |
-| Panel or window hidden                       | The clock stops.                                                    |
+| Power saving (`data-spexr-power-save`) | Same as motion paused. |
+| High contrast | Nothing is drawn (the Life backdrop's rule, and the kit's). |
+| Panel or window hidden | The clock stops. |
 
 The design approved in chat said the canvas unmounts while saving power. Holding the frame instead
 matches what the Life backdrop does while saving and costs nothing, since no timer runs.

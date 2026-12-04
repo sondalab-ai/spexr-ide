@@ -190,11 +190,7 @@ export class SpexrSearchBackendService implements SpexrSearchService {
         store,
         writeMarkdown: () =>
           new CodebaseMapWriter(root).writeMarkdown(
-            [...store.entries()].map(([path, v]) => ({
-              path,
-              category: v.category,
-              description: v.description,
-            })),
+            [...store.entries()].map(([path, v]) => ({ path, category: v.category, description: v.description })),
           ),
         emit: (s) => this.client?.onDescriptionJobProgress(s),
       });
@@ -276,25 +272,17 @@ export class SpexrSearchBackendService implements SpexrSearchService {
     ws.status = { state: "indexing", indexed: 0, total: 0 };
     ws.building = (async () => {
       try {
-        if (!force && (await ws.indexer.load())) {
+        if (!force && await ws.indexer.load()) {
           if (ws.pendingChanges) {
             const { changed, removed } = ws.pendingChanges;
             delete ws.pendingChanges;
             for (const rel of removed) ws.indexer.removeFile(rel);
             for (const rel of changed) {
-              try {
-                await ws.indexer.updateFile(rel);
-              } catch {
-                /* ignore */
-              }
+              try { await ws.indexer.updateFile(rel); } catch { /* ignore */ }
             }
             await ws.indexer.save();
           }
-          ws.status = {
-            state: "ready",
-            indexed: ws.indexer.index.size,
-            total: ws.indexer.index.size,
-          };
+          ws.status = { state: "ready", indexed: ws.indexer.index.size, total: ws.indexer.index.size };
           return;
         }
         await ws.indexer.buildAll((indexed, total) => {
@@ -306,19 +294,11 @@ export class SpexrSearchBackendService implements SpexrSearchService {
           delete ws.pendingChanges;
           for (const rel of removed) ws.indexer.removeFile(rel);
           for (const rel of changed) {
-            try {
-              await ws.indexer.updateFile(rel);
-            } catch {
-              /* ignore */
-            }
+            try { await ws.indexer.updateFile(rel); } catch { /* ignore */ }
           }
           await ws.indexer.save();
         }
-        ws.status = {
-          state: "ready",
-          indexed: ws.indexer.index.size,
-          total: ws.indexer.index.size,
-        };
+        ws.status = { state: "ready", indexed: ws.indexer.index.size, total: ws.indexer.index.size };
       } catch (err) {
         ws.status = {
           state: "error",
@@ -345,11 +325,7 @@ export class SpexrSearchBackendService implements SpexrSearchService {
       const [vector] = await this.embedder.embed([expanded]);
 
       // Dense pass with low threshold to widen the candidate pool.
-      const denseCandidates = ws.indexer.index.search(
-        vector!,
-        TOP_K * 3,
-        DENSE_CANDIDATE_THRESHOLD,
-      );
+      const denseCandidates = ws.indexer.index.search(vector!, TOP_K * 3, DENSE_CANDIDATE_THRESHOLD);
       const denseMap = new Map(denseCandidates.map((h) => [h.path, h]));
 
       // BM25 pass over all indexed docs.

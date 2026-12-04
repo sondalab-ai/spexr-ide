@@ -1,6 +1,9 @@
 import { injectable, inject, multiInject, optional } from "@theia/core/shared/inversify";
 import { ApplicationShell, WidgetManager } from "@theia/core/lib/browser";
-import type { FrontendApplication, FrontendApplicationContribution } from "@theia/core/lib/browser";
+import type {
+  FrontendApplication,
+  FrontendApplicationContribution,
+} from "@theia/core/lib/browser";
 import { CommandService } from "@theia/core/lib/common/command";
 import { FileNavigatorContribution } from "@theia/navigator/lib/browser/navigator-contribution";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
@@ -10,10 +13,7 @@ import { SpexrMemoryViewContribution } from "../views/memory-view-contribution.j
 import { SpexrExpertsViewContribution } from "../views/experts-view-contribution.js";
 import { AgentPaneViewContribution } from "../agent-pane/agent-pane-view-contribution.js";
 import { agentPaneStartup } from "./agent-pane-migration.js";
-import {
-  SpexrWelcomeViewContribution,
-  WELCOME_VIEW_ID,
-} from "../views/welcome-view-contribution.js";
+import { SpexrWelcomeViewContribution, WELCOME_VIEW_ID } from "../views/welcome-view-contribution.js";
 import { SPEC_VIEW_ID } from "../views/spec-view-contribution.js";
 import { CLAUDE_TERMINAL_ID } from "../agent/claude-terminal-manager.js";
 import { expandSidePanel } from "./side-panel.js";
@@ -21,18 +21,10 @@ import { pinnedOrder } from "./pin-order.js";
 import { DARKFACTORY_VIEW_ID } from "../darkfactory/darkfactory-view-id.js";
 import { SpexrDarkfactorySidebarVisibilityContribution } from "../darkfactory/darkfactory-sidebar-visibility-contribution.js";
 import { consumeProjectLanding } from "../project/project-landing-intent.js";
-import {
-  SpexrRevealOnRestore,
-  restoreOptions,
-  type RevealOnRestoreView,
-} from "./reveal-on-restore.js";
+import { SpexrRevealOnRestore, restoreOptions, type RevealOnRestoreView } from "./reveal-on-restore.js";
 import { SpexrDefaultLayoutContribution } from "./default-layout-contribution.js";
 import { StorageService } from "@theia/core/lib/browser/storage-service";
-import {
-  SECTIONS_MIGRATION_KEY,
-  clearMigrations,
-  type MigrationStore,
-} from "./explorer-sections.js";
+import { SECTIONS_MIGRATION_KEY, clearMigrations, type MigrationStore } from "./explorer-sections.js";
 import { removeActivityViewsOnce, showSearchViewOnce } from "./activity-views.js";
 import { SpexrOutputAttach } from "./bottom-panel-contribution.js";
 
@@ -186,11 +178,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
       try {
         await view.openView(restoreOptions(view));
       } catch (err) {
-        console.warn(
-          "[spexr] revealRegisteredDefaults failed for a registered view",
-          view.constructor?.name,
-          err,
-        );
+        console.warn("[spexr] revealRegisteredDefaults failed for a registered view", view.constructor?.name, err);
       }
     }
   }
@@ -203,8 +191,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
    */
   private async revealAgentPane(fresh: boolean): Promise<void> {
     try {
-      if (agentPaneStartup(fresh, localStorage).open)
-        await this.agentPaneView.openView({ activate: false, reveal: true });
+      if (agentPaneStartup(fresh, localStorage).open) await this.agentPaneView.openView({ activate: false, reveal: true });
     } catch (err) {
       console.warn("[spexr] the agent pane could not be opened", err);
     }
@@ -218,10 +205,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
     await this.detachManagedViews();
     // The default-hidden Explorer sections and Smart Search's move are decided
     // again on the Explorer the reset builds (explorer-sections.ts).
-    await clearMigrations({
-      load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
-      save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
-    });
+    await clearMigrations({ load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) });
     await this.applyDefaultLayout();
     await this.removeActivityViews();
     await this.attachOutput();
@@ -231,10 +215,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
   /** Output joins the bottom bar once per workspace (bottom-panel-contribution.ts); a failure is logged, and the next launch tries again. */
   private async attachOutput(): Promise<void> {
     try {
-      await this.outputAttach.attachOnce({
-        load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
-        save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
-      });
+      await this.outputAttach.attachOnce({ load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) });
     } catch (err) {
       console.warn("[spexr] Output could not be put on the bottom bar", err);
     }
@@ -242,18 +223,12 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
 
   /** Debug and Extensions leave the left bar, and Search joins it, once per workspace (activity-views.ts); a failure is logged, and the next launch tries again. */
   private async removeActivityViews(): Promise<void> {
-    const store: MigrationStore = {
-      load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
-      save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
-    };
+    const store: MigrationStore = { load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) };
     try {
       await removeActivityViewsOnce(store, {
         has: (id) => this.shell.getWidgets("left").some((w) => w.id === id),
         close: async (id) => {
-          await this.shell
-            .getWidgets("left")
-            .find((w) => w.id === id)
-            ?.close();
+          await this.shell.getWidgets("left").find((w) => w.id === id)?.close();
         },
       });
     } catch (err) {
@@ -264,10 +239,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
 
   /** Search (with Smart Search) joins the left bar once per workspace (activity-views.ts); a failure is logged, and the next launch tries again. */
   private async showSearchView(): Promise<void> {
-    const store: MigrationStore = {
-      load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
-      save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
-    };
+    const store: MigrationStore = { load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) };
     try {
       await showSearchViewOnce(store, {
         isAttached: (id) => this.widgetManager.tryGetWidget(id)?.isAttached ?? false,
@@ -398,9 +370,7 @@ export class SpexrShellLayoutContribution implements FrontendApplicationContribu
     // A tab dragged to another place, or a layout restored or rearranged, fires
     // the main panel's layoutModified; the order is then put right again. The
     // order is a fixed point (pin-order.ts), so the re-order it causes ends here.
-    this.shell.mainPanel.layoutModified.connect(() =>
-      setTimeout(() => this.enforcePinnedOrder(), 0),
-    );
+    this.shell.mainPanel.layoutModified.connect(() => setTimeout(() => this.enforcePinnedOrder(), 0));
   }
 
   /** Tab bars already listened to for a tab dragged to another place. */

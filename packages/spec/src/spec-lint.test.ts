@@ -114,9 +114,7 @@ describe("lintSpec", () => {
       "- **AC-1** The panel renders findings grouped by severity when a spec is open.",
       "",
     );
-    expect(has(lintSpec(raw, OPTS).findings, "warn", /no authored acceptance criteria/i)).toBe(
-      true,
-    );
+    expect(has(lintSpec(raw, OPTS).findings, "warn", /no authored acceptance criteria/i)).toBe(true);
   });
 
   // AC-4: malformed acceptance criteria.
@@ -287,9 +285,7 @@ A goal that is present.
 
   // Real spec sanity: a shipped/real spec has no error-level findings.
   it("yields zero error findings on a real spec (0008)", () => {
-    const path = fileURLToPath(
-      new URL("../../../docs/specs/0008-plan-task-artifacts.md", import.meta.url),
-    );
+    const path = fileURLToPath(new URL("../../../docs/specs/0008-plan-task-artifacts.md", import.meta.url));
     const raw = readFileSync(path, "utf8");
     const report = lintSpec(raw, { filename: "0008-plan-task-artifacts.md" });
     expect(report.errorCount).toBe(0);

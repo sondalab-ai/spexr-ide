@@ -175,8 +175,7 @@ function lintFrontmatter(
       severity: "error",
       section: "Frontmatter",
       message: `Invalid status "${status}".`,
-      suggestion:
-        "Use one of: draft, ready, in-progress, implemented, validated, shipped, archived.",
+      suggestion: "Use one of: draft, ready, in-progress, implemented, validated, shipped, archived.",
       ...lineForKey(lines, "status"),
     });
   }

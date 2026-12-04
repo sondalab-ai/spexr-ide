@@ -8,12 +8,7 @@ import type { TerminalWidget } from "@theia/terminal/lib/browser/base/terminal-w
 import { TerminalThemeService } from "@theia/terminal/lib/browser/terminal-theme-service";
 import { Unicode11Addon } from "xterm-addon-unicode11";
 import { readTerminalStyle, terminalKindOf, xtermOptions, xtermTheme } from "./terminal-style.js";
-import {
-  themeReport,
-  trackThemeReports,
-  type CsiParserLike,
-  type ThemeReportTracker,
-} from "./terminal-theme-report.js";
+import { themeReport, trackThemeReports, type CsiParserLike, type ThemeReportTracker } from "./terminal-theme-report.js";
 import { enableUnicode11, type XtermUnicodeLike } from "./terminal-unicode.js";
 
 /** The slice of the xterm instance we write to. */
@@ -64,9 +59,7 @@ export class SpexrTerminalStyleContribution implements FrontendApplicationContri
     }
     // The report goes out after our colours land: the program answers it by
     // asking xterm for the background, which must already be the new one.
-    this.terminalTheme.onDidChange(() =>
-      setTimeout(() => (this.applyAll(), this.reportTheme()), 0),
-    );
+    this.terminalTheme.onDidChange(() => setTimeout(() => (this.applyAll(), this.reportTheme()), 0));
     this.preferences.onPreferenceChanged((event) => {
       if (
         event.preferenceName.startsWith("spexr.terminal.") ||
@@ -90,10 +83,7 @@ export class SpexrTerminalStyleContribution implements FrontendApplicationContri
   private apply(widget: TerminalWidget): void {
     const xterm = this.xtermOf(widget);
     if (!xterm) return;
-    const style = readTerminalStyle(
-      (key) => this.preferences.get(key),
-      terminalKindOf(widget.kind),
-    );
+    const style = readTerminalStyle((key) => this.preferences.get(key), terminalKindOf(widget.kind));
     Object.assign(xterm.options, xtermOptions(style));
     const theme = xtermTheme(style, xterm.options.theme ?? {});
     // Assigning a theme redraws, so only do it when a colour is actually set.
@@ -113,8 +103,7 @@ export class SpexrTerminalStyleContribution implements FrontendApplicationContri
 
   /** Starts watching the widget's xterm for programs that want theme-change reports. */
   private trackThemeReports(widget: TerminalWidget): void {
-    const parser = (widget as unknown as { term?: { parser?: Partial<CsiParserLike> } }).term
-      ?.parser;
+    const parser = (widget as unknown as { term?: { parser?: Partial<CsiParserLike> } }).term?.parser;
     if (typeof parser?.registerCsiHandler !== "function" || this.themeReports.has(widget)) return;
     this.themeReports.set(widget, trackThemeReports(parser as CsiParserLike));
   }

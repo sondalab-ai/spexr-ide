@@ -1,9 +1,5 @@
 import { applyDelta } from "../../common/agent-pane-apply.js";
-import type {
-  AgentPaneDelta,
-  AgentPaneService,
-  AgentPaneSnapshot,
-} from "../../common/agent-pane-protocol.js";
+import type { AgentPaneDelta, AgentPaneService, AgentPaneSnapshot } from "../../common/agent-pane-protocol.js";
 
 /** What the controller asks of the agent terminal's manager. */
 export interface PaneTerminal {
@@ -82,21 +78,14 @@ export class AgentPaneController {
     const lookup = ++this.lookup;
     const rootUri = this.terminal.agentRootUri();
     const running = this.terminal.currentSessionId();
-    const own =
-      running ??
-      (rootUri ? await this.terminal.storedSessionId(rootUri).catch(() => undefined) : undefined);
+    const own = running ?? (rootUri ? await this.terminal.storedSessionId(rootUri).catch(() => undefined) : undefined);
     if (lookup !== this.lookup) return;
     if (this.viewing !== undefined && this.viewing === own) {
       this.viewing = undefined;
       this.viewingPath = undefined;
     }
     const sessionId = this.viewing ?? own;
-    const workspacePath =
-      this.viewing !== undefined && this.viewingPath
-        ? this.viewingPath
-        : rootUri
-          ? this.toPath(rootUri)
-          : undefined;
+    const workspacePath = this.viewing !== undefined && this.viewingPath ? this.viewingPath : rootUri ? this.toPath(rootUri) : undefined;
     if (!workspacePath || !sessionId) {
       const had = this.followed !== undefined;
       this.reset(undefined);

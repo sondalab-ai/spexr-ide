@@ -16,7 +16,13 @@ export const AGENT_SESSION_SERVICE_PATH = "/services/spexr-agent";
  * actionable messages without re-computing paths in the frontend.
  */
 export type MemoryLinkStatus =
-  "linked" | "already-linked" | "unlinked" | "not-linked" | "blocked" | "error" | "unknown";
+  | "linked"
+  | "already-linked"
+  | "unlinked"
+  | "not-linked"
+  | "blocked"
+  | "error"
+  | "unknown";
 
 export interface MemoryLinkResult {
   readonly status: Exclude<MemoryLinkStatus, "unknown">;

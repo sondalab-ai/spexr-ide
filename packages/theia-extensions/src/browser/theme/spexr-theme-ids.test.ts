@@ -3,14 +3,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  LEGACY_THEME_ALIASES,
-  SPEXR_COLOR_THEMES,
-  resolveStartTheme,
-  SPEXR_COLOR_THEME_LABELS,
-  SPEXR_THEME_BY_THEIA,
-  THEIA_THEME_BY_SPEXR,
-} from "./spexr-theme-ids.js";
+import { LEGACY_THEME_ALIASES, SPEXR_COLOR_THEMES, resolveStartTheme, SPEXR_COLOR_THEME_LABELS, SPEXR_THEME_BY_THEIA, THEIA_THEME_BY_SPEXR } from "./spexr-theme-ids.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -26,9 +19,7 @@ describe("the spexr colour themes and their aliases", () => {
   it("resolves the old ids, Theia's light and dark, to the spexr theme of the same kind", () => {
     for (const [legacy, kind] of Object.entries(LEGACY_THEME_ALIASES)) {
       expect(SPEXR_THEME_BY_THEIA[legacy], legacy).toBe(kind);
-      expect(THEIA_THEME_BY_SPEXR[SPEXR_THEME_BY_THEIA[legacy]!], legacy).toBe(
-        SPEXR_COLOR_THEMES[kind],
-      );
+      expect(THEIA_THEME_BY_SPEXR[SPEXR_THEME_BY_THEIA[legacy]!], legacy).toBe(SPEXR_COLOR_THEMES[kind]);
     }
     expect(Object.keys(LEGACY_THEME_ALIASES).sort()).toEqual(["dark", "light"]);
   });
@@ -47,48 +38,23 @@ describe("the spexr colour themes and their aliases", () => {
   // default for a moment. The stored id is the choice and must win.
   it("starts on the stored Theia id before the current theme, so a stored spexr-* id survives a launch whose OS kind differs", () => {
     const system = "light";
-    expect(
-      resolveStartTheme({ storedTheiaId: "spexr-dark", currentTheiaId: "light", system }),
-    ).toBe("dark");
-    expect(
-      resolveStartTheme({ storedTheiaId: "spexr-light", currentTheiaId: "dark", system: "dark" }),
-    ).toBe("light");
-    expect(resolveStartTheme({ storedTheiaId: "hc-theia", currentTheiaId: "dark", system })).toBe(
-      "high-contrast",
-    );
+    expect(resolveStartTheme({ storedTheiaId: "spexr-dark", currentTheiaId: "light", system })).toBe("dark");
+    expect(resolveStartTheme({ storedTheiaId: "spexr-light", currentTheiaId: "dark", system: "dark" })).toBe("light");
+    expect(resolveStartTheme({ storedTheiaId: "hc-theia", currentTheiaId: "dark", system })).toBe("high-contrast");
     // the old ids resolve the same way
-    expect(resolveStartTheme({ storedTheiaId: "dark", currentTheiaId: "light", system })).toBe(
-      "dark",
-    );
+    expect(resolveStartTheme({ storedTheiaId: "dark", currentTheiaId: "light", system })).toBe("dark");
   });
 
   it("starts, in order, on the user's choice, the stored id, the current theme, then the OS", () => {
-    expect(
-      resolveStartTheme({
-        stored: "light",
-        storedTheiaId: "spexr-dark",
-        currentTheiaId: "dark",
-        system: "dark",
-      }),
-    ).toBe("light");
-    expect(
-      resolveStartTheme({ storedTheiaId: null, currentTheiaId: "spexr-light", system: "dark" }),
-    ).toBe("light");
-    expect(
-      resolveStartTheme({
-        storedTheiaId: "a-third-party-theme",
-        currentTheiaId: "dark",
-        system: "light",
-      }),
-    ).toBe("dark");
+    expect(resolveStartTheme({ stored: "light", storedTheiaId: "spexr-dark", currentTheiaId: "dark", system: "dark" })).toBe("light");
+    expect(resolveStartTheme({ storedTheiaId: null, currentTheiaId: "spexr-light", system: "dark" })).toBe("light");
+    expect(resolveStartTheme({ storedTheiaId: "a-third-party-theme", currentTheiaId: "dark", system: "light" })).toBe("dark");
     expect(resolveStartTheme({ system: "dark" })).toBe("dark");
   });
 
   it("is what the theme contribution starts with", () => {
     const text = read(join(here, "spexr-theme-contribution.ts"));
-    expect(text).toMatch(
-      /resolveStartTheme\(\{\s+stored,\s+storedTheiaId: this\.readStoredTheiaThemeId\(\),/,
-    );
+    expect(text).toMatch(/resolveStartTheme\(\{\s+stored,\s+storedTheiaId: this\.readStoredTheiaThemeId\(\),/);
     expect(text).toMatch(/getItem\("theme"\)/);
   });
 
@@ -96,12 +62,9 @@ describe("the spexr colour themes and their aliases", () => {
     const html = read(join(repo, "apps/desktop/preload.html"));
     const map = /\(\{([^}]*)\}\)\[localStorage\.getItem\('theme'\)\]/.exec(html);
     expect(map, "the guard's id map").not.toBeNull();
-    const entries = Object.fromEntries(
-      [...map![1]!.matchAll(/'?([\w-]+)'?:\s*'([\w-]+)'/g)].map((m) => [m[1], m[2]]),
-    );
+    const entries = Object.fromEntries([...map![1]!.matchAll(/'?([\w-]+)'?:\s*'([\w-]+)'/g)].map((m) => [m[1], m[2]]));
     expect(Object.keys(entries).length).toBeGreaterThan(4);
-    for (const [theiaId, spexr] of Object.entries(SPEXR_THEME_BY_THEIA))
-      expect(entries[theiaId], theiaId).toBe(spexr);
+    for (const [theiaId, spexr] of Object.entries(SPEXR_THEME_BY_THEIA)) expect(entries[theiaId], theiaId).toBe(spexr);
   });
 
   // The ids spexr leans on are Theia's: a rename would silently leave the old
@@ -111,8 +74,7 @@ describe("the spexr colour themes and their aliases", () => {
     for (const id of [...Object.keys(LEGACY_THEME_ALIASES), "hc-theia"]) {
       expect(text, id).toMatch(new RegExp(`id: '${id}'`));
     }
-    for (const id of Object.values(SPEXR_COLOR_THEMES))
-      expect(text, id).not.toMatch(new RegExp(`id: '${id}'`));
+    for (const id of Object.values(SPEXR_COLOR_THEMES)) expect(text, id).not.toMatch(new RegExp(`id: '${id}'`));
     // a colour theme names its Monaco theme with editorTheme, and the contribution registers both
     expect(text).toMatch(/editorTheme: 'dark-theia'/);
     expect(text).toMatch(/editorTheme: 'light-theia'/);
@@ -122,8 +84,7 @@ describe("the spexr colour themes and their aliases", () => {
 });
 
 describe("the Monaco theme registration's guards on Theia and Monaco", () => {
-  const monaco = (file: string): string =>
-    read(require.resolve(`@theia/monaco/lib/browser/${file}`));
+  const monaco = (file: string): string => read(require.resolve(`@theia/monaco/lib/browser/${file}`));
 
   it("the registry registers a theme by name and base, and the default themes are the ones the spexr themes are built on", () => {
     const text = monaco("textmate/monaco-theme-registry.js");
@@ -155,8 +116,6 @@ describe("the Monaco theme registration's guards on Theia and Monaco", () => {
     expect(contribution).toMatch(/getThemeData\(editorTheme\)/);
     expect(contribution).toMatch(/this\.themeService\.register\(/);
     const module = read(join(here, "../spexr-frontend-module.ts"));
-    expect(module).toMatch(
-      /bind\(FrontendApplicationContribution\)\.to\(SpexrMonacoThemeContribution\)/,
-    );
+    expect(module).toMatch(/bind\(FrontendApplicationContribution\)\.to\(SpexrMonacoThemeContribution\)/);
   });
 });

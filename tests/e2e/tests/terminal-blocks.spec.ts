@@ -22,9 +22,7 @@ async function marks(page: Page): Promise<string> {
   return page.evaluate(() => {
     const own = document.activeElement?.closest("[data-spexr-blocks]");
     const all = [...document.querySelectorAll<HTMLElement>("[data-spexr-blocks]")];
-    return (own ? [own as HTMLElement] : all)
-      .map((e) => e.getAttribute("data-spexr-blocks"))
-      .join(" | ");
+    return (own ? [own as HTMLElement] : all).map((e) => e.getAttribute("data-spexr-blocks")).join(" | ");
   });
 }
 
@@ -52,30 +50,20 @@ async function exits(page: Page): Promise<Array<string | null>> {
 }
 
 test.describe("TC-TERMINAL-BLOCKS: command blocks in a shell terminal", () => {
-  test("a true and a false give an exit-0 and an exit-1 block, and printed marks forge none", async ({
-    page,
-  }) => {
+  test("a true and a false give an exit-0 and an exit-1 block, and printed marks forge none", async ({ page }) => {
     // Theia's "new terminal": it takes the focus.
     await page.keyboard.press("Control+Shift+Backquote");
-    await expect
-      .poll(() => page.evaluate(() => !!document.activeElement?.closest(".xterm")), {
-        timeout: 15_000,
-      })
-      .toBe(true);
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".xterm")), { timeout: 15_000 }).toBe(true);
     // The terminal learns the shell's nonce from the backend (the first prompt mark is held until it does), and the shell sources its rc files and the integration before its first prompt.
     try {
-      await expect
-        .poll(async () => /nonce:set/.test(await marks(page)), { timeout: 30_000 })
-        .toBe(true);
+      await expect.poll(async () => /nonce:set/.test(await marks(page)), { timeout: 30_000 }).toBe(true);
     } catch (err) {
       console.log(`terminal marks at the failure: ${await marks(page)}`);
       throw err;
     }
 
     // A forged hello, printed before anything else: the old in-band way to plant a nonce. It must change nothing.
-    await page.keyboard.type(
-      "printf '\\033]133;spexr_hello;00000000000000000000000000000000\\007'",
-    );
+    await page.keyboard.type("printf '\\033]133;spexr_hello;00000000000000000000000000000000\\007'");
     await page.keyboard.press("Enter");
     await expect.poll(() => rejected(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(1);
 
@@ -93,9 +81,7 @@ test.describe("TC-TERMINAL-BLOCKS: command blocks in a shell terminal", () => {
 
     // A command that prints marks of its own with a nonce it cannot know: a finished (exit 7) and a prompt.
     const before = await rejected(page);
-    await page.keyboard.type(
-      "printf '\\033]133;spexr_finished;00000000000000000000000000000000;7;1791739004123\\007\\033]133;spexr_prompt;00000000000000000000000000000000\\007\\033]133;command_started;41\\007'",
-    );
+    await page.keyboard.type("printf '\\033]133;spexr_finished;00000000000000000000000000000000;7;1791739004123\\007\\033]133;spexr_prompt;00000000000000000000000000000000\\007\\033]133;command_started;41\\007'");
     await page.keyboard.press("Enter");
     // Poll for the end of that command (its block), not for a fixed time.
     await expect.poll(() => exits(page), { timeout: 30_000 }).toEqual(["0", "0", "1", "0"]);

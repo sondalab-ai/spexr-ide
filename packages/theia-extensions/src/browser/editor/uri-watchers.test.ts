@@ -41,10 +41,7 @@ describe("the editors watched per file (E7)", () => {
   });
 
   it("is wired per editor in the service: each widget subscribes to its own document", () => {
-    const source = readFileSync(
-      fileURLToPath(new URL("./breadcrumb-meta-service.ts", import.meta.url)),
-      "utf8",
-    );
+    const source = readFileSync(fileURLToPath(new URL("./breadcrumb-meta-service.ts", import.meta.url)), "utf8");
     expect(source).toContain("this.watchers.add(uri, widget, () => {");
     expect(source).toContain("widget.editor.onDocumentContentChanged(");
     expect(source).toContain("widget.disposed.connect(() => this.unwatch(uri, widget))");

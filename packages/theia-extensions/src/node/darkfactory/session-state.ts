@@ -21,9 +21,7 @@ const PANE_PERMISSION_TOOLS = new Set(["NotebookEdit", "WebSearch", "ExitPlanMod
 /** Which tools count as asking: the wall's and runner's set, or the pane's wider one. */
 export type ToolScope = "wall" | "pane";
 const isPermissionTool = (name: string, scope: ToolScope): boolean =>
-  PERMISSION_TOOLS.has(name) ||
-  name === ASK_USER_TOOL ||
-  (scope === "pane" && (PANE_PERMISSION_TOOLS.has(name) || name.startsWith("mcp__")));
+  PERMISSION_TOOLS.has(name) || name === ASK_USER_TOOL || (scope === "pane" && (PANE_PERMISSION_TOOLS.has(name) || name.startsWith("mcp__")));
 /** Permission modes that auto-approve tools, so a pending tool_use is work, not a prompt. */
 export const AUTO_APPROVE_MODES = new Set(["auto", "bypassPermissions"]);
 
@@ -59,11 +57,7 @@ function isRealMessage(e: StateEntry | undefined): boolean {
  */
 export function isInterruptMarker(e: StateEntry | undefined): boolean {
   if (!e) return false;
-  const em = e as {
-    role?: string;
-    content?: unknown;
-    message?: { role?: string; content?: unknown };
-  };
+  const em = e as { role?: string; content?: unknown; message?: { role?: string; content?: unknown } };
   const role = em.message?.role ?? em.role;
   if (role !== "user") return false;
   const content = em.message?.content ?? em.content;
@@ -71,13 +65,7 @@ export function isInterruptMarker(e: StateEntry | undefined): boolean {
     typeof content === "string"
       ? content
       : Array.isArray(content)
-        ? content
-            .map((b) =>
-              typeof (b as { text?: string })?.text === "string"
-                ? (b as { text?: string }).text
-                : "",
-            )
-            .join(" ")
+        ? content.map((b) => (typeof (b as { text?: string })?.text === "string" ? (b as { text?: string }).text : "")).join(" ")
         : "";
   return text.trim().startsWith("[Request interrupted");
 }
@@ -159,10 +147,8 @@ export function classifySession(
     // A live session that awaits the human is not "working" (no green pulse); the
     // needsYou flag drives the attention styling instead. Under an auto-approving
     // permission mode a pending tool_use is not a prompt — the agent is working.
-    const blocked =
-      turn === "permission" && (!AUTO_APPROVE_MODES.has(permissionMode ?? "") || asksUser(entries));
-    if (blocked && gap >= SETTLE_MS)
-      return { state: "idle", needsYou: true, needsYouCertain: true };
+    const blocked = turn === "permission" && (!AUTO_APPROVE_MODES.has(permissionMode ?? "") || asksUser(entries));
+    if (blocked && gap >= SETTLE_MS) return { state: "idle", needsYou: true, needsYouCertain: true };
     if (turn === "ended") return { state: "idle", needsYou: true, needsYouCertain: false };
     return { state: "working", needsYou: false, needsYouCertain: false };
   }

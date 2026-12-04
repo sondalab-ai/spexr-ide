@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  isCommandRun,
-  theiaInjection,
-  unpackedPath,
-  withSpexrBlocks,
-  type ShellLaunch,
-} from "./shell-integration-options.js";
+import { isCommandRun, theiaInjection, unpackedPath, withSpexrBlocks, type ShellLaunch } from "./shell-integration-options.js";
 
 const NONCE = "0123456789abcdef0123456789abcdef";
 const SCRIPTS = { bashRcfile: "/s/bash/spexr-bash-integration.bash", zshDir: "/s/zsh" };
@@ -29,42 +23,23 @@ describe("isCommandRun", () => {
 describe("withSpexrBlocks", () => {
   it("puts spexr's rcfile in front of Theia's for bash, and hands Theia's over", () => {
     const original: ShellLaunch = { shell: "/bin/bash", args: ["-l"], env: { A: "1" } };
-    const injected: ShellLaunch = {
-      ...original,
-      args: ["--rcfile", "/theia/bash/bash-integration.bash"],
-    };
+    const injected: ShellLaunch = { ...original, args: ["--rcfile", "/theia/bash/bash-integration.bash"] };
     expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE)).toEqual({
       shell: "/bin/bash",
       args: ["--rcfile", "/s/bash/spexr-bash-integration.bash"],
-      env: {
-        A: "1",
-        SPEXR_THEIA_BASH_RCFILE: "/theia/bash/bash-integration.bash",
-        SPEXR_BLOCK_NONCE: NONCE,
-      },
+      env: { A: "1", SPEXR_THEIA_BASH_RCFILE: "/theia/bash/bash-integration.bash", SPEXR_BLOCK_NONCE: NONCE },
     });
   });
 
   it("keeps the rest of bash's arguments after the rcfile", () => {
     const original: ShellLaunch = { shell: "/bin/bash", args: ["-i"] };
     const injected: ShellLaunch = { ...original, args: ["--rcfile", "/theia/b.bash", "-i"] };
-    expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE).args).toEqual([
-      "--rcfile",
-      "/s/bash/spexr-bash-integration.bash",
-      "-i",
-    ]);
+    expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE).args).toEqual(["--rcfile", "/s/bash/spexr-bash-integration.bash", "-i"]);
   });
 
   it("points zsh's THEIA_ZSH_DIR at spexr's directory and keeps Theia's ZDOTDIR and its own directory in SPEXR_THEIA_ZSH_DIR", () => {
     const original: ShellLaunch = { shell: "/bin/zsh", env: { A: "1" } };
-    const injected: ShellLaunch = {
-      ...original,
-      env: {
-        A: "1",
-        ZDOTDIR: "/theia/zsh/zdotdir/",
-        THEIA_ZSH_DIR: "/theia/zsh",
-        THEIA_ORIGINAL_ZDOTDIR: "",
-      },
-    };
+    const injected: ShellLaunch = { ...original, env: { A: "1", ZDOTDIR: "/theia/zsh/zdotdir/", THEIA_ZSH_DIR: "/theia/zsh", THEIA_ORIGINAL_ZDOTDIR: "" } };
     expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE).env).toEqual({
       A: "1",
       ZDOTDIR: "/theia/zsh/zdotdir/",
@@ -82,31 +57,22 @@ describe("withSpexrBlocks", () => {
 
   it("gives a shell that runs a command (the agent terminal, a Dark Factory session) no blocks at all: Theia's own integration is dropped too", () => {
     const original: ShellLaunch = { shell: "/bin/bash", args: ["-i", "-l", "-c", "claude"] };
-    const injected: ShellLaunch = {
-      ...original,
-      args: ["--rcfile", "/theia/b.bash", "-i", "-c", "claude"],
-    };
+    const injected: ShellLaunch = { ...original, args: ["--rcfile", "/theia/b.bash", "-i", "-c", "claude"] };
     expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE)).toBe(original);
   });
 
   it("leaves Theia's integration as it is when spexr's script is not shipped", () => {
     const original: ShellLaunch = { shell: "/bin/bash" };
     const injected: ShellLaunch = { ...original, args: ["--rcfile", "/theia/b.bash"] };
-    expect(
-      withSpexrBlocks(original, injected, { bashRcfile: undefined, zshDir: undefined }, NONCE),
-    ).toBe(injected);
+    expect(withSpexrBlocks(original, injected, { bashRcfile: undefined, zshDir: undefined }, NONCE)).toBe(injected);
     const z: ShellLaunch = { ...original, env: { THEIA_ZSH_DIR: "/theia/zsh" } };
-    expect(withSpexrBlocks(original, z, { bashRcfile: undefined, zshDir: undefined }, NONCE)).toBe(
-      z,
-    );
+    expect(withSpexrBlocks(original, z, { bashRcfile: undefined, zshDir: undefined }, NONCE)).toBe(z);
   });
 });
 
 describe("unpackedPath", () => {
-  const asar =
-    "/Applications/spexr.app/Contents/Resources/app.asar/lib/backend/shell-integrations/bash/bash-integration.bash";
-  const twin =
-    "/Applications/spexr.app/Contents/Resources/app.asar.unpacked/lib/backend/shell-integrations/bash/bash-integration.bash";
+  const asar = "/Applications/spexr.app/Contents/Resources/app.asar/lib/backend/shell-integrations/bash/bash-integration.bash";
+  const twin = "/Applications/spexr.app/Contents/Resources/app.asar.unpacked/lib/backend/shell-integrations/bash/bash-integration.bash";
 
   it("goes by the unpacked twin of a file inside the asar, which a shell can read", () => {
     expect(unpackedPath(asar, (p) => p === twin)).toBe(twin);
@@ -121,19 +87,11 @@ describe("unpackedPath", () => {
     const zAsar = "/App/Resources/app.asar/lib/backend/shell-integrations/zsh/zdotdir/";
     const zTwin = "/App/Resources/app.asar.unpacked/lib/backend/shell-integrations/zsh/zdotdir/";
     const original: ShellLaunch = { shell: "/bin/zsh", env: {} };
-    const injected: ShellLaunch = {
-      ...original,
-      env: {
-        ZDOTDIR: zAsar,
-        THEIA_ZSH_DIR: "/App/Resources/app.asar/lib/backend/shell-integrations/zsh",
-      },
-    };
+    const injected: ShellLaunch = { ...original, env: { ZDOTDIR: zAsar, THEIA_ZSH_DIR: "/App/Resources/app.asar/lib/backend/shell-integrations/zsh" } };
     const real = (p: string): string => unpackedPath(p, () => true);
     const out = withSpexrBlocks(original, injected, { ...SCRIPTS, real }, NONCE);
     expect(out.env?.ZDOTDIR).toBe(zTwin);
-    expect(out.env?.SPEXR_THEIA_ZSH_DIR).toBe(
-      "/App/Resources/app.asar.unpacked/lib/backend/shell-integrations/zsh",
-    );
+    expect(out.env?.SPEXR_THEIA_ZSH_DIR).toBe("/App/Resources/app.asar.unpacked/lib/backend/shell-integrations/zsh");
   });
 
   it("installs nothing, and leaves Theia's integration, when there is no nonce (the setting is off)", () => {
@@ -146,59 +104,28 @@ describe("unpackedPath", () => {
     const original: ShellLaunch = { shell: "/bin/bash" };
     const injected: ShellLaunch = { ...original, args: ["--rcfile", asar] };
     const real = (p: string): string => unpackedPath(p, (x) => x === twin);
-    expect(
-      withSpexrBlocks(original, injected, { ...SCRIPTS, real }, NONCE).env?.SPEXR_THEIA_BASH_RCFILE,
-    ).toBe(twin);
+    expect(withSpexrBlocks(original, injected, { ...SCRIPTS, real }, NONCE).env?.SPEXR_THEIA_BASH_RCFILE).toBe(twin);
   });
 });
 
 describe("theiaInjection (Theia's own, from the package's sources, for a run without a bundle)", () => {
   it("starts bash with Theia's rcfile and without the login flag, which conflicts with --rcfile", () => {
-    const out = theiaInjection(
-      { shell: "/bin/bash", args: ["-l", "-i"] } as ShellLaunch,
-      "bash",
-      "/pkg/src/node/shell-integrations",
-      undefined,
-    );
-    expect(out.args).toEqual([
-      "--rcfile",
-      "/pkg/src/node/shell-integrations/bash/bash-integration.bash",
-      "-i",
-    ]);
-    expect(
-      theiaInjection({ args: "-l --login" } as ShellLaunch, "bash", "/d", undefined).args,
-    ).toEqual(["--rcfile", "/d/bash/bash-integration.bash"]);
-    expect(theiaInjection({} as ShellLaunch, "bash", "/d", undefined).args).toEqual([
-      "--rcfile",
-      "/d/bash/bash-integration.bash",
-    ]);
+    const out = theiaInjection({ shell: "/bin/bash", args: ["-l", "-i"] } as ShellLaunch, "bash", "/pkg/src/node/shell-integrations", undefined);
+    expect(out.args).toEqual(["--rcfile", "/pkg/src/node/shell-integrations/bash/bash-integration.bash", "-i"]);
+    expect(theiaInjection({ args: "-l --login" } as ShellLaunch, "bash", "/d", undefined).args).toEqual(["--rcfile", "/d/bash/bash-integration.bash"]);
+    expect(theiaInjection({} as ShellLaunch, "bash", "/d", undefined).args).toEqual(["--rcfile", "/d/bash/bash-integration.bash"]);
   });
 
   it("gives zsh Theia's ZDOTDIR and directory, and keeps the user's ZDOTDIR to put back", () => {
-    expect(
-      theiaInjection({ env: { A: "1" } } as ShellLaunch, "zsh", "/d", "/home/u/zdot").env,
-    ).toEqual({
-      A: "1",
-      ZDOTDIR: "/d/zsh/zdotdir/",
-      THEIA_ZSH_DIR: "/d/zsh",
-      THEIA_ORIGINAL_ZDOTDIR: "/home/u/zdot",
-    });
-    expect(
-      theiaInjection({ env: { ZDOTDIR: "/mine" } } as ShellLaunch, "zsh", "/d", "/home/u/zdot").env
-        ?.THEIA_ORIGINAL_ZDOTDIR,
-    ).toBe("/mine");
-    expect(
-      theiaInjection({} as ShellLaunch, "zsh", "/d", undefined).env?.THEIA_ORIGINAL_ZDOTDIR,
-    ).toBe("");
+    expect(theiaInjection({ env: { A: "1" } } as ShellLaunch, "zsh", "/d", "/home/u/zdot").env).toEqual({ A: "1", ZDOTDIR: "/d/zsh/zdotdir/", THEIA_ZSH_DIR: "/d/zsh", THEIA_ORIGINAL_ZDOTDIR: "/home/u/zdot" });
+    expect(theiaInjection({ env: { ZDOTDIR: "/mine" } } as ShellLaunch, "zsh", "/d", "/home/u/zdot").env?.THEIA_ORIGINAL_ZDOTDIR).toBe("/mine");
+    expect(theiaInjection({} as ShellLaunch, "zsh", "/d", undefined).env?.THEIA_ORIGINAL_ZDOTDIR).toBe("");
   });
 
   it("is what withSpexrBlocks then builds on: the two together put spexr's script in front of Theia's", () => {
     const original: ShellLaunch = { shell: "/bin/bash", args: ["-l"] };
     const injected = theiaInjection(original, "bash", "/d", undefined);
-    expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE)).toMatchObject({
-      args: ["--rcfile", "/s/bash/spexr-bash-integration.bash"],
-      env: { SPEXR_THEIA_BASH_RCFILE: "/d/bash/bash-integration.bash" },
-    });
+    expect(withSpexrBlocks(original, injected, SCRIPTS, NONCE)).toMatchObject({ args: ["--rcfile", "/s/bash/spexr-bash-integration.bash"], env: { SPEXR_THEIA_BASH_RCFILE: "/d/bash/bash-integration.bash" } });
   });
 
   it("changes nothing for another shell", () => {

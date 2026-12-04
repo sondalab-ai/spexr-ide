@@ -50,10 +50,7 @@ export class AgentLogWidget extends ReactWidget {
     super();
     this.id = AgentLogWidget.ID;
     this.title.label = nls.localize("spexr/agentLog/title", "Agent log");
-    this.title.caption = nls.localize(
-      "spexr/agentLog/caption",
-      "Events of the session the agent pane follows",
-    );
+    this.title.caption = nls.localize("spexr/agentLog/caption", "Events of the session the agent pane follows");
     this.title.closable = false;
     this.title.iconClass = "codicon codicon-output";
     this.addClass("spexr-agent-log-widget");
@@ -85,9 +82,7 @@ export class AgentLogWidget extends ReactWidget {
       this.events = [];
       this.update();
     }
-    const key = followed
-      ? `${followed}@${snapshot?.updatedAtMs ?? 0}:${snapshot?.toolCount ?? 0}`
-      : undefined;
+    const key = followed ? `${followed}@${snapshot?.updatedAtMs ?? 0}:${snapshot?.toolCount ?? 0}` : undefined;
     if (key === this.readFor) return;
     this.readFor = key;
     clearTimeout(this.timer);
@@ -112,8 +107,7 @@ export class AgentLogWidget extends ReactWidget {
     if (mine !== this.reads || this.hub.current.followed !== followed) return;
     if (!events) {
       // A failed read is tried again a few times, a little later each time.
-      if (this.retries < MAX_RETRIES)
-        this.timer = setTimeout(() => void this.read(followed), READ_RETRY_MS * ++this.retries);
+      if (this.retries < MAX_RETRIES) this.timer = setTimeout(() => void this.read(followed), READ_RETRY_MS * ++this.retries);
       return;
     }
     this.retries = 0;
@@ -163,12 +157,7 @@ export class AgentLogWidget extends ReactWidget {
         {this.hub.current.followed ? (
           <FollowTranscript events={this.events} showTime />
         ) : (
-          <div className="spexr-df-term spexr-df-term--empty">
-            {nls.localize(
-              "spexr/agentLog/none",
-              "No session is being followed. Open the agent pane or pick a session.",
-            )}
-          </div>
+          <div className="spexr-df-term spexr-df-term--empty">{nls.localize("spexr/agentLog/none", "No session is being followed. Open the agent pane or pick a session.")}</div>
         )}
       </div>
     );

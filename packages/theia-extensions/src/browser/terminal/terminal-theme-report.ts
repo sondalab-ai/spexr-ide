@@ -3,10 +3,7 @@ export type CsiHandler = (params: (number | number[])[]) => boolean;
 
 /** The slice of xterm's public `term.parser` that mode tracking needs. */
 export interface CsiParserLike {
-  registerCsiHandler(
-    id: { prefix?: string; final: string },
-    callback: CsiHandler,
-  ): { dispose(): void };
+  registerCsiHandler(id: { prefix?: string; final: string }, callback: CsiHandler): { dispose(): void };
 }
 
 /** Whether a program in the terminal has asked to hear about theme changes. */
@@ -46,3 +43,4 @@ export function trackThemeReports(parser: CsiParserLike): ThemeReportTracker {
 export function themeReport(dark: boolean): string {
   return `\x1b[?997;${dark ? 1 : 2}n`;
 }
+

@@ -8,14 +8,7 @@ import { ShellProcess } from "@theia/terminal/lib/node/shell-process";
 import { ShellIntegrationInjector } from "@theia/terminal/lib/node/shell-integration-injector";
 import type { ShellProcessOptions } from "@theia/terminal/lib/node/shell-process";
 import { SpexrTerminalBlocksBackend } from "./spexr-terminal-blocks-service.js";
-import {
-  isCommandRun,
-  theiaInjection,
-  unpackedPath,
-  withSpexrBlocks,
-  type IntegratedShell,
-  type SpexrScripts,
-} from "./shell-integration-options.js";
+import { isCommandRun, theiaInjection, unpackedPath, withSpexrBlocks, type IntegratedShell, type SpexrScripts } from "./shell-integration-options.js";
 
 /**
  * spexr's scripts, in `shell-integrations/spexr` beside Theia's own: in `lib/node/terminal`
@@ -41,12 +34,7 @@ function scripts(): SpexrScripts {
  */
 function theiaScriptsDir(): string | undefined {
   try {
-    const dir = join(
-      dirname(require.resolve("@theia/terminal/package.json")),
-      "src",
-      "node",
-      "shell-integrations",
-    );
+    const dir = join(dirname(require.resolve("@theia/terminal/package.json")), "src", "node", "shell-integrations");
     return existsSync(join(dir, "bash", "bash-integration.bash")) ? dir : undefined;
   } catch {
     return undefined;
@@ -69,9 +57,7 @@ export class SpexrShellIntegrationInjector extends ShellIntegrationInjector {
     let how = "theia";
     if (theia === options && !isCommandRun(options.args)) {
       const dir = theiaScriptsDir();
-      const shell = guessShellTypeFromExecutable(
-        options.shell ?? ShellProcess.getShellExecutablePath(),
-      ) as unknown as IntegratedShell;
+      const shell = guessShellTypeFromExecutable(options.shell ?? ShellProcess.getShellExecutablePath()) as unknown as IntegratedShell;
       if (dir && (shell === "bash" || shell === "zsh")) {
         theia = theiaInjection(options, shell, dir, process.env.ZDOTDIR);
         how = "theia from the package's sources";
@@ -82,19 +68,8 @@ export class SpexrShellIntegrationInjector extends ShellIntegrationInjector {
     const injected = withSpexrBlocks(options, theia, scripts(), nonce);
     const withBlocks = injected !== theia && injected !== options;
     // One line per terminal in the backend log: the shell's name and what went in, never its arguments (they carry session ids and paths).
-    const decision =
-      injected === options
-        ? isCommandRun(options.args)
-          ? "none (a command run)"
-          : "none"
-        : withBlocks
-          ? `${how} + spexr command blocks`
-          : this.blocks.enabled
-            ? how
-            : `${how} (command blocks are off)`;
-    console.info(
-      `[spexr] shell integration for ${basename(options.shell ?? ShellProcess.getShellExecutablePath() ?? "the default shell")}: ${decision}`,
-    );
+    const decision = injected === options ? (isCommandRun(options.args) ? "none (a command run)" : "none") : withBlocks ? `${how} + spexr command blocks` : this.blocks.enabled ? how : `${how} (command blocks are off)`;
+    console.info(`[spexr] shell integration for ${basename(options.shell ?? ShellProcess.getShellExecutablePath() ?? "the default shell")}: ${decision}`);
     return injected;
   }
 }

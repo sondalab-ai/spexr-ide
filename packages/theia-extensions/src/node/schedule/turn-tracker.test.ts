@@ -67,20 +67,13 @@ describe("finalReply", () => {
     expect(finalReply(entries)).toBe("Looking.\n\nFixed it.\n\nCONVERGED");
   });
   it("ignores meta entries and returns empty without a reply", () => {
-    expect(finalReply([user("p"), { isMeta: true, message: { role: "user", content: "x" } }])).toBe(
-      "",
-    );
+    expect(finalReply([user("p"), { isMeta: true, message: { role: "user", content: "x" } }])).toBe("");
   });
   it("keeps the reply written before an interrupt (array-wrapped marker)", () => {
     const entries = [
       user("real prompt"),
       assistant(text("partial reply")),
-      {
-        message: {
-          role: "user",
-          content: [{ type: "text", text: "[Request interrupted by user]" }],
-        },
-      },
+      { message: { role: "user", content: [{ type: "text", text: "[Request interrupted by user]" }] } },
     ];
     expect(finalReply(entries)).toBe("partial reply");
   });

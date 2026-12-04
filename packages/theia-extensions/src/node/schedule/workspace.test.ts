@@ -30,10 +30,7 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-const saved = {
-  GIT_CONFIG_GLOBAL: process.env.GIT_CONFIG_GLOBAL,
-  GIT_CONFIG_NOSYSTEM: process.env.GIT_CONFIG_NOSYSTEM,
-};
+const saved = { GIT_CONFIG_GLOBAL: process.env.GIT_CONFIG_GLOBAL, GIT_CONFIG_NOSYSTEM: process.env.GIT_CONFIG_NOSYSTEM };
 beforeAll(() => {
   process.env.GIT_CONFIG_GLOBAL = "/dev/null";
   process.env.GIT_CONFIG_NOSYSTEM = "1";
@@ -48,17 +45,7 @@ afterAll(() => {
 const g = (cwd: string, ...args: string[]): string =>
   execFileSync(
     "git",
-    [
-      "-C",
-      cwd,
-      "-c",
-      "user.name=t",
-      "-c",
-      "user.email=t@example.com",
-      "-c",
-      "commit.gpgsign=false",
-      ...args,
-    ],
+    ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args],
     { encoding: "utf8" },
   ).trim();
 
@@ -91,11 +78,10 @@ describe("worktree naming", () => {
     expect(worktreePath("/src/app", "nightly", "api")).toBe("/src/app-spexr-nightly-api");
   });
   it("reads git's porcelain worktree list", () => {
-    expect(
-      parseWorktreeList(
-        "worktree /r\nHEAD abc\nbranch refs/heads/main\n\nworktree /r-x\nHEAD def\ndetached\n",
-      ),
-    ).toEqual([{ path: "/r", branch: "main" }, { path: "/r-x" }]);
+    expect(parseWorktreeList("worktree /r\nHEAD abc\nbranch refs/heads/main\n\nworktree /r-x\nHEAD def\ndetached\n")).toEqual([
+      { path: "/r", branch: "main" },
+      { path: "/r-x" },
+    ]);
   });
   it("marks a worktree whose folder git can no longer find as prunable", () => {
     const porcelain =
@@ -110,12 +96,7 @@ describe("worktree naming", () => {
 
 describe("Workspaces.prepareWorktree", () => {
   it("makes a fresh worktree on spexr/<schedule>/<task> from the project's HEAD, next to the repository (AC-13)", async () => {
-    const ws = await new Workspaces().prepareWorktree({
-      project: repo,
-      scheduleId: "nightly",
-      taskId: "api",
-      reuse: false,
-    });
+    const ws = await new Workspaces().prepareWorktree({ project: repo, scheduleId: "nightly", taskId: "api", reuse: false });
     expect(ws).toBe(join(parent, "app-spexr-nightly-api"));
     expect(g(ws, "rev-parse", "--abbrev-ref", "HEAD")).toBe("spexr/nightly/api");
     expect(g(ws, "rev-parse", "HEAD")).toBe(g(repo, "rev-parse", "HEAD"));
@@ -123,10 +104,7 @@ describe("Workspaces.prepareWorktree", () => {
   });
 
   it("runs a project that is a folder inside its repository in the same folder of the worktree (R16)", async () => {
-    const ws = await new Workspaces().prepareWorktree({
-      ...fresh(),
-      project: join(repo, "packages", "web"),
-    });
+    const ws = await new Workspaces().prepareWorktree({ ...fresh(), project: join(repo, "packages", "web") });
     expect(ws).toBe(join(parent, "app-spexr-s-t", "packages", "web"));
     expect(existsSync(join(ws, "index.ts"))).toBe(true);
   });
@@ -144,13 +122,9 @@ describe("Workspaces.prepareWorktree", () => {
     const w = new Workspaces();
     await w.prepareWorktree(fresh());
     const err = (await w.prepareWorktree(fresh()).catch((e: unknown) => e)) as Error;
-    expect(err.message).toMatch(
-      /left from an earlier run.*Retry.*--force.*\ngit -C .*worktree remove.*&&.*git -C .*branch -D/s,
-    );
+    expect(err.message).toMatch(/left from an earlier run.*Retry.*--force.*\ngit -C .*worktree remove.*&&.*git -C .*branch -D/s);
     // the command stands alone on the last line, so copying it never picks up trailing prose or a period.
-    expect(err.message.split("\n").at(-1)).toMatch(
-      /^git -C \S+ worktree remove \S+ && git -C \S+ branch -D 'spexr\/s\/t'$/,
-    );
+    expect(err.message.split("\n").at(-1)).toMatch(/^git -C \S+ worktree remove \S+ && git -C \S+ branch -D 'spexr\/s\/t'$/);
   });
 
   it("a retry makes a worktree for a branch left without one; a new run refuses the branch (R15)", async () => {
@@ -158,9 +132,7 @@ describe("Workspaces.prepareWorktree", () => {
     const first = await w.prepareWorktree(fresh());
     g(repo, "worktree", "remove", first); // the branch stays
     const err = (await w.prepareWorktree(fresh()).catch((e: unknown) => e)) as Error;
-    expect(err.message).toMatch(
-      /branch spexr\/s\/t is left from an earlier run.*\ngit -C .*branch -D/s,
-    );
+    expect(err.message).toMatch(/branch spexr\/s\/t is left from an earlier run.*\ngit -C .*branch -D/s);
     expect(err.message.split("\n").at(-1)).toMatch(/^git -C \S+ branch -D 'spexr\/s\/t'$/);
     expect(await w.prepareWorktree({ ...fresh(), reuse: true })).toBe(first);
     expect(g(first, "rev-parse", "--abbrev-ref", "HEAD")).toBe("spexr/s/t");
@@ -183,9 +155,7 @@ describe("Workspaces.prepareWorktree", () => {
     const w = new Workspaces();
     const first = await w.prepareWorktree(fresh());
     rmSync(first, { recursive: true, force: true });
-    await expect(w.prepareWorktree(fresh())).rejects.toThrow(
-      /left from an earlier run.*Retry.*worktree remove/s,
-    );
+    await expect(w.prepareWorktree(fresh())).rejects.toThrow(/left from an earlier run.*Retry.*worktree remove/s);
   });
 
   it("never runs a repository-wide prune when recovering: an unrelated stale worktree is left alone (R15)", async () => {
@@ -196,9 +166,7 @@ describe("Workspaces.prepareWorktree", () => {
     const first = await w.prepareWorktree(fresh());
     rmSync(first, { recursive: true, force: true });
     await w.prepareWorktree({ ...fresh(), reuse: true });
-    const stillThere = parseWorktreeList(g(repo, "worktree", "list", "--porcelain")).find(
-      (e) => e.branch === "other-task",
-    );
+    const stillThere = parseWorktreeList(g(repo, "worktree", "list", "--porcelain")).find((e) => e.branch === "other-task");
     expect(stillThere).toBeDefined();
     expect(stillThere?.prunable).toBe(true); // still prunable: nothing pruned it away
   });
@@ -215,17 +183,13 @@ describe("Workspaces.prepareWorktree", () => {
 
   it("refuses a branch checked out in another folder", async () => {
     g(repo, "worktree", "add", "-q", "-b", "spexr/s/t", join(parent, "elsewhere"));
-    await expect(new Workspaces().prepareWorktree({ ...fresh(), reuse: true })).rejects.toThrow(
-      /checked out in .*elsewhere/,
-    );
+    await expect(new Workspaces().prepareWorktree({ ...fresh(), reuse: true })).rejects.toThrow(/checked out in .*elsewhere/);
   });
 
   it("refuses a folder outside any git repository", async () => {
     const plain = join(parent, "plain");
     mkdirSync(plain);
-    await expect(new Workspaces().prepareWorktree({ ...fresh(), project: plain })).rejects.toThrow(
-      /not inside a git repository/,
-    );
+    await expect(new Workspaces().prepareWorktree({ ...fresh(), project: plain })).rejects.toThrow(/not inside a git repository/);
   });
 
   it("starts from a linked worktree's own HEAD when the project is itself a worktree", async () => {
@@ -249,19 +213,10 @@ describe("Workspaces.prepareWorktree", () => {
   it("serializes two concurrent prepares in one repository: their git critical sections never overlap (R17)", async () => {
     const spans = new Map<string, { start: number; end: number }>();
     state.recorder = (gitArgs, start, end) => {
-      const tag = gitArgs.some((a) => a.includes("spexr/s/a"))
-        ? "a"
-        : gitArgs.some((a) => a.includes("spexr/s/b"))
-          ? "b"
-          : undefined;
+      const tag = gitArgs.some((a) => a.includes("spexr/s/a")) ? "a" : gitArgs.some((a) => a.includes("spexr/s/b")) ? "b" : undefined;
       if (!tag) return; // the shared `worktree list` / repo-lookup calls don't name a task; only tagged calls count
       const existing = spans.get(tag);
-      spans.set(
-        tag,
-        existing
-          ? { start: Math.min(existing.start, start), end: Math.max(existing.end, end) }
-          : { start, end },
-      );
+      spans.set(tag, existing ? { start: Math.min(existing.start, start), end: Math.max(existing.end, end) } : { start, end });
     };
     try {
       const w = new Workspaces();
@@ -293,14 +248,10 @@ describe("Workspaces.prepareWorktree", () => {
 
 describe("Workspaces id guards", () => {
   it("rejects a schedule id that isn't a safe path/argument component", async () => {
-    await expect(
-      new Workspaces().prepareWorktree({ ...fresh(), scheduleId: "../evil" }),
-    ).rejects.toThrow(/schedule id/i);
+    await expect(new Workspaces().prepareWorktree({ ...fresh(), scheduleId: "../evil" })).rejects.toThrow(/schedule id/i);
   });
 
   it("rejects a task id that isn't a safe path/argument component", async () => {
-    await expect(
-      new Workspaces().prepareWorktree({ ...fresh(), taskId: "bad id!" }),
-    ).rejects.toThrow(/task id/i);
+    await expect(new Workspaces().prepareWorktree({ ...fresh(), taskId: "bad id!" })).rejects.toThrow(/task id/i);
   });
 });

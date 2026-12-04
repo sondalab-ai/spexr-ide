@@ -46,7 +46,7 @@ live follow) per agent.
   - **Done / paused** — older, no live process.
 
 **Honest limitation:** an exact PID → sessionId mapping is not possible (the process does not hold
-the transcript open, and `ps`/cwd only identify the _project_). v2 maps liveness at **project
+the transcript open, and `ps`/cwd only identify the *project*). v2 maps liveness at **project
 granularity** and attributes "working" to the project's most-recently-written transcript. Multiple
 concurrent sessions in the same project are disambiguated by modified time only — documented, not
 hidden. Degradation: `ps`/`lsof` unavailable → fall back to modified-time recency (as v1).
@@ -81,7 +81,7 @@ non-default, with a readable label. No unlabelled tokens.
 
 ### "Needs you" detection
 
-- **Exact for SPEXR-embedded terminals.** For sessions opened _inside_ SPEXR (we own the PTY), a
+- **Exact for SPEXR-embedded terminals.** For sessions opened *inside* SPEXR (we own the PTY), a
   pending permission / input prompt is detected directly.
 - **Best-effort for external agents,** explicitly marked uncertain: a live process with no
   transcript write following a turn that ended in a permission-requiring tool-use is surfaced as
@@ -106,7 +106,6 @@ at a time).
 Reuses v1 where possible; new units are small and independently testable.
 
 **Backend (`theia-extensions/src/node/darkfactory/`):**
-
 - `transcript-parser.ts` — **reused from v1**.
 - `process-scanner.ts` — `ps` for `claude` processes + `lsof -p <pid> -d cwd` → live project set.
   Injectable command runner for tests. Replaces v1's `open-transcripts.ts` liveness role.
@@ -126,7 +125,6 @@ Reuses v1 where possible; new units are small and independently testable.
 and open-terminal methods.
 
 **Frontend (`browser/darkfactory/`):**
-
 - `darkfactory-wall-widget.tsx` — the tile grid + attention routing + focus mode.
 - `agent-tile.tsx` — one semantic tile.
 - `focus-pane.tsx` — embedded terminal (resume) or read-only follow, per state.
@@ -144,7 +142,6 @@ and open-terminal methods.
 ## Testing
 
 Following the existing Vitest suite:
-
 - Backend: `process-scanner` parsing with a faked `ps`/`lsof` runner; `session-state` combination
   table; `action-distiller` on transcript fixtures (tool-use → chip + line); `needs-you` heuristic;
   resume-launch argument construction + sessionId validation.

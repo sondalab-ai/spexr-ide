@@ -22,7 +22,6 @@
 ## File structure
 
 **Slice 1 — engine + export + trigger (headless, testable):**
-
 - Create `packages/theia-extensions/src/node/search/codebase-map-writer.ts` — artifact builders + fs write.
 - Create `packages/theia-extensions/src/node/search/description-job.ts` — orchestrator.
 - Modify `packages/theia-extensions/src/node/search/vector-index.ts` — add `allRecords()`.
@@ -33,7 +32,6 @@
 - Modify `.gitignore` — ignore the two artifacts.
 
 **Slice 2 — UI surfaces:**
-
 - Modify `packages/theia-extensions/src/browser/search/smart-search-widget.tsx` — header CTA + ⓘ tooltip + determinate progress + pause/resume.
 - Modify `packages/theia-extensions/src/browser/style/spexr.css` — CTA + tooltip + progress styles.
 - Create `packages/theia-extensions/src/browser/search/description-job-status-bar-contribution.ts` — status bar mirror.
@@ -46,12 +44,10 @@
 ## Task 1: `VectorIndex.allRecords()`
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/node/search/vector-index.ts`
 - Test: `packages/theia-extensions/src/node/search/vector-index.test.ts`
 
 **Interfaces:**
-
 - Produces: `VectorIndex.allRecords(): IndexRecord[]` — every record, insertion order.
 
 - [ ] **Step 1: Write the failing test**
@@ -62,24 +58,8 @@ Append to `vector-index.test.ts`:
 describe("allRecords", () => {
   it("returns every upserted record in insertion order", () => {
     const idx = new VectorIndex();
-    idx.upsert({
-      path: "b.ts",
-      vector: new Float32Array([1]),
-      mtimeMs: 0,
-      hash: "h1",
-      snippet: "",
-      category: "other",
-      description: "B",
-    });
-    idx.upsert({
-      path: "a.ts",
-      vector: new Float32Array([1]),
-      mtimeMs: 0,
-      hash: "h2",
-      snippet: "",
-      category: "other",
-      description: "A",
-    });
+    idx.upsert({ path: "b.ts", vector: new Float32Array([1]), mtimeMs: 0, hash: "h1", snippet: "", category: "other", description: "B" });
+    idx.upsert({ path: "a.ts", vector: new Float32Array([1]), mtimeMs: 0, hash: "h2", snippet: "", category: "other", description: "A" });
     expect(idx.allRecords().map((r) => r.path)).toEqual(["b.ts", "a.ts"]);
   });
 });
@@ -117,12 +97,10 @@ git add packages/theia-extensions/src/node/search/vector-index.ts packages/theia
 ## Task 2: `CodebaseMapWriter`
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/node/search/codebase-map-writer.ts`
 - Test: `packages/theia-extensions/src/node/search/codebase-map-writer.test.ts`
 
 **Interfaces:**
-
 - Consumes: `IndexRecord` from `./vector-index.js`.
 - Produces:
   - `buildCodebaseMapMarkdown(records: IndexRecord[]): string`
@@ -138,30 +116,17 @@ import { describe, expect, it } from "vitest";
 import { buildCodebaseMapMarkdown, buildDescriptionsJson } from "./codebase-map-writer.js";
 import type { IndexRecord } from "./vector-index.js";
 
-const rec = (
-  path: string,
-  category: string,
-  description: string,
-  aiDescription?: string,
-): IndexRecord => ({
-  path,
-  category,
-  description,
-  aiDescription,
-  vector: new Float32Array([1]),
-  mtimeMs: 0,
-  hash: "h",
-  snippet: "",
+const rec = (path: string, category: string, description: string, aiDescription?: string): IndexRecord => ({
+  path, category, description, aiDescription,
+  vector: new Float32Array([1]), mtimeMs: 0, hash: "h", snippet: "",
 });
 
 describe("buildDescriptionsJson", () => {
   it("keys by path with best-available description and category, sorted", () => {
-    const json = JSON.parse(
-      buildDescriptionsJson([
-        rec("src/b.ts", "frontend", "static B", "AI B"),
-        rec("src/a.ts", "backend", "static A"),
-      ]),
-    );
+    const json = JSON.parse(buildDescriptionsJson([
+      rec("src/b.ts", "frontend", "static B", "AI B"),
+      rec("src/a.ts", "backend", "static A"),
+    ]));
     expect(Object.keys(json)).toEqual(["src/a.ts", "src/b.ts"]);
     expect(json["src/b.ts"]).toEqual({ description: "AI B", category: "frontend" });
     expect(json["src/a.ts"]).toEqual({ description: "static A", category: "backend" });
@@ -208,10 +173,7 @@ function topFolder(path: string): string {
   return i === -1 ? "(root)" : path.slice(0, i);
 }
 
-function groupBy(
-  records: IndexRecord[],
-  keyOf: (r: IndexRecord) => string,
-): Map<string, IndexRecord[]> {
+function groupBy(records: IndexRecord[], keyOf: (r: IndexRecord) => string): Map<string, IndexRecord[]> {
   const m = new Map<string, IndexRecord[]>();
   for (const r of records) {
     const k = keyOf(r);
@@ -280,11 +242,9 @@ client callback are added together with their implementations in Task 5, so the
 interface and every implementor change in one commit.
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/common/search-protocol.ts`
 
 **Interfaces:**
-
 - Produces (imported by Tasks 4–7):
   - `DescriptionJobState = "idle" | "running" | "paused" | "complete" | "error"`
   - `DescriptionJobStatus { state: DescriptionJobState; done: number; total: number; message?: string }`
@@ -324,12 +284,10 @@ git add packages/theia-extensions/src/common/search-protocol.ts
 ## Task 4: `DescriptionJob` orchestrator
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/node/search/description-job.ts`
 - Test: `packages/theia-extensions/src/node/search/description-job.test.ts`
 
 **Interfaces:**
-
 - Consumes: `VectorIndex`, `IndexRecord` (`./vector-index.js`); `DescriptionGenerator`, `BatchItem` (`./description-format.js`); `DescriptionJobStatus` (`../../common/search-protocol.js`).
 - Produces:
   - `interface DescriptionJobDeps { index: VectorIndex; generator: DescriptionGenerator; readContent: (relPath: string) => Promise<string>; save: () => Promise<void>; writeArtifacts: () => Promise<void>; emit: (status: DescriptionJobStatus) => void }`
@@ -349,23 +307,15 @@ import type { BatchItem, DescriptionGenerator } from "./description-format.js";
 import type { DescriptionJobStatus } from "../../common/search-protocol.js";
 
 const rec = (path: string, aiDescription?: string): IndexRecord => ({
-  path,
-  aiDescription,
-  category: "other",
-  description: "static",
-  vector: new Float32Array([1]),
-  mtimeMs: 0,
-  hash: "h",
-  snippet: "",
+  path, aiDescription, category: "other", description: "static",
+  vector: new Float32Array([1]), mtimeMs: 0, hash: "h", snippet: "",
 });
 
 class FakeGen implements DescriptionGenerator {
   available = true;
   calls: BatchItem[][] = [];
   beforeResolve?: () => void;
-  isAvailable(): boolean {
-    return this.available;
-  }
+  isAvailable(): boolean { return this.available; }
   async generateBatch(items: BatchItem[]): Promise<(string | null)[]> {
     this.calls.push(items);
     this.beforeResolve?.();
@@ -379,23 +329,14 @@ interface JobEnv {
   state: { saves: number; artifacts: number };
 }
 
-function deps(
-  index: VectorIndex,
-  gen: DescriptionGenerator,
-  over: Partial<DescriptionJobDeps> = {},
-): JobEnv {
+function deps(index: VectorIndex, gen: DescriptionGenerator, over: Partial<DescriptionJobDeps> = {}): JobEnv {
   const statuses: DescriptionJobStatus[] = [];
   const state = { saves: 0, artifacts: 0 };
   const d: DescriptionJobDeps = {
-    index,
-    generator: gen,
+    index, generator: gen,
     readContent: async (rel) => `content of ${rel}`,
-    save: async () => {
-      state.saves++;
-    },
-    writeArtifacts: async () => {
-      state.artifacts++;
-    },
+    save: async () => { state.saves++; },
+    writeArtifacts: async () => { state.artifacts++; },
     emit: (s) => statuses.push({ ...s }),
     ...over,
   };
@@ -412,12 +353,7 @@ describe("DescriptionJob", () => {
     const { d } = deps(idx, gen);
     const job = new DescriptionJob(d);
     await job.start({ regenerate: false });
-    expect(
-      gen.calls
-        .flat()
-        .map((i) => i.relPath)
-        .sort(),
-    ).toEqual(["a.ts", "c.ts"]);
+    expect(gen.calls.flat().map((i) => i.relPath).sort()).toEqual(["a.ts", "c.ts"]);
     expect(idx.getRecord("a.ts")!.aiDescription).toBe("desc:a.ts");
     expect(idx.getRecord("b.ts")!.aiDescription).toBe("already");
     expect(job.status).toMatchObject({ state: "complete", done: 2, total: 2 });
@@ -449,10 +385,7 @@ describe("DescriptionJob", () => {
     const gen = new FakeGen();
     const env = deps(idx, gen);
     const job = new DescriptionJob(env.d);
-    gen.beforeResolve = () => {
-      gen.beforeResolve = undefined;
-      job.pause();
-    }; // pause during first batch
+    gen.beforeResolve = () => { gen.beforeResolve = undefined; job.pause(); }; // pause during first batch
     await job.start({ regenerate: false });
     expect(job.status.state).toBe("paused");
     expect(job.status.done).toBe(5);
@@ -618,7 +551,6 @@ plus the Command Palette commands and the `.gitignore` entries — so the build 
 green at the end of the task (no intermediate red state).
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/common/search-protocol.ts`
 - Modify: `packages/theia-extensions/src/node/search/spexr-search-backend-service.ts`
 - Modify: `packages/theia-extensions/src/browser/search/smart-search-client.ts`
@@ -627,7 +559,6 @@ green at the end of the task (no intermediate red state).
 - Test: `packages/theia-extensions/src/node/search/spexr-search-backend-service.test.ts`
 
 **Interfaces:**
-
 - Consumes: `DescriptionJob`, `DescriptionJobDeps` (Task 4); `CodebaseMapWriter` (Task 2); `DescriptionJobStatus` (Task 3).
 - Produces:
   - protocol: `SpexrSearchClient.onDescriptionJobProgress(status): void`; `SpexrSearchService.startDescriptionJob(root, { regenerate }): Promise<void>`, `pauseDescriptionJob(root): Promise<void>`, `resumeDescriptionJob(root): Promise<void>`, `getDescriptionJobStatus(root): Promise<DescriptionJobStatus>`.
@@ -654,11 +585,7 @@ describe("description job", () => {
 
     await service.startDescriptionJob(root, { regenerate: false });
     // start() returns immediately; poll until the job reports complete.
-    for (
-      let i = 0;
-      i < 50 && (await service.getDescriptionJobStatus(root)).state !== "complete";
-      i++
-    ) {
+    for (let i = 0; i < 50 && (await service.getDescriptionJobStatus(root)).state !== "complete"; i++) {
       await new Promise((r) => setTimeout(r, 10));
     }
 
@@ -679,10 +606,7 @@ Update the two `setClient` calls already in the file (`collectClient` and the un
 ```ts
 function collectClient(svc: SpexrSearchBackendService): DescriptionUpdate[] {
   const updates: DescriptionUpdate[] = [];
-  svc.setClient({
-    onDescriptionUpdate: (u) => updates.push(u),
-    onDescriptionJobProgress: () => undefined,
-  });
+  svc.setClient({ onDescriptionUpdate: (u) => updates.push(u), onDescriptionJobProgress: () => undefined });
   return updates;
 }
 ```
@@ -720,11 +644,7 @@ Replace the body of `smart-search-client.ts` with:
 ```ts
 import { injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core/lib/common/event";
-import type {
-  SpexrSearchClient,
-  DescriptionUpdate,
-  DescriptionJobStatus,
-} from "../../common/search-protocol.js";
+import type { SpexrSearchClient, DescriptionUpdate, DescriptionJobStatus } from "../../common/search-protocol.js";
 
 export const SpexrSearchClientToken = Symbol("SpexrSearchClientDispatcher");
 
@@ -812,39 +732,33 @@ In `smart-search-contribution.ts`, extend `SmartSearchCommands`:
 
 ```ts
 export const SmartSearchCommands = {
-  REINDEX: {
-    id: "spexr.search.reindex",
-    label: "Smart Search: Reindex Workspace",
-  } satisfies Command,
+  REINDEX: { id: "spexr.search.reindex", label: "Smart Search: Reindex Workspace" } satisfies Command,
   MAP: { id: "spexr.search.map", label: "Spexr: Map this codebase" } satisfies Command,
   MAP_PAUSE: { id: "spexr.search.mapPause", label: "Spexr: Pause mapping" } satisfies Command,
   MAP_RESUME: { id: "spexr.search.mapResume", label: "Spexr: Resume mapping" } satisfies Command,
-  REGENERATE: {
-    id: "spexr.search.regenerateDescriptions",
-    label: "Spexr: Regenerate all descriptions",
-  } satisfies Command,
+  REGENERATE: { id: "spexr.search.regenerateDescriptions", label: "Spexr: Regenerate all descriptions" } satisfies Command,
 } as const;
 ```
 
 Extend `registerCommands`:
 
 ```ts
-commands.registerCommand(SmartSearchCommands.MAP, {
-  execute: () => this.startMap(false),
-  isEnabled: () => this.root() !== undefined,
-});
-commands.registerCommand(SmartSearchCommands.REGENERATE, {
-  execute: () => this.startMap(true),
-  isEnabled: () => this.root() !== undefined,
-});
-commands.registerCommand(SmartSearchCommands.MAP_PAUSE, {
-  execute: () => this.mapControl("pause"),
-  isEnabled: () => this.root() !== undefined,
-});
-commands.registerCommand(SmartSearchCommands.MAP_RESUME, {
-  execute: () => this.mapControl("resume"),
-  isEnabled: () => this.root() !== undefined,
-});
+    commands.registerCommand(SmartSearchCommands.MAP, {
+      execute: () => this.startMap(false),
+      isEnabled: () => this.root() !== undefined,
+    });
+    commands.registerCommand(SmartSearchCommands.REGENERATE, {
+      execute: () => this.startMap(true),
+      isEnabled: () => this.root() !== undefined,
+    });
+    commands.registerCommand(SmartSearchCommands.MAP_PAUSE, {
+      execute: () => this.mapControl("pause"),
+      isEnabled: () => this.root() !== undefined,
+    });
+    commands.registerCommand(SmartSearchCommands.MAP_RESUME, {
+      execute: () => this.mapControl("resume"),
+      isEnabled: () => this.root() !== undefined,
+    });
 ```
 
 Add the helpers (after `reindex`):
@@ -906,12 +820,10 @@ git add packages/theia-extensions/src/common/search-protocol.ts \
 ## Task 6: Header CTA, info tooltip, determinate progress, pause/resume
 
 **Files:**
-
 - Modify: `packages/theia-extensions/src/browser/search/smart-search-widget.tsx`
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css`
 
 **Interfaces:**
-
 - Consumes: `SpexrSearchClientDispatcher.onDescriptionJobProgress$` (Task 5); service job methods (Task 5).
 
 Smart-search has no widget-level unit tests (it is a `ReactWidget`); verify this task by typecheck + the manual smoke at the end.
@@ -921,13 +833,7 @@ Smart-search has no widget-level unit tests (it is a `ReactWidget`); verify this
 In `smart-search-widget.tsx`, add to the imports the `DescriptionJobStatus` type:
 
 ```ts
-import type {
-  SearchHit,
-  IndexStatus,
-  SpexrSearchService,
-  DescriptionUpdate,
-  DescriptionJobStatus,
-} from "../../common/search-protocol.js";
+import type { SearchHit, IndexStatus, SpexrSearchService, DescriptionUpdate, DescriptionJobStatus } from "../../common/search-protocol.js";
 ```
 
 Add a field near `aiDone`:
@@ -939,13 +845,8 @@ Add a field near `aiDone`:
 In `init()`, after the existing `onDescriptionUpdate$` subscription:
 
 ```ts
-this.toDispose.push(
-  this.searchClient.onDescriptionJobProgress$((s) => {
-    this.jobStatus = s;
-    this.update();
-  }),
-);
-void this.refreshJobStatus();
+    this.toDispose.push(this.searchClient.onDescriptionJobProgress$((s) => { this.jobStatus = s; this.update(); }));
+    void this.refreshJobStatus();
 ```
 
 Add the helper methods (near `requestAiDescriptions`):
@@ -977,9 +878,7 @@ Add the helper methods (near `requestAiDescriptions`):
 In `render()`, insert the header just inside `spexr-smart-search__body`, before the `<input>`:
 
 ```tsx
-{
-  this.renderMapHeader();
-}
+        {this.renderMapHeader()}
 ```
 
 Add `renderMapHeader`:
@@ -1060,9 +959,7 @@ Append to `spexr.css`:
   padding: 4px 8px;
   font-size: 12px;
   cursor: pointer;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .spexr-smart-search__map-cta:hover {
   background: var(--theia-textLink-foreground, #b18cff);
@@ -1124,12 +1021,10 @@ git add packages/theia-extensions/src/browser/search/smart-search-widget.tsx pac
 ## Task 7: Status bar mirror
 
 **Files:**
-
 - Create: `packages/theia-extensions/src/browser/search/description-job-status-bar-contribution.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts` (binds `SpexrSmartSearchContribution` at lines 241–243; `FrontendApplicationContribution` is already imported there).
 
 **Interfaces:**
-
 - Consumes: `SpexrSearchClientDispatcher.onDescriptionJobProgress$`; Theia `StatusBar`, `StatusBarAlignment`.
 
 - [ ] **Step 1: Implement the contribution**
@@ -1164,18 +1059,15 @@ export class DescriptionJobStatusBarContribution implements FrontendApplicationC
       return;
     }
     const text =
-      s.state === "running"
-        ? `$(sparkle) Mapping ${s.done}/${s.total}`
-        : s.state === "paused"
-          ? `$(debug-pause) Mapping paused ${s.done}/${s.total}`
-          : `$(error) Mapping failed`;
+      s.state === "running" ? `$(sparkle) Mapping ${s.done}/${s.total}`
+      : s.state === "paused" ? `$(debug-pause) Mapping paused ${s.done}/${s.total}`
+      : `$(error) Mapping failed`;
     void this.statusBar.setElement(ENTRY_ID, {
       text,
       alignment: StatusBarAlignment.LEFT,
       priority: 100,
       tooltip: s.state === "running" ? "Click to pause mapping" : "Click to resume mapping",
-      command:
-        s.state === "paused" ? SmartSearchCommands.MAP_RESUME.id : SmartSearchCommands.MAP_PAUSE.id,
+      command: s.state === "paused" ? SmartSearchCommands.MAP_RESUME.id : SmartSearchCommands.MAP_PAUSE.id,
     });
   }
 }
@@ -1192,8 +1084,8 @@ import { DescriptionJobStatusBarContribution } from "./search/description-job-st
 Then, immediately after line 242 (`bind(FrontendApplicationContribution).toService(SpexrSmartSearchContribution);`), add:
 
 ```ts
-bind(DescriptionJobStatusBarContribution).toSelf().inSingletonScope();
-bind(FrontendApplicationContribution).toService(DescriptionJobStatusBarContribution);
+  bind(DescriptionJobStatusBarContribution).toSelf().inSingletonScope();
+  bind(FrontendApplicationContribution).toService(DescriptionJobStatusBarContribution);
 ```
 
 `FrontendApplicationContribution` is already imported in this module (line 5) — do not re-import.

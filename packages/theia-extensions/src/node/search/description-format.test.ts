@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildPrompt,
-  buildSymbolSummary,
-  cleanGenerated,
-  DESCRIPTION_SYSTEM_PROMPT,
-  cleanSummaryLine,
-  NOW_SYSTEM_PROMPT,
-  OVERVIEW_SYSTEM_PROMPT,
-  buildOverviewPrompt,
-  buildNowPrompt,
-} from "./description-format.js";
+import { buildPrompt, buildSymbolSummary, cleanGenerated, DESCRIPTION_SYSTEM_PROMPT, cleanSummaryLine, NOW_SYSTEM_PROMPT, OVERVIEW_SYSTEM_PROMPT, buildOverviewPrompt, buildNowPrompt } from "./description-format.js";
 
 describe("cleanGenerated", () => {
   it("keeps only the first non-empty line", () => {
@@ -22,14 +12,10 @@ describe("cleanGenerated", () => {
   it("strips 'This file' prefix and re-capitalizes", () => {
     expect(cleanGenerated("This file handles authentication.")).toBe("Handles authentication.");
     expect(cleanGenerated("This file manages user sessions.")).toBe("Manages user sessions.");
-    expect(cleanGenerated("this file exports utility functions.")).toBe(
-      "Exports utility functions.",
-    );
+    expect(cleanGenerated("this file exports utility functions.")).toBe("Exports utility functions.");
   });
   it("strips bare 'This' prefix and re-capitalizes", () => {
-    expect(cleanGenerated("This defines the workspace indexer.")).toBe(
-      "Defines the workspace indexer.",
-    );
+    expect(cleanGenerated("This defines the workspace indexer.")).toBe("Defines the workspace indexer.");
   });
   it("does not mangle sentences that start with 'This' but are not prefixes", () => {
     // "This" as subject of a meaningful sentence that can't be stripped cleanly
@@ -47,69 +33,48 @@ describe("cleanGenerated", () => {
 describe("buildSymbolSummary", () => {
   describe("code files", () => {
     it("extracts exported top-level names (JS/TS)", () => {
-      const s = buildSymbolSummary(
-        "src/a.ts",
-        "export const TOKEN = 'x';\nexport function foo() {}",
-      );
+      const s = buildSymbolSummary("src/a.ts", "export const TOKEN = 'x';\nexport function foo() {}");
       expect(s).toContain("TOKEN");
       expect(s).toContain("foo");
     });
 
     it("extracts non-exported class and methods (TS bare methods)", () => {
-      const s = buildSymbolSummary(
-        "src/b.ts",
-        "class AuthService {\n  login() {}\n  private helper() {}\n}",
-      );
+      const s = buildSymbolSummary("src/b.ts", "class AuthService {\n  login() {}\n  private helper() {}\n}");
       expect(s).toContain("AuthService");
       expect(s).toContain("login");
       expect(s).toContain("helper");
     });
 
     it("extracts Python def declarations", () => {
-      const s = buildSymbolSummary(
-        "auth.py",
-        "class Manager:\n    def login(self):\n        pass\n    def logout(self):\n        pass",
-      );
+      const s = buildSymbolSummary("auth.py", "class Manager:\n    def login(self):\n        pass\n    def logout(self):\n        pass");
       expect(s).toContain("Manager");
       expect(s).toContain("login");
       expect(s).toContain("logout");
     });
 
     it("extracts Go func and type declarations", () => {
-      const s = buildSymbolSummary(
-        "service.go",
-        "type UserService struct{}\nfunc (s *UserService) FindById(id int) {}\nfunc NewService() *UserService {}",
-      );
+      const s = buildSymbolSummary("service.go", "type UserService struct{}\nfunc (s *UserService) FindById(id int) {}\nfunc NewService() *UserService {}");
       expect(s).toContain("UserService");
       expect(s).toContain("FindById");
       expect(s).toContain("NewService");
     });
 
     it("extracts Rust fn and struct", () => {
-      const s = buildSymbolSummary(
-        "lib.rs",
-        "pub struct AuthManager;\nimpl AuthManager {\n    pub fn login(&self) {}\n    fn internal(&self) {}\n}",
-      );
+      const s = buildSymbolSummary("lib.rs", "pub struct AuthManager;\nimpl AuthManager {\n    pub fn login(&self) {}\n    fn internal(&self) {}\n}");
       expect(s).toContain("AuthManager");
       expect(s).toContain("login");
       expect(s).toContain("internal");
     });
 
     it("extracts Java-style methods with modifiers and return type", () => {
-      const s = buildSymbolSummary(
-        "Service.java",
-        "public class UserService {\n    public String findById(Long id) {}\n    private void delete(Long id) {}\n}",
-      );
+      const s = buildSymbolSummary("Service.java", "public class UserService {\n    public String findById(Long id) {}\n    private void delete(Long id) {}\n}");
       expect(s).toContain("UserService");
       expect(s).toContain("findById");
       expect(s).toContain("delete");
     });
 
     it("includes file header comment", () => {
-      const s = buildSymbolSummary(
-        "src/b.ts",
-        "// Handles auth flows.\nexport class AuthService {}",
-      );
+      const s = buildSymbolSummary("src/b.ts", "// Handles auth flows.\nexport class AuthService {}");
       expect(s).toContain("Handles auth flows");
       expect(s).toContain("AuthService");
     });
@@ -199,22 +164,16 @@ describe("buildOverviewPrompt / buildNowPrompt", () => {
 
 describe("cleanSummaryLine", () => {
   it("strips punctuation and capitalizes a plain line", () => {
-    expect(cleanSummaryLine("adding OAuth support to the API.")).toBe(
-      "Adding OAuth support to the API",
-    );
+    expect(cleanSummaryLine("adding OAuth support to the API.")).toBe("Adding OAuth support to the API");
   });
 
   it("strips a stray Now:/Overview: label the model may prepend", () => {
     expect(cleanSummaryLine("Now: editing the auth module")).toBe("Editing the auth module");
-    expect(cleanSummaryLine("**Overview:** fixing the session tiles")).toBe(
-      "Fixing the session tiles",
-    );
+    expect(cleanSummaryLine("**Overview:** fixing the session tiles")).toBe("Fixing the session tiles");
   });
 
   it("takes the first non-empty line when the model adds extra lines", () => {
-    expect(cleanSummaryLine("\nrefactoring the wall widget\ntrailing noise")).toBe(
-      "Refactoring the wall widget",
-    );
+    expect(cleanSummaryLine("\nrefactoring the wall widget\ntrailing noise")).toBe("Refactoring the wall widget");
   });
 
   it("strips a leading 'The'/'This' the model may add", () => {

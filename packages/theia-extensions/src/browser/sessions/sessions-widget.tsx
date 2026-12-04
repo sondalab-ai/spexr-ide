@@ -8,10 +8,7 @@ import { AgentFollowHub } from "../agent-pane/agent-follow-hub.js";
 import { AgentPaneViewContribution } from "../agent-pane/agent-pane-view-contribution.js";
 import { ClaudeTerminalManager } from "../agent/claude-terminal-manager.js";
 import { SpexrAgentsCountService } from "../titlebar/agents-count-service.js";
-import {
-  DARKFACTORY_OPEN_COMMAND,
-  DARKFACTORY_OPEN_SESSION_COMMAND,
-} from "../darkfactory/darkfactory-open-session.js";
+import { DARKFACTORY_OPEN_COMMAND, DARKFACTORY_OPEN_SESSION_COMMAND } from "../darkfactory/darkfactory-open-session.js";
 import { focusTarget, sessionRows, viewTarget, type SessionRow } from "./sessions-model.js";
 
 /** How often the ages in the rows are written again: they move by the minute. */
@@ -72,15 +69,7 @@ export class SessionsWidget extends ReactWidget {
   private rows(): { rows: SessionRow[]; more: number } {
     const roots = this.workspace.tryGetRoots().map((r) => r.resource.path.fsPath());
     const { followed, snapshot } = this.hub.current;
-    return sessionRows(
-      this.agents.tiles(),
-      roots,
-      Date.now(),
-      followed,
-      followed && snapshot?.sessionId === followed
-        ? { sessionId: followed, title: snapshot.title }
-        : undefined,
-    );
+    return sessionRows(this.agents.tiles(), roots, Date.now(), followed, followed && snapshot?.sessionId === followed ? { sessionId: followed, title: snapshot.title } : undefined);
   }
 
   /**
@@ -99,17 +88,9 @@ export class SessionsWidget extends ReactWidget {
 
   /** Arrow keys, Home and End move focus between the rows; Enter or a click is what follows. */
   private onKeyDown(event: React.KeyboardEvent, rows: readonly SessionRow[]): void {
-    if (
-      event.key !== "ArrowDown" &&
-      event.key !== "ArrowUp" &&
-      event.key !== "Home" &&
-      event.key !== "End"
-    )
-      return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
     event.preventDefault();
-    const current = rows.find(
-      (r) => this.buttons.get(r.sessionId) === document.activeElement,
-    )?.sessionId;
+    const current = rows.find((r) => this.buttons.get(r.sessionId) === document.activeElement)?.sessionId;
     const next = focusTarget(rows, current, event.key);
     if (next) this.buttons.get(next)?.focus();
   }
@@ -118,51 +99,38 @@ export class SessionsWidget extends ReactWidget {
     const { rows, more } = this.rows();
     const selected = this.hub.current.followed;
     if (rows.length === 0) {
-      return (
-        <p className="spexr-sessions__empty">
-          {nls.localize("spexr/sessions/empty", "No sessions in this workspace yet.")}
-        </p>
-      );
+      return <p className="spexr-sessions__empty">{nls.localize("spexr/sessions/empty", "No sessions in this workspace yet.")}</p>;
     }
     // One tab stop for the list: the selected row, or the first when none is.
     const stop = rows.some((r) => r.sessionId === selected) ? selected : rows[0]!.sessionId;
     return (
       <>
-        <div
-          className="sl-list spexr-sessions"
-          role="listbox"
-          aria-label={nls.localize("spexr/sessions/title", "Sessions")}
-          onKeyDown={(e) => this.onKeyDown(e, rows)}
-        >
-          {rows.map((r) => (
-            <button
-              key={r.sessionId}
-              ref={(el) => {
-                if (el) this.buttons.set(r.sessionId, el);
-                else this.buttons.delete(r.sessionId);
-              }}
-              type="button"
-              className="sl-list__row spexr-sessions__row"
-              role="option"
-              aria-selected={r.sessionId === selected}
-              tabIndex={r.sessionId === stop ? 0 : -1}
-              data-state={r.state}
-              onClick={() => this.select(r)}
-            >
-              <span className="spexr-sessions__name">{r.name}</span>
-              <span className="sl-list__meta spexr-sessions__meta">{r.meta}</span>
-            </button>
-          ))}
-        </div>
-        {more > 0 ? (
+      <div className="sl-list spexr-sessions" role="listbox" aria-label={nls.localize("spexr/sessions/title", "Sessions")} onKeyDown={(e) => this.onKeyDown(e, rows)}>
+        {rows.map((r) => (
           <button
+            key={r.sessionId}
+            ref={(el) => {
+              if (el) this.buttons.set(r.sessionId, el);
+              else this.buttons.delete(r.sessionId);
+            }}
             type="button"
-            className="spexr-sessions__more"
-            onClick={() => void this.commands.executeCommand(DARKFACTORY_OPEN_COMMAND.id)}
+            className="sl-list__row spexr-sessions__row"
+            role="option"
+            aria-selected={r.sessionId === selected}
+            tabIndex={r.sessionId === stop ? 0 : -1}
+            data-state={r.state}
+            onClick={() => this.select(r)}
           >
-            {nls.localize("spexr/sessions/more", "{0} more in the Agents wall", more)}
+            <span className="spexr-sessions__name">{r.name}</span>
+            <span className="sl-list__meta spexr-sessions__meta">{r.meta}</span>
           </button>
-        ) : null}
+        ))}
+      </div>
+      {more > 0 ? (
+        <button type="button" className="spexr-sessions__more" onClick={() => void this.commands.executeCommand(DARKFACTORY_OPEN_COMMAND.id)}>
+          {nls.localize("spexr/sessions/more", "{0} more in the Agents wall", more)}
+        </button>
+      ) : null}
       </>
     );
   }

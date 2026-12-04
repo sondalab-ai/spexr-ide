@@ -14,12 +14,7 @@ export interface TodoAddFormProps {
  * the widget renders asynchronously, so a value it owned would be re-applied
  * stale between keystrokes and push the caret to the end.
  */
-export function TodoAddForm({
-  folders,
-  target,
-  onTarget,
-  onAdd,
-}: TodoAddFormProps): React.ReactElement {
+export function TodoAddForm({ folders, target, onTarget, onAdd }: TodoAddFormProps): React.ReactElement {
   const [draft, setDraft] = React.useState("");
   return (
     <form
@@ -33,12 +28,7 @@ export function TodoAddForm({
     >
       {folders.length > 1 && (
         <span className="sl-select">
-          <select
-            className="sl-field__input"
-            value={target}
-            aria-label="Add to folder"
-            onChange={(e) => onTarget(Number(e.target.value))}
-          >
+          <select className="sl-field__input" value={target} aria-label="Add to folder" onChange={(e) => onTarget(Number(e.target.value))}>
             {folders.map((name, i) => (
               <option key={i} value={i}>
                 {name}
@@ -48,13 +38,7 @@ export function TodoAddForm({
         </span>
       )}
       <div className="spexr-todo__add-row">
-        <input
-          className="sl-field__input"
-          value={draft}
-          placeholder="Add a TODO"
-          aria-label="New TODO"
-          onChange={(e) => setDraft(e.target.value)}
-        />
+        <input className="sl-field__input" value={draft} placeholder="Add a TODO" aria-label="New TODO" onChange={(e) => setDraft(e.target.value)} />
         <button type="submit" className="sl-btn sl-btn--sm" disabled={!draft.trim()}>
           Add
         </button>

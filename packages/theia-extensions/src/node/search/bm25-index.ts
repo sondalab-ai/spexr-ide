@@ -1,37 +1,10 @@
-const K1 = 1.5; // term saturation; higher = more weight on rare terms
-const B = 0.3; // length normalization; lower suits code (files vary wildly in size)
+const K1 = 1.5;  // term saturation; higher = more weight on rare terms
+const B  = 0.3;  // length normalization; lower suits code (files vary wildly in size)
 
 const STOP_WORDS = new Set([
-  "the",
-  "a",
-  "an",
-  "is",
-  "it",
-  "in",
-  "on",
-  "at",
-  "to",
-  "of",
-  "and",
-  "or",
-  "for",
-  "with",
-  "from",
-  "import",
-  "export",
-  "return",
-  "const",
-  "let",
-  "var",
-  "new",
-  "this",
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "void",
-  "any",
-  "as",
+  "the", "a", "an", "is", "it", "in", "on", "at", "to", "of", "and", "or",
+  "for", "with", "from", "import", "export", "return", "const", "let", "var",
+  "new", "this", "true", "false", "null", "undefined", "void", "any", "as",
 ]);
 
 /** Tokenize text: split on non-word chars + camelCase, lowercase, drop stop words. */
@@ -61,9 +34,7 @@ export class BM25Index {
   private lengths = new Map<string, number>();
   private avgLength = 0;
 
-  get size(): number {
-    return this.tf.size;
-  }
+  get size(): number { return this.tf.size; }
 
   upsert(path: string, text: string): void {
     this.remove(path);
@@ -81,8 +52,7 @@ export class BM25Index {
     if (!old) return;
     for (const term of old.keys()) {
       const d = (this.df.get(term) ?? 1) - 1;
-      if (d <= 0) this.df.delete(term);
-      else this.df.set(term, d);
+      if (d <= 0) this.df.delete(term); else this.df.set(term, d);
     }
     this.tf.delete(path);
     this.lengths.delete(path);
@@ -106,10 +76,7 @@ export class BM25Index {
 
     for (const path of paths) {
       const docFreq = this.tf.get(path);
-      if (!docFreq) {
-        out.set(path, 0);
-        continue;
-      }
+      if (!docFreq) { out.set(path, 0); continue; }
       const dl = this.lengths.get(path) ?? 1;
       let s = 0;
       for (const term of qTokens) {
@@ -129,8 +96,8 @@ export class BM25Index {
     const df = this.df.get(term) ?? 0;
     if (df === 0) return 0;
     const idf = Math.log((N - df + 0.5) / (df + 0.5) + 1);
-    const tf = docFreq.get(term) ?? 0;
-    return (idf * (tf * (K1 + 1))) / (tf + K1 * (1 - B + B * (dl / this.avgLength)));
+    const tf  = docFreq.get(term) ?? 0;
+    return idf * (tf * (K1 + 1)) / (tf + K1 * (1 - B + B * (dl / this.avgLength)));
   }
 
   /**
@@ -158,8 +125,8 @@ export class BM25Index {
 
   toJSON(): Serialized {
     return {
-      df: Object.fromEntries(this.df),
-      tf: Object.fromEntries([...this.tf].map(([p, m]) => [p, Object.fromEntries(m)])),
+      df:      Object.fromEntries(this.df),
+      tf:      Object.fromEntries([...this.tf].map(([p, m]) => [p, Object.fromEntries(m)])),
       lengths: Object.fromEntries(this.lengths),
       avgLength: this.avgLength,
     };
@@ -170,7 +137,9 @@ export class BM25Index {
     if (!data || typeof data !== "object") return idx;
     const d = data as Serialized;
     idx.df = new Map(Object.entries(d.df ?? {}));
-    idx.lengths = new Map(Object.entries(d.lengths ?? {}).map(([k, v]) => [k, Number(v)]));
+    idx.lengths = new Map(
+      Object.entries(d.lengths ?? {}).map(([k, v]) => [k, Number(v)])
+    );
     idx.avgLength = d.avgLength ?? 1;
     for (const [path, terms] of Object.entries(d.tf ?? {})) {
       idx.tf.set(path, new Map(Object.entries(terms as Record<string, number>)));

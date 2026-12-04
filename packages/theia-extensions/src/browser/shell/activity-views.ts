@@ -42,10 +42,7 @@ export interface ActivityViews {
  * clears the list, so it runs again on the layout the reset builds. A view
  * the user shows afterwards stays: the id is recorded.
  */
-export function removeActivityViewsOnce(
-  store: MigrationStore,
-  views: ActivityViews,
-): Promise<boolean> {
+export function removeActivityViewsOnce(store: MigrationStore, views: ActivityViews): Promise<boolean> {
   return runMigrationOnce(store, ACTIVITY_VIEWS_MIGRATION_ID, async () => {
     for (const id of REMOVED_ACTIVITY_VIEWS) if (views.has(id)) await views.close(id);
   });

@@ -143,8 +143,7 @@ export class LifeGrid {
       const species = Math.floor(this.random() * SPECIES);
       for (let dy = 0; dy < side; dy++) {
         for (let dx = 0; dx < side; dx++) {
-          if (this.random() < fill)
-            this.set((left + dx) % this.cols, (top + dy) % this.rows, true, species);
+          if (this.random() < fill) this.set((left + dx) % this.cols, (top + dy) % this.rows, true, species);
         }
       }
     }
@@ -173,27 +172,17 @@ export class LifeGrid {
         const r = (x + 1) % cols;
         const i = row + x;
         const n =
-          cells[up + l]! +
-          cells[up + x]! +
-          cells[up + r]! +
-          cells[row + l]! +
-          cells[row + r]! +
-          cells[down + l]! +
-          cells[down + x]! +
-          cells[down + r]!;
+          cells[up + l]! + cells[up + x]! + cells[up + r]! +
+          cells[row + l]! + cells[row + r]! +
+          cells[down + l]! + cells[down + x]! + cells[down + r]!;
         const was = cells[i]!;
         const alive = n === 3 || (n === 2 && was === 1) ? 1 : 0;
         next[i] = alive;
         if (alive === 1 && was === 0) {
           const around = NEIGHBOURS;
-          around[0] = up + l;
-          around[1] = up + x;
-          around[2] = up + r;
-          around[3] = row + l;
-          around[4] = row + r;
-          around[5] = down + l;
-          around[6] = down + x;
-          around[7] = down + r;
+          around[0] = up + l; around[1] = up + x; around[2] = up + r;
+          around[3] = row + l; around[4] = row + r;
+          around[5] = down + l; around[6] = down + x; around[7] = down + r;
           nextSpecies[i] = parentSpecies(cells, species, around);
         } else {
           nextSpecies[i] = species[i]!;
@@ -257,13 +246,6 @@ export function sprinklePatches(cols: number, rows: number): number {
  * smaller than one cell a side. A hidden panel measures 0 wide, and a 0-sized
  * board would make a 0-sized ImageData, which throws.
  */
-export function gridSizeFor(
-  width: number,
-  height: number,
-  cellPx: number,
-): { cols: number; rows: number } {
-  return {
-    cols: Math.max(1, Math.ceil(width / cellPx)),
-    rows: Math.max(1, Math.ceil(height / cellPx)),
-  };
+export function gridSizeFor(width: number, height: number, cellPx: number): { cols: number; rows: number } {
+  return { cols: Math.max(1, Math.ceil(width / cellPx)), rows: Math.max(1, Math.ceil(height / cellPx)) };
 }

@@ -41,11 +41,7 @@ export function solidOver(rgba: string, ground: string): string {
   }
   const base = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16));
   return `#${[r, g, b]
-    .map((c, i) =>
-      Math.round(base[i]! + (c - base[i]!) * a)
-        .toString(16)
-        .padStart(2, "0"),
-    )
+    .map((c, i) => Math.round(base[i]! + (c - base[i]!) * a).toString(16).padStart(2, "0"))
     .join("")}`;
 }
 

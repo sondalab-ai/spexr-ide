@@ -407,21 +407,13 @@ export const BOTTOM_ISLAND = 204;
  * terminal's when it is the left view in front, the Explorer's otherwise.
  */
 export function defaultIslands(agentInFront: boolean): Record<ShellArea, number> {
-  return {
-    left: agentInFront ? AGENT_ISLAND : EXPLORER_ISLAND,
-    right: RIGHT_ISLAND,
-    bottom: BOTTOM_ISLAND,
-  };
+  return { left: agentInFront ? AGENT_ISLAND : EXPLORER_ISLAND, right: RIGHT_ISLAND, bottom: BOTTOM_ISLAND };
 }
 
 /** {@link defaultIslands} as Theia's sizes ({@link areaSize}). */
 export function defaultSizes(agentInFront: boolean): Record<ShellArea, number> {
   const islands = defaultIslands(agentInFront);
-  return {
-    left: areaSize("left", islands.left),
-    right: areaSize("right", islands.right),
-    bottom: areaSize("bottom", islands.bottom),
-  };
+  return { left: areaSize("left", islands.left), right: areaSize("right", islands.right), bottom: areaSize("bottom", islands.bottom) };
 }
 
 /**
@@ -433,11 +425,7 @@ export function defaultSizes(agentInFront: boolean): Record<ShellArea, number> {
 export interface SizingShell {
   readonly pendingUpdates: Promise<unknown>;
   resize(size: number, area: ShellArea): void;
-  getLayoutData(): {
-    readonly [K in "leftPanel" | "rightPanel" | "bottomPanel"]?: {
-      readonly size?: number | undefined;
-    };
-  };
+  getLayoutData(): { readonly [K in "leftPanel" | "rightPanel" | "bottomPanel"]?: { readonly size?: number | undefined } };
 }
 
 /** Where the default layout reports: a warning, and the layout's settled mark. */
@@ -446,11 +434,7 @@ export interface LayoutReporter {
   markSettled(): void;
 }
 
-const LAYOUT_DATA_KEY: Record<ShellArea, "leftPanel" | "rightPanel" | "bottomPanel"> = {
-  left: "leftPanel",
-  right: "rightPanel",
-  bottom: "bottomPanel",
-};
+const LAYOUT_DATA_KEY: Record<ShellArea, "leftPanel" | "rightPanel" | "bottomPanel"> = { left: "leftPanel", right: "rightPanel", bottom: "bottomPanel" };
 
 /**
  * spexr's default layout sizes, decided once, and the mark that the layout
@@ -531,10 +515,7 @@ export class DefaultLayout {
     });
     try {
       const ended = await Promise.race([shell.pendingUpdates.then(() => true as const), timeout]);
-      if (!ended)
-        this.reporter.warn(
-          `[spexr] Theia's panel moves did not end within ${this.waitMs}ms; the sizes are not checked`,
-        );
+      if (!ended) this.reporter.warn(`[spexr] Theia's panel moves did not end within ${this.waitMs}ms; the sizes are not checked`);
       return ended;
     } finally {
       clearTimeout(timer);
@@ -551,9 +532,7 @@ export class DefaultLayout {
     if (off.length > 0) {
       this.reporter.warn(
         "[spexr] the default layout's sizes did not land",
-        Object.fromEntries(
-          off.map((area) => [area, { asked: sizes[area], got: data[LAYOUT_DATA_KEY[area]]?.size }]),
-        ),
+        Object.fromEntries(off.map((area) => [area, { asked: sizes[area], got: data[LAYOUT_DATA_KEY[area]]?.size }])),
       );
     }
     return off;

@@ -16,16 +16,14 @@ export class SpexrAboutDialog extends AboutDialog {
             SPEXR{version ? <span className="spexr-about-version">&nbsp;v{version}</span> : null}
           </span>
           <p className="spexr-about-tagline">
-            AI-powered spec editor. Write specs, validate them live, ship with confidence.
+            AI-powered spec editor. Write specs, validate them live, ship with
+            confidence.
           </p>
           <div className="spexr-about-links">
             <a
               role="button"
               tabIndex={0}
-              onClick={(e) => {
-                e.preventDefault();
-                this.doOpenExternalLink(GITHUB_URL);
-              }}
+              onClick={(e) => { e.preventDefault(); this.doOpenExternalLink(GITHUB_URL); }}
               onKeyDown={(e) => this.doOpenExternalLinkEnter(e, GITHUB_URL)}
             >
               GitHub
@@ -34,10 +32,7 @@ export class SpexrAboutDialog extends AboutDialog {
             <a
               role="button"
               tabIndex={0}
-              onClick={(e) => {
-                e.preventDefault();
-                this.doOpenExternalLink(ISSUES_URL);
-              }}
+              onClick={(e) => { e.preventDefault(); this.doOpenExternalLink(ISSUES_URL); }}
               onKeyDown={(e) => this.doOpenExternalLinkEnter(e, ISSUES_URL)}
             >
               Report Issue

@@ -31,12 +31,7 @@ function fakeHub(fail?: string): typeof fetch {
 
 describe("modelFiles", () => {
   it("keeps the config, the tokenizer and the q4 weights, and skips the rest", () => {
-    expect(modelFiles(TREE)).toEqual([
-      "config.json",
-      "tokenizer.json",
-      "onnx/model_q4.onnx",
-      "onnx/model_q4.onnx_data",
-    ]);
+    expect(modelFiles(TREE)).toEqual(["config.json", "tokenizer.json", "onnx/model_q4.onnx", "onnx/model_q4.onnx_data"]);
   });
 });
 
@@ -51,22 +46,15 @@ describe("downloadModel", () => {
 
   it("lands every file under <root>/<repo>, reporting progress", async () => {
     const seen: number[] = [];
-    await downloadModel(REPO, root, {
-      fetch: fakeHub(),
-      onProgress: (received) => seen.push(received),
-    });
-    expect(await readFile(join(root, REPO, "onnx/model_q4.onnx_data"), "utf8")).toBe(
-      "onnx/model_q4.onnx_data",
-    );
+    await downloadModel(REPO, root, { fetch: fakeHub(), onProgress: (received) => seen.push(received) });
+    expect(await readFile(join(root, REPO, "onnx/model_q4.onnx_data"), "utf8")).toBe("onnx/model_q4.onnx_data");
     expect(await readFile(join(root, REPO, "config.json"), "utf8")).toBe("config.json");
     expect(seen.at(-1)).toBeGreaterThan(0);
     expect(await readdir(join(root, "onnx-community"))).toEqual(["kev-0.6b-ONNX"]);
   });
 
   it("leaves nothing behind when a file fails, so a half model is never loaded", async () => {
-    await expect(
-      downloadModel(REPO, root, { fetch: fakeHub("onnx/model_q4.onnx_data") }),
-    ).rejects.toThrow(/500/);
+    await expect(downloadModel(REPO, root, { fetch: fakeHub("onnx/model_q4.onnx_data") })).rejects.toThrow(/500/);
     expect(await readdir(join(root, "onnx-community"))).toEqual([]);
   });
 
@@ -78,29 +66,19 @@ describe("downloadModel", () => {
       await writeFile(join(dir, "stale.bin"), "x");
     }
     await downloadModel(REPO, root, { fetch: fakeHub() });
-    expect((await readdir(join(root, "onnx-community"))).sort()).toEqual([
-      "kev-0.6b-ONNX",
-      "kev-0.6b-ONNX.partial-" + process.pid + "-live",
-    ]);
+    expect((await readdir(join(root, "onnx-community"))).sort()).toEqual(["kev-0.6b-ONNX", "kev-0.6b-ONNX.partial-" + process.pid + "-live"]);
   });
 
   it("lets two downloads of the same model run at once: one lands, the other steps aside", async () => {
-    await Promise.all([
-      downloadModel(REPO, root, { fetch: fakeHub() }),
-      downloadModel(REPO, root, { fetch: fakeHub() }),
-    ]);
+    await Promise.all([downloadModel(REPO, root, { fetch: fakeHub() }), downloadModel(REPO, root, { fetch: fakeHub() })]);
     expect(await readdir(join(root, "onnx-community"))).toEqual(["kev-0.6b-ONNX"]);
-    expect(await readFile(join(root, REPO, "onnx/model_q4.onnx_data"), "utf8")).toBe(
-      "onnx/model_q4.onnx_data",
-    );
+    expect(await readFile(join(root, REPO, "onnx/model_q4.onnx_data"), "utf8")).toBe("onnx/model_q4.onnx_data");
   });
 
   it("stops and cleans up when aborted", async () => {
     const abort = new AbortController();
     abort.abort();
-    await expect(
-      downloadModel(REPO, root, { fetch: fakeHub(), signal: abort.signal }),
-    ).rejects.toThrow();
+    await expect(downloadModel(REPO, root, { fetch: fakeHub(), signal: abort.signal })).rejects.toThrow();
     expect(await readdir(join(root, "onnx-community")).catch(() => [])).toEqual([]);
   });
 });

@@ -1,15 +1,7 @@
 import { inject, injectable, postConstruct } from "@theia/core/shared/inversify";
 import { randomUUID } from "node:crypto";
-import type {
-  Schedule,
-  TaskLaunch,
-  ValidationProblem,
-} from "../../common/schedule/schedule-types.js";
-import type {
-  ScheduleSnapshot,
-  SpexrScheduleClient,
-  SpexrScheduleService,
-} from "../../common/schedule/schedule-protocol.js";
+import type { Schedule, TaskLaunch, ValidationProblem } from "../../common/schedule/schedule-types.js";
+import type { ScheduleSnapshot, SpexrScheduleClient, SpexrScheduleService } from "../../common/schedule/schedule-protocol.js";
 import { SpexrDarkfactoryBackendService } from "../darkfactory/spexr-darkfactory-backend-service.js";
 import { loadSchedules, saveSchedules, type ScheduleFile } from "./schedule-store.js";
 import { ScheduleRunner } from "./schedule-runner.js";
@@ -56,10 +48,7 @@ export class SpexrScheduleBackendService implements SpexrScheduleService {
     await (await this.runner).removeSchedule(scheduleId);
   }
 
-  async run(
-    scheduleId: string,
-    launches: Record<string, TaskLaunch>,
-  ): Promise<ValidationProblem[]> {
+  async run(scheduleId: string, launches: Record<string, TaskLaunch>): Promise<ValidationProblem[]> {
     return (await this.runner).run(scheduleId, launches);
   }
 
@@ -75,11 +64,7 @@ export class SpexrScheduleBackendService implements SpexrScheduleService {
     await (await this.runner).resume(scheduleId);
   }
 
-  async retry(
-    scheduleId: string,
-    taskId: string,
-    launch: TaskLaunch,
-  ): Promise<ValidationProblem[]> {
+  async retry(scheduleId: string, taskId: string, launch: TaskLaunch): Promise<ValidationProblem[]> {
     return (await this.runner).retry(scheduleId, taskId, launch);
   }
 
@@ -97,8 +82,7 @@ export class SpexrScheduleBackendService implements SpexrScheduleService {
       newSessionId: () => randomUUID(),
       now: () => Date.now(),
       save: (file: ScheduleFile) => saveSchedules(file),
-      publish: (file: ScheduleFile) =>
-        this.client?.onSnapshot({ schedules: file.schedules, runs: file.runs }),
+      publish: (file: ScheduleFile) => this.client?.onSnapshot({ schedules: file.schedules, runs: file.runs }),
       paste: (id, text) => this.pty.paste(id, text),
       check: (req, stillWanted) => this.checks.run(req, stillWanted),
       close: (id, pid) => this.pty.close(id, pid),

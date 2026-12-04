@@ -38,11 +38,7 @@ export const INLINE_MIN_COLS = 10;
  * assume.
  */
 export function toneOf(severity: number | undefined): InlineTone | undefined {
-  return severity === undefined || severity === 1
-    ? "error"
-    : severity === 2
-      ? "warning"
-      : undefined;
+  return severity === undefined || severity === 1 ? "error" : severity === 2 ? "warning" : undefined;
 }
 
 /**
@@ -94,8 +90,7 @@ export const HOVER_MAX_CHARS = 2000;
 
 export function plainTextBlock(message: string): string {
   const shown = Array.from(message);
-  message =
-    shown.length > HOVER_MAX_CHARS ? `${shown.slice(0, HOVER_MAX_CHARS).join("")}\u2026` : message;
+  message = shown.length > HOVER_MAX_CHARS ? `${shown.slice(0, HOVER_MAX_CHARS).join("")}\u2026` : message;
   const longest = Math.max(0, ...(message.match(/`+/g) ?? []).map((r) => r.length));
   const fence = "`".repeat(Math.max(3, longest + 1));
   return `${fence}text\n${message.replace(UNSAFE_KEEP_NEWLINE, "")}\n${fence}`;
@@ -115,13 +110,9 @@ const WORD_WINDOW = 8;
  */
 export function truncateMessage(message: string, max: number): string {
   if (max < 1) return "";
-  const first = (message.trim().split(/\r?\n/)[0] ?? "")
-    .replace(UNSAFE, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const first = (message.trim().split(/\r?\n/)[0] ?? "").replace(UNSAFE, " ").replace(/\s+/g, " ").trim();
   const chars = Array.from(first);
-  const width = (cs: readonly string[]): number =>
-    cs.reduce((n, c) => n + (isWide(c.codePointAt(0)!) ? 2 : 1), 0);
+  const width = (cs: readonly string[]): number => cs.reduce((n, c) => n + (isWide(c.codePointAt(0)!) ? 2 : 1), 0);
   if (width(chars) <= max) return first;
   // Room for the ellipsis (one column).
   let keep = 0;
@@ -154,10 +145,7 @@ export interface InlineLayout {
  * {@link INLINE_MIN_COLS} columns of message gets none, rather than wrapping
  * the code below it. Lines come back in order.
  */
-export function inlineDiagnostics(
-  markers: readonly InlineMarker[],
-  layout: InlineLayout,
-): InlineDiagnostic[] {
+export function inlineDiagnostics(markers: readonly InlineMarker[], layout: InlineLayout): InlineDiagnostic[] {
   const best = new Map<number, { tone: InlineTone; message: string; severity: number }>();
   for (const m of markers) {
     const tone = toneOf(m.severity);

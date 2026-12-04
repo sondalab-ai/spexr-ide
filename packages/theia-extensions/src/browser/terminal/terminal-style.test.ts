@@ -74,35 +74,25 @@ describe("readTerminalStyle", () => {
   });
 
   it("treats an empty string as unset, not as an empty font", () => {
-    expect(
-      readTerminalStyle(reader({ "spexr.terminal.editor.fontFamily": "   " }), "editor"),
-    ).toEqual({});
+    expect(readTerminalStyle(reader({ "spexr.terminal.editor.fontFamily": "   " }), "editor")).toEqual({});
   });
 
   it("drops a non-positive font size", () => {
-    expect(readTerminalStyle(reader({ "spexr.terminal.editor.fontSize": 0 }), "editor")).toEqual(
-      {},
-    );
+    expect(readTerminalStyle(reader({ "spexr.terminal.editor.fontSize": 0 }), "editor")).toEqual({});
   });
 
   it("drops a cursor style xterm does not know", () => {
-    expect(
-      readTerminalStyle(reader({ "spexr.terminal.editor.cursorStyle": "beam" }), "editor"),
-    ).toEqual({});
+    expect(readTerminalStyle(reader({ "spexr.terminal.editor.cursorStyle": "beam" }), "editor")).toEqual({});
   });
 
   it("reads the tri-state cursor blink as a boolean", () => {
-    expect(
-      readTerminalStyle(reader({ "spexr.terminal.editor.cursorBlink": "off" }), "editor"),
-    ).toEqual({
+    expect(readTerminalStyle(reader({ "spexr.terminal.editor.cursorBlink": "off" }), "editor")).toEqual({
       cursorBlink: false,
     });
   });
 
   it("leaves cursor blink inherited when the preference is empty", () => {
-    expect(
-      readTerminalStyle(reader({ "spexr.terminal.editor.cursorBlink": "" }), "editor"),
-    ).toEqual({});
+    expect(readTerminalStyle(reader({ "spexr.terminal.editor.cursorBlink": "" }), "editor")).toEqual({});
   });
 });
 
@@ -115,9 +105,7 @@ describe("xtermOptions", () => {
   });
 
   it("leaves the colours out — they belong to the theme", () => {
-    expect(xtermOptions({ fontSize: 12, background: "#000", foreground: "#fff" })).toEqual({
-      fontSize: 12,
-    });
+    expect(xtermOptions({ fontSize: 12, background: "#000", foreground: "#fff" })).toEqual({ fontSize: 12 });
   });
 });
 

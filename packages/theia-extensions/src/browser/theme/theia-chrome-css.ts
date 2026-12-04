@@ -13,10 +13,7 @@ import { ACCENT, ACCENT_FILL, fillStep, labelOn } from "./spexr-accent.js";
  * `fills`: the labelled fill per theme, the registry's unless a test hands
  * it another.
  */
-export function theiaChromeCss(
-  spexrTheme: string,
-  fills: { light: string; dark: string } = ACCENT_FILL,
-): string {
+export function theiaChromeCss(spexrTheme: string, fills: { light: string; dark: string } = ACCENT_FILL): string {
   const font = `
 /* Theia's chrome in the kit's UI face (Geist). On body too: Theia's os.css sets
    the UI variable on body.mac / .windows / .linux, which would shadow :root.
@@ -43,13 +40,13 @@ body,
   if (spexrTheme === "high-contrast") return font;
 
   const isDark = spexrTheme === "dark";
-  const theme = isDark ? "dark" : "light";
+  const theme         = isDark ? "dark" : "light";
   // The accent and its wash, from the kit's accent registry (12% on ink, 10% on paper).
-  const accent = ACCENT[theme];
-  const accentSubtle = `color-mix(in srgb, ${accent} ${isDark ? 12 : 10}%, transparent)`;
+  const accent        = ACCENT[theme];
+  const accentSubtle  = `color-mix(in srgb, ${accent} ${isDark ? 12 : 10}%, transparent)`;
   // The accent as text or a thin line: the kit's role, capped on light so it
   // reads at 4.5:1 (#5b6cff itself is 3.37:1 on the light canvas).
-  const accentText = "var(--slc-accent-text)";
+  const accentText    = "var(--slc-accent-text)";
   // A hovered link: one kit shade step further from its ground (deeper on
   // paper, lighter on ink), along the line to that pole as the kit steps a
   // fill, so it stays in sRGB, hovering changes lightness and contrast rises.
@@ -61,19 +58,20 @@ body,
   // A fill that carries a label: the registered fill and its hover, per
   // theme (the kit's --slc-accent-fill, which its products.css sets from the
   // same registry).
-  const fill = fills[theme];
+  const fill          = fills[theme];
   // Hovered by the kit's own step rule, so Theia's buttons and the kit's
   // primaries hover in the same indigo.
-  const fillHover = fillStep(fill, "hover");
+  const fillHover     = fillStep(fill, "hover");
   // The kit's label on that fill: white on spexr's fill today, the dark pole
   // on a light one. The step keeps it, hovered and pressed.
-  const onAccent = labelOn(fill);
+  const onAccent      = labelOn(fill);
 
   // Sondalab surface neutrals — pushed into Theia's native chrome so the
   // editor/sidebar/tabs/terminal share the same indigo-tinted greys as the
   // SPEXR-styled panels (the kit's generated spexr ladder), instead of
   // Theia's default neutral grey.
-  const { canvas, surface, raised, fg, fgMuted, line } = SPEXR_NEUTRALS[isDark ? "dark" : "light"];
+  const { canvas, surface, raised, fg, fgMuted, line } =
+    SPEXR_NEUTRALS[isDark ? "dark" : "light"];
 
   const css = `
 :root {

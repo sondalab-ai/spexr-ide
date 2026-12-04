@@ -62,10 +62,7 @@ export async function readRoot(path: string): Promise<LineageRoot | undefined> {
   let pending = "";
   let read = 0;
   try {
-    for await (const chunk of createReadStream(path, {
-      encoding: "utf8",
-      highWaterMark: 1 << 16,
-    })) {
+    for await (const chunk of createReadStream(path, { encoding: "utf8", highWaterMark: 1 << 16 })) {
       read += (chunk as string).length;
       pending += chunk as string;
       let nl: number;
@@ -223,8 +220,7 @@ export class SessionLineage {
         if (original.mtimeMs >= copy.mtimeMs) continue;
         const from = original.root.atMs;
         if (from === undefined || from > at || original.mtimeMs < at) continue;
-        if (await this.search(original, copy.root.uuid))
-          parent.set(find(copy.root.uuid), find(original.root.uuid));
+        if (await this.search(original, copy.root.uuid)) parent.set(find(copy.root.uuid), find(original.root.uuid));
       }
     }
     const groups = new Map<string, Rooted[]>();

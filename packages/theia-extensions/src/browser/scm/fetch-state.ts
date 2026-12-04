@@ -16,10 +16,7 @@ export const MANUAL_FETCH_TIMEOUT_MS = 150_000;
 export function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`${what} timed out after ${Math.round(ms / 1000)} s`)),
-      ms,
-    );
+    timer = setTimeout(() => reject(new Error(`${what} timed out after ${Math.round(ms / 1000)} s`)), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
@@ -143,11 +140,7 @@ export class FetchCoordinator {
   private expireManualSuccess(): void {
     if (this.manualResult !== "ok") return;
     this.failedTicksSinceManual++;
-    if (
-      this.failedTicksSinceManual >= MANUAL_SUCCESS_TICKS ||
-      (this.deps.now ?? Date.now)() - this.manualOkAt >= MANUAL_SUCCESS_TTL_MS
-    )
-      this.manualResult = undefined;
+    if (this.failedTicksSinceManual >= MANUAL_SUCCESS_TICKS || (this.deps.now ?? Date.now)() - this.manualOkAt >= MANUAL_SUCCESS_TTL_MS) this.manualResult = undefined;
   }
 
   /** A branch switch: the other branch's fetches say nothing about this one. */

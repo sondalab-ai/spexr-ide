@@ -24,17 +24,10 @@ import { MIN_LEFT_ISLAND_WIDTH, MIN_RIGHT_ISLAND_WIDTH } from "./side-panel.js";
 
 const resolve = createRequire(import.meta.url).resolve;
 const theiaApp = readFileSync(resolve("@theia/core/lib/browser/frontend-application.js"), "utf8");
-const theiaShell = readFileSync(
-  resolve("@theia/core/lib/browser/shell/application-shell.js"),
-  "utf8",
-);
-const theiaSide = readFileSync(
-  resolve("@theia/core/lib/browser/shell/side-panel-handler.js"),
-  "utf8",
-);
+const theiaShell = readFileSync(resolve("@theia/core/lib/browser/shell/application-shell.js"), "utf8");
+const theiaSide = readFileSync(resolve("@theia/core/lib/browser/shell/side-panel-handler.js"), "utf8");
 const theiaSplit = readFileSync(resolve("@theia/core/lib/browser/shell/split-panels.js"), "utf8");
-const own = (file: string): string =>
-  readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
+const own = (file: string): string => readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
 
 /** A method's body from a compiled Theia class: from its signature to the next method at the same indent. */
 function method(source: string, signature: string): string {
@@ -71,9 +64,7 @@ describe("the palette's and the toast's tables", () => {
 
   // The top is the frame's 6px island gap (44 + 36 + 32 + 6); the radius is shape, as the table's own note says.
   it("keeps every palette length on the grid except its 118px top and its 14px radius", () => {
-    const offGrid = Object.entries(PALETTE)
-      .filter(([, v]) => v % 4 !== 0)
-      .map(([k]) => k);
+    const offGrid = Object.entries(PALETTE).filter(([, v]) => v % 4 !== 0).map(([k]) => k);
     expect(offGrid).toEqual(["top", "radius"]);
     expect(PALETTE.row).toBe(36);
     expect(PALETTE.detailRow).toBeGreaterThan(PALETTE.row);
@@ -101,9 +92,7 @@ describe("an area's size as Theia measures it", () => {
     expect(defaultIslands(true)).toEqual({ left: 432, right: 352, bottom: 204 });
     expect(defaultSizes(false)).toEqual({ left: 322, right: 416, bottom: 210 });
     expect(defaultSizes(true)).toEqual({ left: 490, right: 416, bottom: 210 });
-    expect(
-      [EXPLORER_ISLAND, AGENT_ISLAND, RIGHT_ISLAND, BOTTOM_ISLAND].every((v) => v % 4 === 0),
-    ).toBe(true);
+    expect([EXPLORER_ISLAND, AGENT_ISLAND, RIGHT_ISLAND, BOTTOM_ISLAND].every((v) => v % 4 === 0)).toBe(true);
   });
 
   it("defines each island once: the floors are the same numbers", () => {
@@ -116,24 +105,14 @@ describe("an area's size as Theia measures it", () => {
     const getPanelSize = method(theiaSide, "getPanelSize()");
     expect(getPanelSize).toMatch(/return handle\.offsetLeft;/);
     expect(getPanelSize).toMatch(/return parentWidth - handle\.offsetLeft;/);
-    expect(method(theiaShell, "getBottomPanelSize()")).toMatch(
-      /return parentHeight - handle\.offsetTop;/,
-    );
+    expect(method(theiaShell, "getBottomPanelSize()")).toMatch(/return parentHeight - handle\.offsetTop;/);
     // Reset Layout reads the left view in front as Theia's current left widget: the side bar's current tab.
-    expect(method(theiaShell, "getCurrentWidget(area)")).toMatch(
-      /case 'left':\s*title = this\.leftPanelHandler\.tabBar\.currentTitle;/,
-    );
+    expect(method(theiaShell, "getCurrentWidget(area)")).toMatch(/case 'left':\s*title = this\.leftPanelHandler\.tabBar\.currentTitle;/);
     // And how it writes it: the handle moves to the size, or to the parent's extent less it.
     const startMove = method(theiaSplit, "startMove(move, time)");
-    expect(startMove).toMatch(
-      /case 'left':\s*move\.targetPosition = Math\.max\(Math\.min\(move\.targetSize, clientWidth\), 0\);/,
-    );
-    expect(startMove).toMatch(
-      /case 'right':\s*move\.targetPosition = Math\.max\(Math\.min\(clientWidth - move\.targetSize, clientWidth\), 0\);/,
-    );
-    expect(startMove).toMatch(
-      /case 'bottom':\s*move\.targetPosition = Math\.max\(Math\.min\(clientHeight - move\.targetSize, clientHeight\), 0\);/,
-    );
+    expect(startMove).toMatch(/case 'left':\s*move\.targetPosition = Math\.max\(Math\.min\(move\.targetSize, clientWidth\), 0\);/);
+    expect(startMove).toMatch(/case 'right':\s*move\.targetPosition = Math\.max\(Math\.min\(clientWidth - move\.targetSize, clientWidth\), 0\);/);
+    expect(startMove).toMatch(/case 'bottom':\s*move\.targetPosition = Math\.max\(Math\.min\(clientHeight - move\.targetSize, clientHeight\), 0\);/);
   });
 });
 
@@ -141,11 +120,7 @@ describe("an area's size as Theia measures it", () => {
  * A shell that records each resize and each wait for Theia's pending moves,
  * and reads back the sizes it was given, or `readBack`'s where set.
  */
-function fakeShell(
-  readBack: Partial<Record<ShellArea, number>> = {},
-  throwOnResize = false,
-  stalled = false,
-): SizingShell & { calls: string[] } {
+function fakeShell(readBack: Partial<Record<ShellArea, number>> = {}, throwOnResize = false, stalled = false): SizingShell & { calls: string[] } {
   const calls: string[] = [];
   const sizes: Partial<Record<ShellArea, number>> = {};
   return {
@@ -171,11 +146,7 @@ function fakeShell(
 /** A reporter that records its warnings and when the layout was marked settled. */
 function reporter(): LayoutReporter & { log: string[] } {
   const log: string[] = [];
-  return {
-    log,
-    warn: (message: string) => log.push(`warn: ${message}`),
-    markSettled: () => log.push("settled"),
-  };
+  return { log, warn: (message: string) => log.push(`warn: ${message}`), markSettled: () => log.push("settled") };
 }
 
 describe("the default layout", () => {
@@ -214,10 +185,7 @@ describe("the default layout", () => {
     const shell = fakeShell({}, true);
     layout.seed(shell, true); // a throw here fails the test
     await layout.settle(shell);
-    expect(log.log).toEqual([
-      "warn: [spexr] the default layout's sizes could not be set",
-      "settled",
-    ]);
+    expect(log.log).toEqual(["warn: [spexr] the default layout's sizes could not be set", "settled"]);
   });
 
   it("marks the layout settled anyway when Theia's panel moves never end, after its wait, with a warning", async () => {
@@ -226,10 +194,7 @@ describe("the default layout", () => {
     const shell = fakeShell({}, false, true);
     layout.seed(shell, true);
     await layout.settle(shell);
-    expect(log.log).toEqual([
-      "warn: [spexr] Theia's panel moves did not end within 20ms; the sizes are not checked",
-      "settled",
-    ]);
+    expect(log.log).toEqual(["warn: [spexr] Theia's panel moves did not end within 20ms; the sizes are not checked", "settled"]);
   });
 
   it("gives up on a stalled Reset Layout after its waits, with warnings, and never hangs", async () => {
@@ -286,99 +251,58 @@ describe("the default layout", () => {
 // given to a hidden or collapsed area for when it opens.
 describe("Theia's layout start, which the default layout relies on", () => {
   it("creates the default layout only when nothing was restored", () => {
-    expect(method(theiaApp, "async initializeLayout()")).toMatch(
-      /if \(!await this\.restoreLayout\(\)\) \{[\s\S]*?await this\.createDefaultLayout\(\);/,
-    );
-    expect(method(theiaApp, "async createDefaultLayout()")).toMatch(
-      /contribution\.initializeLayout\(this\)/,
-    );
+    expect(method(theiaApp, "async initializeLayout()")).toMatch(/if \(!await this\.restoreLayout\(\)\) \{[\s\S]*?await this\.createDefaultLayout\(\);/);
+    expect(method(theiaApp, "async createDefaultLayout()")).toMatch(/contribution\.initializeLayout\(this\)/);
   });
 
   it("awaits each contribution's onDidInitializeLayout in turn, and reveals the shell after them", () => {
     expect(method(theiaApp, "async fireOnDidInitializeLayout()")).toMatch(
       /for \(const contribution of this\.contributions\.getContributions\(\)\) \{[\s\S]*?await this\.measureContribution\(contribution, 'onDidInitializeLayout'/,
     );
-    expect(method(theiaApp, "async start()")).toMatch(
-      /initializeLayout\(\)[\s\S]*fireOnDidInitializeLayout\(\)[\s\S]*revealShell/,
-    );
+    expect(method(theiaApp, "async start()")).toMatch(/initializeLayout\(\)[\s\S]*fireOnDidInitializeLayout\(\)[\s\S]*revealShell/);
   });
 
   it("keeps a hidden or collapsed area's size for when it opens", () => {
-    expect(method(theiaShell, "resize(size, area)")).toMatch(
-      /case 'bottom':\s*if \(this\.bottomPanel\.isHidden\) \{\s*this\.bottomPanelState\.lastPanelSize = size;/,
-    );
-    expect(method(theiaSide, "resize(size)")).toMatch(
-      /if \(this\.dockPanel\.isHidden\) \{\s*this\.state\.lastPanelSize = size;/,
-    );
-    expect(method(theiaSide, "refresh()")).toMatch(
-      /if \(this\.state\.lastPanelSize\) \{\s*size = this\.state\.lastPanelSize;/,
-    );
+    expect(method(theiaShell, "resize(size, area)")).toMatch(/case 'bottom':\s*if \(this\.bottomPanel\.isHidden\) \{\s*this\.bottomPanelState\.lastPanelSize = size;/);
+    expect(method(theiaSide, "resize(size)")).toMatch(/if \(this\.dockPanel\.isHidden\) \{\s*this\.state\.lastPanelSize = size;/);
+    expect(method(theiaSide, "refresh()")).toMatch(/if \(this\.state\.lastPanelSize\) \{\s*size = this\.state\.lastPanelSize;/);
   });
 
   it("is the last contribution spexr binds, so its mark comes after every layout change, and it marks the layout settled", () => {
     const module = own("../spexr-frontend-module.ts");
-    const sizes = module.indexOf(
-      "bind(FrontendApplicationContribution).toService(SpexrDefaultLayoutContribution)",
-    );
+    const sizes = module.indexOf("bind(FrontendApplicationContribution).toService(SpexrDefaultLayoutContribution)");
     expect(sizes).toBeGreaterThanOrEqual(0);
     // Every other FrontendApplicationContribution binding comes before it: the
     // shell layout, the bootstrap, the Explorer's Search section and the rest.
-    const contributions = [
-      ...module.matchAll(/bind\(FrontendApplicationContribution\)\.(?:to|toService)\((\w+)\)/g),
-    ];
+    const contributions = [...module.matchAll(/bind\(FrontendApplicationContribution\)\.(?:to|toService)\((\w+)\)/g)];
     expect(contributions.length).toBeGreaterThan(20);
     expect(contributions.at(-1)![1]).toBe("SpexrDefaultLayoutContribution");
-    for (const name of [
-      "SpexrShellLayoutContribution",
-      "SpexrBootstrapContribution",
-      "SpexrSmartSearchContribution",
-      "SpexrExplorerChromeContribution",
-      "SpexrDarkfactorySidebarVisibilityContribution",
-    ]) {
-      const at =
-        module.indexOf(`bind(FrontendApplicationContribution).toService(${name})`) >= 0
-          ? module.indexOf(`bind(FrontendApplicationContribution).toService(${name})`)
-          : module.indexOf(`bind(FrontendApplicationContribution).to(${name})`);
+    for (const name of ["SpexrShellLayoutContribution", "SpexrBootstrapContribution", "SpexrSmartSearchContribution", "SpexrExplorerChromeContribution", "SpexrDarkfactorySidebarVisibilityContribution"]) {
+      const at = module.indexOf(`bind(FrontendApplicationContribution).toService(${name})`) >= 0
+        ? module.indexOf(`bind(FrontendApplicationContribution).toService(${name})`)
+        : module.indexOf(`bind(FrontendApplicationContribution).to(${name})`);
       expect(at, name).toBeGreaterThanOrEqual(0);
       expect(at, name).toBeLessThan(sizes);
     }
     const contribution = own("./default-layout-contribution.ts");
     // The adapter only delegates: the logic is DefaultLayout's, tested above.
-    expect(contribution).toMatch(
-      /async initializeLayout\(\): Promise<void> \{\s*await this\.workspace\.ready;\s*this\.layout\.seed\(this\.shell, this\.workspace\.opened\);/,
-    );
-    expect(contribution).toMatch(
-      /async onDidInitializeLayout\(\): Promise<void> \{\s*try \{\s*await this\.layout\.settle\(this\.shell\);/,
-    );
+    expect(contribution).toMatch(/async initializeLayout\(\): Promise<void> \{\s*await this\.workspace\.ready;\s*this\.layout\.seed\(this\.shell, this\.workspace\.opened\);/);
+    expect(contribution).toMatch(/async onDidInitializeLayout\(\): Promise<void> \{\s*try \{\s*await this\.layout\.settle\(this\.shell\);/);
     // The left island follows the view in front only after the layout has settled (left-island-width.ts).
-    expect(contribution).toMatch(
-      /await this\.layout\.settle\(this\.shell\);[\s\S]*?await widths\.attach\(\);/,
-    );
-    expect(contribution).toMatch(
-      /return this\.layout\.reset\(this\.shell, this\.shell\.getCurrentWidget\("left"\)\?\.id === CLAUDE_TERMINAL_ID\);/,
-    );
+    expect(contribution).toMatch(/await this\.layout\.settle\(this\.shell\);[\s\S]*?await widths\.attach\(\);/);
+    expect(contribution).toMatch(/return this\.layout\.reset\(this\.shell, this\.shell\.getCurrentWidget\("left"\)\?\.id === CLAUDE_TERMINAL_ID\);/);
     // The mark is set after the widths are attached, whatever happens before (S6b).
-    expect(contribution).toMatch(
-      /await widths\.attach\(\);\s*\} finally \{\s*document\.body\.setAttribute\(LAYOUT_READY_ATTRIBUTE, "1"\);/,
-    );
-    expect(contribution).toContain(
-      'export const LAYOUT_READY_ATTRIBUTE = "data-spexr-layout-ready";',
-    );
+    expect(contribution).toMatch(/await widths\.attach\(\);\s*\} finally \{\s*document\.body\.setAttribute\(LAYOUT_READY_ATTRIBUTE, "1"\);/);
+    expect(contribution).toContain('export const LAYOUT_READY_ATTRIBUTE = "data-spexr-layout-ready";');
   });
 
   it("seeds the agent terminal's island exactly when the bootstrap will put it in front: a workspace is open", () => {
     const bootstrap = own("../bootstrap/spexr-bootstrap-contribution.ts");
-    expect(bootstrap).toMatch(
-      /if \(!this\.workspace\.opened\) return;[\s\S]*?await this\.terminalManager\.ensureStarted\(\);/,
-    );
+    expect(bootstrap).toMatch(/if \(!this\.workspace\.opened\) return;[\s\S]*?await this\.terminalManager\.ensureStarted\(\);/);
     const manager = own("../agent/claude-terminal-manager.ts");
     // The id lives in a light module of its own, which the adapter imports; the manager re-exports it.
-    expect(own("../agent/claude-terminal-id.ts")).toMatch(
-      /export const CLAUDE_TERMINAL_ID = "spexr-claude";/,
-    );
-    expect(own("./default-layout-contribution.ts")).toContain(
-      'import { CLAUDE_TERMINAL_ID } from "../agent/claude-terminal-id.js";',
-    );
+    expect(own("../agent/claude-terminal-id.ts")).toMatch(/export const CLAUDE_TERMINAL_ID = "spexr-claude";/);
+    expect(own("./default-layout-contribution.ts")).toContain('import { CLAUDE_TERMINAL_ID } from "../agent/claude-terminal-id.js";');
     expect(manager).toMatch(/export \{ CLAUDE_TERMINAL_ID \};/);
     expect(manager).toMatch(/if \(this\.placement === "left"\) await this\.expandLeftPanel\(\);/);
   });
@@ -386,14 +310,10 @@ describe("Theia's layout start, which the default layout relies on", () => {
   it("leaves the settled mark to the default layout, and reapplies the sizes on Reset Layout", () => {
     const layout = own("./spexr-shell-layout-contribution.ts");
     expect(layout).not.toMatch(/spexrLayoutReady|data-spexr-layout-ready/);
-    expect(layout).toMatch(
-      /await this\.applyDefaultLayout\(\);\s*await this\.removeActivityViews\(\);\s*await this\.attachOutput\(\);\s*await this\.defaultLayout\.resetSizes\(\);/,
-    );
+    expect(layout).toMatch(/await this\.applyDefaultLayout\(\);\s*await this\.removeActivityViews\(\);\s*await this\.attachOutput\(\);\s*await this\.defaultLayout\.resetSizes\(\);/);
     // The every-launch expansion keeps a restored width: no floor of its own.
     expect(layout).toMatch(/void expandSidePanel\(this\.shell, "left"\);/);
     // The e2e suite waits on the same mark.
-    expect(own("../../../../../tests/e2e/fixtures/app.ts")).toContain(
-      'page.waitForSelector("body[data-spexr-layout-ready]"',
-    );
+    expect(own("../../../../../tests/e2e/fixtures/app.ts")).toContain('page.waitForSelector("body[data-spexr-layout-ready]"');
   });
 });

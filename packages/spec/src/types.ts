@@ -4,10 +4,22 @@
  */
 
 export type SpecStatus =
-  "draft" | "ready" | "in-progress" | "implemented" | "validated" | "shipped" | "archived";
+  | "draft"
+  | "ready"
+  | "in-progress"
+  | "implemented"
+  | "validated"
+  | "shipped"
+  | "archived";
 
 export type WorkflowStep =
-  "specify" | "context" | "clarify" | "plan" | "implement" | "validate" | "ship";
+  | "specify"
+  | "context"
+  | "clarify"
+  | "plan"
+  | "implement"
+  | "validate"
+  | "ship";
 
 export const WORKFLOW_STEP_ORDER: readonly WorkflowStep[] = [
   "specify",
@@ -81,7 +93,12 @@ export interface DriftReport {
 export type SpecLintSeverity = "error" | "warn" | "info";
 
 export type SpecLintSection =
-  "Frontmatter" | "Goal" | "Non-goals" | "Acceptance Criteria" | "Notes" | "Document";
+  | "Frontmatter"
+  | "Goal"
+  | "Non-goals"
+  | "Acceptance Criteria"
+  | "Notes"
+  | "Document";
 
 /**
  * A single spec-validation finding. Mirrors {@link DriftFinding} for a

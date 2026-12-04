@@ -64,9 +64,7 @@ export function readTerminalStyle(
   const lineHeight = positive(at("lineHeight"));
   const rawLetterSpacing = at("letterSpacing");
   const letterSpacing =
-    typeof rawLetterSpacing === "number" &&
-    Number.isFinite(rawLetterSpacing) &&
-    rawLetterSpacing !== 0
+    typeof rawLetterSpacing === "number" && Number.isFinite(rawLetterSpacing) && rawLetterSpacing !== 0
       ? rawLetterSpacing
       : undefined;
   const rawCursor = text(at("cursorStyle"));
@@ -80,11 +78,7 @@ export function readTerminalStyle(
     ...(lineHeight !== undefined ? { lineHeight } : {}),
     ...(letterSpacing !== undefined ? { letterSpacing } : {}),
     ...(cursorStyle !== undefined ? { cursorStyle } : {}),
-    ...(rawBlink === "on"
-      ? { cursorBlink: true }
-      : rawBlink === "off"
-        ? { cursorBlink: false }
-        : {}),
+    ...(rawBlink === "on" ? { cursorBlink: true } : rawBlink === "off" ? { cursorBlink: false } : {}),
     ...(background !== undefined ? { background } : {}),
     ...(foreground !== undefined ? { foreground } : {}),
   };

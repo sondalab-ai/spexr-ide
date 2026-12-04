@@ -7,22 +7,16 @@ import kitNeutrals from "@sondalab/ui-kit/neutrals.json";
 import { AGENT_PANE, AGENT_PANE_RANK, RIGHT_PANEL } from "../shell/workbench-geometry.js";
 import { contrastRatio, fromOklch, toOklch } from "./contrast-util.js";
 
-const read = (rel: string): string =>
-  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const kitDir = dirname(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js"));
 const kitFile = (name: string): string => readFileSync(join(kitDir, name), "utf8");
 
-const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
-  selector: m[1]!.trim().replace(/\s+/g, " "),
-  body: m[2]!,
-}));
+const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim().replace(/\s+/g, " "), body: m[2]! }));
 
 /** The declarations of every rule whose selector list holds exactly `selector`. */
 function rules(selector: string): string {
-  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map(
-    (r) => r.body,
-  );
+  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map((r) => r.body);
   expect(found.length, `${selector} not found in spexr.css`).toBeGreaterThan(0);
   return found.join("\n");
 }
@@ -33,9 +27,7 @@ function px(body: string, name: string): number {
   return Number(m![1]) * (m![2] === "rem" ? 16 : 1);
 }
 
-const AGENT_SELECTORS = RULES.filter((r) =>
-  /\.spexr-agent-|\.spexr-panel-head--aside|\.spexr-panel-head__text/.test(r.selector),
-);
+const AGENT_SELECTORS = RULES.filter((r) => /\.spexr-agent-|\.spexr-panel-head--aside|\.spexr-panel-head__text/.test(r.selector));
 
 // The numbers repeat shell/workbench-geometry.ts's AGENT_PANE: CSS cannot read it.
 describe("the agent pane in spexr.css", () => {
@@ -55,16 +47,8 @@ describe("the agent pane in spexr.css", () => {
 
   it("is the table's prompt: r8 with an r4 corner, 8px by 12px of padding, 13.5px on a 1.55 line, on the tile", () => {
     const prompt = rules(".spexr-agent-prompt");
-    expect(prompt).toMatch(
-      new RegExp(
-        `border-radius:\\s*${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptCorner}px`,
-      ),
-    );
-    expect(prompt).toMatch(
-      new RegExp(
-        `padding:\\s*${AGENT_PANE.promptPaddingBlock}px ${AGENT_PANE.promptPaddingInline}px`,
-      ),
-    );
+    expect(prompt).toMatch(new RegExp(`border-radius:\\s*${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptRadius}px ${AGENT_PANE.promptCorner}px`));
+    expect(prompt).toMatch(new RegExp(`padding:\\s*${AGENT_PANE.promptPaddingBlock}px ${AGENT_PANE.promptPaddingInline}px`));
     expect(prompt).toMatch(/background:\s*var\(--slc-tile\)/);
     const prose = rules(".spexr-agent-prose");
     expect(px(prose, "font-size")).toBe(AGENT_PANE.proseSize);
@@ -86,9 +70,7 @@ describe("the agent pane in spexr.css", () => {
     expect(px(row, "min-height")).toBe(RIGHT_PANEL.rowMinHeight);
     expect(px(row, "padding-block")).toBe(RIGHT_PANEL.rowPaddingBlock);
     expect(px(row, "padding-inline")).toBe(RIGHT_PANEL.rowPaddingInline);
-    expect(rules(".spexr-agent-tool + .spexr-agent-tool")).toMatch(
-      /border-top:\s*1px solid var\(--sl-border-subtle\)/,
-    );
+    expect(rules(".spexr-agent-tool + .spexr-agent-tool")).toMatch(/border-top:\s*1px solid var\(--sl-border-subtle\)/);
     expect(rules(".spexr-agent-tools__list")).not.toMatch(/(^|[\s;])gap:/);
   });
 
@@ -98,12 +80,8 @@ describe("the agent pane in spexr.css", () => {
     expect(target).toMatch(/font-size:\s*var\(--sl-text-xs\)/);
     expect(target).toMatch(/font-weight:\s*500/);
     expect(px(rules(".spexr-agent-tool__meta"), "font-size")).toBe(AGENT_PANE.metaSize);
-    expect(rules('.spexr-agent-tool[data-state="run"]')).toMatch(
-      /background:\s*color-mix\(in srgb, var\(--slc-accent\) 7%, var\(--slc-raised\)\)/,
-    );
-    expect(rules('.spexr-agent-tool[data-state="run"] .spexr-agent-tool__meta')).toMatch(
-      /color:\s*var\(--slc-accent-text\)/,
-    );
+    expect(rules('.spexr-agent-tool[data-state="run"]')).toMatch(/background:\s*color-mix\(in srgb, var\(--slc-accent\) 7%, var\(--slc-raised\)\)/);
+    expect(rules('.spexr-agent-tool[data-state="run"] .spexr-agent-tool__meta')).toMatch(/color:\s*var\(--slc-accent-text\)/);
   });
 
   it("is the table's diff: 11.5px code on a 20px line, 4px above and below, 12px in, each changed line on a 10% wash", () => {
@@ -112,22 +90,14 @@ describe("the agent pane in spexr.css", () => {
     expect(px(body, "line-height")).toBe(AGENT_PANE.diffLine);
     expect(px(body, "padding")).toBe(AGENT_PANE.diffPaddingBlock);
     expect(px(rules(".spexr-agent-diff__row"), "padding-inline")).toBe(AGENT_PANE.diffInline);
-    expect(rules(".spexr-agent-diff__row--add")).toMatch(
-      /background:\s*color-mix\(in srgb, var\(--slc-success\) 10%, transparent\)/,
-    );
-    expect(rules(".spexr-agent-diff__row--del")).toMatch(
-      /background:\s*color-mix\(in srgb, var\(--slc-danger\) 10%, transparent\)/,
-    );
-    expect(rules(".spexr-agent-diff__caption")).toMatch(
-      new RegExp(`padding:\\s*${AGENT_PANE.captionPaddingBlock}px ${AGENT_PANE.diffInline}px`),
-    );
+    expect(rules(".spexr-agent-diff__row--add")).toMatch(/background:\s*color-mix\(in srgb, var\(--slc-success\) 10%, transparent\)/);
+    expect(rules(".spexr-agent-diff__row--del")).toMatch(/background:\s*color-mix\(in srgb, var\(--slc-danger\) 10%, transparent\)/);
+    expect(rules(".spexr-agent-diff__caption")).toMatch(new RegExp(`padding:\\s*${AGENT_PANE.captionPaddingBlock}px ${AGENT_PANE.diffInline}px`));
   });
 
   it("is the table's plan: its checks 8px apart, its labels 13px; and the model tag r6 at 11.5px", () => {
     expect(px(rules(".spexr-agent-plan"), "gap")).toBe(AGENT_PANE.planGap);
-    expect(px(rules(".spexr-agent-plan__item .sl-check__label"), "font-size")).toBe(
-      AGENT_PANE.planLabelSize,
-    );
+    expect(px(rules(".spexr-agent-plan__item .sl-check__label"), "font-size")).toBe(AGENT_PANE.planLabelSize);
     const tag = rules(".spexr-agent-pane__model");
     expect(px(tag, "font-size")).toBe(AGENT_PANE.modelSize);
     expect(px(tag, "border-radius")).toBe(AGENT_PANE.modelRadius);
@@ -171,17 +141,13 @@ describe("the agent pane's sources", () => {
   it("has a head on PanelHead and localises its words", () => {
     const view = read("../agent-pane/agent-pane-view.tsx");
     expect(view).toMatch(/<PanelHead\s+eyebrow=/);
-    expect(view).toMatch(
-      /nls\.localize\("spexr\/agentPane\/needsYou", "Waiting for you in the terminal"\)/,
-    );
+    expect(view).toMatch(/nls\.localize\("spexr\/agentPane\/needsYou", "Waiting for you in the terminal"\)/);
     expect(view).toMatch(/nls\.localize\("spexr\/agentPane\/reveal", "Reveal"\)/);
     expect(view).not.toMatch(/style=\{\{/);
   });
 
   it("is the first tile of the right island and takes the head's own title row off", () => {
-    expect(read("../agent-pane/agent-pane-view-contribution.ts")).toMatch(
-      /area:\s*"right",\s*rank:\s*AGENT_PANE_RANK/,
-    );
+    expect(read("../agent-pane/agent-pane-view-contribution.ts")).toMatch(/area:\s*"right",\s*rank:\s*AGENT_PANE_RANK/);
     expect(AGENT_PANE_RANK).toBeGreaterThan(0);
     expect(AGENT_PANE_RANK).toBeLessThan(1);
     expect(read("../shell/panel-title-contribution.ts")).toMatch(/AGENT_PANE_VIEW_ID/);
@@ -198,8 +164,7 @@ const neutral = (theme: Theme, key: string): string => {
   return hex!;
 };
 
-const status = (theme: Theme, name: "success" | "danger"): string =>
-  new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
+const status = (theme: Theme, name: "success" | "danger"): string => new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
 
 /** The role names a rule's `color:` chain reads, in order: `var(--slc-success-text, var(--slc-success))` is [slc-success-text, slc-success]. */
 function inkChain(selector: string): string[] {
@@ -212,13 +177,7 @@ function inkChain(selector: string): string[] {
 function mix(fg: string, pct: number, bg: string): string {
   const ch = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const [f, b] = [ch(fg), ch(bg)];
-  return `#${f
-    .map((c, i) =>
-      Math.round(c * (pct / 100) + b[i]! * (1 - pct / 100))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  return `#${f.map((c, i) => Math.round(c * (pct / 100) + b[i]! * (1 - pct / 100)).toString(16).padStart(2, "0")).join("")}`;
 }
 
 // The owner's rules: text at least 4.5:1, a state indicator at least 3:1.
@@ -285,20 +244,12 @@ describe.each(THEMES)("the agent pane on %s", (theme) => {
     atLeast(4.5, ink(".spexr-agent-prose"), surface, "prose");
     atLeast(4.5, text, surface, "prose on the island");
     atLeast(4.5, ink(".spexr-agent-tools__fold"), surface, "the fold on the island");
-    atLeast(
-      4.5,
-      neutral(theme, "text-muted"),
-      surface,
-      "the plan's eyebrow and the id on the island",
-    );
+    atLeast(4.5, neutral(theme, "text-muted"), surface, "the plan's eyebrow and the id on the island");
     atLeast(4.5, ink(".spexr-agent-pane__hint"), surface, "the empty hint");
   });
 
   it("reads a tool row at 4.5:1 on the raised ground and on a running row's wash", () => {
-    for (const [ground, name] of [
-      [raised, "raised"],
-      [running, "running wash"],
-    ] as const) {
+    for (const [ground, name] of [[raised, "raised"], [running, "running wash"]] as const) {
       atLeast(4.5, text, ground, `target on ${name}`);
       atLeast(4.5, secondary, ground, `verb on ${name}`);
       atLeast(4.5, muted, ground, `duration on ${name}`);
@@ -346,5 +297,4 @@ describe.each(THEMES)("the agent pane on %s", (theme) => {
     atLeast(4.5, accentText, mix(accent, 16, surface), "tag");
   });
 
-  /** --slc-edge-control (components.css): the surface's lightness stepped 5 shades away (and a half more on paper). */
-});
+  /** --slc-edge-control (components.css): the surface's lightness stepped 5 shades away (and a half more on paper). */});

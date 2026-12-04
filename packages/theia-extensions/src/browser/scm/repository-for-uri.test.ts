@@ -10,9 +10,7 @@ describe("repositoryRootFor", () => {
   });
 
   it("prefers the deepest root, so a nested repository owns its own files", () => {
-    expect(repositoryRootFor(roots, "file:///src/spexr/vendor/lib/x.c")).toBe(
-      "file:///src/spexr/vendor/lib",
-    );
+    expect(repositoryRootFor(roots, "file:///src/spexr/vendor/lib/x.c")).toBe("file:///src/spexr/vendor/lib");
   });
 
   it("does not match a sibling that shares a name prefix", () => {

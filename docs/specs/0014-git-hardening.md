@@ -7,7 +7,6 @@ workflowStep: ship
 updatedAt: 2026-08-29
 forcedSteps: [validate, ship]
 ---
-
 > **What is this file.** Implementation contract for hardening SPEXR's git
 > integration so the everyday source-control loop is trustworthy. Audience:
 > SPEXR contributors. Owner: marcello.barile. Companion files: the
@@ -41,7 +40,7 @@ a way it would not be in a conventional editor.
   which adopts the plugin host to get language intelligence.** This non-goal
   still holds for git: 0015 excludes the builtin git extensions, and the custom
   `@theia/scm` implementation remains SPEXR's source-control surface.
-- **No merge conflict _resolution_.** Conflicts are surfaced and can be marked
+- **No merge conflict *resolution*.** Conflicts are surfaced and can be marked
   resolved; a three-way merge editor is out of scope. Resolution happens in the
   editor or the terminal.
 - **No dirty-diff gutter decorations.** Deferred.
@@ -54,10 +53,10 @@ a way it would not be in a conventional editor.
 
 ## Status vocabulary
 
-| Term       | Meaning                                       |
-| ---------- | --------------------------------------------- |
-| `Shipped`  | merged to `main` and reachable by users       |
-| `Planned`  | specified here, not yet implemented           |
+| Term | Meaning |
+|---|---|
+| `Shipped` | merged to `main` and reachable by users |
+| `Planned` | specified here, not yet implemented |
 | `Deferred` | deliberately excluded, listed under Non-goals |
 
 Everything in this spec is `Planned` until its slice merges.
@@ -159,7 +158,7 @@ Everything in this spec is `Planned` until its slice merges.
   that `GitBranchDto` already declares. The branch list, current-branch, and
   remote flags still come from the `branch -vv` output it already requests,
   but `upstream` itself comes from a separate `for-each-ref
---format=%(refname:short) %(upstream:short) refs/heads` call: `branch -vv`'s
+  --format=%(refname:short) %(upstream:short) refs/heads` call: `branch -vv`'s
   tracking marker sits in the same spot in its output as a commit subject that
   itself begins with a bracket (e.g. `[JIRA-123] fix the thing`), so it cannot
   be distinguished from one by parsing.
@@ -207,7 +206,7 @@ Everything in this spec is `Planned` until its slice merges.
   > **Superseded in part**, by
   > https://github.com/sondalab-ai/spexr-ide/issues/16. The claim above is
   > accurate but incomplete: for `UD` and `DU` — delete/modify — staging is one
-  > of _two_ legitimate resolutions, and calling it "Mark Resolved" hid that
+  > of *two* legitimate resolutions, and calling it "Mark Resolved" hid that
   > choice. Those rows now offer **Keep File** and **Accept Deletion**
   > (`git rm`) instead, and Mark Resolved is no longer shown on them. The other
   > five pairs are unchanged.
@@ -264,15 +263,15 @@ things a source-control view is expected to have.
 
 New and modified modules:
 
-| File                                         | Change                                                                                                                                                                         |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `common/git-protocol.ts`                     | + `SpexrGitClient`, `setClient`, `discard`; `GitFileState` gains `"?"` and narrows `"U"`; − `getDiff` (AC-4, AC-8, AC-14, AC-15)                                               |
-| `node/spexr-git-backend-service.ts`          | per-root `SimpleGit` cache, `git(root)` accessor, git-dir resolution, watcher, `discard`, upstream-aware `push`, `upstream` in `getBranches` (AC-1 – AC-3, AC-8, AC-11, AC-12) |
-| `node/spexr-backend-module.ts`               | `GIT_SERVICE_PATH` binding takes a client (AC-4)                                                                                                                               |
-| `browser/scm/git-client.ts`                  | **new** — `SpexrGitClientDispatcher` implements `SpexrGitClient`, registered on the RPC connection (AC-5)                                                                      |
-| `browser/scm/git-scm-provider.ts`            | subscribes to `SpexrGitClientDispatcher`, single-flight `refresh`, relative paths, conflict group, `onDidChangeStatus` (AC-5 – AC-7, AC-17)                                    |
-| `browser/scm/git-commands-contribution.ts`   | per-file commands, discard confirmation, mark-resolved (AC-9, AC-10, AC-18)                                                                                                    |
-| `browser/scm/git-status-bar-contribution.ts` | **new** — branch and ahead/behind indicator (AC-13)                                                                                                                            |
+| File | Change |
+|------|--------|
+| `common/git-protocol.ts` | + `SpexrGitClient`, `setClient`, `discard`; `GitFileState` gains `"?"` and narrows `"U"`; − `getDiff` (AC-4, AC-8, AC-14, AC-15) |
+| `node/spexr-git-backend-service.ts` | per-root `SimpleGit` cache, `git(root)` accessor, git-dir resolution, watcher, `discard`, upstream-aware `push`, `upstream` in `getBranches` (AC-1 – AC-3, AC-8, AC-11, AC-12) |
+| `node/spexr-backend-module.ts` | `GIT_SERVICE_PATH` binding takes a client (AC-4) |
+| `browser/scm/git-client.ts` | **new** — `SpexrGitClientDispatcher` implements `SpexrGitClient`, registered on the RPC connection (AC-5) |
+| `browser/scm/git-scm-provider.ts` | subscribes to `SpexrGitClientDispatcher`, single-flight `refresh`, relative paths, conflict group, `onDidChangeStatus` (AC-5 – AC-7, AC-17) |
+| `browser/scm/git-commands-contribution.ts` | per-file commands, discard confirmation, mark-resolved (AC-9, AC-10, AC-18) |
+| `browser/scm/git-status-bar-contribution.ts` | **new** — branch and ahead/behind indicator (AC-13) |
 
 Key seam decisions:
 

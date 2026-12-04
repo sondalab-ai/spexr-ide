@@ -16,28 +16,20 @@ describe("extractLinks", () => {
   it("finds the pull request gh printed", () => {
     const links = extractLinks([toolResult("https://github.com/sondalab-ai/spexr-ide/pull/45\n")]);
     expect(links).toEqual([
-      {
-        kind: "pr",
-        url: "https://github.com/sondalab-ai/spexr-ide/pull/45",
-        label: "PR #45 · spexr-ide",
-      },
+      { kind: "pr", url: "https://github.com/sondalab-ai/spexr-ide/pull/45", label: "PR #45 · spexr-ide" },
     ]);
   });
 
   it("reduces a link into a pull request's tabs or comments to the pull request", () => {
     const links = extractLinks([
-      assistant(
-        "See https://github.com/o/r/pull/7/files#diff-1 and https://github.com/o/r/pull/7#issuecomment-2.",
-      ),
+      assistant("See https://github.com/o/r/pull/7/files#diff-1 and https://github.com/o/r/pull/7#issuecomment-2."),
     ]);
     expect(links.map((l) => l.url)).toEqual(["https://github.com/o/r/pull/7"]);
   });
 
   it("finds a dev server, normalising loopback hosts and dropping trailing punctuation", () => {
     const links = extractLinks([
-      toolResult([
-        { type: "text", text: "  ➜  Local:   \u001b[36mhttp://127.0.0.1:5173/\u001b[39m" },
-      ]),
+      toolResult([{ type: "text", text: "  ➜  Local:   \u001b[36mhttp://127.0.0.1:5173/\u001b[39m" }]),
       assistant("The API is up at http://0.0.0.0:8080/health."),
     ]);
     expect(links).toEqual([
@@ -52,10 +44,7 @@ describe("extractLinks", () => {
       toolResult("http://localhost:3000"),
       assistant("Back to https://github.com/o/r/pull/1"),
     ]);
-    expect(links.map((l) => l.url)).toEqual([
-      "https://github.com/o/r/pull/1",
-      "http://localhost:3000",
-    ]);
+    expect(links.map((l) => l.url)).toEqual(["https://github.com/o/r/pull/1", "http://localhost:3000"]);
   });
 
   it("ignores URLs that only appear in commands the agent ran, and other sites", () => {
@@ -67,9 +56,7 @@ describe("extractLinks", () => {
   });
 
   it("does not take an error's port for a server the session started", () => {
-    const links = extractLinks([
-      toolResult("Error: listen EADDRINUSE: address already in use :::3000"),
-    ]);
+    const links = extractLinks([toolResult("Error: listen EADDRINUSE: address already in use :::3000")]);
     expect(links).toEqual([]);
   });
 });

@@ -12,24 +12,16 @@ export class DescriptionsStore {
   private readonly map = new Map<string, StoredDescription>();
   constructor(private readonly root: string) {}
 
-  private get path(): string {
-    return join(this.root, ".spexr", "descriptions.json");
-  }
+  private get path(): string { return join(this.root, ".spexr", "descriptions.json"); }
 
   async load(): Promise<void> {
     this.map.clear();
     try {
-      const obj = JSON.parse(await readFile(this.path, "utf8")) as Record<
-        string,
-        StoredDescription
-      >;
+      const obj = JSON.parse(await readFile(this.path, "utf8")) as Record<string, StoredDescription>;
       for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v.description === "string")
-          this.map.set(k, { description: v.description, category: v.category ?? "other" });
+        if (v && typeof v.description === "string") this.map.set(k, { description: v.description, category: v.category ?? "other" });
       }
-    } catch {
-      /* missing/corrupt → empty */
-    }
+    } catch { /* missing/corrupt → empty */ }
   }
 
   get(path: string): string | undefined {
@@ -60,8 +52,7 @@ export class DescriptionsStore {
     const dir = join(this.root, ".spexr");
     await mkdir(dir, { recursive: true });
     const obj: Record<string, StoredDescription> = {};
-    for (const [k, v] of [...this.map.entries()].sort((a, b) => a[0].localeCompare(b[0])))
-      obj[k] = v;
+    for (const [k, v] of [...this.map.entries()].sort((a, b) => a[0].localeCompare(b[0]))) obj[k] = v;
     const tmp = `${this.path}.${randomBytes(4).toString("hex")}.tmp`;
     await writeFile(tmp, JSON.stringify(obj, null, 2), "utf8");
     await rename(tmp, this.path);

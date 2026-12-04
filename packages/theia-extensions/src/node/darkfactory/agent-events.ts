@@ -80,11 +80,7 @@ const asRecord = (v: unknown): Record<string, unknown> | undefined =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined;
 const asString = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 const blocksOf = (e: PaneEntry): Array<Record<string, unknown>> =>
-  Array.isArray(e.message?.content)
-    ? (e.message!.content as unknown[])
-        .map(asRecord)
-        .filter((b): b is Record<string, unknown> => !!b)
-    : [];
+  Array.isArray(e.message?.content) ? (e.message!.content as unknown[]).map(asRecord).filter((b): b is Record<string, unknown> => !!b) : [];
 const timeOf = (e: PaneEntry | undefined): number | undefined => {
   const ms = e?.timestamp ? Date.parse(e.timestamp) : NaN;
   return Number.isNaN(ms) ? undefined : ms;
@@ -116,14 +112,7 @@ function pairCalls(entries: readonly PaneEntry[]): Call[] {
         const id = asString(b["id"]);
         const name = asString(b["name"]);
         if (b["type"] !== "tool_use" || !id || !name || byId.has(id)) continue;
-        const call: Call = {
-          id,
-          name,
-          input: asRecord(b["input"]) ?? {},
-          index,
-          ...(e.cwd ? { cwd: e.cwd } : {}),
-          ...(timeOf(e) !== undefined ? { at: timeOf(e)! } : {}),
-        };
+        const call: Call = { id, name, input: asRecord(b["input"]) ?? {}, index, ...(e.cwd ? { cwd: e.cwd } : {}), ...(timeOf(e) !== undefined ? { at: timeOf(e)! } : {}) };
         byId.set(id, call);
         calls.push(call);
       }
@@ -133,19 +122,8 @@ function pairCalls(entries: readonly PaneEntry[]): Call[] {
         const call = id ? byId.get(id) : undefined;
         if (b["type"] !== "tool_result" || !call) continue;
         const content = b["content"];
-        const text =
-          typeof content === "string"
-            ? content
-            : Array.isArray(content)
-              ? content.map((c) => asString(asRecord(c)?.["text"]) ?? "").join(" ")
-              : "";
-        call.result = {
-          isError: b["is_error"] === true,
-          text,
-          extra: e.toolUseResult,
-          index,
-          ...(timeOf(e) !== undefined ? { at: timeOf(e)! } : {}),
-        };
+        const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((c) => asString(asRecord(c)?.["text"]) ?? "").join(" ") : "";
+        call.result = { isError: b["is_error"] === true, text, extra: e.toolUseResult, index, ...(timeOf(e) !== undefined ? { at: timeOf(e)! } : {}) };
       }
     }
   });
@@ -156,17 +134,9 @@ function pairCalls(entries: readonly PaneEntry[]): Call[] {
 function promptText(e: PaneEntry): string | undefined {
   const m = e.message;
   if (m?.role !== "user" || e.isSidechain === true || e.isCompactSummary === true) return undefined;
-  if (Array.isArray(m.content) && m.content.some((b) => asRecord(b)?.["type"] === "tool_result"))
-    return undefined;
-  const text =
-    typeof m.content === "string"
-      ? m.content
-      : Array.isArray(m.content)
-        ? m.content.map((b) => asString(asRecord(b)?.["text"])).find((t) => t !== undefined)
-        : undefined;
-  return text !== undefined && isGenuinePrompt(e.isMeta === true, text)
-    ? collapse(text).slice(0, MAX_PROMPT_CHARS)
-    : undefined;
+  if (Array.isArray(m.content) && m.content.some((b) => asRecord(b)?.["type"] === "tool_result")) return undefined;
+  const text = typeof m.content === "string" ? m.content : Array.isArray(m.content) ? m.content.map((b) => asString(asRecord(b)?.["text"])).find((t) => t !== undefined) : undefined;
+  return text !== undefined && isGenuinePrompt(e.isMeta === true, text) ? collapse(text).slice(0, MAX_PROMPT_CHARS) : undefined;
 }
 
 /** The target a verb acts on: a file's name, a command's first line, a pattern. */
@@ -178,12 +148,7 @@ function targetOf(call: Call): string | undefined {
   }
   const file = asString(i["file_path"]) ?? asString(i["notebook_path"]);
   if (file) return basename(file);
-  const other =
-    asString(i["pattern"]) ??
-    asString(i["url"]) ??
-    asString(i["query"]) ??
-    asString(i["description"]) ??
-    asString(i["path"]);
+  const other = asString(i["pattern"]) ?? asString(i["url"]) ?? asString(i["query"]) ?? asString(i["description"]) ?? asString(i["path"]);
   return other ? other.slice(0, 160) : undefined;
 }
 
@@ -203,19 +168,13 @@ function patchLines(extra: unknown): string[] {
  */
 function changeLines(call: Call): string[] {
   const lines = patchLines(call.result?.extra);
-  if (lines.length > 0 || call.name !== "Write" || !call.result || call.result.isError)
-    return lines;
-  const content =
-    asString(call.input["content"]) ?? asString(asRecord(call.result.extra)?.["content"]);
+  if (lines.length > 0 || call.name !== "Write" || !call.result || call.result.isError) return lines;
+  const content = asString(call.input["content"]) ?? asString(asRecord(call.result.extra)?.["content"]);
   if (content === undefined || content === "") return [];
-  return content
-    .replace(/\n$/, "")
-    .split("\n")
-    .map((l) => `+${l}`);
+  return content.replace(/\n$/, "").split("\n").map((l) => `+${l}`);
 }
 
-const countOf = (lines: readonly string[], sign: "+" | "-"): number =>
-  lines.filter((l) => l.startsWith(sign)).length;
+const countOf = (lines: readonly string[], sign: "+" | "-"): number => lines.filter((l) => l.startsWith(sign)).length;
 
 /** A file's path as the user knows it: relative to the call's directory when inside it, else as written. */
 function pathOf(call: Call): string | undefined {
@@ -230,18 +189,11 @@ function toolOf(call: Call, interrupted: boolean): PaneTool {
   const verb = VERBS[call.name] ?? call.name;
   const target = targetOf(call);
   const path = pathOf(call);
-  const state = call.result
-    ? call.result.isError
-      ? "error"
-      : "done"
-    : interrupted
-      ? "error"
-      : "run";
+  const state = call.result ? (call.result.isError ? "error" : "done") : interrupted ? "error" : "run";
   const tool: PaneTool = { id: call.id, name: call.name, verb, state };
   if (target) tool.target = target;
   if (path && path !== target) tool.path = path;
-  if (call.at !== undefined && call.result?.at !== undefined && call.result.at >= call.at)
-    tool.durationMs = call.result.at - call.at;
+  if (call.at !== undefined && call.result?.at !== undefined && call.result.at >= call.at) tool.durationMs = call.result.at - call.at;
   if (call.name === "Edit" || call.name === "MultiEdit" || call.name === "Write") {
     const lines = changeLines(call);
     if (lines.length > 0) {
@@ -260,8 +212,7 @@ function diffOf(calls: readonly Call[]): PaneDiff | undefined {
     const lines = changeLines(call);
     if (lines.length === 0) continue;
     const changed = lines.filter((l) => l.startsWith("+") || l.startsWith("-"));
-    const file =
-      asString(asRecord(call.result?.extra)?.["filePath"]) ?? asString(call.input["file_path"]);
+    const file = asString(asRecord(call.result?.extra)?.["filePath"]) ?? asString(call.input["file_path"]);
     return {
       ...(file ? { file: basename(file) } : {}),
       added: countOf(lines, "+"),
@@ -309,9 +260,7 @@ function taskPlan(calls: readonly Call[]): PanePlanItem[] | undefined {
       const text = asString(call.input["subject"]) ?? asString(call.input["description"]);
       if (text) tasks.push({ id: taskId(call, tasks.length + 1), text, done: false });
     } else if (call.name === "TaskUpdate") {
-      const id =
-        asString(call.input["taskId"]) ??
-        (typeof call.input["taskId"] === "number" ? String(call.input["taskId"]) : undefined);
+      const id = asString(call.input["taskId"]) ?? (typeof call.input["taskId"] === "number" ? String(call.input["taskId"]) : undefined);
       const at = tasks.findIndex((t) => t.id === id);
       if (at < 0) continue;
       const status = call.input["status"];
@@ -380,12 +329,7 @@ export function tokPerSecOf(entries: readonly PaneEntry[]): number | undefined {
   let last = -1;
   for (let i = entries.length - 1; i >= 0; i--) {
     const m = entries[i]!.message;
-    if (
-      entries[i]!.isSidechain !== true &&
-      m?.role === "assistant" &&
-      m.id &&
-      typeof m.usage?.output_tokens === "number"
-    ) {
+    if (entries[i]!.isSidechain !== true && m?.role === "assistant" && m.id && typeof m.usage?.output_tokens === "number") {
       last = i;
       break;
     }
@@ -394,14 +338,9 @@ export function tokPerSecOf(entries: readonly PaneEntry[]): number | undefined {
   const id = entries[last]!.message!.id;
   const tokens = entries[last]!.message!.usage!.output_tokens as number;
   let first = last;
-  for (let i = last - 1; i >= 0; i--)
-    if (entries[i]!.message?.id === id && entries[i]!.message?.role === "assistant") first = i;
+  for (let i = last - 1; i >= 0; i--) if (entries[i]!.message?.id === id && entries[i]!.message?.role === "assistant") first = i;
   let before = first - 1;
-  while (
-    before >= 0 &&
-    (entries[before]!.message?.role === "assistant" || timeOf(entries[before]) === undefined)
-  )
-    before--;
+  while (before >= 0 && (entries[before]!.message?.role === "assistant" || timeOf(entries[before]) === undefined)) before--;
   const from = before >= 0 ? timeOf(entries[before]) : undefined;
   const to = timeOf(entries[last]);
   if (from === undefined || to === undefined || to <= from || tokens <= 0) return undefined;
@@ -416,17 +355,12 @@ export function tokPerSecOf(entries: readonly PaneEntry[]): number | undefined {
  * `working`; under an auto-approving permission mode a call awaiting its
  * result is `working` too. A subagent's entries are not the session's turn.
  */
-export function phaseOf(
-  entries: readonly PaneEntry[],
-  calls: readonly Call[],
-  permissionMode?: string,
-): PanePhase {
+export function phaseOf(entries: readonly PaneEntry[], calls: readonly Call[], permissionMode?: string): PanePhase {
   const own = entries.filter((e) => e.isSidechain !== true) as StateEntry[];
   const turn = lastTurn(own, "pane");
   const open = calls.some((c) => !c.result && !interruptedAfter(entries, c.index));
   // Under a mode that approves on its own an open call is work, not a dialog.
-  if (turn === "permission" && (!AUTO_APPROVE_MODES.has(permissionMode ?? "") || asksUser(own)))
-    return "permission";
+  if (turn === "permission" && (!AUTO_APPROVE_MODES.has(permissionMode ?? "") || asksUser(own))) return "permission";
   if (turn === "ended" && !open) return "ready";
   return "working";
 }
@@ -443,12 +377,7 @@ function interruptedAfter(entries: readonly PaneEntry[], index: number): boolean
     if (promptText(entries[i]!) !== undefined) return false;
     const e = entries[i] as { message?: { content?: unknown }; content?: unknown };
     const content = e.message?.content ?? e.content;
-    const text =
-      typeof content === "string"
-        ? content
-        : Array.isArray(content)
-          ? content.map((b) => asString(asRecord(b)?.["text"]) ?? "").join(" ")
-          : "";
+    const text = typeof content === "string" ? content : Array.isArray(content) ? content.map((b) => asString(asRecord(b)?.["text"]) ?? "").join(" ") : "";
     if (text.trim().startsWith("[Request interrupted")) return true;
   }
   return false;
@@ -463,10 +392,7 @@ function interruptedAfter(entries: readonly PaneEntry[], index: number): boolean
  * Tools are paired over the whole transcript, so a call and its result land
  * together wherever the cut falls; only the turn's are listed.
  */
-export function buildAgentPaneSnapshot(
-  entries: readonly PaneEntry[],
-  inputs: PaneInputs,
-): AgentPaneSnapshot {
+export function buildAgentPaneSnapshot(entries: readonly PaneEntry[], inputs: PaneInputs): AgentPaneSnapshot {
   const calls = pairCalls(entries);
   const start = turnStart(entries);
   const turnEntries = entries.slice(Math.max(start, 0));
@@ -495,11 +421,7 @@ export function buildAgentPaneSnapshot(
     // The last mode the file records. Shift+Tab writes none: Claude Code saves the
     // mode at file creation, at size thresholds, on compaction, resume and exit, and
     // as a field of user entries, so this lags the TUI and is only a label.
-    if (
-      typeof e.permissionMode === "string" &&
-      (e.type === "permission-mode" || e.message?.role === "user")
-    )
-      permissionMode = e.permissionMode;
+    if (typeof e.permissionMode === "string" && (e.type === "permission-mode" || e.message?.role === "user")) permissionMode = e.permissionMode;
     updatedAtMs = timeOf(e) ?? updatedAtMs;
   }
 
@@ -537,10 +459,7 @@ const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.str
 export function diffSnapshots(
   prev: AgentPaneSnapshot | undefined,
   next: AgentPaneSnapshot,
-):
-  | { kind: "snapshot"; snapshot: AgentPaneSnapshot }
-  | { kind: "delta"; delta: AgentPaneDelta }
-  | undefined {
+): { kind: "snapshot"; snapshot: AgentPaneSnapshot } | { kind: "delta"; delta: AgentPaneDelta } | undefined {
   if (prev && same(prev, next)) return undefined;
   const oldTools = prev?.turn?.tools ?? [];
   const newTools = next.turn?.tools ?? [];
@@ -560,26 +479,12 @@ export function diffSnapshots(
     delta.plan = next.plan;
     if (next.planSource) delta.planSource = next.planSource;
   }
-  for (const key of [
-    "title",
-    "model",
-    "state",
-    "needsYou",
-    "phase",
-    "permissionMode",
-    "planMode",
-    "tokPerSec",
-    "toolCount",
-    "updatedAtMs",
-  ] as const) {
-    if (!same(prev[key], next[key]) && next[key] !== undefined)
-      (delta as unknown as Record<string, unknown>)[key] = next[key];
+  for (const key of ["title", "model", "state", "needsYou", "phase", "permissionMode", "planMode", "tokPerSec", "toolCount", "updatedAtMs"] as const) {
+    if (!same(prev[key], next[key]) && next[key] !== undefined) (delta as unknown as Record<string, unknown>)[key] = next[key];
   }
   // A field that went away (a plan removed, a diff gone) cannot be said in a delta.
   const lost =
-    (["plan", "model", "tokPerSec"] as const).some(
-      (k) => prev[k] !== undefined && next[k] === undefined,
-    ) ||
+    (["plan", "model", "tokPerSec"] as const).some((k) => prev[k] !== undefined && next[k] === undefined) ||
     (prev.turn?.diff !== undefined && next.turn?.diff === undefined) ||
     (prev.turn?.prose !== undefined && next.turn?.prose === undefined);
   if (lost) return { kind: "snapshot", snapshot: next };

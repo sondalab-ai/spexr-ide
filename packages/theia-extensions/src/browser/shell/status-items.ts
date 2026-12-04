@@ -20,11 +20,7 @@ export const PANEL_TOGGLE_ID = "bottom-panel-toggle";
 export const RESOURCES_ID = "spexr-resources";
 
 /** Entries that are never shown. */
-export const HIDDEN_STATUS_IDS: readonly string[] = [
-  TABBING_ID,
-  LANGUAGE_STATUS_ID,
-  PANEL_TOGGLE_ID,
-];
+export const HIDDEN_STATUS_IDS: readonly string[] = [TABBING_ID, LANGUAGE_STATUS_ID, PANEL_TOGGLE_ID];
 
 /**
  * The right side's order, left to right: Ln/Col, UTF-8, LF, language.
@@ -32,13 +28,7 @@ export const HIDDEN_STATUS_IDS: readonly string[] = [
  * replaced; a higher priority is further left. The resource meter, when the
  * preference shows it, comes after them.
  */
-export const RIGHT_ORDER: readonly string[] = [
-  "editor-status-cursor-position",
-  "editor-status-encoding",
-  "editor-status-eol",
-  LANGUAGE_MODE_ID,
-  RESOURCES_ID,
-];
+export const RIGHT_ORDER: readonly string[] = ["editor-status-cursor-position", "editor-status-encoding", "editor-status-eol", LANGUAGE_MODE_ID, RESOURCES_ID];
 
 /** The first rank, high enough to sit before any entry a plugin adds on the right. */
 const RIGHT_BASE_PRIORITY = 10_000;
@@ -60,11 +50,7 @@ export interface StatusPolicy {
  * and the resource meter while its preference is off. The right side's
  * entries get their place in {@link RIGHT_ORDER}.
  */
-export function shapeStatusEntry<T extends ShapableEntry>(
-  id: string,
-  entry: T,
-  policy: StatusPolicy,
-): T | undefined {
+export function shapeStatusEntry<T extends ShapableEntry>(id: string, entry: T, policy: StatusPolicy): T | undefined {
   if (HIDDEN_STATUS_IDS.includes(id)) return undefined;
   if (entry.affinity?.id === LANGUAGE_MODE_ID) return undefined;
   if (id === RESOURCES_ID && !policy.resources) return undefined;

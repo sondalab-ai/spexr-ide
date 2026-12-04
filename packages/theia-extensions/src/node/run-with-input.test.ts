@@ -9,10 +9,7 @@ describe("runWithInput", () => {
   it("feeds stdin and returns stdout with the exit status", async () => {
     const r = await runWithInput(
       node,
-      [
-        "-e",
-        "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(s.toUpperCase()))",
-      ],
+      ["-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(s.toUpperCase()))"],
       { cwd, input: "drift", timeoutMs: 10_000 },
     );
     expect(r).toEqual({ status: 0, stdout: "DRIFT", stderr: "" });
@@ -29,11 +26,7 @@ describe("runWithInput", () => {
   });
 
   it("kills a child that outlives the timeout", async () => {
-    const r = await runWithInput(node, ["-e", "setTimeout(()=>{},60000)"], {
-      cwd,
-      input: "",
-      timeoutMs: 100,
-    });
+    const r = await runWithInput(node, ["-e", "setTimeout(()=>{},60000)"], { cwd, input: "", timeoutMs: 100 });
     expect(r.status).toBeNull();
   });
 
@@ -46,11 +39,7 @@ describe("runWithInput", () => {
   it("does not block the event loop while the child runs", async () => {
     let ticks = 0;
     const t = setInterval(() => ticks++, 10);
-    await runWithInput(node, ["-e", "setTimeout(()=>{},300)"], {
-      cwd,
-      input: "",
-      timeoutMs: 10_000,
-    });
+    await runWithInput(node, ["-e", "setTimeout(()=>{},300)"], { cwd, input: "", timeoutMs: 10_000 });
     clearInterval(t);
     expect(ticks).toBeGreaterThan(5);
   });

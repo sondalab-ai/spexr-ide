@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  SpexrPowerBackendService,
-  followPowerSaving,
-  type PowerSaveTargets,
-} from "./spexr-power-backend-service.js";
+import { SpexrPowerBackendService, followPowerSaving, type PowerSaveTargets } from "./spexr-power-backend-service.js";
 import type { BatteryReading } from "./battery.js";
 
 function serviceReading(readings: Array<BatteryReading | undefined>) {
@@ -34,10 +30,7 @@ describe("SpexrPowerBackendService", () => {
 
 describe("followPowerSaving", () => {
   it("pauses running jobs and the rescan, then resumes only the jobs it paused", async () => {
-    const svc = serviceReading([
-      { level: 10, onBattery: true },
-      { level: 10, onBattery: false },
-    ]);
+    const svc = serviceReading([{ level: 10, onBattery: true }, { level: 10, onBattery: false }]);
     const targets: PowerSaveTargets = {
       pauseRunningJobs: vi.fn(async () => ["/a"]),
       resumeDescriptionJob: vi.fn(async () => {}),
@@ -53,10 +46,7 @@ describe("followPowerSaving", () => {
   });
 
   it("resumes the jobs at once when power returns while they are still pausing", async () => {
-    const svc = serviceReading([
-      { level: 10, onBattery: true },
-      { level: 10, onBattery: false },
-    ]);
+    const svc = serviceReading([{ level: 10, onBattery: true }, { level: 10, onBattery: false }]);
     let release: (roots: string[]) => void = () => {};
     const targets: PowerSaveTargets = {
       pauseRunningJobs: vi.fn(() => new Promise<string[]>((r) => (release = r))),
@@ -67,8 +57,6 @@ describe("followPowerSaving", () => {
     await svc.refresh();
     await svc.refresh();
     release(["/a"]);
-    await vi.waitFor(() =>
-      expect(targets.resumeDescriptionJob).toHaveBeenCalledExactlyOnceWith("/a"),
-    );
+    await vi.waitFor(() => expect(targets.resumeDescriptionJob).toHaveBeenCalledExactlyOnceWith("/a"));
   });
 });

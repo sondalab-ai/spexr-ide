@@ -31,11 +31,9 @@ export class DescriptionJobStatusBarContribution implements FrontendApplicationC
       alignment: StatusBarAlignment.LEFT,
       priority: 100,
       tooltip:
-        s.state === "running"
-          ? "Click to pause understanding"
-          : s.state === "paused"
-            ? "Click to resume understanding"
-            : "Understanding failed",
+        s.state === "running" ? "Click to pause understanding"
+        : s.state === "paused" ? "Click to resume understanding"
+        : "Understanding failed",
       ...(s.state === "running"
         ? { command: SmartSearchCommands.MAP_PAUSE.id }
         : s.state === "paused"

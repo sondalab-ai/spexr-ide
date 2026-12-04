@@ -1,12 +1,6 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core/lib/common/event";
-import {
-  AGENT_PANE_SERVICE_PATH,
-  type AgentPaneClient,
-  type AgentPaneDelta,
-  type AgentPaneService,
-  type AgentPaneSnapshot,
-} from "../../common/agent-pane-protocol.js";
+import { AGENT_PANE_SERVICE_PATH, type AgentPaneClient, type AgentPaneDelta, type AgentPaneService, type AgentPaneSnapshot } from "../../common/agent-pane-protocol.js";
 
 export { AGENT_PANE_SERVICE_PATH };
 export type { AgentPaneService };

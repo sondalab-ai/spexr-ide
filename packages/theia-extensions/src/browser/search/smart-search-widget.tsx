@@ -6,13 +6,7 @@ import { CommandService } from "@theia/core/lib/common/command";
 import { OpenerService, open } from "@theia/core/lib/browser/opener-service";
 import { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
-import type {
-  SearchHit,
-  IndexStatus,
-  SpexrSearchService,
-  DescriptionUpdate,
-  DescriptionJobStatus,
-} from "../../common/search-protocol.js";
+import type { SearchHit, IndexStatus, SpexrSearchService, DescriptionUpdate, DescriptionJobStatus } from "../../common/search-protocol.js";
 import { PreferenceScope } from "@theia/core/lib/common/preferences/preference-scope";
 import {
   SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE,
@@ -20,13 +14,7 @@ import {
 } from "../preferences/spexr-preferences.js";
 import { SpexrSearchServiceProxy } from "./smart-search-service.js";
 import { SpexrSearchClientDispatcher } from "./smart-search-client.js";
-import {
-  formatScore,
-  scoreColor,
-  statusLabel,
-  debounce,
-  CATEGORY_LABELS,
-} from "./smart-search-format.js";
+import { formatScore, scoreColor, statusLabel, debounce, CATEGORY_LABELS } from "./smart-search-format.js";
 import { isPowerSaving } from "../power/power-save-dom.js";
 
 const INDEXING_MESSAGES = [
@@ -101,12 +89,7 @@ export class SmartSearchWidget extends ReactWidget {
     this.title.closable = false;
     this.addClass("spexr-smart-search");
     this.toDispose.push(this.searchClient.onDescriptionUpdate$((u) => this.onDescriptionUpdate(u)));
-    this.toDispose.push(
-      this.searchClient.onDescriptionJobProgress$((s) => {
-        this.jobStatus = s;
-        this.update();
-      }),
-    );
+    this.toDispose.push(this.searchClient.onDescriptionJobProgress$((s) => { this.jobStatus = s; this.update(); }));
     void this.refreshJobStatus();
     this.pollStatus();
     this.update();
@@ -301,20 +284,13 @@ export class SmartSearchWidget extends ReactWidget {
 
   private renderHit(hit: SearchHit): React.ReactNode {
     return (
-      <li
-        key={hit.path}
-        className="spexr-smart-search__hit"
-        title={hit.path}
-        onClick={() => this.openHit(hit)}
-      >
+      <li key={hit.path} className="spexr-smart-search__hit" title={hit.path} onClick={() => this.openHit(hit)}>
         <div className="spexr-smart-search__hit-head">
           <span className="spexr-smart-search__hit-name">{basename(hit.path)}</span>
           <span className="sl-tag sl-tag--plain spexr-smart-search__hit-chip">
             {CATEGORY_LABELS[hit.category] ?? hit.category}
           </span>
-          <span className="spexr-smart-search__hit-score" style={{ color: scoreColor(hit.score) }}>
-            {formatScore(hit.score)}
-          </span>
+          <span className="spexr-smart-search__hit-score" style={{ color: scoreColor(hit.score) }}>{formatScore(hit.score)}</span>
         </div>
         {this.renderDesc(hit)}
         <div className="spexr-smart-search__hit-path">{dirname(hit.path)}</div>
@@ -330,12 +306,7 @@ export class SmartSearchWidget extends ReactWidget {
     if (pending && this.aiEnabled()) {
       return (
         <div className="spexr-smart-search__hit-desc">
-          <span
-            className="spexr-smart-search__ai-icon spexr-smart-search__ai-icon--pulsing"
-            title="L'AI sta generando una descrizione del file…"
-          >
-            ✦
-          </span>
+          <span className="spexr-smart-search__ai-icon spexr-smart-search__ai-icon--pulsing" title="L'AI sta generando una descrizione del file…">✦</span>
           <span className="spexr-smart-search__desc-skeleton" aria-hidden="true">
             <span className="spexr-smart-search__skeleton-line" />
             <span className="spexr-smart-search__skeleton-line spexr-smart-search__skeleton-line--short" />
@@ -348,11 +319,7 @@ export class SmartSearchWidget extends ReactWidget {
     const showIcon = this.aiEnabled() && ai !== undefined;
     return (
       <div className="spexr-smart-search__hit-desc">
-        {showIcon && (
-          <span className="spexr-smart-search__ai-icon" title="Descrizione generata dall'AI">
-            ✦
-          </span>
-        )}
+        {showIcon && <span className="spexr-smart-search__ai-icon" title="Descrizione generata dall'AI">✦</span>}
         <span className="spexr-smart-search__desc-text">{text}</span>
       </div>
     );
@@ -385,23 +352,17 @@ export class SmartSearchWidget extends ReactWidget {
 
   private renderResults(): React.ReactNode {
     if (this.hits.length === 0) {
-      return (
-        <ul className="spexr-smart-search__results">
-          <li className="spexr-smart-search__empty">No results</li>
-        </ul>
-      );
+      return <ul className="spexr-smart-search__results"><li className="spexr-smart-search__empty">No results</li></ul>;
     }
-    const displayed =
-      this.activeFilters.size > 0
-        ? this.hits.filter((h) => this.activeFilters.has(h.category))
-        : this.hits;
+    const displayed = this.activeFilters.size > 0
+      ? this.hits.filter((h) => this.activeFilters.has(h.category))
+      : this.hits;
     return (
       <ul className="spexr-smart-search__results">
-        {displayed.length === 0 ? (
-          <li className="spexr-smart-search__empty">No results in selected categories</li>
-        ) : (
-          displayed.map((hit) => this.renderHit(hit))
-        )}
+        {displayed.length === 0
+          ? <li className="spexr-smart-search__empty">No results in selected categories</li>
+          : displayed.map((hit) => this.renderHit(hit))
+        }
       </ul>
     );
   }
@@ -417,11 +378,12 @@ export class SmartSearchWidget extends ReactWidget {
           onChange={this.onInput}
           onKeyDown={this.onKeyDown}
         />
-        {this.status.state === "indexing" ? (
-          this.renderIndexingProgress()
-        ) : this.status.state === "ready" ? null : (
-          <div className="spexr-smart-search__status">{statusLabel(this.status)}</div>
-        )}
+        {this.status.state === "indexing"
+          ? this.renderIndexingProgress()
+          : this.status.state === "ready"
+            ? null
+            : <div className="spexr-smart-search__status">{statusLabel(this.status)}</div>
+        }
         {this.query.trim().length > 0 && this.renderAiProgress()}
         {this.query.trim().length > 0 && this.renderFilters()}
         {this.query.trim().length > 0 && this.renderResults()}
@@ -436,11 +398,7 @@ export class SmartSearchWidget extends ReactWidget {
     const idle = !running && !paused;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const label = running ? "Pause" : paused ? "Resume" : "Understand the codebase";
-    const onClick = running
-      ? this.pauseMap
-      : paused
-        ? this.resumeMap
-        : () => void this.startMap(false);
+    const onClick = running ? this.pauseMap : paused ? this.resumeMap : () => void this.startMap(false);
     const title = running
       ? "Pause understanding"
       : paused
@@ -449,11 +407,7 @@ export class SmartSearchWidget extends ReactWidget {
     return (
       <div className="spexr-smart-search__map">
         <div className="spexr-smart-search__map-row">
-          <button
-            className="sl-btn sl-btn--primary spexr-smart-search__map-cta sl-fx-glass sl-fx-glass--pane sl-fx-press"
-            onClick={onClick}
-            title={title}
-          >
+          <button className="sl-btn sl-btn--primary spexr-smart-search__map-cta sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={onClick} title={title}>
             <span className="codicon codicon-sparkle" aria-hidden="true" />
             <span className="spexr-smart-search__map-label">{label}</span>
           </button>
@@ -484,15 +438,11 @@ export class SmartSearchWidget extends ReactWidget {
             >
               <span className="sl-progress__bar" />
             </span>
-            <span className="spexr-smart-search__map-count">
-              {done}/{total}
-            </span>
+            <span className="spexr-smart-search__map-count">{done}/{total}</span>
           </div>
         )}
         {state === "error" && (
-          <div className="spexr-smart-search__map-error">
-            {this.jobStatus.message ?? "Understanding failed."}
-          </div>
+          <div className="spexr-smart-search__map-error">{this.jobStatus.message ?? "Understanding failed."}</div>
         )}
       </div>
     );

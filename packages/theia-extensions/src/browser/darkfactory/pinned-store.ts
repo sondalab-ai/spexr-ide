@@ -31,10 +31,7 @@ export interface PinStorage {
 function isTerminal(t: unknown): t is StoredTerminal {
   const { terminalId, processId } = (t ?? {}) as Partial<StoredTerminal>;
   return (
-    typeof terminalId === "number" &&
-    terminalId >= 0 &&
-    typeof processId === "number" &&
-    processId > 0
+    typeof terminalId === "number" && terminalId >= 0 && typeof processId === "number" && processId > 0
   );
 }
 

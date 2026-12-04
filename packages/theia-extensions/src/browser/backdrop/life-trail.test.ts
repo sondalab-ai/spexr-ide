@@ -12,14 +12,7 @@ function gridWith(live: ReadonlyArray<readonly [number, number]>): LifeGrid {
 describe("advanceTrail", () => {
   it("lights live cells fully", () => {
     const trail = new Uint8Array(4);
-    advanceTrail(
-      trail,
-      gridWith([
-        [1, 0],
-        [3, 0],
-      ]),
-      0.5,
-    );
+    advanceTrail(trail, gridWith([[1, 0], [3, 0]]), 0.5);
     expect([...trail]).toEqual([0, 255, 0, 255]);
   });
 

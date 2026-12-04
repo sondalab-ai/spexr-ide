@@ -24,10 +24,7 @@ import {
 import { SpexrDarkfactoryServiceProxy } from "./darkfactory-service-proxy.js";
 import { SpexrDarkfactoryClientDispatcher } from "./darkfactory-client.js";
 import { SpexrDarkfactoryTerminalManager } from "./darkfactory-terminal-manager.js";
-import {
-  SpexrScheduleServiceProxy,
-  SpexrScheduleClientDispatcher,
-} from "./schedule/schedule-client.js";
+import { SpexrScheduleServiceProxy, SpexrScheduleClientDispatcher } from "./schedule/schedule-client.js";
 import {
   adoptedSession,
   closesDestructively,
@@ -36,10 +33,7 @@ import {
   syncLaunchedTasks,
   taskCardsToMount,
 } from "./schedule/schedule-wall.js";
-import type {
-  ScheduleSnapshot,
-  SpexrScheduleService,
-} from "../../common/schedule/schedule-protocol.js";
+import type { ScheduleSnapshot, SpexrScheduleService } from "../../common/schedule/schedule-protocol.js";
 import type { Schedule, ValidationProblem } from "../../common/schedule/schedule-types.js";
 import { ScheduleSidebar } from "./schedule/schedule-sidebar.js";
 import { readSidebarPrefs, writeSidebarPrefs } from "./schedule/sidebar-prefs.js";
@@ -70,12 +64,7 @@ import {
 } from "./agent-tile.js";
 import { EXPIRING_WINDOW_MS, expiringTiles } from "./cache-freshness.js";
 import { keepPinnedTiles } from "./pinned-tiles.js";
-import {
-  resolveForks,
-  resolveSuccessors,
-  retargetPins,
-  type PendingFork,
-} from "./fork-adoption.js";
+import { resolveForks, resolveSuccessors, retargetPins, type PendingFork } from "./fork-adoption.js";
 import { readPins, writePins, type StoredPin } from "./pinned-store.js";
 import {
   applyLinks,
@@ -143,15 +132,11 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
   static readonly ID = DARKFACTORY_VIEW_ID;
 
   @inject(SpexrDarkfactoryServiceProxy) private readonly service!: SpexrDarkfactoryService;
-  @inject(SpexrDarkfactoryClientDispatcher)
-  private readonly client!: SpexrDarkfactoryClientDispatcher;
-  @inject(SpexrDarkfactoryTerminalManager)
-  private readonly terminals!: SpexrDarkfactoryTerminalManager;
+  @inject(SpexrDarkfactoryClientDispatcher) private readonly client!: SpexrDarkfactoryClientDispatcher;
+  @inject(SpexrDarkfactoryTerminalManager) private readonly terminals!: SpexrDarkfactoryTerminalManager;
   @inject(SpexrScheduleServiceProxy) private readonly schedules!: SpexrScheduleService;
-  @inject(SpexrScheduleClientDispatcher)
-  private readonly scheduleClient!: SpexrScheduleClientDispatcher;
-  @inject(SpexrProjectTerminalService)
-  private readonly projectTerminals!: SpexrProjectTerminalService;
+  @inject(SpexrScheduleClientDispatcher) private readonly scheduleClient!: SpexrScheduleClientDispatcher;
+  @inject(SpexrProjectTerminalService) private readonly projectTerminals!: SpexrProjectTerminalService;
   @inject(SpexrProjectSwitchService) private readonly projectSwitch!: SpexrProjectSwitchService;
   @inject(WorkspaceService) private readonly workspace!: WorkspaceService;
   @inject(FileService) private readonly files!: FileService;
@@ -340,10 +325,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     );
     this.toDispose.push({ dispose: () => this.stopAllFollows() });
     this.toDispose.push(this.scheduleClient.onSnapshot$((s) => this.onScheduleSnapshot(s)));
-    void this.schedules
-      .snapshot()
-      .then((s) => this.onScheduleSnapshot(s))
-      .catch(() => undefined);
+    void this.schedules.snapshot().then((s) => this.onScheduleSnapshot(s)).catch(() => undefined);
     this.restorePins();
     // ReactWidget renders only on update() — paint the loading state now, before
     // the first tiles land (without this the widget body stays blank until then).
@@ -483,15 +465,13 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const target = event.target;
     const overTerminal = target instanceof Element && target.closest(".spexr-df-termhost") !== null;
     const now = Date.now();
-    if (routeWheel({ overTerminal, msSinceWallWheel: now - this.lastWallWheelAt }) === "terminal")
-      return;
+    if (routeWheel({ overTerminal, msSinceWallWheel: now - this.lastWallWheelAt }) === "terminal") return;
     this.lastWallWheelAt = now;
     if (!overTerminal) return; // the browser already scrolls the wall itself
     event.preventDefault();
     event.stopPropagation();
     const scroller = this.wallScroller;
-    if (scroller)
-      scroller.scrollTop += wheelDeltaPx(event.deltaY, event.deltaMode, scroller.clientHeight);
+    if (scroller) scroller.scrollTop += wheelDeltaPx(event.deltaY, event.deltaMode, scroller.clientHeight);
   };
 
   /** Cards that own a terminal — the ones the mosaic has to fit side by side. */
@@ -596,8 +576,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
       {
         key,
         projectPath,
-        projectName:
-          named?.projectName ?? projectPath.split("/").filter(Boolean).pop() ?? projectPath,
+        projectName: named?.projectName ?? projectPath.split("/").filter(Boolean).pop() ?? projectPath,
         harness,
         knownBefore: known,
       },
@@ -628,10 +607,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     if (current.open) {
       this.browsers.set(key, closeBrowser(current));
     } else {
-      this.browsers.set(
-        key,
-        openBrowser(current, (sessionId && this.sessionLinks.get(sessionId)) || []),
-      );
+      this.browsers.set(key, openBrowser(current, (sessionId && this.sessionLinks.get(sessionId)) || []));
       if (sessionId) void this.refreshLinks(sessionId);
     }
     this.update();
@@ -681,11 +657,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     for (const card of taskCardsToMount(snapshot, mounted)) {
       this.mountedTasks.add(card.key);
       void this.terminals
-        .reattach(
-          card.key,
-          { terminalId: card.terminalId, processId: card.processId },
-          card.workspace,
-        )
+        .reattach(card.key, { terminalId: card.terminalId, processId: card.processId }, card.workspace)
         .then((term) => {
           if (!term) {
             // The process ended, or someone else's, between the snapshot and the
@@ -700,9 +672,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
             this.mountedTasks.delete(card.key);
             return;
           }
-          const known = new Set(
-            this.tiles.map((t) => t.sessionId).filter((id) => id !== card.sessionId),
-          );
+          const known = new Set(this.tiles.map((t) => t.sessionId).filter((id) => id !== card.sessionId));
           this.launched = [
             ...this.launched,
             {
@@ -734,11 +704,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
    * stale one dropped it.
    */
   private syncTaskCards(snapshot: ScheduleSnapshot): void {
-    const { kept, dropped } = syncLaunchedTasks(
-      this.launched,
-      this.mountedTasks,
-      currentTaskCards(snapshot),
-    );
+    const { kept, dropped } = syncLaunchedTasks(this.launched, this.mountedTasks, currentTaskCards(snapshot));
     for (const key of dropped) {
       this.browsers.delete(key);
       this.mountedTasks.delete(key);
@@ -747,10 +713,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
   }
 
   private refreshSchedules(): void {
-    void this.schedules
-      .snapshot()
-      .then((s) => this.onScheduleSnapshot(s))
-      .catch(() => undefined);
+    void this.schedules.snapshot().then((s) => this.onScheduleSnapshot(s)).catch(() => undefined);
   }
 
   /**
@@ -764,10 +727,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     // The backend launches the tasks unattended and cannot ask Theia about trust: this is the one entry, so it asks here.
     if (!(await this.terminals.trusted())) return [{ field: "run", message: SCHEDULE_UNTRUSTED }];
     const launches = Object.fromEntries(
-      schedule.tasks.map((t) => [
-        t.id,
-        this.terminals.resolveLaunch(t.harness, t.configDir ?? "", t.project),
-      ]),
+      schedule.tasks.map((t) => [t.id, this.terminals.resolveLaunch(t.harness, t.configDir ?? "", t.project)]),
     );
     const problems = await this.schedules.run(schedule.id, launches);
     this.refreshSchedules();
@@ -779,9 +739,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
    * or the active profile may have changed since Run.
    */
   private async retryTask(scheduleId: string, taskId: string): Promise<ValidationProblem[]> {
-    const task = this.scheduleSnapshot.schedules
-      .find((s) => s.id === scheduleId)
-      ?.tasks.find((t) => t.id === taskId);
+    const task = this.scheduleSnapshot.schedules.find((s) => s.id === scheduleId)?.tasks.find((t) => t.id === taskId);
     if (!task) return [{ field: "run", message: "Unknown task." }];
     if (!(await this.terminals.trusted())) return [{ field: "run", message: SCHEDULE_UNTRUSTED }];
     const launch = this.terminals.resolveLaunch(task.harness, task.configDir ?? "", task.project);
@@ -799,9 +757,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
   private focusTask(scheduleId: string, taskId: string): void {
     const state = this.scheduleSnapshot.runs[scheduleId]?.tasks[taskId];
     if (!state || state.terminalId === undefined) return;
-    const term =
-      this.terminals.live(`spexr-task-${state.terminalId}`) ??
-      (state.sessionId ? this.terminals.live(state.sessionId) : undefined);
+    const term = this.terminals.live(`spexr-task-${state.terminalId}`) ?? (state.sessionId ? this.terminals.live(state.sessionId) : undefined);
     term?.node.scrollIntoView({ block: "nearest", behavior: "smooth" });
     term?.activate();
   }
@@ -1026,10 +982,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const held = this.workingHold.apply(fresh, Date.now());
     if (held.nextExpiry !== undefined) {
       // Show the card's real state once its hold runs out, with no new scan needed.
-      this.holdTimer = setTimeout(
-        () => this.setTiles(this.lastScanned),
-        held.nextExpiry - Date.now(),
-      );
+      this.holdTimer = setTimeout(() => this.setTiles(this.lastScanned), held.nextExpiry - Date.now());
     }
     const scanned = held.tiles;
     // Before pinned tiles are carried over: a card moved onto its successor
@@ -1041,8 +994,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     // Once the last expiring session has been dealt with, the narrowed wall has
     // nothing left to say — leaving the mode armed would silently re-filter the
     // wall an hour later, when some unrelated session enters its own window.
-    if (this.expiringOnly && expiringTiles(tiles, Date.now()).length === 0)
-      this.expiringOnly = false;
+    if (this.expiringOnly && expiringTiles(tiles, Date.now()).length === 0) this.expiringOnly = false;
     this.update();
     // Drop cached descriptions for sessions no longer on the wall (no unbounded growth).
     const live = new Set(tiles.map((t) => t.sessionId));
@@ -1255,7 +1207,9 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     // built. A search hit from outside that window is ours to update, or the
     // card keeps the old heading until the query is run again.
     this.search.hits = this.search.hits.map((hit) =>
-      hit.tile.sessionId === tile.sessionId ? { ...hit, tile: renamedTile(hit.tile, name) } : hit,
+      hit.tile.sessionId === tile.sessionId
+        ? { ...hit, tile: renamedTile(hit.tile, name) }
+        : hit,
     );
     this.update();
   }
@@ -1381,9 +1335,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const condensed = tiles.slice(CARD_LIMIT);
     return (
       <>
-        <div className="spexr-df-grid">
-          {tiles.slice(0, CARD_LIMIT).map((t) => this.renderCard(t, now, true))}
-        </div>
+        <div className="spexr-df-grid">{tiles.slice(0, CARD_LIMIT).map((t) => this.renderCard(t, now, true))}</div>
         {condensed.length > 0 && (
           <div className="sl-list spexr-df-condensed">
             <div className="spexr-df-condensed__label">{condensed.length} more</div>
@@ -1417,9 +1369,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
           <div className="spexr-df-grid">{cards.map((t) => this.renderCard(t, now, false))}</div>
         )}
         {!collapsed && condensed.length > 0 && (
-          <div className="sl-list spexr-df-condensed">
-            {condensed.map((t) => this.renderRow(t, now, false))}
-          </div>
+          <div className="sl-list spexr-df-condensed">{condensed.map((t) => this.renderRow(t, now, false))}</div>
         )}
       </section>
     );
@@ -1435,10 +1385,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const newest = this.pinned[0];
     const tile = newest ? this.tiles.find((t) => t.sessionId === newest) : undefined;
     const summary = tile ? this.summaries.get(tile.sessionId) : undefined;
-    const headline =
-      summary && !summary.loading && summary.summary
-        ? summary.summary.overview || summary.summary.now
-        : "";
+    const headline = summary && !summary.loading && summary.summary ? summary.summary.overview || summary.summary.now : "";
     const label = agentsTabLabel(tile ? defaultSessionName(tile, headline) : undefined);
     if (this.title.label !== label) this.title.label = label;
   }
@@ -1492,12 +1439,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
       <>
         <Backdrop preferences={this.preferences} />
         <div className="spexr-df-shell">
-          <div
-            className="spexr-df-root"
-            ref={(el) => {
-              this.wallScroller = el;
-            }}
-          >
+          <div className="spexr-df-root" ref={(el) => { this.wallScroller = el; }}>
             <NewSessionLauncher
               targets={launchTargets(this.tiles, currentProject, this.recentProjects)}
               defaultPath={currentProject ?? ""}
@@ -1651,13 +1593,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
                   {visibleHits.map((h) =>
                     this.renderCard(h.tile, now, true, {
                       archived: h.archived,
-                      match: {
-                        score: h.score,
-                        dense: h.dense,
-                        lexical: h.lexical,
-                        terms: h.terms,
-                        best,
-                      },
+                      match: { score: h.score, dense: h.dense, lexical: h.lexical, terms: h.terms, best },
                     }),
                   )}
                 </div>
@@ -1678,50 +1614,31 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
           {this.sidebar.open ? (
             <ScheduleSidebar
               snapshot={this.scheduleSnapshot}
-              projects={launchTargets(this.tiles, currentProject, this.recentProjects).map((t) => ({
-                path: t.path,
-                name: t.name,
-              }))}
+              projects={launchTargets(this.tiles, currentProject, this.recentProjects).map((t) => ({ path: t.path, name: t.name }))}
               configs={this.configs}
               width={this.sidebar.width}
-              onSave={(s) =>
-                void this.schedules
-                  .save(s)
-                  .then(() => this.refreshSchedules())
-                  .catch(() => undefined)
-              }
-              onRemove={(id) =>
-                void this.schedules
-                  .remove(id)
-                  .then(() => this.refreshSchedules())
-                  .catch(() => undefined)
-              }
+              onSave={(s) => void this.schedules.save(s).then(() => this.refreshSchedules()).catch(() => undefined)}
+              onRemove={(id) => void this.schedules.remove(id).then(() => this.refreshSchedules()).catch(() => undefined)}
               onRun={(s) =>
-                this.runSchedule(s).catch((): ValidationProblem[] => [
-                  { field: "run", message: "Could not start the run." },
-                ])
+                this.runSchedule(s).catch(
+                  (): ValidationProblem[] => [{ field: "run", message: "Could not start the run." }],
+                )
               }
               onAbort={(id) => void this.schedules.abort(id).catch(() => undefined)}
               onPause={(id) =>
                 this.schedules.pause(id).then(
                   (): ValidationProblem[] => [],
-                  (): ValidationProblem[] => [
-                    { field: "run", message: "Could not pause the run." },
-                  ],
+                  (): ValidationProblem[] => [{ field: "run", message: "Could not pause the run." }],
                 )
               }
               onResume={(id) =>
                 this.schedules.resume(id).then(
                   (): ValidationProblem[] => [],
-                  (): ValidationProblem[] => [
-                    { field: "run", message: "Could not resume the run." },
-                  ],
+                  (): ValidationProblem[] => [{ field: "run", message: "Could not resume the run." }],
                 )
               }
               onRetry={(sid, tid) =>
-                this.retryTask(sid, tid).catch((): ValidationProblem[] => [
-                  { field: "run", message: "Could not retry the task." },
-                ])
+                this.retryTask(sid, tid).catch((): ValidationProblem[] => [{ field: "run", message: "Could not retry the task." }])
               }
               onSkip={(sid, tid) =>
                 this.schedules.skip(sid, tid).then(
@@ -1729,21 +1646,14 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
                     this.refreshSchedules();
                     return problems;
                   },
-                  (): ValidationProblem[] => [
-                    { field: "run", message: "Could not skip the task." },
-                  ],
+                  (): ValidationProblem[] => [{ field: "run", message: "Could not skip the task." }],
                 )
               }
               onFocusTask={(sid, tid) => this.focusTask(sid, tid)}
               onClose={() => this.setSidebarOpen(false)}
             />
           ) : (
-            <button
-              className="sl-icon-btn spexr-df-shell__open sl-fx-glass sl-fx-glass--pane sl-fx-press"
-              onClick={() => this.setSidebarOpen(true)}
-              aria-label="Open the plant schedule"
-              title="Plant schedule"
-            >
+            <button className="sl-icon-btn spexr-df-shell__open sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={() => this.setSidebarOpen(true)} aria-label="Open the plant schedule" title="Plant schedule">
               <i className="codicon codicon-layout-sidebar-right" />
             </button>
           )}

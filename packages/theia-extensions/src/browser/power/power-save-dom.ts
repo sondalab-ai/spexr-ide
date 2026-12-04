@@ -67,12 +67,7 @@ export function applyPowerSave(saving: boolean, doc: Document = document): void 
           else for (const n of r.addedNodes) if (n instanceof Element) switchOffWithin(n);
         }
       });
-      watcher.observe(doc.body, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["data-sl-fx-live"],
-      });
+      watcher.observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-sl-fx-live"] });
       watchers.set(doc, watcher);
     }
   } else {
@@ -109,8 +104,7 @@ function nudge(host: Element): void {
 
 /** What the user is told when power saving starts or ends. */
 export function powerSaveMessage(saving: boolean, level: number | undefined): string {
-  if (!saving)
-    return "Power is back: SPEXR has restored its animations, effects and background work.";
+  if (!saving) return "Power is back: SPEXR has restored its animations, effects and background work.";
   const charge = level === undefined ? "Battery is low" : `Battery is at ${level}%`;
   return (
     `${charge}: SPEXR is saving power. Animations, visual effects, the Dark Factory rescan, ` +

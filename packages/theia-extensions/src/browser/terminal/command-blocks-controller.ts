@@ -1,15 +1,4 @@
-import {
-  BlockTracker,
-  OSC_COMMAND_MARKS,
-  RUNNING_META,
-  buildBlockElement,
-  finishedMeta,
-  isSpexrPayload,
-  parseSpexrMark,
-  type DomElement,
-  type FinishedBlock,
-  type LineMarker,
-} from "./command-blocks.js";
+import { BlockTracker, OSC_COMMAND_MARKS, RUNNING_META, buildBlockElement, finishedMeta, isSpexrPayload, parseSpexrMark, type DomElement, type FinishedBlock, type LineMarker } from "./command-blocks.js";
 
 /** The slice of xterm's marker the blocks use. */
 export interface XtermMarker extends LineMarker {
@@ -32,23 +21,10 @@ export interface BlockHost extends DomElement {
 /** The slice of an xterm instance the blocks need, so they are driven (and tested) without one. */
 export interface XtermLike {
   readonly cols: number;
-  readonly buffer: {
-    readonly active: { readonly baseY: number; readonly cursorY: number; readonly cursorX: number };
-  };
-  readonly parser: {
-    registerOscHandler(
-      ident: number,
-      handler: (data: string) => boolean | Promise<boolean>,
-    ): { dispose(): void };
-  };
+  readonly buffer: { readonly active: { readonly baseY: number; readonly cursorY: number; readonly cursorX: number } };
+  readonly parser: { registerOscHandler(ident: number, handler: (data: string) => boolean | Promise<boolean>): { dispose(): void } };
   registerMarker(cursorYOffset?: number): XtermMarker | undefined;
-  registerDecoration(options: {
-    marker: XtermMarker;
-    x?: number;
-    width?: number;
-    height?: number;
-    layer?: "bottom" | "top";
-  }): XtermDecoration | undefined;
+  registerDecoration(options: { marker: XtermMarker; x?: number; width?: number; height?: number; layer?: "bottom" | "top" }): XtermDecoration | undefined;
   onResize(listener: (size: { cols: number; rows: number }) => void): { dispose(): void };
 }
 
@@ -85,10 +61,7 @@ export interface BlockTimers {
   clear(handle: unknown): void;
 }
 
-const REAL_TIMERS: BlockTimers = {
-  set: (fn, ms) => setTimeout(fn, ms),
-  clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
-};
+const REAL_TIMERS: BlockTimers = { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>) };
 
 export interface BlockStats {
   prompts: number;
@@ -172,9 +145,7 @@ export class TerminalBlocks {
   /** Register the OSC handler, in front of every one registered so far. */
   hook(): void {
     this.handler?.dispose();
-    this.handler = this.term.parser.registerOscHandler(OSC_COMMAND_MARKS, (payload) =>
-      this.onMark(payload),
-    );
+    this.handler = this.term.parser.registerOscHandler(OSC_COMMAND_MARKS, (payload) => this.onMark(payload));
   }
 
   dispose(): void {
@@ -208,12 +179,7 @@ export class TerminalBlocks {
         this.stats.rejected++;
         return true;
       }
-      this.pending.push({
-        payload,
-        line: baseY + cursorY,
-        cursorX,
-        marker: payload.startsWith("spexr_prompt") ? this.term.registerMarker(0) : undefined,
-      });
+      this.pending.push({ payload, line: baseY + cursorY, cursorX, marker: payload.startsWith("spexr_prompt") ? this.term.registerMarker(0) : undefined });
       if (this.pending.length > MAX_PENDING) this.pending.shift()?.marker?.dispose();
       return true;
     }
@@ -223,12 +189,7 @@ export class TerminalBlocks {
   }
 
   /** One mark, checked against the nonce and acted on. `marker` is a prompt's, when it was registered earlier. */
-  private handle(
-    payload: string,
-    line: number,
-    cursorX: number,
-    marker: XtermMarker | undefined,
-  ): void {
+  private handle(payload: string, line: number, cursorX: number, marker: XtermMarker | undefined): void {
     const mark = this.tracker.accept(payload);
     if (!mark) {
       marker?.dispose();
@@ -273,13 +234,7 @@ export class TerminalBlocks {
     this.running?.dispose();
     this.running = undefined;
     if (!prompt || prompt.isDisposed || prompt.line < 0) return;
-    const deco = this.term.registerDecoration({
-      marker: prompt,
-      x: 0,
-      width: this.term.cols,
-      height: 1,
-      layer: "top",
-    });
+    const deco = this.term.registerDecoration({ marker: prompt, x: 0, width: this.term.cols, height: 1, layer: "top" });
     if (!deco) return;
     this.fill(deco, RUNNING_META, false);
     this.running = deco;
@@ -293,13 +248,7 @@ export class TerminalBlocks {
       marker?.dispose();
       return;
     }
-    const deco = this.term.registerDecoration({
-      marker,
-      x: 0,
-      width: this.term.cols,
-      height: block.lines,
-      layer: "top",
-    });
+    const deco = this.term.registerDecoration({ marker, x: 0, width: this.term.cols, height: block.lines, layer: "top" });
     if (!deco) {
       marker.dispose();
       return;
@@ -323,11 +272,7 @@ export class TerminalBlocks {
   }
 
   /** Put the element in the decoration once xterm has made it, and not again however often it renders. */
-  private fill(
-    deco: XtermDecoration,
-    meta: Parameters<typeof buildBlockElement>[1],
-    framed: boolean,
-  ): void {
+  private fill(deco: XtermDecoration, meta: Parameters<typeof buildBlockElement>[1], framed: boolean): void {
     const filled = new WeakSet<object>();
     deco.onRender((host) => {
       if (filled.has(host)) return;
@@ -342,20 +287,9 @@ export class TerminalBlocks {
       d.deco.dispose();
       const start = d.block.prompt;
       const alive = start && !start.isDisposed && start.line >= 0;
-      const height =
-        alive && d.end && !d.end.isDisposed && d.end.line >= start.line
-          ? d.end.line - start.line + d.extra
-          : 0;
+      const height = alive && d.end && !d.end.isDisposed && d.end.line >= start.line ? d.end.line - start.line + d.extra : 0;
       const framed = height >= 1;
-      const deco = alive
-        ? this.term.registerDecoration({
-            marker: start,
-            x: 0,
-            width: this.term.cols,
-            height: framed ? height : 1,
-            layer: "top",
-          })
-        : undefined;
+      const deco = alive ? this.term.registerDecoration({ marker: start, x: 0, width: this.term.cols, height: framed ? height : 1, layer: "top" }) : undefined;
       d.framed = framed;
       if (deco) {
         this.fill(deco, finishedMeta(d.block), framed);

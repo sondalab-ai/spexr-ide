@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { basename, join } from "node:path";
-import { configDirs, defaultAccountDir, describeConfigDirs, projectsDirOf } from "./config-dirs.js";
+import {
+  configDirs,
+  defaultAccountDir,
+  describeConfigDirs,
+  projectsDirOf,
+} from "./config-dirs.js";
 
 const HOME = "/home/u";
 const DEFAULT = join(HOME, ".claude");
@@ -31,9 +36,10 @@ describe("config-dirs", () => {
   });
 
   test("adds CLAUDE_CONFIG_DIR when set, deduped against discovery", () => {
-    expect(
-      cfg({ CLAUDE_CONFIG_DIR: join(HOME, ".claude-perso") }, { ".claude-perso": true }),
-    ).toEqual([DEFAULT, join(HOME, ".claude-perso")]);
+    expect(cfg({ CLAUDE_CONFIG_DIR: join(HOME, ".claude-perso") }, { ".claude-perso": true })).toEqual([
+      DEFAULT,
+      join(HOME, ".claude-perso"),
+    ]);
   });
 
   test("dedupes when the override equals the default", () => {

@@ -6,12 +6,9 @@ import type { DescriptionJobStatus } from "../../common/search-protocol.js";
  * the accent dot (STATUS_LIVE), so it carries no glyph of its own. A paused or
  * failed job keeps its glyph. Undefined hides the entry.
  */
-export function descriptionJobStatusText(
-  s: DescriptionJobStatus,
-): { text: string; live: boolean } | undefined {
+export function descriptionJobStatusText(s: DescriptionJobStatus): { text: string; live: boolean } | undefined {
   if (s.state === "idle" || s.state === "complete") return undefined;
   if (s.state === "running") return { text: `Understanding ${s.done}/${s.total}`, live: true };
-  if (s.state === "paused")
-    return { text: `$(debug-pause) Understanding paused ${s.done}/${s.total}`, live: false };
+  if (s.state === "paused") return { text: `$(debug-pause) Understanding paused ${s.done}/${s.total}`, live: false };
   return { text: "$(error) Understanding failed", live: false };
 }
