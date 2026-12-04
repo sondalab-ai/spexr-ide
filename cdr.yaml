@@ -1,0 +1,33 @@
+id: CDR-0003
+type: feature
+title: Move to @sondalab/ui-kit 0.46.0 and expose its motion module
+intent: Bump the @sondalab/ui-kit dependency in packages/ui-kit from ^0.45.0 to ^0.46.0 and refresh pnpm-lock.yaml. Add packages/ui-kit/src/motion.ts re-exporting dissolveIn, dissolveOut and mountThinking from @sondalab/ui-kit/motion.js, written like src/effects.ts. Add ./motion entries to exports and typesVersions in packages/ui-kit/package.json beside ./effects. Update every other place that pins the kit to 0.45 (docs, tests, version checks) to 0.46, and update any test that expects the bare accent colour on .sl-titlebar__dot in the light theme. Use no motion helper in the UI yet.
+rationale: The current code depends on ^0.45.0 and has no ./motion entry. Later kit-adoption changes need the motion module through @spexr/ui-kit/motion.
+scope:
+  - packages/ui-kit/package.json
+  - packages/ui-kit/src/motion.ts
+  - packages/ui-kit/src/**/*.test.ts
+  - pnpm-lock.yaml
+  - docs/**
+  - packages/theia-extensions/**/*.test.ts
+  - packages/theia-extensions/**/*.spec.ts
+constraints:
+  - Do not change any .css file under packages/theia-extensions/.
+  - Do not use any motion helper in the UI yet.
+acceptance_criteria:
+  - packages/ui-kit/package.json depends on @sondalab/ui-kit ^0.46.0 and the lockfile resolves 0.46.x.
+  - '@spexr/ui-kit/motion resolves and exports dissolveIn, dissolveOut and mountThinking as functions.'
+  - package.json has ./motion in exports and in typesVersions.
+  - No file still pins the kit to 0.45 where a version check or doc names it.
+  - Existing tests pass, including any test on the light-theme .sl-titlebar__dot colour.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#125
+  - CDR-0001
+side_effects:
+  - config
+rollback_plan: 'Revert the commit: restore ^0.45.0, the lockfile, and remove motion.ts and the ./motion entries.'
+author: assessor
+created_at: "2026-12-04T12:51:35.341Z"
