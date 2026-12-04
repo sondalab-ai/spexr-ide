@@ -25,10 +25,20 @@ describe("which decorations colour a row's name (S6b, L7)", () => {
 
 describe("the file tree's adapter learns decorations it was not told of (S6b, L7)", () => {
   it("because Theia's learns them only from change events, which an Explorer created later has missed", () => {
-    const theia = readFileSync(createRequire(import.meta.url).resolve("@theia/filesystem/lib/browser/file-tree/file-tree-decorator-adapter.js"), "utf8");
-    expect(theia).toMatch(/this\.decorationsService\.onDidChangeDecorations\(newDecorations => \{\s*this\.updateDecorations\(this\.decorationsByUri\.keys\(\), newDecorations\.keys\(\)\);/);
+    const theia = readFileSync(
+      createRequire(import.meta.url).resolve(
+        "@theia/filesystem/lib/browser/file-tree/file-tree-decorator-adapter.js",
+      ),
+      "utf8",
+    );
+    expect(theia).toMatch(
+      /this\.decorationsService\.onDidChangeDecorations\(newDecorations => \{\s*this\.updateDecorations\(this\.decorationsByUri\.keys\(\), newDecorations\.keys\(\)\);/,
+    );
     expect(theia).toMatch(/decorations\(tree\) \{\s*return this\.collectDecorations\(tree\);/);
-    const own = readFileSync(fileURLToPath(new URL("./spexr-file-tree-decorator-adapter.ts", import.meta.url)), "utf8");
+    const own = readFileSync(
+      fileURLToPath(new URL("./spexr-file-tree-decorator-adapter.ts", import.meta.url)),
+      "utf8",
+    );
     expect(own).toMatch(/this\.learnMissing\(tree\);\s*return super\.decorations\(tree\);/);
     expect(own).toContain("this.updateDecorations(this.decorationsByUri.keys(), found.values());");
   });

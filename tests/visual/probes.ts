@@ -60,15 +60,40 @@ export interface ShellRegion {
 /** The shell's regions in the base scene (S5c's geometry). */
 export const SHELL_REGIONS: readonly ShellRegion[] = [
   { key: "body", selector: "#theia-left-right-split-panel" },
-  { key: "activity", selector: "#theia-left-content-panel > .theia-app-sidebar-container", content: true },
-  { key: "activity.item", selector: "#theia-left-content-panel .lm-TabBar.theia-app-left .lm-TabBar-tab, #theia-left-content-panel .theia-sidebar-menu-item" },
-  { key: "activity.current", selector: "#theia-left-content-panel .lm-TabBar.theia-app-left .lm-TabBar-tab.lm-mod-current" },
-  { key: "activity.badge", selector: "#theia-left-content-panel .lm-TabBar.theia-app-left .theia-badge-decorator-sidebar" },
-  { key: "activity.right", selector: "#theia-right-content-panel > .theia-app-sidebar-container", content: true },
-  { key: "activity.right.item", selector: "#theia-right-content-panel .lm-TabBar.theia-app-right .lm-TabBar-tab, #theia-right-content-panel .theia-sidebar-menu-item" },
+  {
+    key: "activity",
+    selector: "#theia-left-content-panel > .theia-app-sidebar-container",
+    content: true,
+  },
+  {
+    key: "activity.item",
+    selector:
+      "#theia-left-content-panel .lm-TabBar.theia-app-left .lm-TabBar-tab, #theia-left-content-panel .theia-sidebar-menu-item",
+  },
+  {
+    key: "activity.current",
+    selector: "#theia-left-content-panel .lm-TabBar.theia-app-left .lm-TabBar-tab.lm-mod-current",
+  },
+  {
+    key: "activity.badge",
+    selector: "#theia-left-content-panel .lm-TabBar.theia-app-left .theia-badge-decorator-sidebar",
+  },
+  {
+    key: "activity.right",
+    selector: "#theia-right-content-panel > .theia-app-sidebar-container",
+    content: true,
+  },
+  {
+    key: "activity.right.item",
+    selector:
+      "#theia-right-content-panel .lm-TabBar.theia-app-right .lm-TabBar-tab, #theia-right-content-panel .theia-sidebar-menu-item",
+  },
   { key: "left", selector: '.spexr-island[data-island="left"]' },
   { key: "left.head", selector: "#theia-left-content-panel .theia-sidepanel-toolbar" },
-  { key: "left.label", selector: "#theia-left-content-panel .theia-sidepanel-toolbar .theia-sidepanel-title" },
+  {
+    key: "left.label",
+    selector: "#theia-left-content-panel .theia-sidepanel-toolbar .theia-sidepanel-title",
+  },
   { key: "left.sub", selector: "#theia-left-content-panel .theia-view-container-part-header" },
   { key: "tree.row", selector: "#files .theia-TreeNode" },
   { key: "tree.sel", selector: "#files .theia-TreeNode.theia-mod-selected" },
@@ -77,7 +102,11 @@ export const SHELL_REGIONS: readonly ShellRegion[] = [
   { key: "main", selector: '.spexr-island[data-island="main"]' },
   { key: "tabs", selector: "#theia-main-content-panel .theia-tabBar-tab-row" },
   { key: "tab", selector: "#theia-main-content-panel .lm-TabBar-tab" },
-  { key: "tab.active", selector: "#theia-main-content-panel .lm-TabBar.theia-tabBar-active .lm-TabBar-tab.lm-mod-current" },
+  {
+    key: "tab.active",
+    selector:
+      "#theia-main-content-panel .lm-TabBar.theia-tabBar-active .lm-TabBar-tab.lm-mod-current",
+  },
   { key: "crumbs", selector: "#theia-main-content-panel .theia-tabBar-breadcrumb-row" },
   { key: "crumbs.item", selector: "#theia-main-content-panel .theia-breadcrumb-item" },
   { key: "code", selector: "#theia-main-content-panel .theia-editor" },
@@ -102,11 +131,25 @@ export const RIGHT_PANEL_REGIONS: readonly ShellRegion[] = [
   { key: "rp.eyebrow", selector: "#theia-right-content-panel .spexr-panel-head__eyebrow" },
   { key: "rp.title", selector: "#theia-right-content-panel .spexr-panel-head__title" },
   { key: "rp.body", selector: "#theia-right-content-panel .spexr-panel-body" },
-  { key: "rp.card", selector: "#theia-right-content-panel :is(.spexr-todo__file, .spexr-memory-list, .spexr-experts-list)" },
-  { key: "rp.row", selector: "#theia-right-content-panel :is(.spexr-todo__item, .spexr-memory-list__item, .spexr-experts-list__item)" },
-  { key: "rp.row.current", selector: '#theia-right-content-panel .spexr-experts-list__item[aria-current="true"]' },
+  {
+    key: "rp.card",
+    selector:
+      "#theia-right-content-panel :is(.spexr-todo__file, .spexr-memory-list, .spexr-experts-list)",
+  },
+  {
+    key: "rp.row",
+    selector:
+      "#theia-right-content-panel :is(.spexr-todo__item, .spexr-memory-list__item, .spexr-experts-list__item)",
+  },
+  {
+    key: "rp.row.current",
+    selector: '#theia-right-content-panel .spexr-experts-list__item[aria-current="true"]',
+  },
   { key: "rp.check", selector: "#theia-right-content-panel .spexr-todo__item .sl-check__box" },
-  { key: "rp.name", selector: "#theia-right-content-panel :is(.spexr-memory-list__name, .spexr-experts-list__name)" },
+  {
+    key: "rp.name",
+    selector: "#theia-right-content-panel :is(.spexr-memory-list__name, .spexr-experts-list__name)",
+  },
 ];
 
 /**
@@ -121,14 +164,22 @@ export const PALETTE_REGIONS: readonly ShellRegion[] = [
   { key: "palette.head", selector: ".quick-input-widget .quick-input-header" },
   { key: "palette.input", selector: ".quick-input-widget .quick-input-box .monaco-inputbox" },
   { key: "palette.list", selector: ".quick-input-widget .quick-input-list" },
-  { key: "palette.row", selector: ".quick-input-list .monaco-list-row:not(:has(.quick-input-list-separator-as-item))" },
+  {
+    key: "palette.row",
+    selector: ".quick-input-list .monaco-list-row:not(:has(.quick-input-list-separator-as-item))",
+  },
   { key: "palette.row.sel", selector: ".quick-input-list .monaco-list-row.focused" },
-  { key: "palette.group", selector: ".quick-input-list .monaco-list-row:has(.quick-input-list-separator-as-item)" },
+  {
+    key: "palette.group",
+    selector: ".quick-input-list .monaco-list-row:has(.quick-input-list-separator-as-item)",
+  },
   { key: "palette.kbd", selector: ".quick-input-list .monaco-keybinding > .monaco-keybinding-key" },
 ];
 
 /** The editor island the palette and the toasts are placed against. */
-export const EDITOR_REGIONS: readonly ShellRegion[] = [{ key: "main", selector: '.spexr-island[data-island="main"]' }];
+export const EDITOR_REGIONS: readonly ShellRegion[] = [
+  { key: "main", selector: '.spexr-island[data-island="main"]' },
+];
 
 /** The toast scene's regions: the toast and its stack. */
 export const TOAST_REGIONS: readonly ShellRegion[] = [
@@ -142,21 +193,36 @@ export const TOAST_REGIONS: readonly ShellRegion[] = [
  * editors, the side bars' invisible measuring copies of their tabs and tabs
  * scrolled out of a strip in the DOM.
  */
-export async function probeRegions(page: Page, regions: readonly ShellRegion[]): Promise<Record<string, Rects>> {
+export async function probeRegions(
+  page: Page,
+  regions: readonly ShellRegion[],
+): Promise<Record<string, Rects>> {
   return page.evaluate((regions) => {
     const out: Record<string, Array<{ x: number; y: number; w: number; h: number }>> = {};
     const round = (n: number): number => Math.round(n * 100) / 100;
     for (const { key, selector, content } of regions) {
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         const r = el.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0 || !el.checkVisibility({ visibilityProperty: true })) continue;
-        if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) continue;
+        if (r.width <= 0 || r.height <= 0 || !el.checkVisibility({ visibilityProperty: true }))
+          continue;
+        if (
+          r.right <= 0 ||
+          r.bottom <= 0 ||
+          r.left >= window.innerWidth ||
+          r.top >= window.innerHeight
+        )
+          continue;
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         if (!hit || !el.contains(hit)) continue;
         let { x, y, width: w, height: h } = r;
         if (content) {
           const cs = getComputedStyle(el);
-          const [l, t, rt, b] = [cs.paddingLeft, cs.paddingTop, cs.paddingRight, cs.paddingBottom].map(parseFloat) as [number, number, number, number];
+          const [l, t, rt, b] = [
+            cs.paddingLeft,
+            cs.paddingTop,
+            cs.paddingRight,
+            cs.paddingBottom,
+          ].map(parseFloat) as [number, number, number, number];
           x += l;
           y += t;
           w -= l + rt;
@@ -217,7 +283,12 @@ export interface ZoomProbe {
    * Whether the native capture shows the zoomed page: the mark's first ink
    * column where the DOM puts it, within 1pt, after `attempts` captures.
    */
-  readonly settle: { readonly settled: boolean; readonly attempts: number; readonly inkPt: number | null; readonly expectedPt: number | null };
+  readonly settle: {
+    readonly settled: boolean;
+    readonly attempts: number;
+    readonly inkPt: number | null;
+    readonly expectedPt: number | null;
+  };
   readonly ok: boolean;
   readonly problems: string[];
 }
@@ -298,8 +369,13 @@ export interface EditorProbe {
 export async function probeEditor(page: Page): Promise<EditorProbe> {
   return page.evaluate(() => {
     const round = (n: number): number => Math.round(n * 100) / 100;
-    const editor = [...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor")].find(
-      (e) => e.getBoundingClientRect().width > 0 && e.querySelector(".view-lines") && e.checkVisibility({ visibilityProperty: true }),
+    const editor = [
+      ...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor"),
+    ].find(
+      (e) =>
+        e.getBoundingClientRect().width > 0 &&
+        e.querySelector(".view-lines") &&
+        e.checkVisibility({ visibilityProperty: true }),
     );
     const none = {
       editor: null,
@@ -332,16 +408,28 @@ export async function probeEditor(page: Page): Promise<EditorProbe> {
       if (!el) return null;
       const cs = getComputedStyle(ink ?? el);
       const bg = getComputedStyle(el).backgroundColor;
-      return { text: (el.textContent ?? "").trim().slice(0, 40), rect: rectOf(ink ?? el), color: cs.color, background: bg, fontStyle: cs.fontStyle };
+      return {
+        text: (el.textContent ?? "").trim().slice(0, 40),
+        rect: rectOf(ink ?? el),
+        color: cs.color,
+        background: bg,
+        fontStyle: cs.fontStyle,
+      };
     };
-    const lineNumbers = [...editor.querySelectorAll<HTMLElement>(".margin-view-overlays .line-numbers")].filter((el) => (el.textContent ?? "").trim() !== "");
+    const lineNumbers = [
+      ...editor.querySelectorAll<HTMLElement>(".margin-view-overlays .line-numbers"),
+    ].filter((el) => (el.textContent ?? "").trim() !== "");
     const plain = lineNumbers.find((el) => !el.classList.contains("active-line-number"));
     const active = lineNumbers.find((el) => el.classList.contains("active-line-number"));
     const firstNumber = plain ?? lineNumbers[0];
-    const viewLine = [...editor.querySelectorAll<HTMLElement>(".view-lines .view-line")].find((el) => (el.textContent ?? "").trim().length > 10);
+    const viewLine = [...editor.querySelectorAll<HTMLElement>(".view-lines .view-line")].find(
+      (el) => (el.textContent ?? "").trim().length > 10,
+    );
     const cs = viewLine ? getComputedStyle(viewLine) : null;
 
-    const leaves = [...editor.querySelectorAll<HTMLElement>(".view-lines .view-line span")].filter((el) => el.children.length === 0 && (el.textContent ?? "").trim() !== "");
+    const leaves = [...editor.querySelectorAll<HTMLElement>(".view-lines .view-line span")].filter(
+      (el) => el.children.length === 0 && (el.textContent ?? "").trim() !== "",
+    );
     const find = (test: (text: string) => boolean): EditorSample | null => {
       const el = leaves.find((l) => test((l.textContent ?? "").trim()));
       return el ? sample(el, el) : null;
@@ -353,17 +441,52 @@ export async function probeEditor(page: Page): Promise<EditorProbe> {
       number: find((t) => /^[\d_]+$/.test(t)),
       type: find((t) => /^(Probe|Answer|Cache|Promise|Evidence)$/.test(t)),
       comment: find((t) => t.startsWith("//")),
-      variable: find((t) => /\b(hit|probe|answer|evidence)\b/.test(t) && !/^(\/\/|import|const|await|return|if|export|new|from)/.test(t)),
+      variable: find(
+        (t) =>
+          /\b(hit|probe|answer|evidence)\b/.test(t) &&
+          !/^(\/\/|import|const|await|return|if|export|new|from)/.test(t),
+      ),
     };
 
     const ecs = getComputedStyle(editor);
     const monacoColors: Record<string, string> = {};
-    for (const name of ["editor-background", "editor-foreground", "editor-lineHighlightBackground", "editor-lineHighlightBorder", "editor-selectionBackground", "editor-inactiveSelectionBackground", "editorLineNumber-foreground", "editorLineNumber-activeForeground", "editorCursor-foreground", "editorGutter-background"]) {
+    for (const name of [
+      "editor-background",
+      "editor-foreground",
+      "editor-lineHighlightBackground",
+      "editor-lineHighlightBorder",
+      "editor-selectionBackground",
+      "editor-inactiveSelectionBackground",
+      "editorLineNumber-foreground",
+      "editorLineNumber-activeForeground",
+      "editorCursor-foreground",
+      "editorGutter-background",
+    ]) {
       monacoColors[name] = ecs.getPropertyValue(`--vscode-${name}`).trim();
     }
     const root = getComputedStyle(document.documentElement);
     const terminalColors: Record<string, string> = {};
-    for (const name of ["foreground", "background", "selectionBackground", "ansiBlack", "ansiRed", "ansiGreen", "ansiYellow", "ansiBlue", "ansiMagenta", "ansiCyan", "ansiWhite", "ansiBrightBlack", "ansiBrightRed", "ansiBrightGreen", "ansiBrightYellow", "ansiBrightBlue", "ansiBrightMagenta", "ansiBrightCyan", "ansiBrightWhite"]) {
+    for (const name of [
+      "foreground",
+      "background",
+      "selectionBackground",
+      "ansiBlack",
+      "ansiRed",
+      "ansiGreen",
+      "ansiYellow",
+      "ansiBlue",
+      "ansiMagenta",
+      "ansiCyan",
+      "ansiWhite",
+      "ansiBrightBlack",
+      "ansiBrightRed",
+      "ansiBrightGreen",
+      "ansiBrightYellow",
+      "ansiBrightBlue",
+      "ansiBrightMagenta",
+      "ansiBrightCyan",
+      "ansiBrightWhite",
+    ]) {
       terminalColors[name] = root.getPropertyValue(`--theia-terminal-${name}`).trim();
     }
     const minimap = editor.querySelector<HTMLElement>(".minimap");
@@ -373,14 +496,18 @@ export async function probeEditor(page: Page): Promise<EditorProbe> {
       textLeft: viewLine ? round(viewLine.getBoundingClientRect().left - er.left) : null,
       lineHeight: cs ? parseFloat(cs.lineHeight) : null,
       fontSize: cs ? parseFloat(cs.fontSize) : null,
-      currentLine: sample(editor.querySelector(".view-overlays .current-line, .margin-view-overlays .current-line")),
+      currentLine: sample(
+        editor.querySelector(".view-overlays .current-line, .margin-view-overlays .current-line"),
+      ),
       selection: sample(editor.querySelector(".cslr.selected-text, .selected-text")),
       lineNumber: sample(plain),
       activeLineNumber: sample(active),
       tokens,
       monacoColors,
       terminalColors,
-      bodyEditorTheme: [...document.body.classList].find((c) => /^(spexr-|dark-theia|light-theia|hc-)/.test(c)) ?? null,
+      bodyEditorTheme:
+        [...document.body.classList].find((c) => /^(spexr-|dark-theia|light-theia|hc-)/.test(c)) ??
+        null,
       minimap: !!minimap && minimap.getBoundingClientRect().width > 0,
     };
   });
@@ -393,10 +520,17 @@ export async function probeEditor(page: Page): Promise<EditorProbe> {
  * presses the go-to-start key, so the capture's scenes must be over; returns
  * null when no editor shows or line 1 never came into view.
  */
-export async function probeEditorPadding(page: Page): Promise<{ paddingTop: number; firstLine: number } | null> {
+export async function probeEditorPadding(
+  page: Page,
+): Promise<{ paddingTop: number; firstLine: number } | null> {
   const box = await page.evaluate(() => {
-    const editor = [...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor")].find(
-      (e) => e.getBoundingClientRect().width > 0 && e.querySelector(".view-lines") && e.checkVisibility({ visibilityProperty: true }),
+    const editor = [
+      ...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor"),
+    ].find(
+      (e) =>
+        e.getBoundingClientRect().width > 0 &&
+        e.querySelector(".view-lines") &&
+        e.checkVisibility({ visibilityProperty: true }),
     );
     const r = editor?.getBoundingClientRect();
     return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
@@ -406,8 +540,13 @@ export async function probeEditorPadding(page: Page): Promise<{ paddingTop: numb
   await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowUp" : "Control+Home");
   await page.waitForTimeout(800);
   return page.evaluate(() => {
-    const editor = [...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor")].find(
-      (e) => e.getBoundingClientRect().width > 0 && e.querySelector(".view-lines") && e.checkVisibility({ visibilityProperty: true }),
+    const editor = [
+      ...document.querySelectorAll<HTMLElement>("#theia-main-content-panel .monaco-editor"),
+    ].find(
+      (e) =>
+        e.getBoundingClientRect().width > 0 &&
+        e.querySelector(".view-lines") &&
+        e.checkVisibility({ visibilityProperty: true }),
     );
     if (!editor) return null;
     const top = editor.getBoundingClientRect().top;
@@ -433,7 +572,9 @@ async function probeTagged(page: Page): Promise<PageProbes> {
     } catch {
       webgl2 = false;
     }
-    const term = document.querySelector<HTMLElement>("#theia-bottom-content-panel .xterm") ?? document.querySelector<HTMLElement>(".xterm");
+    const term =
+      document.querySelector<HTMLElement>("#theia-bottom-content-panel .xterm") ??
+      document.querySelector<HTMLElement>(".xterm");
     let xtermRenderer = "none";
     let xtermDetail = "no terminal";
     if (term) {
@@ -447,12 +588,21 @@ async function probeTagged(page: Page): Promise<PageProbes> {
           return false;
         }
       });
-      xtermRenderer = rows && rows.childElementCount > 0 ? "dom" : canvases.length === 0 ? "none" : gl ? "webgl" : "canvas";
+      xtermRenderer =
+        rows && rows.childElementCount > 0
+          ? "dom"
+          : canvases.length === 0
+            ? "none"
+            : gl
+              ? "webgl"
+              : "canvas";
       xtermDetail = `${canvases.length} canvas [${classes.join(", ")}], dom rows ${rows ? rows.childElementCount : 0}`;
     }
 
     // A visible line with enough text to average over; hidden editors stay in the DOM.
-    const line = [...document.querySelectorAll<HTMLElement>(".monaco-editor .view-lines .view-line")].find(
+    const line = [
+      ...document.querySelectorAll<HTMLElement>(".monaco-editor .view-lines .view-line"),
+    ].find(
       (el) => (el.textContent ?? "").trim().length > 20 && el.getBoundingClientRect().width > 0,
     );
     let monacoCharWidth: number | null = null;
@@ -463,7 +613,9 @@ async function probeTagged(page: Page): Promise<PageProbes> {
       const range = document.createRange();
       range.selectNodeContents(line);
       const text = line.textContent ?? "";
-      monacoCharWidth = text.length ? Math.round((range.getBoundingClientRect().width / text.length) * 1000) / 1000 : null;
+      monacoCharWidth = text.length
+        ? Math.round((range.getBoundingClientRect().width / text.length) * 1000) / 1000
+        : null;
     }
     let terminalFont: TerminalFontProbe | null = null;
     if (term) {
@@ -471,31 +623,47 @@ async function probeTagged(page: Page): Promise<PageProbes> {
       const textarea = term.querySelector<HTMLElement>(".xterm-helper-textarea");
       const screen = term.querySelector<HTMLElement>(".xterm-screen");
       const len = measure?.textContent?.length ?? 0;
-      const px = (v: string | undefined): number | null => (v && Number.isFinite(parseFloat(v)) ? parseFloat(v) : null);
+      const px = (v: string | undefined): number | null =>
+        v && Number.isFinite(parseFloat(v)) ? parseFloat(v) : null;
       const cellW = px(textarea?.style.width);
       const cellH = px(textarea?.style.height);
-      const screenHeight = px(screen?.style.height) ?? (screen ? screen.getBoundingClientRect().height : null);
+      const screenHeight =
+        px(screen?.style.height) ?? (screen ? screen.getBoundingClientRect().height : null);
       terminalFont = {
         family: measure?.style.fontFamily ?? "",
         size: measure?.style.fontSize ?? "",
-        box: measure && len ? { width: Math.round((measure.offsetWidth / len) * 1000) / 1000, height: measure.offsetHeight } : null,
+        box:
+          measure && len
+            ? {
+                width: Math.round((measure.offsetWidth / len) * 1000) / 1000,
+                height: measure.offsetHeight,
+              }
+            : null,
         cell: cellW !== null && cellH !== null ? { width: cellW, height: cellH } : null,
         screenHeight,
-        rows: screenHeight !== null && cellH ? Math.round((screenHeight / cellH) * 1000) / 1000 : null,
+        rows:
+          screenHeight !== null && cellH ? Math.round((screenHeight / cellH) * 1000) / 1000 : null,
       };
     }
     const top = document.getElementById("theia-top-panel");
     const parity: Record<string, Array<{ x: number; y: number; w: number; h: number }>> = {};
     const round = (n: number): number => Math.round(n * 100) / 100;
     // Monaco's list rows carry data-parity too, as even/odd.
-    const tagged: Array<[string, Element]> = [...document.querySelectorAll<HTMLElement>("[data-parity]")]
+    const tagged: Array<[string, Element]> = [
+      ...document.querySelectorAll<HTMLElement>("[data-parity]"),
+    ]
       .map((el): [string, Element] => [el.dataset.parity ?? "?", el])
       .filter(([key]) => key !== "even" && key !== "odd");
     const controls = document.getElementById("window-controls");
     if (controls) tagged.push(["title.controls", controls]);
     for (const [key, el] of tagged) {
       const r = el.getBoundingClientRect();
-      (parity[key] ??= []).push({ x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) });
+      (parity[key] ??= []).push({
+        x: round(r.x),
+        y: round(r.y),
+        w: round(r.width),
+        h: round(r.height),
+      });
     }
     return {
       webgl2,
@@ -506,7 +674,8 @@ async function probeTagged(page: Page): Promise<PageProbes> {
       hasFocus: document.hasFocus(),
       editorFont,
       monacoCharWidth,
-      topPanelVisible: !!top && !top.classList.contains("lm-mod-hidden") && top.getBoundingClientRect().height > 0,
+      topPanelVisible:
+        !!top && !top.classList.contains("lm-mod-hidden") && top.getBoundingClientRect().height > 0,
       windowControls: !!document.getElementById("window-controls"),
       trafficLights: !!document.querySelector('[data-parity="title.dots"]'),
       parity,
@@ -530,7 +699,8 @@ export async function probeMain(app: ElectronApplication): Promise<MainProbes> {
       contentSize: `${w}x${h}`,
       mediaSourceId: win ? win.getMediaSourceId() : "",
       bounds: b ? `${b.x},${b.y} ${b.width}x${b.height}` : "",
-      windowButtonPosition: win && process.platform === "darwin" ? (win.getWindowButtonPosition() ?? null) : null,
+      windowButtonPosition:
+        win && process.platform === "darwin" ? (win.getWindowButtonPosition() ?? null) : null,
       systemVersion: process.getSystemVersion(),
     };
   });
@@ -546,20 +716,27 @@ async function parityRect(page: Page, key: string): Promise<Rect | undefined> {
 
 /** The room the main process has set on the page, as the computed custom property. */
 async function roomProperty(page: Page): Promise<string> {
-  return page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--spexr-traffic-lights").trim());
+  return page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--spexr-traffic-lights").trim(),
+  );
 }
 
 /**
  * macOS's traffic lights in the native capture at 100%, checked against the
  * bar: inside its room (`title.dots`) and centred on it (lights.ts).
  */
-export async function probeLights(file: string, page: Page, windowWidth: number): Promise<LightsCheck> {
+export async function probeLights(
+  file: string,
+  page: Page,
+  windowWidth: number,
+): Promise<LightsCheck> {
   const found = await findLights(file, windowWidth);
   const bar = await parityRect(page, "title");
   const check = checkLights(file, found, 1, bar, await parityRect(page, "title.dots"));
   const mark = await parityRect(page, "title.mark");
   const right = found.circles.length ? Math.max(...found.circles.map((c) => c.right)) : null;
-  const markInkPt = right !== null && bar ? await inkAfter(file, windowWidth, right, bar.y + bar.h / 2) : null;
+  const markInkPt =
+    right !== null && bar ? await inkAfter(file, windowWidth, right, bar.y + bar.h / 2) : null;
   return { ...check, markPt: mark?.x ?? null, markInkPt };
 }
 
@@ -586,12 +763,24 @@ async function presented(page: Page): Promise<void> {
  * lights checked against the bar there: centred on it, and the mark a gap
  * clear of them. Zoom goes back to 100% after.
  */
-export async function probeZoom(app: ElectronApplication, page: Page, base: string, atFull?: LightsCheck, level = -1): Promise<ZoomProbe> {
+export async function probeZoom(
+  app: ElectronApplication,
+  page: Page,
+  base: string,
+  atFull?: LightsCheck,
+  level = -1,
+): Promise<ZoomProbe> {
   const factor = Math.pow(1.2, level);
   const problems: string[] = [];
   const roomBefore = await roomProperty(page);
   const setZoom = (to: number): Promise<void> =>
-    page.evaluate((to) => (window as unknown as { electronTheiaCore: { setZoomLevel(level: number): void } }).electronTheiaCore.setZoomLevel(to), to);
+    page.evaluate(
+      (to) =>
+        (
+          window as unknown as { electronTheiaCore: { setZoomLevel(level: number): void } }
+        ).electronTheiaCore.setZoomLevel(to),
+      to,
+    );
   let roomAfter: string | null = null;
   let lights: LightsCheck | undefined;
   let windowButtonPosition: { x: number; y: number } | null = null;
@@ -603,7 +792,9 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
     roomAfter = await page
       .waitForFunction(
         (before) => {
-          const now = getComputedStyle(document.documentElement).getPropertyValue("--spexr-traffic-lights").trim();
+          const now = getComputedStyle(document.documentElement)
+            .getPropertyValue("--spexr-traffic-lights")
+            .trim();
           return now && now !== before ? now : false;
         },
         roomBefore,
@@ -612,14 +803,21 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
       .then((handle) => handle.jsonValue() as Promise<string>)
       .catch(() => null);
     if (roomAfter === null) problems.push(`the room stayed ${roomBefore || "unset"}`);
-    windowButtonPosition = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getWindowButtonPosition() ?? null);
-    const width = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getBounds().width ?? 0);
+    windowButtonPosition = await app.evaluate(
+      ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getWindowButtonPosition() ?? null,
+    );
+    const width = await app.evaluate(
+      ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getBounds().width ?? 0,
+    );
     const bar = await parityRect(page, "title");
     const mark = await parityRect(page, "title.mark");
     // The capture is of the screen, not the DOM: it is taken again until the
     // mark's ink sits where the DOM puts it, scaled, plus the glyph's side
     // bearing as the 100% capture measured it.
-    const bearing = typeof atFull?.markInkPt === "number" && typeof atFull.markPt === "number" ? atFull.markInkPt - atFull.markPt : 0;
+    const bearing =
+      typeof atFull?.markInkPt === "number" && typeof atFull.markPt === "number"
+        ? atFull.markInkPt - atFull.markPt
+        : 0;
     const expectedPt = mark ? mark.x * factor + bearing * factor : null;
     let file: string | undefined;
     for (let attempt = 1; attempt <= 6; attempt++) {
@@ -629,7 +827,10 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
       file = path.join(path.dirname(base), shot.file);
       const found = await findLights(file, width);
       const right = found.circles.length ? Math.max(...found.circles.map((c) => c.right)) : null;
-      const inkPt = right !== null && bar ? await inkAfter(file, width, right, (bar.y + bar.h / 2) * factor) : null;
+      const inkPt =
+        right !== null && bar
+          ? await inkAfter(file, width, right, (bar.y + bar.h / 2) * factor)
+          : null;
       const settled = inkPt !== null && expectedPt !== null && Math.abs(inkPt - expectedPt) <= 1;
       settle = { settled, attempts: attempt, inkPt, expectedPt };
       if (settled) break;
@@ -637,7 +838,10 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
     }
     if (!file) problems.push("no native capture");
     else {
-      if (!settle.settled) problems.push(`the capture never showed the zoomed page: mark ink at ${settle.inkPt}pt, the DOM's at ${settle.expectedPt}pt`);
+      if (!settle.settled)
+        problems.push(
+          `the capture never showed the zoomed page: mark ink at ${settle.inkPt}pt, the DOM's at ${settle.expectedPt}pt`,
+        );
       const found = await findLights(file, width);
       lights = checkLights(file, found, factor, bar, await parityRect(page, "title.dots"));
       problems.push(...lights.problems);
@@ -645,18 +849,40 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
       if (mark && found.circles.length) {
         markLeftPt = mark.x * factor;
         markGapPt = markLeftPt - lastRight;
-        if (markGapPt < 12 * factor - 1) problems.push(`the mark is ${markGapPt}pt from the lights, under the gap of ${12 * factor}pt`);
+        if (markGapPt < 12 * factor - 1)
+          problems.push(
+            `the mark is ${markGapPt}pt from the lights, under the gap of ${12 * factor}pt`,
+          );
       }
     }
   } finally {
     await setZoom(0);
     await page
-      .waitForFunction((before) => getComputedStyle(document.documentElement).getPropertyValue("--spexr-traffic-lights").trim() === before, roomBefore, {
-        timeout: 10_000,
-      })
+      .waitForFunction(
+        (before) =>
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--spexr-traffic-lights")
+            .trim() === before,
+        roomBefore,
+        {
+          timeout: 10_000,
+        },
+      )
       .catch(() => problems.push("the room did not come back at 100%"));
   }
-  return { level, factor, roomBefore, roomAfter, windowButtonPosition, markLeftPt, markGapPt, lights, settle, ok: problems.length === 0, problems };
+  return {
+    level,
+    factor,
+    roomBefore,
+    roomAfter,
+    windowButtonPosition,
+    markLeftPt,
+    markGapPt,
+    lights,
+    settle,
+    ok: problems.length === 0,
+    problems,
+  };
 }
 
 /**
@@ -666,7 +892,11 @@ export async function probeZoom(app: ElectronApplication, page: Page, base: stri
  * Best-effort: a runner that cannot enter full screen records why and the
  * capture goes on. `shot` takes the page's bar while in full screen.
  */
-export async function probeFullScreen(app: ElectronApplication, page: Page, shot?: string): Promise<FullScreenProbe> {
+export async function probeFullScreen(
+  app: ElectronApplication,
+  page: Page,
+  shot?: string,
+): Promise<FullScreenProbe> {
   const probe: FullScreenProbe = {};
   try {
     probe.enter = await fullScreenStep(app, page, true);
@@ -678,7 +908,11 @@ export async function probeFullScreen(app: ElectronApplication, page: Page, shot
   return probe;
 }
 
-async function fullScreenStep(app: ElectronApplication, page: Page, on: boolean): Promise<FullScreenStep> {
+async function fullScreenStep(
+  app: ElectronApplication,
+  page: Page,
+  on: boolean,
+): Promise<FullScreenStep> {
   const event = await app.evaluate(
     ({ BrowserWindow }, on) =>
       new Promise<boolean>((resolve) => {
@@ -697,7 +931,9 @@ async function fullScreenStep(app: ElectronApplication, page: Page, on: boolean)
   );
   const since = Date.now();
   const answered = await page
-    .waitForFunction((on) => !document.querySelector('[data-parity="title.dots"]') === on, on, { timeout: 10_000 })
+    .waitForFunction((on) => !document.querySelector('[data-parity="title.dots"]') === on, on, {
+      timeout: 10_000,
+    })
     .then(
       () => true,
       () => false,
@@ -712,9 +948,19 @@ async function fullScreenStep(app: ElectronApplication, page: Page, on: boolean)
 
 export function probeLog(logFile: string, configDir: string): LogProbes {
   const text = fs.existsSync(logFile) ? fs.readFileSync(logFile, "utf8") : "";
-  const batches = [...text.matchAll(/Deploy batch of (\d+) accepted plugins/g)].map((m) => Number(m[1]));
-  const missing = [...new Set([...text.matchAll(/The local plugin referenced by (\S+) does not exist/g)].map((m) => m[1] ?? ""))];
-  const userDirs = new Set(["plugins", "deployedPlugins"].map((d) => `local-dir:${path.join(configDir, d)}`));
+  const batches = [...text.matchAll(/Deploy batch of (\d+) accepted plugins/g)].map((m) =>
+    Number(m[1]),
+  );
+  const missing = [
+    ...new Set(
+      [...text.matchAll(/The local plugin referenced by (\S+) does not exist/g)].map(
+        (m) => m[1] ?? "",
+      ),
+    ),
+  ];
+  const userDirs = new Set(
+    ["plugins", "deployedPlugins"].map((d) => `local-dir:${path.join(configDir, d)}`),
+  );
   return {
     deployedPlugins: batches.length ? batches.reduce((a, b) => a + b, 0) : null,
     missingPluginPaths: missing.filter((m) => !userDirs.has(m)),
@@ -759,14 +1005,23 @@ export const AGENT_LOG_REGIONS: readonly ShellRegion[] = [
 export const AGENT_PANE_REGIONS: readonly ShellRegion[] = [
   { key: "ap.pane", selector: '.spexr-island[data-island="right"]' },
   { key: "ap.head", selector: "#theia-right-content-panel .spexr-agent-pane .spexr-panel-head" },
-  { key: "ap.eyebrow", selector: "#theia-right-content-panel .spexr-agent-pane .spexr-panel-head__eyebrow" },
-  { key: "ap.title", selector: "#theia-right-content-panel .spexr-agent-pane .spexr-panel-head__title" },
+  {
+    key: "ap.eyebrow",
+    selector: "#theia-right-content-panel .spexr-agent-pane .spexr-panel-head__eyebrow",
+  },
+  {
+    key: "ap.title",
+    selector: "#theia-right-content-panel .spexr-agent-pane .spexr-panel-head__title",
+  },
   { key: "ap.model", selector: "#theia-right-content-panel .spexr-agent-pane__model" },
   { key: "ap.prompt", selector: "#theia-right-content-panel .spexr-agent-prompt" },
   { key: "ap.prose", selector: "#theia-right-content-panel .spexr-agent-prose" },
   { key: "ap.tools", selector: "#theia-right-content-panel .spexr-agent-tools__list" },
   { key: "ap.tool", selector: "#theia-right-content-panel .spexr-agent-tool" },
-  { key: "ap.tool.run", selector: '#theia-right-content-panel .spexr-agent-tool[data-state="run"]' },
+  {
+    key: "ap.tool.run",
+    selector: '#theia-right-content-panel .spexr-agent-tool[data-state="run"]',
+  },
   { key: "ap.diff", selector: "#theia-right-content-panel .spexr-agent-diff" },
   { key: "ap.plan", selector: "#theia-right-content-panel .spexr-agent-plan" },
   { key: "ap.check.box", selector: "#theia-right-content-panel .spexr-agent-plan .sl-check__box" },
@@ -774,6 +1029,9 @@ export const AGENT_PANE_REGIONS: readonly ShellRegion[] = [
   { key: "ap.composer", selector: "#theia-right-content-panel .spexr-agent-composer" },
   { key: "ap.field", selector: "#theia-right-content-panel .spexr-agent-composer__input" },
   { key: "ap.chip", selector: "#theia-right-content-panel .spexr-agent-composer__chip" },
-  { key: "ap.planbtn", selector: "#theia-right-content-panel .spexr-agent-composer .sl-btn--ghost" },
+  {
+    key: "ap.planbtn",
+    selector: "#theia-right-content-panel .spexr-agent-composer .sl-btn--ghost",
+  },
   { key: "ap.send", selector: "#theia-right-content-panel .spexr-agent-composer .sl-btn--primary" },
 ];

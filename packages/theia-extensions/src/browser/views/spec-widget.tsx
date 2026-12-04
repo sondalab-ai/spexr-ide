@@ -30,10 +30,7 @@ import {
   SPEC_SLUG_RE,
   type SpecRootGroup,
 } from "../spec/spec-roots.js";
-import {
-  SpecWorkflowStepper,
-  WorkspaceProgressBar,
-} from "./spec-workflow-stepper.js";
+import { SpecWorkflowStepper, WorkspaceProgressBar } from "./spec-workflow-stepper.js";
 
 interface SpecEntry {
   readonly uri: string;
@@ -439,7 +436,11 @@ const SpecPanel: React.FC<SpecPanelProps> = ({
     ) : null}
 
     <div className="spexr-spec-panel__actions">
-      <button type="button" className="sl-btn sl-btn--primary sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={onCreate}>
+      <button
+        type="button"
+        className="sl-btn sl-btn--primary sl-fx-glass sl-fx-glass--pane sl-fx-press"
+        onClick={onCreate}
+      >
         Create new spec
       </button>
       <button

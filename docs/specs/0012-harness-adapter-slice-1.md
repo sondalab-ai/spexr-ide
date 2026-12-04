@@ -7,6 +7,7 @@ workflowStep: plan
 updatedAt: 2026-08-29
 forcedSteps: [plan, implement, validate, ship]
 ---
+
 > **What is this file.** Implementation contract for Slice 1 of multi-harness
 > support — extracting a `HarnessAdapter` seam and a `ClaudeHarness` behind it,
 > wired into live call sites, with zero behavior change. Audience: SPEXR
@@ -68,18 +69,18 @@ scaffolding.
 
 New module group `packages/theia-extensions/src/common/harness/`:
 
-| File | Role |
-|------|------|
-| `harness-types.ts` | `HarnessId`, `HarnessAdapter` interface (AC-1) |
-| `resume-args.ts` | Moved pure resume helpers `isSessionId` / `buildResumeArgs` (AC-2) |
-| `claude-harness.ts` | `claudeHarness` descriptor delegating to Claude logic (AC-3) |
+| File                  | Role                                                               |
+| --------------------- | ------------------------------------------------------------------ |
+| `harness-types.ts`    | `HarnessId`, `HarnessAdapter` interface (AC-1)                     |
+| `resume-args.ts`      | Moved pure resume helpers `isSessionId` / `buildResumeArgs` (AC-2) |
+| `claude-harness.ts`   | `claudeHarness` descriptor delegating to Claude logic (AC-3)       |
 | `harness-registry.ts` | `installedHarnesses` / `resolveActiveHarness` detect+select (AC-4) |
 
 Modified live code:
 
-| File | Change |
-|------|--------|
-| `node/darkfactory/resume-args.ts` | → re-export shim (AC-2) |
-| `node/darkfactory/process-scanner.ts` | `parseAgentPids` + `names` param (AC-5) |
+| File                                                    | Change                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| `node/darkfactory/resume-args.ts`                       | → re-export shim (AC-2)                                      |
+| `node/darkfactory/process-scanner.ts`                   | `parseAgentPids` + `names` param (AC-5)                      |
 | `node/darkfactory/spexr-darkfactory-backend-service.ts` | default live-scan uses `claudeHarness.processNames()` (AC-6) |
-| `browser/darkfactory/darkfactory-terminal-manager.ts` | inline resume dup → `claudeHarness` (AC-6) |
+| `browser/darkfactory/darkfactory-terminal-manager.ts`   | inline resume dup → `claudeHarness` (AC-6)                   |

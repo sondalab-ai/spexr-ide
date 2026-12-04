@@ -51,7 +51,10 @@ function fakeShell(withSides = true) {
 // real gap there, which Lumino fills with the split handle (the sash).
 describe("islandSplitOptions", () => {
   it("keeps Theia's options and sets the island gap as the spacing", () => {
-    expect(islandSplitOptions({ orientation: "vertical", spacing: 0 })).toEqual({ orientation: "vertical", spacing: ISLAND_GAP });
+    expect(islandSplitOptions({ orientation: "vertical", spacing: 0 })).toEqual({
+      orientation: "vertical",
+      spacing: ISLAND_GAP,
+    });
   });
 
   it("gives a split with no options the gap too", () => {
@@ -112,9 +115,19 @@ describe("markLit", () => {
     const { shell, main, bottom, left, right } = fakeShell();
     const nodes = islandNodes(shell);
     markLit(nodes, "main");
-    expect([main, bottom, left, right].map((island) => island.attrs.has(LIT_ATTR))).toEqual([true, false, false, false]);
+    expect([main, bottom, left, right].map((island) => island.attrs.has(LIT_ATTR))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
     markLit(nodes, "bottom");
-    expect([main, bottom, left, right].map((island) => island.attrs.has(LIT_ATTR))).toEqual([false, true, false, false]);
+    expect([main, bottom, left, right].map((island) => island.attrs.has(LIT_ATTR))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
   });
 
   it("writes the kit's lit attribute", () => {
@@ -135,7 +148,10 @@ describe("markLit", () => {
 /** A shell whose widgets are names, each in the area `areas` gives it, with the two focus events. */
 function fakeLitShell(areas: Record<string, string>) {
   const listeners: Array<() => void> = [];
-  const shell: LitShell<string> & { activeWidget: string | undefined; currentWidget: string | undefined } = {
+  const shell: LitShell<string> & {
+    activeWidget: string | undefined;
+    currentWidget: string | undefined;
+  } = {
     activeWidget: undefined,
     currentWidget: undefined,
     getAreaFor: (widget) => areas[widget],
@@ -150,11 +166,20 @@ function fakeLitShell(areas: Record<string, string>) {
   return { shell, focus, listeners };
 }
 
-const AREAS = { editor: "main", explorer: "left", terminal: "bottom", memory: "right", menu: "top", popout: "secondaryWindow" };
+const AREAS = {
+  editor: "main",
+  explorer: "left",
+  terminal: "bottom",
+  memory: "right",
+  menu: "top",
+  popout: "secondaryWindow",
+};
 
 /** Which islands carry the lit mark, by area. */
 const litOf = (islands: ReturnType<typeof fakeShell>): IslandArea[] =>
-  (["main", "bottom", "left", "right"] as const).filter((area) => islands[area].attrs.has(LIT_ATTR));
+  (["main", "bottom", "left", "right"] as const).filter((area) =>
+    islands[area].attrs.has(LIT_ATTR),
+  );
 
 // The lit pane follows the shell's own focus tracking: the active widget, or
 // the current one while a menu, a dialog or the palette has the focus.

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { TOOL_ROWS_SHOWN, formatDuration, inlineCode, modelFamily, plainTarget, shortId, toolIcon, visibleTools } from "./agent-pane-format.js";
+import {
+  TOOL_ROWS_SHOWN,
+  formatDuration,
+  inlineCode,
+  modelFamily,
+  plainTarget,
+  shortId,
+  toolIcon,
+  visibleTools,
+} from "./agent-pane-format.js";
 import type { PaneTool } from "../../common/agent-pane-protocol.js";
 
 describe("modelFamily", () => {
@@ -40,7 +49,8 @@ describe("formatDuration", () => {
 
 describe("toolIcon", () => {
   it("is by what the tool does, with a fallback", () => {
-    const icon = (verb?: string): string => toolIcon({ id: "x", state: "done", ...(verb ? { verb } : {}) });
+    const icon = (verb?: string): string =>
+      toolIcon({ id: "x", state: "done", ...(verb ? { verb } : {}) });
     expect(icon("Read")).toBe("codicon-file");
     expect(icon("Edit")).toBe("codicon-edit");
     expect(icon("Write")).toBe("codicon-edit");
@@ -52,10 +62,14 @@ describe("toolIcon", () => {
 });
 
 describe("visibleTools", () => {
-  const tools = (n: number): PaneTool[] => Array.from({ length: n }, (_, i) => ({ id: `t${i}`, state: "done" as const }));
+  const tools = (n: number): PaneTool[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `t${i}`, state: "done" as const }));
 
   it("shows every row up to the fold, the last few beyond it, all when expanded", () => {
-    expect(visibleTools(tools(TOOL_ROWS_SHOWN), false)).toEqual({ shown: tools(TOOL_ROWS_SHOWN), hidden: 0 });
+    expect(visibleTools(tools(TOOL_ROWS_SHOWN), false)).toEqual({
+      shown: tools(TOOL_ROWS_SHOWN),
+      hidden: 0,
+    });
     const folded = visibleTools(tools(11), false);
     expect(folded.shown.map((t) => t.id)).toEqual(["t7", "t8", "t9", "t10"]);
     expect(folded.hidden).toBe(7);
@@ -65,10 +79,18 @@ describe("visibleTools", () => {
 
 describe("plainTarget", () => {
   it("takes a search pattern's regex escapes out, and leaves a file or a command alone", () => {
-    expect(plainTarget({ id: "a", state: "done", verb: "Search", target: "cache\\.write" })).toBe("cache.write");
-    expect(plainTarget({ id: "a", state: "done", verb: "Find", target: "src/**/*.ts" })).toBe("src/**/*.ts");
-    expect(plainTarget({ id: "a", state: "done", verb: "Run", target: "echo a\\.b" })).toBe("echo a\\.b");
-    expect(plainTarget({ id: "a", state: "done", verb: "Read", target: "a\\b.ts" })).toBe("a\\b.ts");
+    expect(plainTarget({ id: "a", state: "done", verb: "Search", target: "cache\\.write" })).toBe(
+      "cache.write",
+    );
+    expect(plainTarget({ id: "a", state: "done", verb: "Find", target: "src/**/*.ts" })).toBe(
+      "src/**/*.ts",
+    );
+    expect(plainTarget({ id: "a", state: "done", verb: "Run", target: "echo a\\.b" })).toBe(
+      "echo a\\.b",
+    );
+    expect(plainTarget({ id: "a", state: "done", verb: "Read", target: "a\\b.ts" })).toBe(
+      "a\\b.ts",
+    );
     expect(plainTarget({ id: "a", state: "done" })).toBeUndefined();
   });
 });

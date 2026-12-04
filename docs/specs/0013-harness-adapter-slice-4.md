@@ -7,6 +7,7 @@ workflowStep: ship
 updatedAt: 2026-08-29
 forcedSteps: [plan, implement, validate, ship]
 ---
+
 > **What is this file.** Implementation contract for Slice 4 of multi-harness
 > support — opencode sessions visible and resumable on the Darkfactory wall.
 > Audience: SPEXR contributors. Owner: marcello.barile. Companion files: the
@@ -65,8 +66,8 @@ tests — this slice is its first live consumer).
     `fork` (opencode flags are not symmetric with Claude's — verified in the
     spike; no `--fork-session`).
   - `listSessions()` runs one `opencode db --format json "SELECT id, directory,
-    parent_id, title, agent, model, time_created, time_updated FROM session
-    ORDER BY time_updated DESC"` call (hardcoded query, no interpolation) and
+parent_id, title, agent, model, time_created, time_updated FROM session
+ORDER BY time_updated DESC"` call (hardcoded query, no interpolation) and
     maps rows to `HarnessSessionRef` with `directory` as the tile group. A
     failed/empty result resolves to `[]` ("enumeration unavailable"), never
     rejects — the caller falls back to modified-time-only liveness, same
@@ -81,11 +82,11 @@ tests — this slice is its first live consumer).
   - `followSession(id)` throws `Error("not implemented")` — Slice 5.
 - **AC-4 Registry wiring (backend).** The Darkfactory backend service resolves
   its harness set via `installedHarnesses([claudeHarness, opencodeHarness],
-  detect)` with an injected `DetectFn` seam (default: `command -v` for the
+detect)` with an injected `DetectFn` seam (default: `command -v` for the
   harness binary), and merges `listSessions()` results from every installed
   harness into the existing tile pipeline. Live process dirs come from
   `liveProjectDirs(undefined, undefined, [...all installed harnesses'
-  processNames()])`. The Claude scan path is byte-identical to today when
+processNames()])`. The Claude scan path is byte-identical to today when
   opencode is not installed.
 - **AC-5 Terminal manager wiring.** `darkfactory-terminal-manager.ts` selects
   the resume harness per session (by id shape: UUID → claude, `ses_…` →
@@ -103,14 +104,14 @@ tests — this slice is its first live consumer).
 
 New / modified modules:
 
-| File | Change |
-|------|--------|
-| `common/harness/harness-types.ts` | + `listSessions`, `parseTranscript`, `followSession`; `HarnessSessionRef`, `FollowHandle` types (AC-1) |
-| `common/harness/opencode-harness.ts` | **new** — `opencodeHarness` descriptor (AC-3) |
-| `common/harness/claude-harness.ts` | + the three new members delegating to existing helpers (AC-2) |
-| `node/darkfactory/transcript-parser.ts` | `ParsedTranscript` → re-export shim from `common/harness/` (AC-1) |
-| `node/darkfactory/spexr-darkfactory-backend-service.ts` | registry-driven multi-harness scan + merged tiles (AC-4) |
-| `browser/darkfactory/darkfactory-terminal-manager.ts` | per-session harness selection for resume (AC-5) |
+| File                                                    | Change                                                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `common/harness/harness-types.ts`                       | + `listSessions`, `parseTranscript`, `followSession`; `HarnessSessionRef`, `FollowHandle` types (AC-1) |
+| `common/harness/opencode-harness.ts`                    | **new** — `opencodeHarness` descriptor (AC-3)                                                          |
+| `common/harness/claude-harness.ts`                      | + the three new members delegating to existing helpers (AC-2)                                          |
+| `node/darkfactory/transcript-parser.ts`                 | `ParsedTranscript` → re-export shim from `common/harness/` (AC-1)                                      |
+| `node/darkfactory/spexr-darkfactory-backend-service.ts` | registry-driven multi-harness scan + merged tiles (AC-4)                                               |
+| `browser/darkfactory/darkfactory-terminal-manager.ts`   | per-session harness selection for resume (AC-5)                                                        |
 
 Key seam decisions:
 
@@ -144,7 +145,7 @@ Key seam decisions:
   needs the pure resume surface, so that surface lives in `HarnessCore`
   (`claude-harness-core.ts` / `opencode-harness-core.ts` — id, processNames,
   isResumableId, buildResumeArgs, no Node imports); `HarnessAdapter extends
-  HarnessCore` adds the Node-only session members and is assembled in the
+HarnessCore` adds the Node-only session members and is assembled in the
   `*-harness.ts` modules the backend imports. The frontend imports only the
   cores — webpack must never resolve `node:*` for the Darkfactory bundle.
 - **One read/export per session per scan.** A ref's `loadEntries` is memoized
@@ -159,8 +160,8 @@ Key seam decisions:
   incl. shell-metachar rejection); `buildResumeArgs` with/without fork;
   `listSessions` against a captured `opencode db` JSON fixture (incl. the
   empty/failure → `[]` path); `parseTranscript` against a captured `opencode
-  export` JSON fixture (goal/turns/lastTool/interactive assertions).
+export` JSON fixture (goal/turns/lastTool/interactive assertions).
 - Backend: registry-driven merge with one + two installed harnesses; Claude-only
   path unchanged (existing suite is the gate).
 - Terminal manager: opencode resume line shape (`cd <dir>; opencode --session
-  <id> …`), per-session harness selection by id shape.
+<id> …`), per-session harness selection by id shape.

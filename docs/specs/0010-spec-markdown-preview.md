@@ -6,6 +6,7 @@ createdAt: 2026-06-04
 workflowStep: ship
 updatedAt: 2026-07-15
 ---
+
 > **What is this file.** Implementation contract for a live markdown preview panel that opens split-right alongside the spec editor. Audience: SPEXR contributors. Owner: marcello.barile. This spec is the implementation contract; no companion solution-proposal file.
 
 ## Goal
@@ -25,28 +26,28 @@ Spec files are authored as raw markdown in Monaco. There is no way to see the re
 - **AC-1** When a spec file (matching `^\d{4}-[a-z0-9][a-z0-9-]*\.md$` under `docs/specs/`) is opened by any means (command, file navigator, layout restore), `SpexrSpecPreviewWidget` opens split-right of that editor in the main area without requiring any user action.
 - **AC-2** The preview re-renders the live Monaco buffer content on every content change, debounced at 200 ms, without a file save.
 - **AC-3** Switching focus to a different spec editor retargets the preview to that spec's buffer; the preview title updates to the new spec's filename.
-- **AC-4** Switching focus to a non-spec editor does not clear the preview — it keeps showing the last spec until no spec editor is open anywhere, at which point it shows the empty state *"Open a spec to preview it."*
+- **AC-4** Switching focus to a non-spec editor does not clear the preview — it keeps showing the last spec until no spec editor is open anywhere, at which point it shows the empty state _"Open a spec to preview it."_
 - **AC-5** If the user manually closes the preview widget and then switches to a different spec (different URI), the preview reopens split-right automatically. If they reopen the same spec, it does not reopen (respects the manual close).
-- **AC-6** A *"Toggle preview"* toolbar item (`codicon-open-preview`) appears in the editor toolbar whenever a spec is active; clicking it opens/reveals the preview widget split-right, overriding the manual-close flag.
+- **AC-6** A _"Toggle preview"_ toolbar item (`codicon-open-preview`) appears in the editor toolbar whenever a spec is active; clicking it opens/reveals the preview widget split-right, overriding the manual-close flag.
 - **AC-7** Rendered HTML is stripped of `<script>` and `<iframe>` elements before insertion into the DOM.
 
 ## Architecture
 
 ### New files
 
-| File | Role |
-|------|------|
-| `packages/theia-extensions/src/browser/views/spec-preview-widget.tsx` | `SpexrSpecPreviewWidget extends ReactWidget` — singleton, renders markdown |
-| `packages/theia-extensions/src/browser/views/spec-preview-contribution.ts` | `SpexrSpecPreviewContribution implements FrontendApplicationContribution` — wires auto-open on `editorManager.onCreated` |
-| `packages/theia-extensions/src/browser/views/spec-preview-view-contribution.ts` | `SpexrSpecPreviewViewContribution extends AbstractViewContribution` — registers the widget with Theia DI |
+| File                                                                            | Role                                                                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `packages/theia-extensions/src/browser/views/spec-preview-widget.tsx`           | `SpexrSpecPreviewWidget extends ReactWidget` — singleton, renders markdown                                               |
+| `packages/theia-extensions/src/browser/views/spec-preview-contribution.ts`      | `SpexrSpecPreviewContribution implements FrontendApplicationContribution` — wires auto-open on `editorManager.onCreated` |
+| `packages/theia-extensions/src/browser/views/spec-preview-view-contribution.ts` | `SpexrSpecPreviewViewContribution extends AbstractViewContribution` — registers the widget with Theia DI                 |
 
 ### Modified files
 
-| File | Change |
-|------|--------|
-| `packages/theia-extensions/src/browser/views/spec-editor-toolbar-contribution.ts` | Add *Toggle preview* toolbar item (AC-6) |
-| `packages/theia-extensions/src/browser/spexr-frontend-module.ts` | Bind the three new contributions |
-| `packages/theia-extensions/package.json` | Add `marked` as a direct dependency |
+| File                                                                              | Change                                   |
+| --------------------------------------------------------------------------------- | ---------------------------------------- |
+| `packages/theia-extensions/src/browser/views/spec-editor-toolbar-contribution.ts` | Add _Toggle preview_ toolbar item (AC-6) |
+| `packages/theia-extensions/src/browser/spexr-frontend-module.ts`                  | Bind the three new contributions         |
+| `packages/theia-extensions/package.json`                                          | Add `marked` as a direct dependency      |
 
 ### Data flow
 
@@ -69,6 +70,7 @@ editorWidget.editor.onDocumentContentChanged()
 ### Manual-close tracking
 
 `SpexrSpecPreviewContribution` holds:
+
 - `lastOpenedUri: string | undefined` — URI of the spec for which the preview was last auto-opened
 - `userClosed: boolean` — set to `true` when `previewWidget.onCloseRequest` fires
 

@@ -13,12 +13,16 @@ describe("motionPaused", () => {
   });
 
   it("runs while focused with recent input", () => {
-    expect(motionPaused({ focused: true, hidden: false, lastInputAt: T }, T + MOTION_IDLE_MS - 1)).toBe(false);
+    expect(
+      motionPaused({ focused: true, hidden: false, lastInputAt: T }, T + MOTION_IDLE_MS - 1),
+    ).toBe(false);
   });
 
   it("pauses after 90 s without input", () => {
     expect(MOTION_IDLE_MS).toBe(90_000);
-    expect(motionPaused({ focused: true, hidden: false, lastInputAt: T }, T + MOTION_IDLE_MS)).toBe(true);
+    expect(motionPaused({ focused: true, hidden: false, lastInputAt: T }, T + MOTION_IDLE_MS)).toBe(
+      true,
+    );
   });
 
   it("resumes on input after an idle pause", () => {

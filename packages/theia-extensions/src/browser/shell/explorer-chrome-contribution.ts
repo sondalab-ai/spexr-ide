@@ -3,8 +3,15 @@ import type { FrontendApplicationContribution } from "@theia/core/lib/browser";
 import { StorageService } from "@theia/core/lib/browser/storage-service";
 import { WidgetManager } from "@theia/core/lib/browser/widget-manager";
 import type { ViewContainer } from "@theia/core/lib/browser/view-container";
-import { EXPLORER_VIEW_CONTAINER_ID, EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS } from "@theia/navigator/lib/browser/navigator-widget-factory";
-import { SECTIONS_MIGRATION_KEY, hideSectionsOnce, type ExplorerSections } from "./explorer-sections.js";
+import {
+  EXPLORER_VIEW_CONTAINER_ID,
+  EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS,
+} from "@theia/navigator/lib/browser/navigator-widget-factory";
+import {
+  SECTIONS_MIGRATION_KEY,
+  hideSectionsOnce,
+  type ExplorerSections,
+} from "./explorer-sections.js";
 
 /**
  * The Explorer's own chrome (S6b), as Lumen's:
@@ -36,7 +43,9 @@ export class SpexrExplorerChromeContribution implements FrontendApplicationContr
       this.widgetManager.onDidCreateWidget(({ factoryId, widget }) => {
         if (factoryId === EXPLORER_VIEW_CONTAINER_ID) this.attach(widget as ViewContainer);
       });
-      this.attach(await this.widgetManager.getOrCreateWidget<ViewContainer>(EXPLORER_VIEW_CONTAINER_ID));
+      this.attach(
+        await this.widgetManager.getOrCreateWidget<ViewContainer>(EXPLORER_VIEW_CONTAINER_ID),
+      );
     } catch (err) {
       console.warn("[spexr] the Explorer's chrome could not be set", err);
     }
@@ -48,7 +57,8 @@ export class SpexrExplorerChromeContribution implements FrontendApplicationContr
     this.attached.add(container);
     const title = container.title;
     const keepTitle = (): void => {
-      if (title.label !== EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS.label) title.label = EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS.label;
+      if (title.label !== EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS.label)
+        title.label = EXPLORER_VIEW_CONTAINER_TITLE_OPTIONS.label;
     };
     title.changed.connect(keepTitle);
     keepTitle();
@@ -60,11 +70,20 @@ export class SpexrExplorerChromeContribution implements FrontendApplicationContr
   private migrate(container: ViewContainer): void {
     const sections: ExplorerSections = {
       has: (id) => container.getParts().some((part) => part.wrapped.id === id),
-      hide: (id) => container.getParts().find((part) => part.wrapped.id === id)?.setHidden(true),
+      hide: (id) =>
+        container
+          .getParts()
+          .find((part) => part.wrapped.id === id)
+          ?.setHidden(true),
     };
     hideSectionsOnce(
-      { load: () => this.storage.getData(SECTIONS_MIGRATION_KEY), save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids) },
+      {
+        load: () => this.storage.getData(SECTIONS_MIGRATION_KEY),
+        save: (ids) => this.storage.setData(SECTIONS_MIGRATION_KEY, ids),
+      },
       sections,
-    ).catch((err: unknown) => console.warn("[spexr] the Explorer's sections could not be hidden", err));
+    ).catch((err: unknown) =>
+      console.warn("[spexr] the Explorer's sections could not be hidden", err),
+    );
   }
 }

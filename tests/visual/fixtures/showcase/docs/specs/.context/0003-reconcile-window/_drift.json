@@ -1,10 +1,7 @@
 {
   "specSlug": "0003-reconcile-window",
   "checkedAt": "2026-10-12T15:20:00Z",
-  "impliedFiles": [
-    "src/reconcile/match.ts",
-    "src/import/dates.ts"
-  ],
+  "impliedFiles": ["src/reconcile/match.ts", "src/import/dates.ts"],
   "findings": [
     {
       "criterionId": "AC-3",

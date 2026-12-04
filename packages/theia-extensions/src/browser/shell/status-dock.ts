@@ -28,5 +28,11 @@ export const STATUS_AGENTS = "spexr-status--agents";
  * empty string, which Theia's status bar skips (it appends a truthy className).
  */
 export function statusClass(flags: { data?: boolean; live?: boolean; agents?: boolean }): string {
-  return [flags.data ? STATUS_DATA : "", flags.live ? STATUS_LIVE : "", flags.agents ? STATUS_AGENTS : ""].filter(Boolean).join(" ");
+  return [
+    flags.data ? STATUS_DATA : "",
+    flags.live ? STATUS_LIVE : "",
+    flags.agents ? STATUS_AGENTS : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }

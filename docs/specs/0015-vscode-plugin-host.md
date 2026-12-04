@@ -5,6 +5,7 @@ status: draft
 createdAt: 2026-09-08
 workflowStep: plan
 ---
+
 > **What is this file.** Implementation contract for giving SPEXR's editor real
 > language intelligence — go-to-definition, find-references, hover, semantic
 > completion, diagnostics, rename — by adopting Theia's VS Code plugin host and
@@ -41,7 +42,7 @@ decision stands **for git**: the custom `@theia/scm` implementation remains
 SPEXR's source-control surface, and this spec explicitly excludes the builtin
 git extensions so no second `ScmProvider` is registered.
 
-What changes is the premise for *language* tooling. For git there was a cheap
+What changes is the premise for _language_ tooling. For git there was a cheap
 custom alternative, and it was built. For language intelligence there is none:
 hand-writing Monaco providers over a backend LSP bridge, language by language,
 costs as much as the plugin host and delivers a fraction of it. The asymmetry,
@@ -57,21 +58,21 @@ TypeScript/JavaScript, JSON, CSS/LESS/SCSS, HTML and Markdown. For Python, Go,
 Rust, Java and C/C++ the builtins (`vscode.python`, `vscode.go`,
 `vscode.rust`, …) contribute **grammars and language configuration only** — no
 intelligence. Eclipse Theia's own application confirms this by shipping the
-tarball *and*, separately, `ms-python.python` from Open VSX.
+tarball _and_, separately, `ms-python.python` from Open VSX.
 
 Therefore:
 
-| Language | Where intelligence comes from |
-|---|---|
+| Language                                                    | Where intelligence comes from           |
+| ----------------------------------------------------------- | --------------------------------------- |
 | TypeScript, JavaScript, JSON, CSS/LESS/SCSS, HTML, Markdown | bundled builtins, works on first launch |
-| Python, Go, Rust, Java, C/C++, everything else | user installs from Open VSX |
+| Python, Go, Rust, Java, C/C++, everything else              | user installs from Open VSX             |
 
 ## Status vocabulary
 
-| Term | Meaning |
-|---|---|
-| `Shipped` | merged to `main` and reachable by users |
-| `Planned` | specified here, not yet implemented |
+| Term       | Meaning                                       |
+| ---------- | --------------------------------------------- |
+| `Shipped`  | merged to `main` and reachable by users       |
+| `Planned`  | specified here, not yet implemented           |
 | `Deferred` | deliberately excluded, listed under Non-goals |
 
 Everything in this spec is `Planned` until its slice merges.
@@ -108,7 +109,7 @@ Everything in this spec is `Planned` until its slice merges.
   `theiaPluginsDir` and a `theiaPlugins` entry for the
   `vscode-builtin-extensions` tarball whose VS Code version matches
   `@theia/monaco-editor-core`. A `download:plugins` script runs `theia
-  download:plugins`; it is an uncached turbo task the `build` task depends on,
+download:plugins`; it is an uncached turbo task the `build` task depends on,
   and is called directly by `build:dev`, which bypasses turbo. The download
   directory is git-ignored.
 

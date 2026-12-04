@@ -6,10 +6,7 @@ import {
   type MenuContribution,
   type MenuModelRegistry,
 } from "@theia/core";
-import {
-  type KeybindingContribution,
-  type KeybindingRegistry,
-} from "@theia/core/lib/browser";
+import { type KeybindingContribution, type KeybindingRegistry } from "@theia/core/lib/browser";
 import { EditorContextMenu } from "@theia/editor/lib/browser";
 import { SpexrGitBlameDecorator } from "./blame-decorator.js";
 

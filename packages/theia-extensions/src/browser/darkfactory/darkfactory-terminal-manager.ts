@@ -155,7 +155,13 @@ export class SpexrDarkfactoryTerminalManager {
   ): Promise<TerminalWidget | undefined> {
     const harness = harnessForSessionId(sessionId);
     if (!harness) return undefined;
-    return this.create(sessionId, harness, harness.buildResumeArgs(sessionId, fork), projectPath, configDir);
+    return this.create(
+      sessionId,
+      harness,
+      harness.buildResumeArgs(sessionId, fork),
+      projectPath,
+      configDir,
+    );
   }
 
   /**
@@ -332,7 +338,13 @@ export class SpexrDarkfactoryTerminalManager {
     projectPath: string,
     ownsAccount: boolean,
   ): { shellArgs: string[] } {
-    const line = buildLaunchLine({ plan, args: resumeArgs, cwd: projectPath, ownsAccount, keepShell: true });
+    const line = buildLaunchLine({
+      plan,
+      args: resumeArgs,
+      cwd: projectPath,
+      ownsAccount,
+      keepShell: true,
+    });
     return { shellArgs: ["-i", "-l", "-c", line] };
   }
 
@@ -342,7 +354,8 @@ export class SpexrDarkfactoryTerminalManager {
    * binary. Opencode takes no account and no profile.
    */
   private launchPlan(harness: HarnessCore, dir: string, projectPath: string): LaunchPlan {
-    if (harness.id !== "claude") return { command: "opencode", exportConfigDir: "", unquoted: true };
+    if (harness.id !== "claude")
+      return { command: "opencode", exportConfigDir: "", unquoted: true };
     const resource = resourceUriFor(projectPath);
     const exe = (
       this.preferences.get<string>(SPEXR_CLAUDE_EXECUTABLE_PREFERENCE, "", resource) ?? ""

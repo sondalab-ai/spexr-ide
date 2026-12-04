@@ -18,14 +18,14 @@
   /* Syntax highlight — adopt the shared DS atom-one palette (--sl-code-*, which
      flips per [data-sl-theme]). Mapped once here; hljs stays undefined in HC,
      where the DS omits --sl-code-* (unchanged from before the migration). */
-  --sl-hljs-base:    var(--sl-code-fg);
+  --sl-hljs-base: var(--sl-code-fg);
   --sl-hljs-comment: var(--sl-code-comment);
   --sl-hljs-keyword: var(--sl-code-keyword);
-  --sl-hljs-string:  var(--sl-code-string);
+  --sl-hljs-string: var(--sl-code-string);
   --sl-hljs-literal: var(--sl-code-boolean);
-  --sl-hljs-number:  var(--sl-code-number);
-  --sl-hljs-tag:     var(--sl-code-tag);
-  --sl-hljs-title:   var(--sl-code-function);
+  --sl-hljs-number: var(--sl-code-number);
+  --sl-hljs-tag: var(--sl-code-tag);
+  --sl-hljs-title: var(--sl-code-function);
   --sl-hljs-builtin: var(--sl-code-builtin);
 }
 
@@ -51,7 +51,9 @@
      accent turned 24 degrees toward violet and, on paper, one shade step
      deeper (the kit's --slc-shade-step), as the kit's own depth is darker on
      light than on dark. Derived, so it follows the accent. */
-  --sl-accent-depth: oklch(from var(--sl-accent-default) calc(l - var(--slc-shade-step, 0.075)) c calc(h + 24));
+  --sl-accent-depth: oklch(
+    from var(--sl-accent-default) calc(l - var(--slc-shade-step, 0.075)) c calc(h + 24)
+  );
 }
 
 [data-sl-theme="dark"] {

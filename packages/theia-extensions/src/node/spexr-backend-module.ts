@@ -12,19 +12,35 @@ import { SpexrAgentBackendService } from "./spexr-agent-backend-service.js";
 import { SpexrGitBackendService } from "./spexr-git-backend-service.js";
 import { SEARCH_SERVICE_PATH, type SpexrSearchClient } from "../common/search-protocol.js";
 import { EmbedderToken, TransformersEmbedder, type Embedder } from "./search/embedding-model.js";
-import { DescriptionGeneratorToken, type DescriptionGenerator } from "./search/description-format.js";
+import {
+  DescriptionGeneratorToken,
+  type DescriptionGenerator,
+} from "./search/description-format.js";
 import { WorkerDescriptionGenerator } from "./search/worker-description-generator.js";
 import { SpexrSearchBackendService } from "./search/spexr-search-backend-service.js";
-import { DARKFACTORY_SERVICE_PATH, type SpexrDarkfactoryClient } from "../common/darkfactory-protocol.js";
-import { AGENT_PANE_SERVICE_PATH, type AgentPaneClient, type AgentPaneService } from "../common/agent-pane-protocol.js";
+import {
+  DARKFACTORY_SERVICE_PATH,
+  type SpexrDarkfactoryClient,
+} from "../common/darkfactory-protocol.js";
+import {
+  AGENT_PANE_SERVICE_PATH,
+  type AgentPaneClient,
+  type AgentPaneService,
+} from "../common/agent-pane-protocol.js";
 import { AgentPaneBackendService } from "./darkfactory/agent-pane-service.js";
 import { ToolCounter } from "./darkfactory/tool-count.js";
 import { SpexrDarkfactoryBackendService } from "./darkfactory/spexr-darkfactory-backend-service.js";
 import { RESOURCE_SERVICE_PATH } from "../common/resource-protocol.js";
 import { SpexrResourceBackendService } from "./resources/spexr-resource-backend-service.js";
 import { POWER_SERVICE_PATH, type SpexrPowerService } from "../common/power-protocol.js";
-import { SpexrPowerBackendService, followPowerSaving } from "./power/spexr-power-backend-service.js";
-import { SCHEDULE_SERVICE_PATH, type SpexrScheduleClient } from "../common/schedule/schedule-protocol.js";
+import {
+  SpexrPowerBackendService,
+  followPowerSaving,
+} from "./power/spexr-power-backend-service.js";
+import {
+  SCHEDULE_SERVICE_PATH,
+  type SpexrScheduleClient,
+} from "../common/schedule/schedule-protocol.js";
 import { SpexrScheduleBackendService } from "./schedule/spexr-schedule-backend-service.js";
 import { ShellIntegrationInjector } from "@theia/terminal/lib/node/shell-integration-injector";
 import { SpexrShellIntegrationInjector } from "./terminal/spexr-shell-integration-injector.js";
@@ -37,7 +53,9 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   // Unguarded on purpose: the generated backend loads `messagingBackendModule`
   // before this one, so an upgrade that moves the binding should fail loudly
   // rather than leave the crash guard silently uninstalled.
-  rebind(WebsocketFrontendConnectionService).to(SpexrWebsocketFrontendConnectionService).inSingletonScope();
+  rebind(WebsocketFrontendConnectionService)
+    .to(SpexrWebsocketFrontendConnectionService)
+    .inSingletonScope();
 
   bind(SpexrParentWatchdog).toSelf().inSingletonScope();
   bind(BackendApplicationContribution).toService(SpexrParentWatchdog);
@@ -74,7 +92,10 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   bind(SpexrDecisionBackendService).toSelf().inSingletonScope();
   bind(ConnectionHandler)
     .toDynamicValue(
-      (ctx) => new RpcConnectionHandler(DECISION_SERVICE_PATH, () => ctx.container.get(SpexrDecisionBackendService)),
+      (ctx) =>
+        new RpcConnectionHandler(DECISION_SERVICE_PATH, () =>
+          ctx.container.get(SpexrDecisionBackendService),
+        ),
     )
     .inSingletonScope();
   bind(ConnectionHandler)
@@ -102,10 +123,13 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   bind(ConnectionHandler)
     .toDynamicValue((ctx) => {
       const service = ctx.container.get(SpexrDarkfactoryBackendService);
-      return new RpcConnectionHandler<SpexrDarkfactoryClient>(DARKFACTORY_SERVICE_PATH, (client) => {
-        service.setClient(client);
-        return service;
-      });
+      return new RpcConnectionHandler<SpexrDarkfactoryClient>(
+        DARKFACTORY_SERVICE_PATH,
+        (client) => {
+          service.setClient(client);
+          return service;
+        },
+      );
     })
     .inSingletonScope();
 
@@ -119,7 +143,11 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
           const service = new AgentPaneBackendService({ counter: toolCounter });
           service.setClient(client);
           client.onDidCloseConnection(() => service.dispose());
-          const exposed: AgentPaneService = { follow: (binding) => service.follow(binding), stop: () => service.stop(), readLog: (sessionId) => service.readLog(sessionId) };
+          const exposed: AgentPaneService = {
+            follow: (binding) => service.follow(binding),
+            stop: () => service.stop(),
+            readLog: (sessionId) => service.readLog(sessionId),
+          };
           return exposed;
         }),
     )
@@ -129,7 +157,12 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   bind(SpexrTerminalBlocksBackend).toSelf().inSingletonScope();
   rebind(ShellIntegrationInjector).to(SpexrShellIntegrationInjector).inSingletonScope();
   bind(ConnectionHandler)
-    .toDynamicValue((ctx) => new RpcConnectionHandler(TERMINAL_BLOCKS_SERVICE_PATH, () => ctx.container.get(SpexrTerminalBlocksBackend)))
+    .toDynamicValue(
+      (ctx) =>
+        new RpcConnectionHandler(TERMINAL_BLOCKS_SERVICE_PATH, () =>
+          ctx.container.get(SpexrTerminalBlocksBackend),
+        ),
+    )
     .inSingletonScope();
 
   bind(SchedulePty).toSelf().inSingletonScope();
@@ -148,7 +181,10 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
   bind(SpexrResourceBackendService).toSelf().inSingletonScope();
   bind(ConnectionHandler)
     .toDynamicValue(
-      (ctx) => new RpcConnectionHandler(RESOURCE_SERVICE_PATH, () => ctx.container.get(SpexrResourceBackendService)),
+      (ctx) =>
+        new RpcConnectionHandler(RESOURCE_SERVICE_PATH, () =>
+          ctx.container.get(SpexrResourceBackendService),
+        ),
     )
     .inSingletonScope();
 
@@ -168,8 +204,10 @@ export default new ContainerModule((bind, _unbind, _isBound, rebind) => {
       initialize: () => {
         followPowerSaving(ctx.container.get(SpexrPowerBackendService), {
           pauseRunningJobs: () => ctx.container.get(SpexrSearchBackendService).pauseRunningJobs(),
-          resumeDescriptionJob: (root) => ctx.container.get(SpexrSearchBackendService).resumeDescriptionJob(root),
-          setPollingPaused: (paused) => ctx.container.get(SpexrDarkfactoryBackendService).setPollingPaused(paused),
+          resumeDescriptionJob: (root) =>
+            ctx.container.get(SpexrSearchBackendService).resumeDescriptionJob(root),
+          setPollingPaused: (paused) =>
+            ctx.container.get(SpexrDarkfactoryBackendService).setPollingPaused(paused),
         });
       },
     }))

@@ -5,7 +5,15 @@ import { ColorDefaults } from "@theia/core/lib/common/color";
 import { terminalAnsiColorMap } from "@theia/terminal/lib/common/terminal-preferences";
 import { SPEXR_NEUTRALS } from "./spexr-neutrals.js";
 import { terminalColors } from "./spexr-terminal-palette.js";
-import { ACCENT, ACCENT_FILL, KIT_STATUS_FILL, accentText, accentTextActive, fillStep, labelOn } from "./spexr-accent.js";
+import {
+  ACCENT,
+  ACCENT_FILL,
+  KIT_STATUS_FILL,
+  accentText,
+  accentTextActive,
+  fillStep,
+  labelOn,
+} from "./spexr-accent.js";
 
 type PerTheme = { dark: string; light: string };
 
@@ -15,9 +23,20 @@ type PerTheme = { dark: string; light: string };
  * on spexr's fill today, the dark pole on a light fill). Pure and defaulted
  * to the registered fill, so a test can hand it another fill.
  */
-export function labelledFillColors(fill: PerTheme = ACCENT_FILL): { background: PerTheme; hoverBackground: PerTheme; foreground: PerTheme } {
-  const each = (f: (hex: string) => string): PerTheme => ({ dark: f(fill.dark), light: f(fill.light) });
-  return { background: each((hex) => hex), hoverBackground: each((hex) => fillStep(hex, "hover")), foreground: each(labelOn) };
+export function labelledFillColors(fill: PerTheme = ACCENT_FILL): {
+  background: PerTheme;
+  hoverBackground: PerTheme;
+  foreground: PerTheme;
+} {
+  const each = (f: (hex: string) => string): PerTheme => ({
+    dark: f(fill.dark),
+    light: f(fill.light),
+  });
+  return {
+    background: each((hex) => hex),
+    hoverBackground: each((hex) => fillStep(hex, "hover")),
+    foreground: each(labelOn),
+  };
 }
 
 /**
@@ -205,11 +224,26 @@ export class SpexrColorContribution implements ColorContribution {
     const light = terminalColors("light");
     for (const id of Object.keys(dark)) {
       const theia = terminalAnsiColorMap[id]?.defaults;
-      const hcDark = id === "terminal.foreground" ? "foreground" : id === "terminal.selectionBackground" ? "editor.selectionBackground" : ColorDefaults.getHCDark(theia);
-      const hcLight = id === "terminal.foreground" ? "foreground" : id === "terminal.selectionBackground" ? "editor.selectionBackground" : ColorDefaults.getHCLight(theia);
+      const hcDark =
+        id === "terminal.foreground"
+          ? "foreground"
+          : id === "terminal.selectionBackground"
+            ? "editor.selectionBackground"
+            : ColorDefaults.getHCDark(theia);
+      const hcLight =
+        id === "terminal.foreground"
+          ? "foreground"
+          : id === "terminal.selectionBackground"
+            ? "editor.selectionBackground"
+            : ColorDefaults.getHCLight(theia);
       colors.register({
         id,
-        defaults: { dark: dark[id]!, light: light[id]!, ...(hcDark !== undefined ? { hcDark } : {}), ...(hcLight !== undefined ? { hcLight } : {}) },
+        defaults: {
+          dark: dark[id]!,
+          light: light[id]!,
+          ...(hcDark !== undefined ? { hcDark } : {}),
+          ...(hcLight !== undefined ? { hcLight } : {}),
+        },
         description: `SPEXR: ${id} from the kit's roles.`,
       });
     }

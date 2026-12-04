@@ -2,7 +2,28 @@ import type { Locator, Page } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 
-export const SCENES = ["base", "agent-pane", "composer-focus", "agent-log", "terminal-blocks", "agent-needs-you", "palette", "toast", "focus-tree", "right-panel", "right-experts", "right-memory", "agent-front", "left-search", "left-scm", "tabs-crumbs", "status", "bottom-panel", "bottom-terminal", "late-font"] as const;
+export const SCENES = [
+  "base",
+  "agent-pane",
+  "composer-focus",
+  "agent-log",
+  "terminal-blocks",
+  "agent-needs-you",
+  "palette",
+  "toast",
+  "focus-tree",
+  "right-panel",
+  "right-experts",
+  "right-memory",
+  "agent-front",
+  "left-search",
+  "left-scm",
+  "tabs-crumbs",
+  "status",
+  "bottom-panel",
+  "bottom-terminal",
+  "late-font",
+] as const;
 export type Scene = (typeof SCENES)[number];
 
 export interface SceneResult {
@@ -30,7 +51,11 @@ export interface SceneAck {
   /** base: every terminal's name, and the one put in front of the bottom panel. */
   readonly terminal?: { readonly names: readonly string[]; readonly shown: string | null };
   /** base: the first visible line, and which of revealRange / revealLine / editorScroll got it there. */
-  readonly scroll?: { readonly topLine: number; readonly how: string; readonly trace: readonly string[] };
+  readonly scroll?: {
+    readonly topLine: number;
+    readonly how: string;
+    readonly trace: readonly string[];
+  };
   readonly [key: string]: unknown;
 }
 
@@ -72,7 +97,8 @@ export async function openCommandPalette(page: Page): Promise<Locator> {
       .catch(() => false);
     if (opened) break;
   }
-  if (!opened) throw new Error(`the command palette did not open (focus: ${await describeFocus(page)})`);
+  if (!opened)
+    throw new Error(`the command palette did not open (focus: ${await describeFocus(page)})`);
   return input;
 }
 
@@ -81,13 +107,20 @@ export async function describeFocus(page: Page): Promise<string> {
   return page.evaluate(() => {
     const el = document.activeElement;
     if (!el) return "none";
-    const cls = typeof el.className === "string" && el.className ? `.${el.className.trim().split(/\s+/).join(".")}` : "";
+    const cls =
+      typeof el.className === "string" && el.className
+        ? `.${el.className.trim().split(/\s+/).join(".")}`
+        : "";
     return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${cls}; document.hasFocus=${document.hasFocus()}`;
   });
 }
 
 /** Wait for the fixture extension's acknowledgement file, and return what it wrote. */
-export async function waitForAck(ackDir: string, name: string, timeoutMs = 120_000): Promise<unknown> {
+export async function waitForAck(
+  ackDir: string,
+  name: string,
+  timeoutMs = 120_000,
+): Promise<unknown> {
   const file = path.join(ackDir, `${name}.json`);
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -97,7 +130,8 @@ export async function waitForAck(ackDir: string, name: string, timeoutMs = 120_0
       if (data.ok === false) throw new Error(`fixture extension: ${name} failed: ${data.error}`);
       return data;
     }
-    if (Date.now() > deadline) throw new Error(`fixture extension: no "${name}" acknowledgement in ${timeoutMs} ms`);
+    if (Date.now() > deadline)
+      throw new Error(`fixture extension: no "${name}" acknowledgement in ${timeoutMs} ms`);
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
 }
@@ -111,7 +145,9 @@ export async function parkPointer(page: Page): Promise<void> {
   const box = await page.evaluate(() => {
     const el = document.getElementById("theia-bottom-content-panel");
     const r = el?.getBoundingClientRect();
-    return r && r.width > 0 ? { x: r.right - 24, y: r.bottom - 12 } : { x: window.innerWidth - 4, y: window.innerHeight - 40 };
+    return r && r.width > 0
+      ? { x: r.right - 24, y: r.bottom - 12 }
+      : { x: window.innerWidth - 4, y: window.innerHeight - 40 };
   });
   await page.mouse.move(box.x, box.y);
 }
@@ -166,16 +202,23 @@ async function diffShots(page: Page, a: Buffer, b: Buffer): Promise<PixelDiff> {
         return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
       };
       const [da, db] = await Promise.all([decode(a64), decode(b64)]);
-      if (da.width !== db.width || da.height !== db.height) return { changed: -1, box: "size changed" };
+      if (da.width !== db.width || da.height !== db.height)
+        return { changed: -1, box: "size changed" };
       // The masks are CSS px; the PNG is device px.
       const dpr = window.devicePixelRatio || 1;
       const masks = volatile.flatMap((sel) =>
         [...document.querySelectorAll(sel)].map((el) => {
           const r = el.getBoundingClientRect();
-          return { left: r.left * dpr, right: r.right * dpr, top: r.top * dpr, bottom: r.bottom * dpr };
+          return {
+            left: r.left * dpr,
+            right: r.right * dpr,
+            top: r.top * dpr,
+            bottom: r.bottom * dpr,
+          };
         }),
       );
-      const masked = (x: number, y: number): boolean => masks.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
+      const masked = (x: number, y: number): boolean =>
+        masks.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
       let changed = 0;
       let x0 = Infinity;
       let y0 = Infinity;
@@ -183,7 +226,12 @@ async function diffShots(page: Page, a: Buffer, b: Buffer): Promise<PixelDiff> {
       let y1 = -1;
       const w = da.width;
       for (let i = 0; i < da.data.length; i += 4) {
-        if (da.data[i] === db.data[i] && da.data[i + 1] === db.data[i + 1] && da.data[i + 2] === db.data[i + 2]) continue;
+        if (
+          da.data[i] === db.data[i] &&
+          da.data[i + 1] === db.data[i + 1] &&
+          da.data[i + 2] === db.data[i + 2]
+        )
+          continue;
         const x = (i / 4) % w;
         const y = Math.floor(i / 4 / w);
         if (masked(x, y)) continue;
@@ -230,7 +278,9 @@ async function pauseInfiniteAnimations(page: Page): Promise<number> {
 async function alignMainTabs(page: Page): Promise<number> {
   return page.evaluate(() => {
     let moved = 0;
-    for (const container of document.querySelectorAll<HTMLElement>("#theia-main-content-panel .lm-TabBar-content-container")) {
+    for (const container of document.querySelectorAll<HTMLElement>(
+      "#theia-main-content-panel .lm-TabBar-content-container",
+    )) {
       const current = container.querySelector<HTMLElement>(".lm-TabBar-tab.lm-mod-current");
       if (!current) continue;
       const target = Math.min(current.offsetLeft, container.scrollWidth - container.clientWidth);
@@ -265,7 +315,9 @@ export async function captureStable(
     pausedLoops += await pauseInfiniteAnimations(page);
     alignedStrips += await alignMainTabs(page);
     const next = await page.screenshot({ animations: "allow" });
-    lastDiff = next.equals(previous) ? { changed: 0, box: null } : await diffShots(page, previous, next);
+    lastDiff = next.equals(previous)
+      ? { changed: 0, box: null }
+      : await diffShots(page, previous, next);
     if (lastDiff.changed === 0) {
       fs.writeFileSync(file, next);
       return { attempts: attempt, stable: true, lastDiff, pausedLoops, alignedStrips };
@@ -279,7 +331,9 @@ export async function captureStable(
 /** The first editor line whose number is fully in view, read from Monaco's gutter. */
 export async function firstVisibleLine(page: Page): Promise<number | null> {
   return page.evaluate(() => {
-    const editor = [...document.querySelectorAll<HTMLElement>(".monaco-editor")].find((e) => e.getBoundingClientRect().width > 0 && e.querySelector(".view-lines"));
+    const editor = [...document.querySelectorAll<HTMLElement>(".monaco-editor")].find(
+      (e) => e.getBoundingClientRect().width > 0 && e.querySelector(".view-lines"),
+    );
     if (!editor) return null;
     const top = editor.getBoundingClientRect().top;
     const numbers = [...editor.querySelectorAll<HTMLElement>(".margin-view-overlays .line-numbers")]
@@ -299,7 +353,10 @@ export async function firstVisibleLine(page: Page): Promise<number | null> {
  * still for half a second (five reads 100ms apart), or after `timeoutMs`;
  * `held` says which.
  */
-export async function bottomPanelTop(page: Page, timeoutMs = 5_000): Promise<{ top: number; held: boolean } | null> {
+export async function bottomPanelTop(
+  page: Page,
+  timeoutMs = 5_000,
+): Promise<{ top: number; held: boolean } | null> {
   return page.evaluate(async (timeoutMs) => {
     const read = (): number | null => {
       const r = document.getElementById("theia-bottom-content-panel")?.getBoundingClientRect();
@@ -336,7 +393,12 @@ export async function captureCrop(
   const y = Math.min(...rows.map((r) => r.y));
   const right = Math.max(...rows.map((r) => r.x + r.w));
   const bottom = Math.max(...rows.map((r) => r.y + r.h));
-  const clip = { x: Math.floor(x), y: Math.floor(y), width: Math.ceil(right) - Math.floor(x), height: Math.ceil(bottom) - Math.floor(y) };
+  const clip = {
+    x: Math.floor(x),
+    y: Math.floor(y),
+    width: Math.ceil(right) - Math.floor(x),
+    height: Math.ceil(bottom) - Math.floor(y),
+  };
   fs.writeFileSync(file, await page.screenshot({ animations: "allow", clip }));
   return { attempts: 1, stable: true, lastDiff: null, pausedLoops: 0, alignedStrips: null };
 }

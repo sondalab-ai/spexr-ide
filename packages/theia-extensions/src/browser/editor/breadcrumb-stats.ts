@@ -26,7 +26,10 @@ export class BreadcrumbStats {
   private readonly sequence = new Map<string, number>();
   private readonly values = new Map<string, DiffStats | undefined>();
   /** The last stat computed, for the signature and text it was computed from. */
-  private readonly memo = new Map<string, { signature: string; textKey: string; stats: DiffStats | undefined }>();
+  private readonly memo = new Map<
+    string,
+    { signature: string; textKey: string; stats: DiffStats | undefined }
+  >();
 
   constructor(private readonly deps: StatsDeps) {}
 
@@ -46,12 +49,15 @@ export class BreadcrumbStats {
     this.sequence.set(uri, n);
     const root = repoRootFor(fsPath, this.deps.roots());
     if (!root) return this.store(uri, undefined);
-    const rel = fsPath.replace(/\\/g, "/").slice(root.replace(/\\/g, "/").replace(/\/+$/, "").length + 1);
+    const rel = fsPath
+      .replace(/\\/g, "/")
+      .slice(root.replace(/\\/g, "/").replace(/\/+$/, "").length + 1);
     const signature = await this.deps.signature(root, rel);
     if (this.sequence.get(uri) !== n) return false;
     const textKey = `${text.length}:${hashText(text)}`;
     const memo = this.memo.get(uri);
-    if (memo && memo.signature === signature && memo.textKey === textKey) return this.store(uri, memo.stats);
+    if (memo && memo.signature === signature && memo.textKey === textKey)
+      return this.store(uri, memo.stats);
     let head = this.cache.get(uri);
     if (!head || head.signature !== signature) {
       let read: string | undefined;

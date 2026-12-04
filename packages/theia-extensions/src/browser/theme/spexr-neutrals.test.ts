@@ -7,7 +7,9 @@ type Roles = Record<string, string>;
 
 /** spexr's generated neutrals for one theme, read from the installed kit's neutrals.json. */
 function kitRoles(theme: "light" | "dark"): Roles {
-  const json = JSON.parse(readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/neutrals.json"), "utf8"));
+  const json = JSON.parse(
+    readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/neutrals.json"), "utf8"),
+  );
   const roles = json.products?.spexr?.[theme] as Roles | undefined;
   if (!roles) throw new Error(`products.spexr.${theme} not found in neutrals.json`);
   return roles;
@@ -24,7 +26,13 @@ describe("SPEXR_NEUTRALS", () => {
     it(`is the kit's generated spexr ${theme} neutrals`, () => {
       const n = SPEXR_NEUTRALS[theme];
       const k = kitRoles(theme);
-      expect({ canvas: n.canvas, surface: n.surface, raised: n.raised, fg: n.fg, fgMuted: n.fgMuted }).toEqual({
+      expect({
+        canvas: n.canvas,
+        surface: n.surface,
+        raised: n.raised,
+        fg: n.fg,
+        fgMuted: n.fgMuted,
+      }).toEqual({
         canvas: k["bg-canvas"],
         surface: k["bg-surface"],
         raised: k["bg-surface-raised"],
@@ -51,7 +59,9 @@ describe("SPEXR_NEUTRALS", () => {
 describe("the desktop app's literal canvas", () => {
   it("preload.html paints the kit's spexr canvas for each theme", () => {
     const html = desktopFile("preload.html");
-    const literal = /var canvas = theme === 'light' \? '(#[0-9a-f]{6})' : '(#[0-9a-f]{6})';/.exec(html);
+    const literal = /var canvas = theme === 'light' \? '(#[0-9a-f]{6})' : '(#[0-9a-f]{6})';/.exec(
+      html,
+    );
     expect(literal, "the canvas literal in preload.html").not.toBeNull();
     expect({ light: literal![1], dark: literal![2] }).toEqual({
       light: kitRoles("light")["bg-canvas"],
@@ -60,11 +70,15 @@ describe("the desktop app's literal canvas", () => {
   });
 
   it("preload.html selects the spexr product next to the theme", () => {
-    expect(desktopFile("preload.html")).toMatch(/root\.setAttribute\('data-sl-product', 'spexr'\);/);
+    expect(desktopFile("preload.html")).toMatch(
+      /root\.setAttribute\('data-sl-product', 'spexr'\);/,
+    );
   });
 
   it("the Electron window starts on the kit's spexr dark canvas", () => {
     const manifest = JSON.parse(desktopFile("package.json"));
-    expect(manifest.theia.frontend.config.electron.windowOptions.backgroundColor).toBe(kitRoles("dark")["bg-canvas"]);
+    expect(manifest.theia.frontend.config.electron.windowOptions.backgroundColor).toBe(
+      kitRoles("dark")["bg-canvas"],
+    );
   });
 });

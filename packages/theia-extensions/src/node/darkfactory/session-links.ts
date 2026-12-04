@@ -3,7 +3,8 @@ import type { TurnEntry } from "./turns.js";
 
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 const PULL_REQUEST = /https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)/g;
-const LOCAL = /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::(\d{2,5}))?(\/[^\s"'<>`)\]}]*)?/g;
+const LOCAL =
+  /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::(\d{2,5}))?(\/[^\s"'<>`)\]}]*)?/g;
 /** Sentence punctuation that ends a URL written in prose. */
 const TRAILING = /[.,;:!?]+$/;
 
@@ -28,14 +29,22 @@ function linksIn(raw: string): SessionLink[] {
   const found: SessionLink[] = [];
   for (const m of text.matchAll(PULL_REQUEST)) {
     const [, owner, repo, n] = m;
-    found.push({ kind: "pr", url: `https://github.com/${owner}/${repo}/pull/${n}`, label: `PR #${n} · ${repo}` });
+    found.push({
+      kind: "pr",
+      url: `https://github.com/${owner}/${repo}/pull/${n}`,
+      label: `PR #${n} · ${repo}`,
+    });
   }
   for (const m of text.matchAll(LOCAL)) {
     const port = m[1] ? `:${m[1]}` : "";
     const path = (m[2] ?? "").replace(TRAILING, "");
     const scheme = m[0].startsWith("https") ? "https" : "http";
     const shownPath = path === "/" ? "" : path;
-    found.push({ kind: "local", url: `${scheme}://localhost${port}${path}`, label: `localhost${port}${shownPath}` });
+    found.push({
+      kind: "local",
+      url: `${scheme}://localhost${port}${path}`,
+      label: `localhost${port}${shownPath}`,
+    });
   }
   return found;
 }

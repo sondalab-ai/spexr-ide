@@ -1,5 +1,8 @@
 import { WebSocketConnectionProvider } from "@theia/core/lib/browser/messaging/ws-connection-provider";
-import { DARKFACTORY_SERVICE_PATH, type SpexrDarkfactoryService } from "../../common/darkfactory-protocol.js";
+import {
+  DARKFACTORY_SERVICE_PATH,
+  type SpexrDarkfactoryService,
+} from "../../common/darkfactory-protocol.js";
 
 /**
  * Symbol used to inject the backend `SpexrDarkfactoryService` proxy in the frontend.

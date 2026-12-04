@@ -21,7 +21,10 @@ export function readSidebarPrefs(storage: PrefStorage): SidebarPrefs {
     if (!raw || typeof raw !== "object") return DEFAULT;
     return {
       open: typeof raw.open === "boolean" ? raw.open : DEFAULT.open,
-      width: typeof raw.width === "number" && Number.isFinite(raw.width) ? clamp(raw.width) : DEFAULT.width,
+      width:
+        typeof raw.width === "number" && Number.isFinite(raw.width)
+          ? clamp(raw.width)
+          : DEFAULT.width,
     };
   } catch {
     return DEFAULT;

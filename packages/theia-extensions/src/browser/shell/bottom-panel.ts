@@ -19,7 +19,8 @@ export const TERMINAL_TITLE = "Terminal";
 /** The first title not in `taken`: "Terminal", else "Terminal 2", and so on, so a closed terminal's number is given again. */
 export function nextTerminalTitle(taken: readonly string[]): string {
   if (!taken.includes(TERMINAL_TITLE)) return TERMINAL_TITLE;
-  for (let n = 2; ; n++) if (!taken.includes(`${TERMINAL_TITLE} ${n}`)) return `${TERMINAL_TITLE} ${n}`;
+  for (let n = 2; ; n++)
+    if (!taken.includes(`${TERMINAL_TITLE} ${n}`)) return `${TERMINAL_TITLE} ${n}`;
 }
 
 /** How a bottom tab is ranked: terminals first, then Problems, Output and the Agent log; anything else after, in its own order. */
@@ -37,7 +38,10 @@ function rank(id: string): number {
  * tab moves, so a tab the user dragged stays where they put it. Lumino-free:
  * the contribution applies the move.
  */
-export function moveForAdded(ids: readonly string[], addedId: string): { id: string; to: number } | undefined {
+export function moveForAdded(
+  ids: readonly string[],
+  addedId: string,
+): { id: string; to: number } | undefined {
   const at = ids.indexOf(addedId);
   if (at < 0) return undefined;
   const others = ids.filter((id) => id !== addedId);
@@ -48,7 +52,10 @@ export function moveForAdded(ids: readonly string[], addedId: string): { id: str
 
 /** The bottom bar's widget ids in Lumen's order. Stable, a fixed point, and indifferent to a tab that is not there. */
 export function bottomOrder(ids: readonly string[]): string[] {
-  return ids.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).map((e) => e.id);
+  return ids
+    .map((id, i) => ({ id, i }))
+    .sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i)
+    .map((e) => e.id);
 }
 
 /** What decides whether a terminal is numbered: how it was made, read off the widget. */
@@ -79,6 +86,9 @@ export function titleFor(term: TerminalFacts, taken: readonly string[]): string 
 /** The Problems chip's tone: the worst severity, as the chip's own count (`ProblemManager.getProblemStat`) has it. Information and hints are neutral. */
 export type ProblemSeverity = "error" | "warning" | "none";
 
-export function severityFromStat(stat: { readonly errors: number; readonly warnings: number }): ProblemSeverity {
+export function severityFromStat(stat: {
+  readonly errors: number;
+  readonly warnings: number;
+}): ProblemSeverity {
   return stat.errors > 0 ? "error" : stat.warnings > 0 ? "warning" : "none";
 }

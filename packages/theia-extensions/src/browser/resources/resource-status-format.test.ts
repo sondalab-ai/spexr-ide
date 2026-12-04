@@ -39,7 +39,13 @@ describe("resourceRows", () => {
       ["Terminals & agents", "500 MB", "4%", "2"],
     ]);
     expect(groups.map((g) => g.share.toFixed(3))).toEqual(["0.651", "0.023", "0.326"]);
-    expect(total).toMatchObject({ label: "Total", memory: "1.5 GB", cpu: "14%", processes: "8", share: 1 });
+    expect(total).toMatchObject({
+      label: "Total",
+      memory: "1.5 GB",
+      cpu: "14%",
+      processes: "8",
+      share: 1,
+    });
   });
 
   it("reports no share when nothing is resident", () => {
@@ -80,8 +86,23 @@ describe("renderResourceTooltip", () => {
     expect(root.find("spexr-telemetry__meta")[0]?.textContent).toBe("sampled every 4 s");
     const rows = root.find("spexr-telemetry__row");
     expect(rows).toHaveLength(5);
-    expect(rows[4]?.children.map((c) => c.textContent)).toEqual(["Total", "1.5 GB", "14%", "8", ""]);
-    expect(root.find("spexr-telemetry__fill").map((f) => f.style.width)).toEqual(["65.1%", "2.3%", "32.6%"]);
-    expect(root.find("spexr-telemetry__note").map((n) => n.textContent).join(" ")).toContain("per core");
+    expect(rows[4]?.children.map((c) => c.textContent)).toEqual([
+      "Total",
+      "1.5 GB",
+      "14%",
+      "8",
+      "",
+    ]);
+    expect(root.find("spexr-telemetry__fill").map((f) => f.style.width)).toEqual([
+      "65.1%",
+      "2.3%",
+      "32.6%",
+    ]);
+    expect(
+      root
+        .find("spexr-telemetry__note")
+        .map((n) => n.textContent)
+        .join(" "),
+    ).toContain("per core");
   });
 });

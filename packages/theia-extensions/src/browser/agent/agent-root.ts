@@ -32,7 +32,10 @@ export function chooseAgentRoot(input: {
  * uses: the one the agent last ran in, while it is still part of the
  * workspace, otherwise the first folder.
  */
-export function rememberedRoot(roots: readonly string[], remembered: string | undefined): string | undefined {
+export function rememberedRoot(
+  roots: readonly string[],
+  remembered: string | undefined,
+): string | undefined {
   return remembered !== undefined && roots.includes(remembered) ? remembered : roots[0];
 }
 

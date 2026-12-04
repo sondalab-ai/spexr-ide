@@ -12,7 +12,9 @@ import { buildFollowEvents, type TurnEntry } from "./turns.js";
  * it before it gets there: a transcript they cannot read, or classify as the
  * demo needs, would show up only as a wrong picture.
  */
-const DIR = fileURLToPath(new URL("../../../../../tests/visual/fixtures/claude-sessions/", import.meta.url));
+const DIR = fileURLToPath(
+  new URL("../../../../../tests/visual/fixtures/claude-sessions/", import.meta.url),
+);
 const WS = "/runner/work/_temp/spexr-visual/dark-0/ws/probe-engine";
 const SITE = "/runner/work/_temp/spexr-visual/dark-0/ws/prism-site";
 
@@ -32,14 +34,24 @@ type Entry = Record<string, any>; // eslint-disable-line @typescript-eslint/no-e
 
 /** The raw lines, as the run will write them once the two paths are filled in. */
 function lines(m: Manifest): string[] {
-  const text = readFileSync(DIR + m.file, "utf8").split("{{WS}}").join(WS).split("{{SITE}}").join(SITE);
+  const text = readFileSync(DIR + m.file, "utf8")
+    .split("{{WS}}")
+    .join(WS)
+    .split("{{SITE}}")
+    .join(SITE);
   return text.split("\n").filter(Boolean);
 }
 const load = (m: Manifest): Entry[] => lines(m).map((l) => JSON.parse(l) as Entry);
 const of = (name: string): Manifest => manifest.find((m) => m.name === name)!;
 const blocks = (e: Entry): Entry[] => (Array.isArray(e.message?.content) ? e.message.content : []);
-const uses = (entries: Entry[]): Entry[] => entries.flatMap((e) => (e.message?.role === "assistant" ? blocks(e).filter((b) => b.type === "tool_use") : []));
-const results = (entries: Entry[]): Entry[] => entries.flatMap((e) => (e.message?.role === "user" ? blocks(e).filter((b) => b.type === "tool_result") : []));
+const uses = (entries: Entry[]): Entry[] =>
+  entries.flatMap((e) =>
+    e.message?.role === "assistant" ? blocks(e).filter((b) => b.type === "tool_use") : [],
+  );
+const results = (entries: Entry[]): Entry[] =>
+  entries.flatMap((e) =>
+    e.message?.role === "user" ? blocks(e).filter((b) => b.type === "tool_result") : [],
+  );
 const dirOf = (m: Manifest): string => (m.project === "ws" ? WS : SITE);
 
 describe("parity fixture transcripts", () => {
@@ -102,7 +114,9 @@ describe("Refactor the audit", () => {
 
   it("has an Edit whose structuredPatch is +14 -3, and a failed tool", () => {
     const edits = entries.filter((e) => e.toolUseResult?.structuredPatch);
-    const latest = edits[edits.length - 1]!.toolUseResult.structuredPatch as Array<{ lines: string[] }>;
+    const latest = edits[edits.length - 1]!.toolUseResult.structuredPatch as Array<{
+      lines: string[];
+    }>;
     const all = latest.flatMap((h) => h.lines);
     expect(all.filter((l) => l.startsWith("+")).length).toBe(14);
     expect(all.filter((l) => l.startsWith("-")).length).toBe(3);
@@ -112,10 +126,15 @@ describe("Refactor the audit", () => {
 
   it("times the Bash test at 2.4 s and the Edit at 1.1 s, from the use to its result", () => {
     const at = new Map<string, number>();
-    for (const e of entries) for (const b of blocks(e)) if (b.type === "tool_use") at.set(b.id, Date.parse(e.timestamp));
+    for (const e of entries)
+      for (const b of blocks(e)) if (b.type === "tool_use") at.set(b.id, Date.parse(e.timestamp));
     const took = (name: string, match: string): number => {
-      const use = uses(entries).find((b) => b.name === name && JSON.stringify(b.input).includes(match))!;
-      const res = entries.find((e) => blocks(e).some((b) => b.type === "tool_result" && b.tool_use_id === use.id))!;
+      const use = uses(entries).find(
+        (b) => b.name === name && JSON.stringify(b.input).includes(match),
+      )!;
+      const res = entries.find((e) =>
+        blocks(e).some((b) => b.type === "tool_result" && b.tool_use_id === use.id),
+      )!;
       return Date.parse(res.timestamp) - at.get(use.id)!;
     };
     expect(took("Bash", "pnpm test probe")).toBe(2400);
@@ -123,8 +142,14 @@ describe("Refactor the audit", () => {
   });
 
   it("ends on a TodoWrite with 2 of 3 completed, then the unresolved audit", () => {
-    const todos = entries.flatMap((e) => (e.toolUseResult?.newTodos ? [e.toolUseResult.newTodos as Array<{ status: string }>] : []));
-    expect(todos[todos.length - 1]!.map((t) => t.status)).toEqual(["completed", "completed", "in_progress"]);
+    const todos = entries.flatMap((e) =>
+      e.toolUseResult?.newTodos ? [e.toolUseResult.newTodos as Array<{ status: string }>] : [],
+    );
+    expect(todos[todos.length - 1]!.map((t) => t.status)).toEqual([
+      "completed",
+      "completed",
+      "in_progress",
+    ]);
     const last = uses(entries)[13]!;
     expect(last.name).toBe("Bash");
     expect(last.input.command).toBe("pnpm sl-audit");
@@ -159,7 +184,8 @@ describe("the wall's own readers on the fixture", () => {
   it("render to follow events: prompt, prose, tools, results and an error", () => {
     const events = buildFollowEvents(load(of("Refactor the audit")) as TurnEntry[], 200);
     const kinds = new Set(events.map((e) => e.kind));
-    for (const kind of ["prompt", "assistant", "tool", "result", "error"] as const) expect(kinds.has(kind)).toBe(true);
+    for (const kind of ["prompt", "assistant", "tool", "result", "error"] as const)
+      expect(kinds.has(kind)).toBe(true);
     expect(events[0]!.kind).toBe("prompt");
     expect(events[0]!.text).toContain("cache.write awaited");
     expect(events[events.length - 1]).toMatchObject({ kind: "tool", text: "pnpm sl-audit" });
@@ -184,7 +210,11 @@ describe("the wall's own readers on the fixture", () => {
     const m = of("Refactor the audit");
     const entries = load(m);
     const now = Date.parse("2026-10-09T15:00:00Z");
-    expect(classifySession(WS, now - 5_000, true, new Set([WS]), now, entries, "default").needsYou).toBe(true);
-    expect(classifySession(WS, now - 5_000, true, new Set([WS]), now, entries, "auto").state).toBe("working");
+    expect(
+      classifySession(WS, now - 5_000, true, new Set([WS]), now, entries, "default").needsYou,
+    ).toBe(true);
+    expect(classifySession(WS, now - 5_000, true, new Set([WS]), now, entries, "auto").state).toBe(
+      "working",
+    );
   });
 });

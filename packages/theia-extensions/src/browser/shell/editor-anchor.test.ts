@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { EDITOR_ANCHOR_VARS, editorAnchor, publishEditorAnchor, trackEditorAnchor, type AnchorRoot, type AnchorWindow } from "./editor-anchor.js";
+import {
+  EDITOR_ANCHOR_VARS,
+  editorAnchor,
+  publishEditorAnchor,
+  trackEditorAnchor,
+  type AnchorRoot,
+  type AnchorWindow,
+} from "./editor-anchor.js";
 
 const fakeRoot = (): AnchorRoot & { vars: Map<string, string> } => {
   const vars = new Map<string, string>();
@@ -45,7 +52,12 @@ describe("the editor anchor", () => {
 
 describe("tracking the editor anchor", () => {
   /** A window whose observers can be fired by hand, and whose disconnects are counted. */
-  function fakeWindow(): { win: AnchorWindow; fire(): void; observed: unknown[]; disconnected: () => number } {
+  function fakeWindow(): {
+    win: AnchorWindow;
+    fire(): void;
+    observed: unknown[];
+    disconnected: () => number;
+  } {
     const callbacks: Array<() => void> = [];
     const observed: unknown[] = [];
     let disconnects = 0;
@@ -60,7 +72,12 @@ describe("tracking the editor anchor", () => {
         disconnects++;
       }
     }
-    return { win: { innerWidth: 1440, ResizeObserver: FakeObserver }, fire: () => callbacks.forEach((c) => c()), observed, disconnected: () => disconnects };
+    return {
+      win: { innerWidth: 1440, ResizeObserver: FakeObserver },
+      fire: () => callbacks.forEach((c) => c()),
+      observed,
+      disconnected: () => disconnects,
+    };
   }
 
   it("publishes now, follows the island and the sides, and stops when disposed", () => {

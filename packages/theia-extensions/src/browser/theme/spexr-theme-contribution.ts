@@ -4,7 +4,11 @@ import { ThemeService } from "@theia/core/lib/browser/theming";
 import { mount as mountEffects } from "@spexr/ui-kit/effects";
 import { SPEXR_NEUTRALS } from "./spexr-neutrals.js";
 import { theiaChromeCss } from "./theia-chrome-css.js";
-import { SPEXR_THEME_BY_THEIA, THEIA_THEME_BY_SPEXR, resolveStartTheme } from "./spexr-theme-ids.js";
+import {
+  SPEXR_THEME_BY_THEIA,
+  THEIA_THEME_BY_SPEXR,
+  resolveStartTheme,
+} from "./spexr-theme-ids.js";
 
 /**
  * Keeps the design tokens and Theia's native chrome on the same theme.

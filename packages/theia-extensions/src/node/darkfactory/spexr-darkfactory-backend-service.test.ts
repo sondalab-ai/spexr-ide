@@ -127,11 +127,17 @@ describe("SpexrDarkfactoryBackendService v2", () => {
       const pushed: AgentTile[][] = [];
       const s = svc({
         configDirs: [],
-        listTranscripts: async () => (await defaultTranscripts()).map((u) => ({ ...u, claude: { ...u.claude!, transcriptPath } })),
+        listTranscripts: async () =>
+          (await defaultTranscripts()).map((u) => ({
+            ...u,
+            claude: { ...u.claude!, transcriptPath },
+          })),
       });
       s.setClient({ ...fakeClient, onTilesChanged: (tiles) => pushed.push(tiles) });
       expect((await s.listTiles())[0]!.toolCount).toBeUndefined();
-      await vi.waitFor(() => expect(pushed.some((tiles) => tiles[0]?.toolCount === 3)).toBe(true), { timeout: 2000 });
+      await vi.waitFor(() => expect(pushed.some((tiles) => tiles[0]?.toolCount === 3)).toBe(true), {
+        timeout: 2000,
+      });
       expect((await s.listTiles())[0]!.toolCount).toBe(3);
       s.dispose();
     } finally {
@@ -148,7 +154,11 @@ describe("SpexrDarkfactoryBackendService v2", () => {
       const s = svc({
         configDirs: [],
         liveProjectDirs: () => Promise.resolve(new Set<string>()),
-        listTranscripts: async () => (await defaultTranscripts()).map((u) => ({ ...u, claude: { ...u.claude!, transcriptPath } })),
+        listTranscripts: async () =>
+          (await defaultTranscripts()).map((u) => ({
+            ...u,
+            claude: { ...u.claude!, transcriptPath },
+          })),
       });
       await s.indexNow();
       expect((await s.listTiles())[0]).toMatchObject({ state: "idle", toolCount: 2 });
@@ -672,7 +682,11 @@ function fakeWatch(
   };
 }
 
-const fakeClient: SpexrDarkfactoryClient = { onTilesChanged: () => {}, onFollowChunk: () => {}, onSessionIndexProgress: () => {} };
+const fakeClient: SpexrDarkfactoryClient = {
+  onTilesChanged: () => {},
+  onFollowChunk: () => {},
+  onSessionIndexProgress: () => {},
+};
 
 type NameStoreDeps = Required<Pick<DarkfactoryDeps, "sessionNameStore" | "projectNameStore">>;
 
@@ -866,16 +880,18 @@ describe("wall polling", () => {
     vi.useFakeTimers();
     try {
       let scans = 0;
-      const s = withoutCrawl(svc({
-        configDirs: [],
-        detect: () => false,
-        watchDir: fakeWatch([]),
-        ...memoryNameStores(),
-        listTranscripts: async () => {
-          scans++;
-          return [];
-        },
-      }));
+      const s = withoutCrawl(
+        svc({
+          configDirs: [],
+          detect: () => false,
+          watchDir: fakeWatch([]),
+          ...memoryNameStores(),
+          listTranscripts: async () => {
+            scans++;
+            return [];
+          },
+        }),
+      );
       s.setClient(fakeClient);
       expect(scans).toBe(0); // arming the watchers alone does not scan
       await vi.advanceTimersByTimeAsync(20_000); // POLL_INTERVAL_MS
@@ -894,17 +910,19 @@ describe("wall polling", () => {
 describe("requestScans (the plant schedule's shared scan ticker)", () => {
   const counting = () => {
     const c = { scans: 0, gate: undefined as Promise<void> | undefined };
-    const s = withoutCrawl(svc({
-      configDirs: [],
-      detect: () => false,
-      watchDir: fakeWatch([]),
-      ...memoryNameStores(),
-      listTranscripts: async () => {
-        c.scans++;
-        await c.gate;
-        return [];
-      },
-    }));
+    const s = withoutCrawl(
+      svc({
+        configDirs: [],
+        detect: () => false,
+        watchDir: fakeWatch([]),
+        ...memoryNameStores(),
+        listTranscripts: async () => {
+          c.scans++;
+          await c.gate;
+          return [];
+        },
+      }),
+    );
     return { s, c };
   };
 
@@ -992,16 +1010,18 @@ describe("setPollingPaused", () => {
     vi.useFakeTimers();
     try {
       let scans = 0;
-      const s = withoutCrawl(svc({
-        configDirs: [],
-        detect: () => false,
-        watchDir: fakeWatch([]),
-        ...memoryNameStores(),
-        listTranscripts: async () => {
-          scans++;
-          return [];
-        },
-      }));
+      const s = withoutCrawl(
+        svc({
+          configDirs: [],
+          detect: () => false,
+          watchDir: fakeWatch([]),
+          ...memoryNameStores(),
+          listTranscripts: async () => {
+            scans++;
+            return [];
+          },
+        }),
+      );
       s.setClient(fakeClient);
       s.setPollingPaused(true);
       await vi.advanceTimersByTimeAsync(40_000);
@@ -1147,7 +1167,10 @@ describe("renameSession", () => {
       const s = svc({ sessionNamesPath: join(dir, "names.json") });
       const ids = Array.from({ length: 12 }, (_, i) => `s${i}`);
       await Promise.all(ids.map((id) => s.renameSession(id, `Name ${id}`)));
-      const onDisk = JSON.parse(await readFile(join(dir, "names.json"), "utf8")) as Record<string, string>;
+      const onDisk = JSON.parse(await readFile(join(dir, "names.json"), "utf8")) as Record<
+        string,
+        string
+      >;
       expect(Object.keys(onDisk).sort()).toEqual([...ids].sort());
       s.dispose();
     } finally {
@@ -1317,7 +1340,9 @@ describe("renameProject", () => {
       await s.listTiles();
       await s.renameProject("/Users/x/src/proj", "Day job");
       await s.renameProject("/Users/x/src/proj", "   ");
-      expect(pushed.at(-1)!.find((t) => t.sessionId === "a")).not.toHaveProperty("projectCustomName");
+      expect(pushed.at(-1)!.find((t) => t.sessionId === "a")).not.toHaveProperty(
+        "projectCustomName",
+      );
       expect((await s.listTiles()).find((t) => t.sessionId === "a")).not.toHaveProperty(
         "projectCustomName",
       );
@@ -1368,7 +1393,9 @@ describe("the name sweep", () => {
         sessionId,
         projectPath: "",
         mtimeMs: NOW - 5_000,
-        loadEntries: async () => [{ cwd: "/Users/x/src/other", type: "user", message: { role: "user", content: "hi" } }],
+        loadEntries: async () => [
+          { cwd: "/Users/x/src/other", type: "user", message: { role: "user", content: "hi" } },
+        ],
       },
       claude: {
         sessionId,
@@ -1572,7 +1599,9 @@ describe("renameSession and the search index", () => {
       sessionIndexPath: indexPath,
       sessionNamesPath: namesPath,
       embed: async (texts: string[]) =>
-        texts.map((t) => (/hydra/i.test(t) ? Float32Array.from([1, 0]) : Float32Array.from([0, 1]))),
+        texts.map((t) =>
+          /hydra/i.test(t) ? Float32Array.from([1, 0]) : Float32Array.from([0, 1]),
+        ),
     });
   }
 
@@ -1673,7 +1702,11 @@ describe("listSessionLinks", () => {
               mtimeMs: NOW - 5_000,
               loadEntries: async () => [
                 { type: "mode", mode: "normal" },
-                { cwd: "/Users/x/src/proj", type: "user", message: { role: "user", content: "go" } },
+                {
+                  cwd: "/Users/x/src/proj",
+                  type: "user",
+                  message: { role: "user", content: "go" },
+                },
               ],
             },
             claude: {
@@ -1684,7 +1717,11 @@ describe("listSessionLinks", () => {
               readLines: () =>
                 Promise.resolve([
                   line({ type: "mode", mode: "normal" }),
-                  line({ cwd: "/Users/x/src/proj", type: "user", message: { role: "user", content: "go" } }),
+                  line({
+                    cwd: "/Users/x/src/proj",
+                    type: "user",
+                    message: { role: "user", content: "go" },
+                  }),
                 ]),
             },
           },
@@ -1697,7 +1734,9 @@ describe("listSessionLinks", () => {
   it("returns the links a transcript printed, then only picks up what was appended", async () => {
     const { s, file, dir } = await withTranscript([prResult(1)]);
     try {
-      expect((await s.listSessionLinks("s1")).map((l) => l.url)).toEqual(["https://github.com/o/r/pull/1"]);
+      expect((await s.listSessionLinks("s1")).map((l) => l.url)).toEqual([
+        "https://github.com/o/r/pull/1",
+      ]);
       await writeFile(file, prResult(2) + "\n", { flag: "a" });
       expect((await s.listSessionLinks("s1")).map((l) => l.url)).toEqual([
         "https://github.com/o/r/pull/2",
@@ -1720,7 +1759,10 @@ describe("startFollow", () => {
     const entries = [
       { type: "mode", mode: "normal" },
       { cwd: "/Users/x/src/proj", type: "user", message: { role: "user", content: "hello there" } },
-      { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: "hi" }] } },
+      {
+        type: "assistant",
+        message: { role: "assistant", content: [{ type: "text", text: "hi" }] },
+      },
     ];
     await writeFile(file, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
     const s = svc({
@@ -1728,7 +1770,12 @@ describe("startFollow", () => {
         Promise.resolve([
           {
             harness: claudeHarness,
-            ref: { sessionId: "s1", projectPath: "", mtimeMs: NOW - 5_000, loadEntries: async () => entries },
+            ref: {
+              sessionId: "s1",
+              projectPath: "",
+              mtimeMs: NOW - 5_000,
+              loadEntries: async () => entries,
+            },
             claude: {
               sessionId: "s1",
               transcriptPath: file,
@@ -1805,7 +1852,12 @@ describe("wall window: SDK runs and resume copies", () => {
     const reads = { n: 0 };
     const sdk = await Promise.all(
       Array.from({ length: 70 }, (_, i) =>
-        claudeRef(`sdk${i}`, NOW - i, [{ ...turn(`u${i}`, "Review this change"), entrypoint: "sdk-py" }], reads),
+        claudeRef(
+          `sdk${i}`,
+          NOW - i,
+          [{ ...turn(`u${i}`, "Review this change"), entrypoint: "sdk-py" }],
+          reads,
+        ),
       ),
     );
     const real = await claudeRef("real", NOW - 1_000_000, [mode, turn("r", "build the wall")]);
@@ -1822,7 +1874,11 @@ describe("wall window: SDK runs and resume copies", () => {
 
   it("shows a resumed conversation once, on its newest copy, carrying the older copy's name", async () => {
     const namesPath = join(dir, "names.json");
-    const older = await claudeRef("older", NOW - 50_000, [mode, turn("r", "fix the wall"), turn("a1", "and the cards")]);
+    const older = await claudeRef("older", NOW - 50_000, [
+      mode,
+      turn("r", "fix the wall"),
+      turn("a1", "and the cards"),
+    ]);
     const newer = await claudeRef("newer", NOW - 1_000, [
       mode,
       turn("r", "fix the wall"),
@@ -1843,14 +1899,25 @@ describe("wall window: SDK runs and resume copies", () => {
   });
 
   it("reads the goal from further in when hook output pushed the first prompt past the head read", async () => {
-    const hook = { type: "attachment", attachment: { type: "hook_additional_context", content: "x".repeat(40_000) } };
+    const hook = {
+      type: "attachment",
+      attachment: { type: "hook_additional_context", content: "x".repeat(40_000) },
+    };
     const tool = {
       type: "assistant",
       uuid: "t1",
       cwd: "/Users/x/src/proj",
-      message: { role: "assistant", content: [{ type: "tool_use", name: "Bash", input: { command: "ls" } }] },
+      message: {
+        role: "assistant",
+        content: [{ type: "tool_use", name: "Bash", input: { command: "ls" } }],
+      },
     };
-    const ref = await claudeRef("hooked", NOW - 1_000, [mode, hook, turn("p", "clean up the wall"), tool]);
+    const ref = await claudeRef("hooked", NOW - 1_000, [
+      mode,
+      hook,
+      turn("p", "clean up the wall"),
+      tool,
+    ]);
     // The bounded read the scan gets: the head holds only the hook, the tail only tool calls.
     ref.ref.loadEntries = async () => [mode, tool];
     const s = svc({
@@ -1865,9 +1932,17 @@ describe("wall window: SDK runs and resume copies", () => {
     const home = join(dir, "home");
     const repo = join(home, "src", "hub");
     await mkdir(join(repo, ".git"), { recursive: true });
-    const cwdAt = (path: string) => ({ type: "user", uuid: path, cwd: path, message: { role: "user", content: "work" } });
+    const cwdAt = (path: string) => ({
+      type: "user",
+      uuid: path,
+      cwd: path,
+      message: { role: "user", content: "work" },
+    });
     const main = await claudeRef("main", NOW - 1_000, [mode, cwdAt(repo)]);
-    const wt = await claudeRef("wt", NOW - 2_000, [mode, cwdAt(join(repo, ".claude", "worktrees", "ds-729"))]);
+    const wt = await claudeRef("wt", NOW - 2_000, [
+      mode,
+      cwdAt(join(repo, ".claude", "worktrees", "ds-729")),
+    ]);
     const s = svc({
       listTranscripts: () => Promise.resolve([main, wt]),
       liveProjectDirs: () => Promise.resolve(new Set<string>()),
@@ -1885,8 +1960,18 @@ describe("wall window: SDK runs and resume copies", () => {
   });
 
   it("keeps both branches of a fork that each moved on", async () => {
-    const a = await claudeRef("branch-a", NOW - 2_000, [mode, turn("r", "fix"), turn("a1", "x"), turn("a2", "branch a")]);
-    const b = await claudeRef("branch-b", NOW - 1_000, [mode, turn("r", "fix"), turn("a1", "x"), turn("b2", "branch b")]);
+    const a = await claudeRef("branch-a", NOW - 2_000, [
+      mode,
+      turn("r", "fix"),
+      turn("a1", "x"),
+      turn("a2", "branch a"),
+    ]);
+    const b = await claudeRef("branch-b", NOW - 1_000, [
+      mode,
+      turn("r", "fix"),
+      turn("a1", "x"),
+      turn("b2", "branch b"),
+    ]);
     const s = svc({
       listTranscripts: () => Promise.resolve([a, b]),
       liveProjectDirs: () => Promise.resolve(new Set<string>()),

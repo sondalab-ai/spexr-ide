@@ -2,7 +2,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 /** Structural subset consumed by markdown rendering — IndexRecord satisfies this. */
-export type MapRow = { path: string; category: string; description: string; aiDescription?: string };
+export type MapRow = {
+  path: string;
+  category: string;
+  description: string;
+  aiDescription?: string;
+};
 
 function bestDescription(r: MapRow): string {
   return r.aiDescription ?? r.description ?? "";

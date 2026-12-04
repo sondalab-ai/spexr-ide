@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_PANE_MIGRATION_KEY, agentPaneStartup, takeAgentPaneReveal } from "./agent-pane-migration.js";
+import {
+  AGENT_PANE_MIGRATION_KEY,
+  agentPaneStartup,
+  takeAgentPaneReveal,
+} from "./agent-pane-migration.js";
 
 const memory = (): Pick<Storage, "getItem" | "setItem"> & { data: Map<string, string> } => {
   const data = new Map<string, string>();
@@ -16,7 +20,12 @@ describe("takeAgentPaneReveal", () => {
   });
 
   it("is false for a store that throws, or one that does not keep what it is given", () => {
-    const throwing = { getItem: () => { throw new Error("blocked"); }, setItem: () => undefined };
+    const throwing = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => undefined,
+    };
     expect(takeAgentPaneReveal(throwing)).toBe(false);
     const forgetful = { getItem: () => null, setItem: () => undefined };
     expect(takeAgentPaneReveal(forgetful)).toBe(false);
@@ -44,6 +53,8 @@ describe("agentPaneStartup", () => {
   });
 
   it("opens nothing on a saved layout when the store cannot be written: a broken store never reopens it on every launch", () => {
-    expect(agentPaneStartup(false, { getItem: () => null, setItem: () => undefined }).open).toBe(false);
+    expect(agentPaneStartup(false, { getItem: () => null, setItem: () => undefined }).open).toBe(
+      false,
+    );
   });
 });

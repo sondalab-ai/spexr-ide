@@ -10,7 +10,9 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 // run from another directory, or with `-c`, never loads this file, so the
 // `app` fixture in fixtures/app.ts refuses again before it launches anything.
 if (process.env.GITHUB_ACTIONS !== "true") {
-  throw new Error("tests/e2e launches spexr and runs only on a GitHub Actions runner (.github/workflows/e2e.yml).");
+  throw new Error(
+    "tests/e2e launches spexr and runs only on a GitHub Actions runner (.github/workflows/e2e.yml).",
+  );
 }
 
 export default defineConfig({

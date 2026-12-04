@@ -1,18 +1,66 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTile } from "../../common/darkfactory-protocol.js";
 import { STALE_MS } from "../../common/session-timing.js";
-import { SESSION_ROWS_MAX, agentsPill, formatAge, formatTokPerSec, modelItem, rowMeta, sessionRows, focusTarget, inWorkspace, shouldAddSessionsPart, toolsLabel, viewTarget } from "./sessions-model.js";
+import {
+  SESSION_ROWS_MAX,
+  agentsPill,
+  formatAge,
+  formatTokPerSec,
+  modelItem,
+  rowMeta,
+  sessionRows,
+  focusTarget,
+  inWorkspace,
+  shouldAddSessionsPart,
+  toolsLabel,
+  viewTarget,
+} from "./sessions-model.js";
 
 const NOW = 1_800_000_000_000;
 const MIN = 60_000;
 const tile = (sessionId: string, over: Partial<AgentTile> = {}): AgentTile =>
-  ({ sessionId, harness: "claude", transcriptPath: "", projectPath: "/w/probe-engine", projectName: "probe-engine", state: "done", needsYou: false, needsYouCertain: true, lastFailed: false, goal: "", actionLine: "", recentActions: [], lastActivityMs: NOW, turnCount: 1, accentId: 0, ...over }) as AgentTile;
+  ({
+    sessionId,
+    harness: "claude",
+    transcriptPath: "",
+    projectPath: "/w/probe-engine",
+    projectName: "probe-engine",
+    state: "done",
+    needsYou: false,
+    needsYouCertain: true,
+    lastFailed: false,
+    goal: "",
+    actionLine: "",
+    recentActions: [],
+    lastActivityMs: NOW,
+    turnCount: 1,
+    accentId: 0,
+    ...over,
+  }) as AgentTile;
 
 // The demo's three rows (showcase/screens.js), as the fixture's sessions produce them.
-const refactor = tile("a", { customName: "Refactor the audit", state: "working", toolCount: 14, lastActivityMs: NOW });
-const prism = tile("b", { customName: "Prism light theme", toolCount: 212, lastActivityMs: NOW - 60 * MIN });
-const edge = tile("c", { customName: "Edge in shade", toolCount: 58, lastActivityMs: NOW - 180 * MIN });
-const site = tile("d", { customName: "Marketing site rebuild", state: "working", toolCount: 198, projectPath: "/w/prism-site" });
+const refactor = tile("a", {
+  customName: "Refactor the audit",
+  state: "working",
+  toolCount: 14,
+  lastActivityMs: NOW,
+});
+const prism = tile("b", {
+  customName: "Prism light theme",
+  toolCount: 212,
+  lastActivityMs: NOW - 60 * MIN,
+});
+const edge = tile("c", {
+  customName: "Edge in shade",
+  toolCount: 58,
+  lastActivityMs: NOW - 180 * MIN,
+});
+const site = tile("d", {
+  customName: "Marketing site rebuild",
+  state: "working",
+  toolCount: 198,
+  projectPath: "/w/prism-site",
+});
 
 describe("formatAge", () => {
   it("writes now, minutes, hours and days, dropping the remainder", () => {
@@ -42,8 +90,12 @@ describe("rowMeta", () => {
   });
 
   it("says waiting for a session that needs the user, and done for one with no process, as the demo does", () => {
-    expect(rowMeta(tile("x", { state: "working", needsYou: true, toolCount: 3 }), NOW)).toBe("waiting · now · 3 tools");
-    expect(rowMeta(tile("x", { state: "idle", lastActivityMs: NOW - 5 * MIN }), NOW)).toBe("done · 5m");
+    expect(rowMeta(tile("x", { state: "working", needsYou: true, toolCount: 3 }), NOW)).toBe(
+      "waiting · now · 3 tools",
+    );
+    expect(rowMeta(tile("x", { state: "idle", lastActivityMs: NOW - 5 * MIN }), NOW)).toBe(
+      "done · 5m",
+    );
   });
 });
 
@@ -72,27 +124,43 @@ describe("sessionRows", () => {
   });
 
   it("takes the sessions of every root and of subfolders, however the root's path is spelled, and has none without a root", () => {
-    const sub = tile("sub", { projectPath: "/w/probe-engine/packages/app", customName: "In a subfolder" });
+    const sub = tile("sub", {
+      projectPath: "/w/probe-engine/packages/app",
+      customName: "In a subfolder",
+    });
     const other = tile("other", { projectPath: "/w/second-root", customName: "Second root" });
-    expect(sessionRows([refactor, sub], ["/w/probe-engine/"], NOW).rows.map((r) => r.name)).toEqual(["Refactor the audit", "In a subfolder"]);
-    expect(sessionRows([refactor, other, site], ["/w/probe-engine", "/w/second-root"], NOW).rows.map((r) => r.name).sort()).toEqual(["Refactor the audit", "Second root"]);
+    expect(sessionRows([refactor, sub], ["/w/probe-engine/"], NOW).rows.map((r) => r.name)).toEqual(
+      ["Refactor the audit", "In a subfolder"],
+    );
+    expect(
+      sessionRows([refactor, other, site], ["/w/probe-engine", "/w/second-root"], NOW)
+        .rows.map((r) => r.name)
+        .sort(),
+    ).toEqual(["Refactor the audit", "Second root"]);
     expect(sessionRows([refactor], [], NOW)).toEqual({ rows: [], more: 0 });
   });
 
   it("carries each row's harness, so a row from another CLI can be sent to the wall instead of the pane", () => {
     const oc = tile("oc", { harness: "opencode", customName: "An opencode session" });
-    expect(sessionRows([refactor, oc], ROOTS, NOW).rows.map((r) => r.harness)).toEqual(["claude", "opencode"]);
+    expect(sessionRows([refactor, oc], ROOTS, NOW).rows.map((r) => r.harness)).toEqual([
+      "claude",
+      "opencode",
+    ]);
   });
 
   it("caps the list and says how many more there are", () => {
-    const many = Array.from({ length: SESSION_ROWS_MAX + 5 }, (_, i) => tile(`s${i}`, { customName: `n${i}`, lastActivityMs: NOW - i * MIN }));
+    const many = Array.from({ length: SESSION_ROWS_MAX + 5 }, (_, i) =>
+      tile(`s${i}`, { customName: `n${i}`, lastActivityMs: NOW - i * MIN }),
+    );
     const { rows, more } = sessionRows(many, ROOTS, NOW);
     expect(rows).toHaveLength(SESSION_ROWS_MAX);
     expect(more).toBe(5);
   });
 
   it("shows the followed session even past the cap, pinned at the end, and counts the rest without it", () => {
-    const many = Array.from({ length: SESSION_ROWS_MAX + 5 }, (_, i) => tile(`s${i}`, { customName: `n${i}`, lastActivityMs: NOW - i * MIN }));
+    const many = Array.from({ length: SESSION_ROWS_MAX + 5 }, (_, i) =>
+      tile(`s${i}`, { customName: `n${i}`, lastActivityMs: NOW - i * MIN }),
+    );
     const last = `s${SESSION_ROWS_MAX + 4}`;
     const { rows, more } = sessionRows(many, ROOTS, NOW, last);
     expect(rows).toHaveLength(SESSION_ROWS_MAX + 1);
@@ -105,11 +173,22 @@ describe("sessionRows", () => {
   });
 
   it("takes the name the agent pane's head gives the followed session when the scan has none yet, and never over a name the user gave", () => {
-    const unnamed = tile("a", { goal: "Make cache.write awaited and keep the p95 under 2 ms. Show me the evidence." });
-    expect(sessionRows([unnamed], ROOTS, NOW, "a", { sessionId: "a", title: "Refactor the audit" }).rows[0]!.name).toBe("Refactor the audit");
-    expect(sessionRows([unnamed], ROOTS, NOW, "a").rows[0]!.name).toBe("Make cache.write awaited and keep the p95 under 2 ms");
-    expect(sessionRows([refactor], ROOTS, NOW, "a", { sessionId: "a", title: "Other" }).rows[0]!.name).toBe("Refactor the audit");
-    expect(sessionRows([unnamed], ROOTS, NOW, "a", { sessionId: "z", title: "Other" }).rows[0]!.name).toBe("Make cache.write awaited and keep the p95 under 2 ms");
+    const unnamed = tile("a", {
+      goal: "Make cache.write awaited and keep the p95 under 2 ms. Show me the evidence.",
+    });
+    expect(
+      sessionRows([unnamed], ROOTS, NOW, "a", { sessionId: "a", title: "Refactor the audit" })
+        .rows[0]!.name,
+    ).toBe("Refactor the audit");
+    expect(sessionRows([unnamed], ROOTS, NOW, "a").rows[0]!.name).toBe(
+      "Make cache.write awaited and keep the p95 under 2 ms",
+    );
+    expect(
+      sessionRows([refactor], ROOTS, NOW, "a", { sessionId: "a", title: "Other" }).rows[0]!.name,
+    ).toBe("Refactor the audit");
+    expect(
+      sessionRows([unnamed], ROOTS, NOW, "a", { sessionId: "z", title: "Other" }).rows[0]!.name,
+    ).toBe("Make cache.write awaited and keep the p95 under 2 ms");
   });
 
   it("falls back to the session id's head for a session with nothing to call it", () => {
@@ -121,7 +200,14 @@ describe("follow switching", () => {
   const { rows } = sessionRows([refactor, prism, edge], ["/w/probe-engine"], NOW);
 
   it("points the pane at another session, and back at the agent's own with no override", () => {
-    const row = (sessionId: string) => ({ sessionId, name: "", state: "done" as const, meta: "", harness: "claude" as const, projectPath: "/w/proj/sub" });
+    const row = (sessionId: string) => ({
+      sessionId,
+      name: "",
+      state: "done" as const,
+      meta: "",
+      harness: "claude" as const,
+      projectPath: "/w/proj/sub",
+    });
     expect(viewTarget(row("b"), "a")).toEqual({ sessionId: "b", projectPath: "/w/proj/sub" });
     expect(viewTarget(row("a"), "a")).toBeUndefined();
     expect(viewTarget(row("a"), undefined)).toEqual({ sessionId: "a", projectPath: "/w/proj/sub" });
@@ -151,7 +237,9 @@ describe("agentsPill", () => {
   });
 
   it("says 1 agent, and leaves the calls out while none has been counted", () => {
-    expect(agentsPill([tile("x", { state: "working", toolCount: 1 })])?.text).toBe("1 agent · 1 tool");
+    expect(agentsPill([tile("x", { state: "working", toolCount: 1 })])?.text).toBe(
+      "1 agent · 1 tool",
+    );
     expect(agentsPill([tile("x", { state: "working" })])?.text).toBe("1 agent");
   });
 });
@@ -187,8 +275,12 @@ describe("modelItem", () => {
   });
 
   it("keeps showing for a session the backend calls working, whatever the entries' stamps say", () => {
-    expect(modelItem({ ...fresh, state: "working", updatedAtMs: NOW - 3 * 3_600_000 }, NOW)?.text).toBe("Opus · 86 tok/s");
-    expect(modelItem({ ...fresh, state: "done", updatedAtMs: NOW - 3 * 3_600_000 }, NOW)).toBeUndefined();
+    expect(
+      modelItem({ ...fresh, state: "working", updatedAtMs: NOW - 3 * 3_600_000 }, NOW)?.text,
+    ).toBe("Opus · 86 tok/s");
+    expect(
+      modelItem({ ...fresh, state: "done", updatedAtMs: NOW - 3 * 3_600_000 }, NOW),
+    ).toBeUndefined();
     expect(modelItem({ ...fresh, state: "idle", updatedAtMs: NOW - 5_000 }, NOW)).toBeDefined();
   });
 });

@@ -43,7 +43,9 @@ describe("rankSessions", () => {
     const newest = (id: string) => (id === "old-copy" ? "new-copy" : id);
     const ranked = rankSessions(index, Float32Array.from([1, 0]), "effects design system", newest);
     expect(ranked.map((r) => r.sessionId)).toEqual(["new-copy"]);
-    expect(ranked[0]!.score).toBe(rankSessions(index, Float32Array.from([1, 0]), "effects design system")[0]!.score);
+    expect(ranked[0]!.score).toBe(
+      rankSessions(index, Float32Array.from([1, 0]), "effects design system")[0]!.score,
+    );
   });
 
   it("drops everything below the minimum score", () => {

@@ -29,7 +29,11 @@ export function modelFiles(tree: readonly HubEntry[]): string[] {
   return tree
     .filter((e) => e.type === "file")
     .map((e) => e.path)
-    .filter((p) => (p.startsWith("onnx/") ? p.startsWith("onnx/model_q4.onnx") : p.endsWith(".json") || p.endsWith(".txt")));
+    .filter((p) =>
+      p.startsWith("onnx/")
+        ? p.startsWith("onnx/model_q4.onnx")
+        : p.endsWith(".json") || p.endsWith(".txt"),
+    );
 }
 
 export interface DownloadDeps {
@@ -59,7 +63,8 @@ async function removeStalePartials(target: string): Promise<void> {
   for (const name of entries) {
     if (!name.startsWith(prefix)) continue;
     const pid = Number(name.slice(prefix.length).split("-")[0]);
-    if (!Number.isInteger(pid) || !alive(pid)) await rm(join(dirname(target), name), { recursive: true, force: true });
+    if (!Number.isInteger(pid) || !alive(pid))
+      await rm(join(dirname(target), name), { recursive: true, force: true });
   }
 }
 
@@ -71,7 +76,11 @@ async function removeStalePartials(target: string): Promise<void> {
  * not touch each other's files: the first to finish wins, the other discards
  * its copy. An interrupted download starts over on the next attempt.
  */
-export async function downloadModel(repo: string, root: string, deps: DownloadDeps = {}): Promise<void> {
+export async function downloadModel(
+  repo: string,
+  root: string,
+  deps: DownloadDeps = {},
+): Promise<void> {
   const get = deps.fetch ?? fetch;
   const target = join(root, repo);
   const partial = `${target}.partial-${process.pid}-${randomBytes(4).toString("hex")}`;
@@ -98,7 +107,12 @@ export async function downloadModel(repo: string, root: string, deps: DownloadDe
           done(null, chunk);
         },
       });
-      await pipeline(Readable.fromWeb(res.body as WebReadableStream), count, createWriteStream(out), opts);
+      await pipeline(
+        Readable.fromWeb(res.body as WebReadableStream),
+        count,
+        createWriteStream(out),
+        opts,
+      );
     }
     if (complete()) {
       await rm(partial, { recursive: true, force: true });

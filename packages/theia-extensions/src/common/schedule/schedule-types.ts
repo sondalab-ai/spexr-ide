@@ -24,7 +24,8 @@ export function isUnattended(harness: HarnessId, mode: string | undefined): bool
   return !!mode && UNATTENDED_MODES[harness].includes(mode);
 }
 
-export type TaskWorkspace = { kind: "folder" } | { kind: "worktree" } | { kind: "sameAs"; task: string };
+export type TaskWorkspace =
+  { kind: "folder" } | { kind: "worktree" } | { kind: "sameAs"; task: string };
 
 export interface TaskLoop {
   stopCriteria: string;

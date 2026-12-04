@@ -3,7 +3,9 @@ import { isFoldable, renderBlock, renderInline, todoBody } from "./todo-markdown
 
 describe("todoBody", () => {
   it("joins the checkbox line and the lines under it", () => {
-    expect(todoBody({ title: "**Idea.** Today", details: "every memory" })).toBe("**Idea.** Today\nevery memory");
+    expect(todoBody({ title: "**Idea.** Today", details: "every memory" })).toBe(
+      "**Idea.** Today\nevery memory",
+    );
     expect(todoBody({ title: "short", details: "" })).toBe("short");
   });
 });
@@ -23,7 +25,9 @@ describe("isFoldable", () => {
 
 describe("renderInline", () => {
   it("renders bold and code, and joins hard-wrapped lines into one", () => {
-    expect(renderInline("**Idea.** Today `a`\nevery")).toBe("<strong>Idea.</strong> Today <code>a</code> every");
+    expect(renderInline("**Idea.** Today `a`\nevery")).toBe(
+      "<strong>Idea.</strong> Today <code>a</code> every",
+    );
   });
 
   it("shows raw HTML as text", () => {
@@ -32,7 +36,9 @@ describe("renderInline", () => {
   });
 
   it("keeps https links and drops the rest to plain text", () => {
-    expect(renderInline("[a](https://x.dev/p)")).toBe('<a href="https://x.dev/p" rel="noopener noreferrer">a</a>');
+    expect(renderInline("[a](https://x.dev/p)")).toBe(
+      '<a href="https://x.dev/p" rel="noopener noreferrer">a</a>',
+    );
     expect(renderInline("[a](javascript:alert(1))")).toBe("a");
     expect(renderInline("[a](http://x.dev)")).toBe("a");
   });

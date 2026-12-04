@@ -43,7 +43,11 @@ describe("@sondalab/ui-kit", () => {
   // 0.24.0 carries accent text in --slc-accent-text, 0.23 shipped the list,
   // disclosure and resizer, and 0.22 the segmented aria-pressed paint.
   it("is at least 0.40.0", () => {
-    const [major, minor, patch] = installedKitVersion().split(".").map(Number) as [number, number, number];
+    const [major, minor, patch] = installedKitVersion().split(".").map(Number) as [
+      number,
+      number,
+      number,
+    ];
     expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(40_000);
   });
 });

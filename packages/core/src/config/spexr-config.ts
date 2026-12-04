@@ -58,10 +58,7 @@ export function mergeConfig(
   base: SpexrConfig,
   ...overrides: ReadonlyArray<DeepPartial<SpexrConfig>>
 ): SpexrConfig {
-  return overrides.reduce<SpexrConfig>(
-    (acc, patch) => deepMerge(acc, patch) as SpexrConfig,
-    base,
-  );
+  return overrides.reduce<SpexrConfig>((acc, patch) => deepMerge(acc, patch) as SpexrConfig, base);
 }
 
 type DeepPartial<T> = {

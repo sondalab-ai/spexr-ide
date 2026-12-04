@@ -41,6 +41,7 @@
 ## Task 1: Expert type + built-in catalog (`@spexr/agent`)
 
 **Files:**
+
 - Create: `packages/agent/src/experts/types.ts`
 - Create: `packages/agent/src/experts/catalog.ts`
 - Create: `packages/agent/src/experts/catalog.test.ts`
@@ -61,9 +62,12 @@ describe("EXPERT_CATALOG", () => {
   });
 
   it("includes the four v1 presets", () => {
-    expect(EXPERT_CATALOG.map((e) => e.id).sort()).toEqual(
-      ["brainstorming", "design", "marketing", "review"],
-    );
+    expect(EXPERT_CATALOG.map((e) => e.id).sort()).toEqual([
+      "brainstorming",
+      "design",
+      "marketing",
+      "review",
+    ]);
   });
 
   it("has all required fields non-empty", () => {
@@ -202,6 +206,7 @@ Expected: exit 0.
 ## Task 2: Persona section in the prompt builder (`@spexr/agent`)
 
 **Files:**
+
 - Modify: `packages/agent/src/prompt-builder.ts`
 - Create: `packages/agent/src/prompt-builder.test.ts`
 
@@ -286,6 +291,7 @@ Expected: all green.
 ## Task 3: Protocol DTO + service interface (`common`)
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/common/agent-protocol.ts`
 
 - [ ] **Step 1: Add the DTO**
@@ -347,6 +353,7 @@ Expected: FAIL — `SpexrAgentBackendService` does not implement `listMarketplac
 ## Task 4: Backend — marketplace list + persona-aware launch context
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/spexr-agent-backend-service.ts`
 - Create: `packages/theia-extensions/src/node/spexr-agent-backend-service.test.ts`
 
@@ -474,6 +481,7 @@ Expected: exit 0 (Task 3's red is now resolved).
 ## Task 5: Active-expert preference
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/preferences/spexr-preferences.ts`
 
 - [ ] **Step 1: Add the preference key and schema entry**
@@ -511,6 +519,7 @@ Expected: exit 0.
 ## Task 6: `agentsDir` path helper
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/workspace-paths.ts`
 
 - [ ] **Step 1: Add the constant and helper**
@@ -546,6 +555,7 @@ Expected: exit 0.
 ## Task 7: Persona file (de)serialization util
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/views/experts-format.ts`
 - Create: `packages/theia-extensions/src/browser/views/experts-format.test.ts`
 
@@ -690,6 +700,7 @@ Expected: exit 0.
 ## Task 8: Expert-aware terminal manager
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/agent/claude-terminal-manager.ts`
 
 - [ ] **Step 1: Add the active-expert import**
@@ -890,6 +901,7 @@ Expected: exit 0.
 ## Task 9: Expert commands (add / remove / start)
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/commands/spexr-commands-contribution.ts`
 
 - [ ] **Step 1: Import the helpers and DTO type**
@@ -951,15 +963,15 @@ Add fields to `SpexrCommandsContribution`:
 In `registerCommands`, add after the `MEMORY_RESOLVE_CONFLICT` registration:
 
 ```ts
-    commands.registerCommand(SpexrCommands.EXPERT_ADD, {
-      execute: (raw: unknown) => this.addExpert(raw),
-    });
-    commands.registerCommand(SpexrCommands.EXPERT_REMOVE, {
-      execute: (raw: unknown) => this.removeExpert(typeof raw === "string" ? raw : undefined),
-    });
-    commands.registerCommand(SpexrCommands.EXPERT_START, {
-      execute: (raw: unknown) => this.startExpert(raw),
-    });
+commands.registerCommand(SpexrCommands.EXPERT_ADD, {
+  execute: (raw: unknown) => this.addExpert(raw),
+});
+commands.registerCommand(SpexrCommands.EXPERT_REMOVE, {
+  execute: (raw: unknown) => this.removeExpert(typeof raw === "string" ? raw : undefined),
+});
+commands.registerCommand(SpexrCommands.EXPERT_START, {
+  execute: (raw: unknown) => this.startExpert(raw),
+});
 ```
 
 - [ ] **Step 5: Implement the handlers**
@@ -1070,6 +1082,7 @@ Expected: exit 0.
 ## Task 10: Experts view contribution + widget
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/views/experts-view-contribution.ts`
 - Create: `packages/theia-extensions/src/browser/views/experts-widget.tsx`
 
@@ -1258,7 +1271,9 @@ export class SpexrExpertsWidget extends ReactWidget {
   };
 
   private readonly handleStart = (expert: ExpertAgentDto): void => {
-    void this.commands.executeCommand(SpexrCommands.EXPERT_START.id, expert).then(() => this.update());
+    void this.commands
+      .executeCommand(SpexrCommands.EXPERT_START.id, expert)
+      .then(() => this.update());
   };
 
   private readonly handleRefresh = (): void => {
@@ -1308,8 +1323,8 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
       <header className="spexr-experts-panel__header">
         <h2>Esperti</h2>
         <p className="spexr-experts-panel__hint">
-          Add an expert persona to the project, then start a Claude session as that expert.
-          One expert is active at a time.
+          Add an expert persona to the project, then start a Claude session as that expert. One
+          expert is active at a time.
         </p>
       </header>
 
@@ -1334,9 +1349,14 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
                 <li
                   key={e.id}
                   className={`spexr-experts-list__item${isActive ? " spexr-experts-list__item--active" : ""}`}
-                  style={isActive ? { borderColor: e.color, background: `${e.color}1f` } : undefined}
+                  style={
+                    isActive ? { borderColor: e.color, background: `${e.color}1f` } : undefined
+                  }
                 >
-                  <span className={`codicon ${e.icon} spexr-experts-list__icon`} style={{ color: e.color }} />
+                  <span
+                    className={`codicon ${e.icon} spexr-experts-list__icon`}
+                    style={{ color: e.color }}
+                  />
                   <span className="spexr-experts-list__name">{e.name}</span>
                   {isActive ? <span className="spexr-experts-list__active">● attivo</span> : null}
                   <span className="spexr-experts-list__buttons">
@@ -1367,12 +1387,17 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
       <div className="spexr-experts-panel__section">
         <h3 className="spexr-experts-panel__subtitle">Marketplace</h3>
         {available.length === 0 ? (
-          <p className="spexr-experts-panel__empty">All marketplace experts are already in the project.</p>
+          <p className="spexr-experts-panel__empty">
+            All marketplace experts are already in the project.
+          </p>
         ) : (
           <ul className="spexr-experts-list" role="list">
             {available.map((e) => (
               <li key={e.id} className="spexr-experts-list__item">
-                <span className={`codicon ${e.icon} spexr-experts-list__icon`} style={{ color: e.color }} />
+                <span
+                  className={`codicon ${e.icon} spexr-experts-list__icon`}
+                  style={{ color: e.color }}
+                />
                 <span className="spexr-experts-list__meta">
                   <span className="spexr-experts-list__name">{e.name}</span>
                   <span className="spexr-experts-list__desc">{e.description}</span>
@@ -1406,6 +1431,7 @@ Expected: FAIL — `SpexrExpertsWidget`/view not yet bound (DI wiring is Task 11
 ## Task 11: Wire the experts view into DI
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 
 - [ ] **Step 1: Import the experts view and widget**
@@ -1425,14 +1451,14 @@ import { SpexrExpertsWidget } from "./views/experts-widget.js";
 Add right after the memory-view binding block (after the `MEMORY_VIEW_ID` `WidgetFactory` binding):
 
 ```ts
-  bindViewContribution(bind, SpexrExpertsViewContribution);
-  bind(SpexrExpertsWidget).toSelf();
-  bind(WidgetFactory)
-    .toDynamicValue((ctx) => ({
-      id: EXPERTS_VIEW_ID,
-      createWidget: () => ctx.container.get(SpexrExpertsWidget),
-    }))
-    .inSingletonScope();
+bindViewContribution(bind, SpexrExpertsViewContribution);
+bind(SpexrExpertsWidget).toSelf();
+bind(WidgetFactory)
+  .toDynamicValue((ctx) => ({
+    id: EXPERTS_VIEW_ID,
+    createWidget: () => ctx.container.get(SpexrExpertsWidget),
+  }))
+  .inSingletonScope();
 ```
 
 - [ ] **Step 3: Checkpoint**
@@ -1445,6 +1471,7 @@ Expected: exit 0.
 ## Task 12: Experts panel styles
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css`
 
 - [ ] **Step 1: Append the experts styles**
@@ -1549,6 +1576,7 @@ Expected: exit 0; `lib/browser/style/spexr.css` updated.
 ## Task 13: Docs — README workspace layout + spec status
 
 **Files:**
+
 - Modify: `README.md`
 - Modify: `docs/specs/0004-expert-agents.md`
 

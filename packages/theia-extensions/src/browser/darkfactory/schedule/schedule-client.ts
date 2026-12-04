@@ -1,6 +1,9 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core/lib/common/event";
-import type { ScheduleSnapshot, SpexrScheduleClient } from "../../../common/schedule/schedule-protocol.js";
+import type {
+  ScheduleSnapshot,
+  SpexrScheduleClient,
+} from "../../../common/schedule/schedule-protocol.js";
 
 export const SpexrScheduleServiceProxy = Symbol("SpexrScheduleServiceProxy");
 

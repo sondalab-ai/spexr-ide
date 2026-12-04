@@ -1,6 +1,12 @@
-import { AUTO_APPROVE_MODES, isInterruptMarker, type StateEntry, type Turn } from "../darkfactory/session-state.js";
+import {
+  AUTO_APPROVE_MODES,
+  isInterruptMarker,
+  type StateEntry,
+  type Turn,
+} from "../darkfactory/session-state.js";
 
-export type TurnSignal = { type: "turn-ended" } | { type: "needs-you" } | { type: "resumed-working" };
+export type TurnSignal =
+  { type: "turn-ended" } | { type: "needs-you" } | { type: "resumed-working" };
 
 /**
  * Turns a stream of turn readings into the transitions the schedule acts on.
@@ -20,7 +26,10 @@ export class TurnTracker {
   }
 
   update(reading: Turn, nowMs: number): TurnSignal[] {
-    const turn = reading === "permission" && AUTO_APPROVE_MODES.has(this.o.permissionMode ?? "") ? "acting" : reading;
+    const turn =
+      reading === "permission" && AUTO_APPROVE_MODES.has(this.o.permissionMode ?? "")
+        ? "acting"
+        : reading;
     const out: TurnSignal[] = [];
     if (turn !== "permission") this.permissionSince = undefined;
     if (turn === "acting") {
@@ -76,7 +85,8 @@ export function finalReply(entries: StateEntry[]): string {
   for (const e of entries.slice(start + 1)) {
     if (e.isMeta || e.message?.role !== "assistant" || !Array.isArray(e.message.content)) continue;
     for (const b of e.message.content as { type?: string; text?: string }[]) {
-      if (b?.type === "text" && typeof b.text === "string" && b.text.trim()) texts.push(b.text.trim());
+      if (b?.type === "text" && typeof b.text === "string" && b.text.trim())
+        texts.push(b.text.trim());
     }
   }
   return texts.join("\n\n");

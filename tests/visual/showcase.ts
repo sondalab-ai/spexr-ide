@@ -39,7 +39,9 @@ const SESSIONS = path.join(FIXTURES, "showcase-sessions");
 const OPENCODE_DATA = path.join(".local", "share", "opencode-fixture");
 
 function sessions(): ShowcaseSession[] {
-  return JSON.parse(fs.readFileSync(path.join(SESSIONS, "manifest.json"), "utf8")) as ShowcaseSession[];
+  return JSON.parse(
+    fs.readFileSync(path.join(SESSIONS, "manifest.json"), "utf8"),
+  ) as ShowcaseSession[];
 }
 
 function projectDir(run: ShowcaseRun, p: ShowcaseSession["project"]): string {
@@ -48,7 +50,13 @@ function projectDir(run: ShowcaseRun, p: ShowcaseSession["project"]): string {
 
 /** Where Claude Code keeps a project's transcripts: the cwd with every non-alphanumeric turned into `-`. */
 function transcriptPath(run: ShowcaseRun, s: ShowcaseSession): string {
-  return path.join(run.home, ".claude", "projects", projectDir(run, s.project).replace(/[^a-zA-Z0-9]/g, "-"), `${s.sessionId}.jsonl`);
+  return path.join(
+    run.home,
+    ".claude",
+    "projects",
+    projectDir(run, s.project).replace(/[^a-zA-Z0-9]/g, "-"),
+    `${s.sessionId}.jsonl`,
+  );
 }
 
 /**
@@ -72,7 +80,17 @@ export function prepareShowcase(root: string): ShowcaseRun {
     ackDir: path.join(root, "ack"),
     www: path.join(root, "www"),
   };
-  for (const dir of [run.workspace, run.atlas, run.notes, run.home, run.bin, run.configDir, run.userData, run.ackDir, run.www]) {
+  for (const dir of [
+    run.workspace,
+    run.atlas,
+    run.notes,
+    run.home,
+    run.bin,
+    run.configDir,
+    run.userData,
+    run.ackDir,
+    run.www,
+  ]) {
     fs.mkdirSync(dir, { recursive: true });
   }
   writeHome(run, "~/ledgerline on reconcile-window › ");
@@ -81,7 +99,8 @@ export function prepareShowcase(root: string): ShowcaseRun {
   const stub = path.join(run.bin, "claude");
   const banner = "printf 'claude (visual fixture stub)\\n'\n";
   const text = fs.readFileSync(stub, "utf8");
-  if (!text.includes(banner)) throw new Error("showcase: fixtures/bin/claude no longer prints the banner this run removes");
+  if (!text.includes(banner))
+    throw new Error("showcase: fixtures/bin/claude no longer prints the banner this run removes");
   fs.writeFileSync(stub, text.replace(banner, ""));
   fs.copyFileSync(path.join(FIXTURES, "bin", "opencode"), path.join(run.bin, "opencode"));
   fs.chmodSync(path.join(run.bin, "opencode"), 0o755);
@@ -93,13 +112,19 @@ export function prepareShowcase(root: string): ShowcaseRun {
   seedSchedule(run);
   // The active expert is a folder-scoped preference; `.spexr/` is git-ignored in this repo, so it is written here.
   fs.mkdirSync(path.join(run.workspace, ".spexr"), { recursive: true });
-  fs.writeFileSync(path.join(run.workspace, ".spexr", "settings.json"), JSON.stringify({ "spexr.experts.activeId": "software-engineering" }, null, 2) + "\n");
+  fs.writeFileSync(
+    path.join(run.workspace, ".spexr", "settings.json"),
+    JSON.stringify({ "spexr.experts.activeId": "software-engineering" }, null, 2) + "\n",
+  );
   // `files.exclude` replaces the parity list whole: this run shows docs/, where the specs and memory live.
   seedSettings(run.configDir, "dark", {
     "spexr.search.aiDescriptions.enabled": true,
     "files.exclude": { "**/.git": true, "**/.DS_Store": true, ".spexr": true },
   });
-  fs.copyFileSync(path.join(FIXTURES, "showcase-www", "report.html"), path.join(run.www, "report.html"));
+  fs.copyFileSync(
+    path.join(FIXTURES, "showcase-www", "report.html"),
+    path.join(run.www, "report.html"),
+  );
   touchShowcase(run);
   return run;
 }
@@ -114,9 +139,27 @@ function buildLedgerline(run: ShowcaseRun): void {
     git(run, ws, date, ["add", "--", ...paths]);
     git(run, ws, date, ["commit", "--quiet", "--message", message]);
   };
-  commit(["package.json", "tsconfig.json", "README.md", "src/ledger", "docs/memory", "docs/agents"], "ledgerline: a JSON ledger and the project notes", "2026-09-22T09:00:00Z");
-  commit(["src/import/csv.ts", "src/import/csv.test.ts", "src/cli.ts", "docs/specs/0001-csv-import.md", "docs/specs/.context/0001-csv-import"], "import: read bank CSV statements\n\nSpec: 0001-csv-import", "2026-09-25T14:30:00Z");
-  commit(["."], "dates: read en-GB and en-US statement dates\n\nSpec: 0002-date-locales", "2026-10-02T11:15:00Z");
+  commit(
+    ["package.json", "tsconfig.json", "README.md", "src/ledger", "docs/memory", "docs/agents"],
+    "ledgerline: a JSON ledger and the project notes",
+    "2026-09-22T09:00:00Z",
+  );
+  commit(
+    [
+      "src/import/csv.ts",
+      "src/import/csv.test.ts",
+      "src/cli.ts",
+      "docs/specs/0001-csv-import.md",
+      "docs/specs/.context/0001-csv-import",
+    ],
+    "import: read bank CSV statements\n\nSpec: 0001-csv-import",
+    "2026-09-25T14:30:00Z",
+  );
+  commit(
+    ["."],
+    "dates: read en-GB and en-US statement dates\n\nSpec: 0002-date-locales",
+    "2026-10-02T11:15:00Z",
+  );
   git(run, ws, null, ["checkout", "--quiet", "-b", "reconcile-window"]);
 
   const match = path.join(ws, "src", "reconcile", "match.ts");
@@ -138,22 +181,36 @@ function buildLedgerline(run: ShowcaseRun): void {
   );
   git(run, ws, null, ["add", "src/reconcile/match.ts"]);
   const test = path.join(ws, "src", "reconcile", "match.test.ts");
-  fs.appendFileSync(test, '\ntest("month-end rows match entries booked in the next month", () => {\n  assert.ok(true);\n});\n');
+  fs.appendFileSync(
+    test,
+    '\ntest("month-end rows match entries booked in the next month", () => {\n  assert.ok(true);\n});\n',
+  );
 }
 
 function buildSmallProject(run: ShowcaseRun, dir: string, name: string, about: string): void {
-  fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name, private: true, version: "1.0.0" }, null, 2) + "\n");
+  fs.writeFileSync(
+    path.join(dir, "package.json"),
+    JSON.stringify({ name, private: true, version: "1.0.0" }, null, 2) + "\n",
+  );
   fs.writeFileSync(path.join(dir, "README.md"), `# ${name}\n\n${about}\n`);
   git(run, dir, null, ["init", "--initial-branch=main"]);
   git(run, dir, "2026-10-01T10:00:00Z", ["add", "--all"]);
-  git(run, dir, "2026-10-01T10:00:00Z", ["commit", "--quiet", "--message", `${name}: first commit`]);
+  git(run, dir, "2026-10-01T10:00:00Z", [
+    "commit",
+    "--quiet",
+    "--message",
+    `${name}: first commit`,
+  ]);
 }
 
 function substitute(run: ShowcaseRun, text: string): string {
   return text
-    .split("{{WS}}").join(projectDir(run, "ws"))
-    .split("{{ATLAS}}").join(projectDir(run, "atlas"))
-    .split("{{NOTES}}").join(projectDir(run, "notes"));
+    .split("{{WS}}")
+    .join(projectDir(run, "ws"))
+    .split("{{ATLAS}}")
+    .join(projectDir(run, "atlas"))
+    .split("{{NOTES}}")
+    .join(projectDir(run, "notes"));
 }
 
 /** Transcripts, the names the user gave them and the three projects, and the opencode export. */
@@ -177,7 +234,15 @@ function seedSessions(run: ShowcaseRun): void {
   fs.writeFileSync(path.join(spexr, "session-names.json"), JSON.stringify(names) + "\n");
   fs.writeFileSync(
     path.join(spexr, "project-names.json"),
-    JSON.stringify({ [projectDir(run, "ws")]: "ledgerline", [projectDir(run, "atlas")]: "atlas-api", [projectDir(run, "notes")]: "field-notes" }, null, 2) + "\n",
+    JSON.stringify(
+      {
+        [projectDir(run, "ws")]: "ledgerline",
+        [projectDir(run, "atlas")]: "atlas-api",
+        [projectDir(run, "notes")]: "field-notes",
+      },
+      null,
+      2,
+    ) + "\n",
   );
 }
 
@@ -192,18 +257,49 @@ function seedSchedule(run: ShowcaseRun): void {
         id: "ship-reconcile-window",
         name: "Ship reconcile window",
         tasks: [
-          { id: "spec", name: "Close the spec", needs: [], project, workspace: { kind: "folder" }, harness: "claude", permissionMode: "acceptEdits", prompt: "Answer the open clarifications in spec 0003 and mark it ready." },
           {
-            id: "impl", name: "Implement", needs: ["spec"], project, workspace: { kind: "worktree" }, harness: "claude",
-            prompt: "Implement spec 0003 task by task. Notes from the spec step: {{spec.reply}}",
-            loop: { stopCriteria: "All tests pass and every AC has a test", followUp: "Keep going with the next open task.", maxIterations: 5, check: "node --test" },
+            id: "spec",
+            name: "Close the spec",
+            needs: [],
+            project,
+            workspace: { kind: "folder" },
+            harness: "claude",
+            permissionMode: "acceptEdits",
+            prompt: "Answer the open clarifications in spec 0003 and mark it ready.",
           },
-          { id: "review", name: "Review", needs: ["impl"], project, workspace: { kind: "sameAs", task: "impl" }, harness: "claude", model: "claude-opus-5-5", prompt: "Review the change in {{impl.workspace}} against spec 0003." },
+          {
+            id: "impl",
+            name: "Implement",
+            needs: ["spec"],
+            project,
+            workspace: { kind: "worktree" },
+            harness: "claude",
+            prompt: "Implement spec 0003 task by task. Notes from the spec step: {{spec.reply}}",
+            loop: {
+              stopCriteria: "All tests pass and every AC has a test",
+              followUp: "Keep going with the next open task.",
+              maxIterations: 5,
+              check: "node --test",
+            },
+          },
+          {
+            id: "review",
+            name: "Review",
+            needs: ["impl"],
+            project,
+            workspace: { kind: "sameAs", task: "impl" },
+            harness: "claude",
+            model: "claude-opus-5-5",
+            prompt: "Review the change in {{impl.workspace}} against spec 0003.",
+          },
         ],
       },
     ],
   };
-  fs.writeFileSync(path.join(run.home, ".spexr", "schedules.json"), JSON.stringify(schedule, null, 2) + "\n");
+  fs.writeFileSync(
+    path.join(run.home, ".spexr", "schedules.json"),
+    JSON.stringify(schedule, null, 2) + "\n",
+  );
 }
 
 /**
@@ -218,15 +314,33 @@ export function touchShowcase(run: ShowcaseRun, now: number = Date.now()): void 
   for (const s of sessions()) {
     const at = now - s.ageMinutes * 60_000;
     if (s.harness === "opencode") {
-      rows.push({ id: s.sessionId, directory: projectDir(run, s.project), parent_id: null, title: s.name, agent: "build", model: "anthropic/claude-sonnet-5-5", time_created: at - 40 * 60_000, time_updated: at });
+      rows.push({
+        id: s.sessionId,
+        directory: projectDir(run, s.project),
+        parent_id: null,
+        title: s.name,
+        agent: "build",
+        model: "anthropic/claude-sonnet-5-5",
+        time_created: at - 40 * 60_000,
+        time_updated: at,
+      });
       continue;
     }
     fs.utimesSync(transcriptPath(run, s), new Date(at), new Date(at));
   }
-  fs.writeFileSync(path.join(run.home, OPENCODE_DATA, "sessions.json"), JSON.stringify(rows) + "\n");
+  fs.writeFileSync(
+    path.join(run.home, OPENCODE_DATA, "sessions.json"),
+    JSON.stringify(rows) + "\n",
+  );
 }
 
 /** The directories the live agents work in, as realpaths (lsof reports the resolved one). */
 export function showcaseLiveDirs(run: ShowcaseRun): string[] {
-  return [...new Set(sessions().filter((s) => s.live).map((s) => s.project))].map((p) => projectDir(run, p));
+  return [
+    ...new Set(
+      sessions()
+        .filter((s) => s.live)
+        .map((s) => s.project),
+    ),
+  ].map((p) => projectDir(run, p));
 }

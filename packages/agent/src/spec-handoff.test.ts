@@ -124,7 +124,12 @@ describe("buildSpecHandoff — budget", () => {
     const files: ContextFileEntry[] = [
       { name: "huge.md", content: "x".repeat(1000), sizeBytes: 1000, mtimeMs: 1000 },
     ];
-    const out = buildSpecHandoff({ specBody: BODY, contextFiles: files, links: [], budgetBytes: 0 });
+    const out = buildSpecHandoff({
+      specBody: BODY,
+      contextFiles: files,
+      links: [],
+      budgetBytes: 0,
+    });
     expect(out).toContain(BODY);
     expect(out).not.toContain("x".repeat(1000));
   });
@@ -161,7 +166,12 @@ describe("buildSpecHandoff — binary files", () => {
       { name: "diagram.png", content: null, sizeBytes: 50_000, mtimeMs: 2000 },
       { name: "notes.md", content: "text", sizeBytes: 4, mtimeMs: 1000 },
     ];
-    const out = buildSpecHandoff({ specBody: BODY, contextFiles: files, links: [], budgetBytes: 10 });
+    const out = buildSpecHandoff({
+      specBody: BODY,
+      contextFiles: files,
+      links: [],
+      budgetBytes: 10,
+    });
     expect(out).toContain("diagram.png");
     expect(out).toContain("not inlined");
     expect(out).toContain("notes.md"); // still fits since binary doesn't consume budget

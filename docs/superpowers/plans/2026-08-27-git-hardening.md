@@ -30,10 +30,12 @@
 **Implements:** AC-1 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Test: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing
 - Produces: `private git(root: string): SimpleGit` on `SpexrGitBackendService` — every later task uses this instead of `simpleGit(root)`.
 
@@ -111,10 +113,12 @@ git commit -m "perf(git): one serialized SimpleGit instance per repository root"
 **Implements:** AC-2 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Test: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Consumes: `this.git(root)` from Task 1
 - Produces: `async resolveGitDir(root: string): Promise<string | undefined>` — exported from the module (not just a private method) so Task 3's watcher test can call it directly. Returns an absolute path, or `undefined` outside a repository.
 
@@ -195,12 +199,14 @@ git commit -m "feat(git): resolve the git dir via rev-parse, worktree-safe"
 **Implements:** AC-3, AC-4 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/common/git-protocol.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-backend-module.ts`
 - Test: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Consumes: `resolveGitDir` from Task 2
 - Produces:
   - `interface SpexrGitClient { onRepositoryChanged(): void }` exported from `common/git-protocol.ts`
@@ -258,24 +264,34 @@ describe("SpexrGitBackendService — repository watcher", () => {
 
     const dirs = watched.map((w) => path.basename(w.dir));
     expect(dirs).toContain(".git");
-    expect(watched.some((w) => w.dir.endsWith(path.join(".git", "refs")) && w.recursive)).toBe(true);
+    expect(watched.some((w) => w.dir.endsWith(path.join(".git", "refs")) && w.recursive)).toBe(
+      true,
+    );
   });
 
   it("debounces a burst of changes into one notification", async () => {
     let calls = 0;
-    service.setClient({ onRepositoryChanged: () => { calls += 1; } });
+    service.setClient({
+      onRepositoryChanged: () => {
+        calls += 1;
+      },
+    });
     await service.getStatus(tmpDir);
     await vi.waitFor(() => expect(fire.length).toBeGreaterThan(0));
 
-    fire[0]!(); fire[0]!(); fire[0]!();
-    expect(calls).toBe(0);                       // nothing yet — debounced
+    fire[0]!();
+    fire[0]!();
+    fire[0]!();
+    expect(calls).toBe(0); // nothing yet — debounced
     await new Promise((r) => setTimeout(r, 250));
-    expect(calls).toBe(1);                       // exactly one, not three
+    expect(calls).toBe(1); // exactly one, not three
   });
 
   it("does not throw when the watch target cannot be watched", async () => {
     const failing = new SpexrGitBackendService({
-      watchDir: () => { throw new Error("EPERM"); },
+      watchDir: () => {
+        throw new Error("EPERM");
+      },
     });
     failing.setClient({ onRepositoryChanged: () => {} });
     await expect(failing.getStatus(tmpDir)).resolves.toBeDefined();
@@ -389,15 +405,15 @@ Expected: PASS, 3 tests.
 In `packages/theia-extensions/src/node/spexr-backend-module.ts`, replace the `GIT_SERVICE_PATH` binding (currently around lines 25-28) with the client-taking form already used by search and darkfactory:
 
 ```ts
-  bind(ConnectionHandler)
-    .toDynamicValue((ctx) => {
-      const service = ctx.container.get(SpexrGitBackendService);
-      return new RpcConnectionHandler<SpexrGitClient>(GIT_SERVICE_PATH, (client) => {
-        service.setClient(client);
-        return service;
-      });
-    })
-    .inSingletonScope();
+bind(ConnectionHandler)
+  .toDynamicValue((ctx) => {
+    const service = ctx.container.get(SpexrGitBackendService);
+    return new RpcConnectionHandler<SpexrGitClient>(GIT_SERVICE_PATH, (client) => {
+      service.setClient(client);
+      return service;
+    });
+  })
+  .inSingletonScope();
 ```
 
 Import `SpexrGitClient` from `../common/git-protocol.js`.
@@ -421,12 +437,14 @@ git commit -m "feat(git): watch the git dir and push repository changes to the f
 **Implements:** AC-5, AC-6 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/scm/git-client.ts`
 - Modify: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 - Test: `packages/theia-extensions/src/browser/scm/git-scm-provider.test.ts` (new)
 
 **Interfaces:**
+
 - Consumes: `SpexrGitClient` from Task 3
 - Produces: `SpexrGitClientDispatcher` (implements `SpexrGitClient`, exposes `onRepositoryChanged$: Event<void>`) and `SpexrGitClientToken`
 
@@ -468,8 +486,13 @@ describe("SingleFlight", () => {
   it("does not start a second run while one is in flight", async () => {
     let runs = 0;
     let release!: () => void;
-    const gate = new Promise<void>((r) => { release = r; });
-    const sf = new SingleFlight(async () => { runs += 1; await gate; });
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const sf = new SingleFlight(async () => {
+      runs += 1;
+      await gate;
+    });
 
     void sf.run();
     void sf.run();
@@ -483,7 +506,9 @@ describe("SingleFlight", () => {
 
   it("does not rerun when nothing was requested during the run", async () => {
     let runs = 0;
-    const sf = new SingleFlight(async () => { runs += 1; });
+    const sf = new SingleFlight(async () => {
+      runs += 1;
+    });
     await sf.run();
     await sf.settled();
     expect(runs).toBe(1);
@@ -568,7 +593,7 @@ Rename the existing `refresh()` body to `private async doRefresh(): Promise<void
 In `onStart`, after the existing `onDidFilesChange` subscription:
 
 ```ts
-    this.toDispose.push(this.gitClient.onRepositoryChanged$(() => this.scheduleRefresh()));
+this.toDispose.push(this.gitClient.onRepositoryChanged$(() => this.scheduleRefresh()));
 ```
 
 - [ ] **Step 7: Bind in the frontend module**
@@ -576,20 +601,20 @@ In `onStart`, after the existing `onDidFilesChange` subscription:
 In `spexr-frontend-module.ts`, in the `// --- Git SCM ---` block, before the proxy binding:
 
 ```ts
-  bind(SpexrGitClientDispatcher).toSelf().inSingletonScope();
-  bind(SpexrGitClientToken).toService(SpexrGitClientDispatcher);
+bind(SpexrGitClientDispatcher).toSelf().inSingletonScope();
+bind(SpexrGitClientToken).toService(SpexrGitClientDispatcher);
 ```
 
 and change the proxy creation to pass the client:
 
 ```ts
-  bind(SpexrGitServiceProxySymbol)
-    .toDynamicValue((ctx) => {
-      const connection = ctx.container.get(WebSocketConnectionProvider);
-      const client = ctx.container.get(SpexrGitClientDispatcher);
-      return connection.createProxy(GIT_SERVICE_PATH, client);
-    })
-    .inSingletonScope();
+bind(SpexrGitServiceProxySymbol)
+  .toDynamicValue((ctx) => {
+    const connection = ctx.container.get(WebSocketConnectionProvider);
+    const client = ctx.container.get(SpexrGitClientDispatcher);
+    return connection.createProxy(GIT_SERVICE_PATH, client);
+  })
+  .inSingletonScope();
 ```
 
 - [ ] **Step 8: Typecheck, lint, full suite, then verify by hand**
@@ -614,11 +639,13 @@ git commit -m "feat(git): refresh the SCM panel on external repository changes"
 **Implements:** AC-7 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Modify: `packages/theia-extensions/src/browser/scm/git-commands-contribution.ts`
 - Test: `packages/theia-extensions/src/browser/scm/relative-path.test.ts` (new)
 
 **Interfaces:**
+
 - Produces: `export function toRepoRelative(root: string, fsPath: string): string` in `browser/scm/relative-path.ts`
 
 - [ ] **Step 1: Write the failing test**
@@ -714,11 +741,13 @@ git commit -m "fix(git): send repository-relative paths to git, not absolute one
 **Implements:** AC-8 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/common/git-protocol.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Test: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Produces: `discard(root: string, paths: string[]): Promise<void>` on `SpexrGitService`
 
 - [ ] **Step 1: Write the failing test**
@@ -806,11 +835,13 @@ git commit -m "feat(git): discard working-tree changes for tracked and untracked
 **Implements:** AC-9, AC-10 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/scm/git-commands-contribution.ts`
 - Modify: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 
 **Interfaces:**
+
 - Consumes: `discard` from Task 6, `toRepoRelative` from Task 5
 - Produces: commands `spexr.git.stageFile`, `spexr.git.unstageFile`, `spexr.git.discardFile`
 
@@ -839,17 +870,17 @@ In the `GitCommands` object:
 The SCM tree passes the selected resource as the command argument. Resolve its path, then act:
 
 ```ts
-    commands.registerCommand(GitCommands.STAGE_FILE, {
-      execute: (arg: unknown) =>
-        this.runGitOp("Stage file", () => this.provider.stage(this.pathsOf(arg))),
-    });
-    commands.registerCommand(GitCommands.UNSTAGE_FILE, {
-      execute: (arg: unknown) =>
-        this.runGitOp("Unstage file", () => this.provider.unstage(this.pathsOf(arg))),
-    });
-    commands.registerCommand(GitCommands.DISCARD_FILE, {
-      execute: (arg: unknown) => this.discardWithConfirm(this.pathsOf(arg)),
-    });
+commands.registerCommand(GitCommands.STAGE_FILE, {
+  execute: (arg: unknown) =>
+    this.runGitOp("Stage file", () => this.provider.stage(this.pathsOf(arg))),
+});
+commands.registerCommand(GitCommands.UNSTAGE_FILE, {
+  execute: (arg: unknown) =>
+    this.runGitOp("Unstage file", () => this.provider.unstage(this.pathsOf(arg))),
+});
+commands.registerCommand(GitCommands.DISCARD_FILE, {
+  execute: (arg: unknown) => this.discardWithConfirm(this.pathsOf(arg)),
+});
 ```
 
 with:
@@ -926,10 +957,12 @@ git commit -m "feat(git): per-file stage, unstage and discard with confirmation"
 **Implements:** AC-11, AC-12 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Test: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Produces: `pickRemote(remotes: string[]): string` exported for unit testing
 
 - [ ] **Step 1: Write the failing tests**
@@ -937,7 +970,8 @@ git commit -m "feat(git): per-file stage, unstage and discard with confirmation"
 ```ts
 describe("pickRemote", () => {
   it("prefers origin", () => expect(pickRemote(["upstream", "origin"])).toBe("origin"));
-  it("takes the sole remote when there is no origin", () => expect(pickRemote(["fork"])).toBe("fork"));
+  it("takes the sole remote when there is no origin", () =>
+    expect(pickRemote(["fork"])).toBe("fork"));
   it("throws, naming candidates, when ambiguous", () => {
     expect(() => pickRemote(["a", "b"])).toThrow(/a, b/);
   });
@@ -950,7 +984,7 @@ it("push: sets upstream on a branch that has none", async () => {
   execSync(`git remote add origin ${bare}`, { cwd: tmpDir });
   execSync("git checkout -b feature", { cwd: tmpDir });
 
-  await service.push(tmpDir);   // must not throw despite no upstream
+  await service.push(tmpDir); // must not throw despite no upstream
 
   const status = await service.getStatus(tmpDir);
   expect(status.upstream).toBe("origin/feature");
@@ -1054,6 +1088,7 @@ git commit -m "fix(git): set upstream on the first push of a new branch"
 **Implements:** AC-13, AC-14 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/scm/git-status-bar-contribution.ts`
 - Modify: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
@@ -1062,6 +1097,7 @@ git commit -m "fix(git): set upstream on the first push of a new branch"
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GitStatusDto` from the provider
 - Produces: `onDidChangeStatus: Event<GitStatusDto>` on `SpexrGitScmProvider`
 
@@ -1078,7 +1114,7 @@ In `git-scm-provider.ts`:
 In `doRefresh`, right after `const status = await this.gitService.getStatus(...)`:
 
 ```ts
-      this._onDidChangeStatusEmitter.fire(status);
+this._onDidChangeStatusEmitter.fire(status);
 ```
 
 Dispose it alongside the other emitters.
@@ -1096,13 +1132,19 @@ describe("formatBranchEntry", () => {
     expect(formatBranchEntry({ branch: "main", ahead: 0, behind: 0 })).toBe("$(git-branch) main");
   });
   it("shows ahead only", () => {
-    expect(formatBranchEntry({ branch: "main", ahead: 2, behind: 0 })).toBe("$(git-branch) main ↑2");
+    expect(formatBranchEntry({ branch: "main", ahead: 2, behind: 0 })).toBe(
+      "$(git-branch) main ↑2",
+    );
   });
   it("shows behind only", () => {
-    expect(formatBranchEntry({ branch: "main", ahead: 0, behind: 3 })).toBe("$(git-branch) main ↓3");
+    expect(formatBranchEntry({ branch: "main", ahead: 0, behind: 3 })).toBe(
+      "$(git-branch) main ↓3",
+    );
   });
   it("shows both, ahead first", () => {
-    expect(formatBranchEntry({ branch: "dev", ahead: 2, behind: 3 })).toBe("$(git-branch) dev ↑2↓3");
+    expect(formatBranchEntry({ branch: "dev", ahead: 2, behind: 3 })).toBe(
+      "$(git-branch) dev ↑2↓3",
+    );
   });
 });
 ```
@@ -1166,8 +1208,8 @@ export class GitStatusBarContribution implements FrontendApplicationContribution
 Bind it in `spexr-frontend-module.ts`:
 
 ```ts
-  bind(GitStatusBarContribution).toSelf().inSingletonScope();
-  bind(FrontendApplicationContribution).toService(GitStatusBarContribution);
+bind(GitStatusBarContribution).toSelf().inSingletonScope();
+bind(FrontendApplicationContribution).toService(GitStatusBarContribution);
 ```
 
 - [ ] **Step 7: Remove `getDiff`**
@@ -1194,11 +1236,13 @@ git commit -m "feat(git): status-bar branch indicator with ahead/behind; drop un
 **Implements:** AC-15, AC-16 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/common/git-protocol.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-git-backend-service.test.ts`
 
 **Interfaces:**
+
 - Produces: `GitFileState = "A" | "M" | "D" | "R" | "C" | "U" | "?"` where `"U"` means unmerged and `"?"` means untracked; `mapFileChange` exported for unit tests.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1209,13 +1253,18 @@ describe("mapFileChange — conflict and untracked states", () => {
     expect(mapFileChange("new.txt", "?", "?")).toEqual({ path: "new.txt", unstagedState: "?" });
   });
 
-  it.each([["U","U"],["A","A"],["D","D"],["A","U"],["U","A"],["D","U"],["U","D"]])(
-    "treats %s%s as a conflict",
-    (index, worktree) => {
-      const r = mapFileChange("f.txt", index, worktree);
-      expect(r?.unstagedState).toBe("U");
-    },
-  );
+  it.each([
+    ["U", "U"],
+    ["A", "A"],
+    ["D", "D"],
+    ["A", "U"],
+    ["U", "A"],
+    ["D", "U"],
+    ["U", "D"],
+  ])("treats %s%s as a conflict", (index, worktree) => {
+    const r = mapFileChange("f.txt", index, worktree);
+    expect(r?.unstagedState).toBe("U");
+  });
 
   it("still maps a plain staged modification", () => {
     expect(mapFileChange("f.txt", "M", " ")).toEqual({ path: "f.txt", stagedState: "M" });
@@ -1295,10 +1344,12 @@ git commit -m "fix(git): stop conflating untracked and unmerged file states"
 **Implements:** AC-17, AC-18 of `docs/specs/0014-git-hardening.md`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/scm/git-scm-provider.ts`
 - Modify: `packages/theia-extensions/src/browser/scm/git-commands-contribution.ts`
 
 **Interfaces:**
+
 - Consumes: the `"U"` unmerged state from Task 10
 
 - [ ] **Step 1: Add the group**
@@ -1322,19 +1373,21 @@ Set `hideWhenEmpty = true` on it after construction (the other two stay `false`)
 In `doRefresh`, before computing `staged` and `unstaged`:
 
 ```ts
-      const conflicted = status.files.filter((f) => f.unstagedState === "U");
-      const conflictPaths = new Set(conflicted.map((f) => f.path));
+const conflicted = status.files.filter((f) => f.unstagedState === "U");
+const conflictPaths = new Set(conflicted.map((f) => f.path));
 ```
 
 Build the conflict resources the same way the other groups are built, opening the file directly rather than a diff (a conflicted file has no single "original" side). Then exclude those paths from both other groups so a conflict appears exactly once:
 
 ```ts
-      const staged = status.files
-        .filter((f) => f.stagedState !== undefined && !conflictPaths.has(f.path))
-        /* …unchanged… */
-      const unstaged = status.files
-        .filter((f) => f.unstagedState !== undefined && f.unstagedState !== "U")
-        /* …unchanged… */
+const staged = status.files.filter(
+  (f) => f.stagedState !== undefined && !conflictPaths.has(f.path),
+);
+/* …unchanged… */
+const unstaged = status.files.filter(
+  (f) => f.unstagedState !== undefined && f.unstagedState !== "U",
+);
+/* …unchanged… */
 ```
 
 Update `this.conflictGroup.updateResources(...)` alongside the other two, and dispose it with them.
@@ -1346,11 +1399,15 @@ Update `this.conflictGroup.updateResources(...)` alongside the other two, and di
 ```
 
 ```ts
-    commands.registerCommand(GitCommands.MARK_RESOLVED, {
-      execute: (arg: unknown) =>
-        // Staging IS resolution, in git's own terms.
-        this.runGitOp("Mark resolved", () => this.provider.stage(this.pathsOf(arg)), "Marked resolved."),
-    });
+commands.registerCommand(GitCommands.MARK_RESOLVED, {
+  execute: (arg: unknown) =>
+    // Staging IS resolution, in git's own terms.
+    this.runGitOp(
+      "Mark resolved",
+      () => this.provider.stage(this.pathsOf(arg)),
+      "Marked resolved.",
+    ),
+});
 ```
 
 Register it on `ScmTreeWidget.RESOURCE_CONTEXT_MENU` and as an inline action.

@@ -80,13 +80,19 @@ export interface InstalledExpert extends InstalledExpertMeta {
  * metadata wins when two folders disagree. Sorted by name.
  */
 export function mergeInstalled(
-  perFolder: readonly { readonly folder: string; readonly experts: readonly InstalledExpertMeta[] }[],
+  perFolder: readonly {
+    readonly folder: string;
+    readonly experts: readonly InstalledExpertMeta[];
+  }[],
 ): InstalledExpert[] {
   const byId = new Map<string, InstalledExpert>();
   for (const { folder, experts } of perFolder) {
     for (const e of experts) {
       const seen = byId.get(e.id);
-      byId.set(e.id, seen ? { ...seen, folders: [...seen.folders, folder] } : { ...e, folders: [folder] });
+      byId.set(
+        e.id,
+        seen ? { ...seen, folders: [...seen.folders, folder] } : { ...e, folders: [folder] },
+      );
     }
   }
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));

@@ -42,7 +42,12 @@ export class SpexrToastAnnouncer implements FrontendApplicationContribution {
     document.body.append(polite, alert);
     this.regions = { polite, alert };
     this.notifications.onUpdated((update) => {
-      const { announce, shown } = toastAnnouncements(update, this.shown, !!this.preferences["workbench.silentNotifications"], plainText);
+      const { announce, shown } = toastAnnouncements(
+        update,
+        this.shown,
+        !!this.preferences["workbench.silentNotifications"],
+        plainText,
+      );
       this.shown = shown;
       announce.forEach((announcement) => this.say(announcement));
     });

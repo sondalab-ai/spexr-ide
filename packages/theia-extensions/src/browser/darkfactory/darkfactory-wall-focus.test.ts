@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const src = readFileSync(fileURLToPath(new URL("./darkfactory-wall-widget.tsx", import.meta.url)), "utf8");
+const src = readFileSync(
+  fileURLToPath(new URL("./darkfactory-wall-widget.tsx", import.meta.url)),
+  "utf8",
+);
 
 // Selecting the Darkfactory tab moved no DOM focus: the shell's focus tracker
 // never fired, so the lit island stayed on the pane focused before, and the
@@ -16,7 +19,9 @@ describe("the Darkfactory wall", () => {
     const at = src.indexOf("protected override onActivateRequest(msg: Message): void {");
     expect(at, "onActivateRequest override").toBeGreaterThan(0);
     const body = src.slice(at, src.indexOf("\n  }\n", at));
-    expect(body).toMatch(/super\.onActivateRequest\(msg\);[\s\S]*this\.node\.focus\(\{ preventScroll: true \}\);/);
+    expect(body).toMatch(
+      /super\.onActivateRequest\(msg\);[\s\S]*this\.node\.focus\(\{ preventScroll: true \}\);/,
+    );
   });
 
   // Theia's :focus rule frames a focused widget node in the focus border; the

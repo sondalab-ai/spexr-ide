@@ -7,9 +7,36 @@ import { ToolCounter, countSessions, syncToolCounts } from "./tool-count.js";
 const dir = mkdtempSync(join(tmpdir(), "spexr-toolcount-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-const use = (id: string): string => JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id, name: "Read", input: {} }] } });
-const two = (a: string, b: string): string => JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id: a, name: "Read" }, { type: "text", text: "x" }, { type: "tool_use", id: b, name: "Bash" }] } });
-const text = JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "a", content: 'a result quoting {"type":"tool_use"} as text' }] } });
+const use = (id: string): string =>
+  JSON.stringify({
+    type: "assistant",
+    message: { role: "assistant", content: [{ type: "tool_use", id, name: "Read", input: {} }] },
+  });
+const two = (a: string, b: string): string =>
+  JSON.stringify({
+    type: "assistant",
+    message: {
+      role: "assistant",
+      content: [
+        { type: "tool_use", id: a, name: "Read" },
+        { type: "text", text: "x" },
+        { type: "tool_use", id: b, name: "Bash" },
+      ],
+    },
+  });
+const text = JSON.stringify({
+  type: "user",
+  message: {
+    role: "user",
+    content: [
+      {
+        type: "tool_result",
+        tool_use_id: "a",
+        content: 'a result quoting {"type":"tool_use"} as text',
+      },
+    ],
+  },
+});
 
 let n = 0;
 const file = (content: string): string => {
@@ -93,7 +120,13 @@ describe("countSessions and syncToolCounts", () => {
     const a = file(use("a") + "\n");
     const b = file(use("b") + "\n");
     const c = new ToolCounter();
-    expect(await countSessions(c, [{ transcriptPath: a }, { transcriptPath: b }, { transcriptPath: "" }])).toBe(true);
+    expect(
+      await countSessions(c, [
+        { transcriptPath: a },
+        { transcriptPath: b },
+        { transcriptPath: "" },
+      ]),
+    ).toBe(true);
     expect(await countSessions(c, [{ transcriptPath: a }, { transcriptPath: b }])).toBe(false);
     appendFileSync(b, use("c") + "\n");
     expect(await syncToolCounts(c, [{ transcriptPath: b }])).toBe(true);

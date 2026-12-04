@@ -5,7 +5,8 @@ import type { DriftFinding, DriftReport, Spec } from "./types.js";
 // ---------------------------------------------------------------------------
 
 const MARKDOWN_LINK_RE = /\[([^\]]*)\]\(([^)]+)\)/g;
-const INLINE_PATH_RE = /`([^`]+\.(ts|tsx|js|jsx|json|css|md|py|go|rs|java|cpp|c|html|xml|yaml|yml)(?::[0-9]+)?)`/g;
+const INLINE_PATH_RE =
+  /`([^`]+\.(ts|tsx|js|jsx|json|css|md|py|go|rs|java|cpp|c|html|xml|yaml|yml)(?::[0-9]+)?)`/g;
 
 /**
  * Extract relative file paths referenced inside a spec's markdown body.
@@ -16,7 +17,8 @@ export function extractLinkedPaths(specBody: string): string[] {
 
   for (const m of specBody.matchAll(MARKDOWN_LINK_RE)) {
     const target = m[2]!.trim();
-    if (target.startsWith("http") || target.startsWith("#") || target.startsWith("mailto")) continue;
+    if (target.startsWith("http") || target.startsWith("#") || target.startsWith("mailto"))
+      continue;
     paths.add(target.split(":")[0]!);
   }
 
@@ -59,9 +61,13 @@ export function parseDriftVerdicts(text: string): DriftFinding[] {
       if (!v || typeof v !== "object") continue;
       const obj = v as Record<string, unknown>;
       const criterionId = typeof obj["criterionId"] === "string" ? obj["criterionId"] : undefined;
-      const rawSev = typeof obj["severity"] === "string" ? (obj["severity"] as string).toLowerCase() : "warn";
+      const rawSev =
+        typeof obj["severity"] === "string" ? (obj["severity"] as string).toLowerCase() : "warn";
       const severity: DriftFinding["severity"] = SEVERITY_MAP[rawSev] ?? "warn";
-      const message = typeof obj["message"] === "string" ? obj["message"] : String(obj["message"] ?? "No detail.");
+      const message =
+        typeof obj["message"] === "string"
+          ? obj["message"]
+          : String(obj["message"] ?? "No detail.");
       const suggestion = typeof obj["suggestion"] === "string" ? obj["suggestion"] : undefined;
       if (!criterionId) continue;
       findings.push({ criterionId, severity, message, ...(suggestion ? { suggestion } : {}) });

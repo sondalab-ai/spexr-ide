@@ -37,7 +37,11 @@ let cachedNode: string | null | undefined; // undefined=unresolved, null=none fo
 export function resolveNodeBinary(): string | undefined {
   if (cachedNode !== undefined) return cachedNode ?? undefined;
   try {
-    cachedNode = execFileSync("node", ["-p", "process.execPath"], { encoding: "utf8", timeout: 5000 }).trim() || null;
+    cachedNode =
+      execFileSync("node", ["-p", "process.execPath"], {
+        encoding: "utf8",
+        timeout: 5000,
+      }).trim() || null;
   } catch {
     cachedNode = null;
   }

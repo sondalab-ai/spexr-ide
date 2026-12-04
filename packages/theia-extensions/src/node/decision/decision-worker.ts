@@ -29,7 +29,11 @@ process.on("message", (req: DecisionWorkerRequest) => {
       console.error(`[spexr decisions] ${req.question.type} decided in ${Date.now() - t0}ms`);
       post({ id: req.id, type: "done", answer: answer as never });
     } catch (err) {
-      post({ id: req.id, type: "error", message: err instanceof Error ? err.message : String(err) });
+      post({
+        id: req.id,
+        type: "error",
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
   })();
 });

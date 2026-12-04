@@ -2,7 +2,12 @@ import { spawn } from "node:child_process";
 import { openSync, closeSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HarnessAdapter, HarnessSessionRef, ParsedTranscript, FollowHandle } from "./harness-types.js";
+import type {
+  HarnessAdapter,
+  HarnessSessionRef,
+  ParsedTranscript,
+  FollowHandle,
+} from "./harness-types.js";
 import { opencodeCore } from "./opencode-harness-core.js";
 import { once } from "./once.js";
 import { STALE_MS } from "../session-timing.js";
@@ -32,7 +37,10 @@ const SESSION_QUERY =
  */
 function runOpencode(args: string[], timeoutMs = 15_000): Promise<string> {
   return new Promise((resolve, reject) => {
-    const outFile = join(tmpdir(), `spexr-opencode-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.out`);
+    const outFile = join(
+      tmpdir(),
+      `spexr-opencode-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.out`,
+    );
     let fd: number;
     try {
       fd = openSync(outFile, "w");
@@ -65,14 +73,21 @@ function runOpencode(args: string[], timeoutMs = 15_000): Promise<string> {
       else resolve(out);
     };
     child.once("error", done);
-    child.once("close", (code) => done(code === 0 ? null : new Error(`opencode ${args[0]} exited with code ${code}`)));
+    child.once("close", (code) =>
+      done(code === 0 ? null : new Error(`opencode ${args[0]} exited with code ${code}`)),
+    );
   });
 }
 
 /** One opencode export message: `{info:{role,…}, parts:[{type,text?,tool?,state?}]}`. */
 interface ExportMessage {
   info?: { role?: string };
-  parts?: Array<{ type?: string; text?: string; tool?: string; state?: { input?: Record<string, unknown>; status?: string } }>;
+  parts?: Array<{
+    type?: string;
+    text?: string;
+    tool?: string;
+    state?: { input?: Record<string, unknown>; status?: string };
+  }>;
 }
 
 /** opencode tool name → Claude tool name, so the shared distiller renders known verbs. */
@@ -108,10 +123,18 @@ function mapToolInput(input: Record<string, unknown>): Record<string, unknown> {
  * Text parts → `text` blocks; tool parts → `tool_use` blocks with Claude tool
  * names and input keys (bash→Bash, filePath→file_path).
  */
-export function opencodeMessageToEntry(msg: ExportMessage): { message: { role: string; content: unknown[] } } | undefined {
+export function opencodeMessageToEntry(
+  msg: ExportMessage,
+): { message: { role: string; content: unknown[] } } | undefined {
   const role = msg.info?.role;
   if (role !== "user" && role !== "assistant") return undefined;
-  const blocks: Array<{ type: string; text?: string; name?: string; input?: Record<string, unknown>; is_error?: boolean }> = [];
+  const blocks: Array<{
+    type: string;
+    text?: string;
+    name?: string;
+    input?: Record<string, unknown>;
+    is_error?: boolean;
+  }> = [];
   for (const p of msg.parts ?? []) {
     if (p.type === "text" && typeof p.text === "string" && p.text.trim()) {
       blocks.push({ type: "text", text: p.text });
@@ -143,7 +166,10 @@ export type OpencodeRunner = (args: string[], timeoutMs?: number) => Promise<str
  * `opencode db` CLI (spike R1); transcripts come from `opencode export`. Live-
  * follow is Slice 5 — `followSession` fails fast until then.
  */
-export function createOpencodeHarness(run: OpencodeRunner = runOpencode, now: () => number = Date.now): HarnessAdapter {
+export function createOpencodeHarness(
+  run: OpencodeRunner = runOpencode,
+  now: () => number = Date.now,
+): HarnessAdapter {
   const exports = exportCache(run, now);
   return {
     ...opencodeCore,
@@ -175,8 +201,16 @@ export function createOpencodeHarness(run: OpencodeRunner = runOpencode, now: ()
     },
 
     async parseTranscript(ref: HarnessSessionRef): Promise<ParsedTranscript> {
-      const entries = (await ref.loadEntries()) as Array<{ message: { role: string; content: unknown[] } }>;
-      const out: ParsedTranscript = { cwd: ref.projectPath, userTurns: 0, goal: "", lastPrompt: "", interactive: true };
+      const entries = (await ref.loadEntries()) as Array<{
+        message: { role: string; content: unknown[] };
+      }>;
+      const out: ParsedTranscript = {
+        cwd: ref.projectPath,
+        userTurns: 0,
+        goal: "",
+        lastPrompt: "",
+        interactive: true,
+      };
       for (const e of entries) {
         const role = e.message.role;
         const text = entryText(e.message.content);
@@ -211,7 +245,10 @@ export const opencodeHarness: HarnessAdapter = createOpencodeHarness();
  * never changes again, and would otherwise stay empty. Least recently read
  * sessions go first past {@link EXPORT_CACHE_MAX}.
  */
-function exportCache(run: OpencodeRunner, now: () => number): {
+function exportCache(
+  run: OpencodeRunner,
+  now: () => number,
+): {
   load(sessionId: string, updated: number): Promise<Entries>;
   keepOnly(listed: Set<string>): void;
 } {
@@ -225,7 +262,10 @@ function exportCache(run: OpencodeRunner, now: () => number): {
       let hit = cache.get(sessionId);
       cache.delete(sessionId);
       if (hit?.updated !== updated) {
-        const entry = { updated, entries: exportSession(run, sessionId).then(opencodeExportToEntries) };
+        const entry = {
+          updated,
+          entries: exportSession(run, sessionId).then(opencodeExportToEntries),
+        };
         entry.entries.catch(() => {
           if (cache.get(sessionId) === entry) cache.delete(sessionId);
         });
@@ -246,11 +286,15 @@ function exportCache(run: OpencodeRunner, now: () => number): {
 
 /** One session's export; rejects when the CLI fails or prints something that is not JSON. */
 async function exportSession(run: OpencodeRunner, sessionId: string): Promise<ExportMessage[]> {
-  const doc = JSON.parse(await run(["export", sessionId], 30_000)) as { messages?: ExportMessage[] };
+  const doc = JSON.parse(await run(["export", sessionId], 30_000)) as {
+    messages?: ExportMessage[];
+  };
   return Array.isArray(doc.messages) ? doc.messages : [];
 }
 
-export function opencodeExportToEntries(messages: ExportMessage[]): Array<{ message: { role: string; content: unknown[] } }> {
+export function opencodeExportToEntries(
+  messages: ExportMessage[],
+): Array<{ message: { role: string; content: unknown[] } }> {
   const out: Array<{ message: { role: string; content: unknown[] } }> = [];
   for (const m of messages) {
     const e = opencodeMessageToEntry(m);

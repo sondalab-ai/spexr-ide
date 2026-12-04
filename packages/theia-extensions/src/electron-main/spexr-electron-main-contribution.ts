@@ -63,7 +63,9 @@ export class SpexrElectronMainContribution implements ElectronMainApplicationCon
       },
       (res) => {
         let raw = "";
-        res.on("data", (chunk: Buffer) => { raw += chunk; });
+        res.on("data", (chunk: Buffer) => {
+          raw += chunk;
+        });
         res.on("end", () => {
           try {
             const release = JSON.parse(raw) as unknown;
@@ -82,7 +84,9 @@ export class SpexrElectronMainContribution implements ElectronMainApplicationCon
         });
       },
     );
-    req.on("error", () => { /* silently ignore network errors */ });
+    req.on("error", () => {
+      /* silently ignore network errors */
+    });
   }
 
   private isNewerVersion(latest: string, current: string): boolean {
@@ -111,7 +115,9 @@ export class SpexrElectronMainContribution implements ElectronMainApplicationCon
       .then(({ response }) => {
         if (response === 0) shell.openExternal(url);
       })
-      .catch(() => { /* ignore */ });
+      .catch(() => {
+        /* ignore */
+      });
   }
 
   private openDevToolsOnLoad(): void {
@@ -157,19 +163,13 @@ export class SpexrElectronMainContribution implements ElectronMainApplicationCon
     );
   }
 
-  private toProperties(options: SpexrOpenDialogOptions): Array<
-    | "openFile"
-    | "openDirectory"
-    | "multiSelections"
-    | "createDirectory"
-    | "showHiddenFiles"
+  private toProperties(
+    options: SpexrOpenDialogOptions,
+  ): Array<
+    "openFile" | "openDirectory" | "multiSelections" | "createDirectory" | "showHiddenFiles"
   > {
     const properties: Array<
-      | "openFile"
-      | "openDirectory"
-      | "multiSelections"
-      | "createDirectory"
-      | "showHiddenFiles"
+      "openFile" | "openDirectory" | "multiSelections" | "createDirectory" | "showHiddenFiles"
     > = [];
     if (options.openFiles) properties.push("openFile");
     if (options.openFolders) {

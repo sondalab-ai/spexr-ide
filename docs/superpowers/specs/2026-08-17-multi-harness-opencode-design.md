@@ -8,6 +8,7 @@ workflowStep: ship
 forcedSteps: [specify, context, clarify, plan, implement, validate, ship]
 updatedAt: 2026-08-29
 ---
+
 > **What is this file.** Design and trade-off record for extending SPEXR to run
 > [opencode](https://github.com/sst/opencode) as a first-class agent harness
 > alongside Claude Code, across both the Agent terminal and the Darkfactory
@@ -85,7 +86,7 @@ recalled from memory.
 - **Sessions:** stored in a SQLite database at
   `~/.local/share/opencode/opencode.db` — **not** per-project JSON-lines files
   like Claude. Exposed via CLI: `opencode session list --format json
-  [--max-count N]` and `opencode export <sessionID>` (session data as JSON).
+[--max-count N]` and `opencode export <sessionID>` (session data as JSON).
 - **Session scoping constraint:** `opencode session list` is **directory
   scoped** — it lists sessions for the current working directory, not all
   sessions globally. Claude's Darkfactory instead enumerates globally by walking
@@ -185,8 +186,8 @@ delivers standalone value.
 **Slice 1 — Extract `HarnessAdapter` + `ClaudeHarness` (pure refactor).**
 Introduce the interface; move existing Claude logic behind `ClaudeHarness` +
 `HarnessRegistry` (single harness, auto-select). No observable behavior change.
-Gate: the existing agent + Darkfactory test suites stay green. *First because it
-de-risks everything downstream with no opencode variable in play.*
+Gate: the existing agent + Darkfactory test suites stay green. _First because it
+de-risks everything downstream with no opencode variable in play._
 
 **Slice 2 — `OpencodeHarness`: Agent-terminal launch.**
 `detectInstalled`, `resolveExecutable`, login-shell launch, opencode readiness
@@ -205,8 +206,8 @@ terminal functional parity. Includes the agent-file-pickup validation.
 spike** on global session enumeration (per-directory `session list` vs. deriving
 project dirs from live processes vs. reading the database) before implementing.
 Delivers: opencode sessions visible and resumable on the wall.
-*Status: implemented on `feat/multi-harness-opencode` (2026-08-18, contract
-`docs/specs/0013-harness-adapter-slice-4.md`) — not yet merged to main.*
+_Status: implemented on `feat/multi-harness-opencode` (2026-08-18, contract
+`docs/specs/0013-harness-adapter-slice-4.md`) — not yet merged to main._
 
 **Slice 5 — Darkfactory: live-follow + AI summary for opencode.**
 `followSession` via polling `opencode export` (or an opencode server stream —
@@ -231,18 +232,18 @@ UI change.
 
 **Call sites to route (from exploration):**
 
-| Current location | Moves behind |
-|------------------|--------------|
-| `browser/agent/claude-terminal-manager.ts` `resolveShell` / `buildShellArgs` | `buildLaunchShellLine` / `injectSystemPrompt` |
-| `browser/agent/claude-readiness.ts` `isClaudeReady` | `isReady` |
-| `CLAUDE_TERMINAL_ID = "spexr-claude"` | `terminalId()` |
-| `node/claude-profile-detector.ts` `detectClaudeProfiles` / `resolveClaudeExecutableRobust` | `detectProfiles` / `resolveExecutable` |
-| `node/darkfactory/process-scanner.ts` `parseClaudePids` (hardcodes `comm === "claude"`) | `processNames()` |
-| `node/darkfactory/config-dirs.ts` + `scanDisk` | `listSessions` |
-| `node/darkfactory/transcript-parser.ts` `parseTranscript` | `parseTranscript` |
-| `node/darkfactory/resume-args.ts` `buildResumeArgs` (UUID) | `buildResumeArgs` |
-| `browser/darkfactory/darkfactory-terminal-manager.ts` resume launch | `buildResumeArgs` + `buildLaunchShellLine` |
-| `node/spexr-agent-backend-service.ts` `buildLaunchContext` | consumed by `injectSystemPrompt` |
+| Current location                                                                           | Moves behind                                  |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `browser/agent/claude-terminal-manager.ts` `resolveShell` / `buildShellArgs`               | `buildLaunchShellLine` / `injectSystemPrompt` |
+| `browser/agent/claude-readiness.ts` `isClaudeReady`                                        | `isReady`                                     |
+| `CLAUDE_TERMINAL_ID = "spexr-claude"`                                                      | `terminalId()`                                |
+| `node/claude-profile-detector.ts` `detectClaudeProfiles` / `resolveClaudeExecutableRobust` | `detectProfiles` / `resolveExecutable`        |
+| `node/darkfactory/process-scanner.ts` `parseClaudePids` (hardcodes `comm === "claude"`)    | `processNames()`                              |
+| `node/darkfactory/config-dirs.ts` + `scanDisk`                                             | `listSessions`                                |
+| `node/darkfactory/transcript-parser.ts` `parseTranscript`                                  | `parseTranscript`                             |
+| `node/darkfactory/resume-args.ts` `buildResumeArgs` (UUID)                                 | `buildResumeArgs`                             |
+| `browser/darkfactory/darkfactory-terminal-manager.ts` resume launch                        | `buildResumeArgs` + `buildLaunchShellLine`    |
+| `node/spexr-agent-backend-service.ts` `buildLaunchContext`                                 | consumed by `injectSystemPrompt`              |
 
 **Behavior invariant:** `ClaudeHarness` returns exactly what the current code
 computes. Slice 1 is a move, not a rewrite. Existing unit tests

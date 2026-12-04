@@ -2,8 +2,15 @@ import { describe, expect, it } from "vitest";
 import { VectorIndex } from "./vector-index.js";
 
 function rec(path: string) {
-  return { path, vector: new Float32Array([1, 0]), mtimeMs: 1, hash: "h1",
-           snippet: "s", category: "backend", description: "d" };
+  return {
+    path,
+    vector: new Float32Array([1, 0]),
+    mtimeMs: 1,
+    hash: "h1",
+    snippet: "s",
+    category: "backend",
+    description: "d",
+  };
 }
 
 describe("VectorIndex aiDescription", () => {

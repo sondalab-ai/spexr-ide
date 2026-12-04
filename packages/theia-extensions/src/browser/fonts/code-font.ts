@@ -111,7 +111,8 @@ export async function settleCodeFont(
   remeasure: (late: boolean) => void,
 ): Promise<CodeFontOutcome> {
   const arrived = load.then(
-    (lists): CodeFontOutcome => (lists.length > 0 && lists.every((faces) => faces.length > 0) ? "loaded" : "missing"),
+    (lists): CodeFontOutcome =>
+      lists.length > 0 && lists.every((faces) => faces.length > 0) ? "loaded" : "missing",
     (): CodeFontOutcome => "failed",
   );
   const outcome = await Promise.race([arrived, cap.then((): CodeFontOutcome => "timeout")]);
@@ -131,7 +132,10 @@ export interface Timers {
 }
 
 /** A promise that resolves after `ms`, and the call that stops its timer. */
-export function startCap(ms: number, timers: Timers): { readonly promise: Promise<void>; cancel(): void } {
+export function startCap(
+  ms: number,
+  timers: Timers,
+): { readonly promise: Promise<void>; cancel(): void } {
   let id: unknown;
   const promise = new Promise<void>((resolve) => {
     id = timers.setTimeout(resolve, ms);
@@ -245,7 +249,10 @@ export interface RemeasureHooks {
  * until it is next shown, then re-measured and refitted once. Returns how
  * many were deferred that way.
  */
-export function remeasureTerminals(terminals: Iterable<TerminalHandle>, hooks: RemeasureHooks): number {
+export function remeasureTerminals(
+  terminals: Iterable<TerminalHandle>,
+  hooks: RemeasureHooks,
+): number {
   const run = (terminal: TerminalHandle): void => {
     try {
       const xterm = terminal.xterm;

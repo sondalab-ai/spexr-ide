@@ -12,7 +12,12 @@ const noop = (): void => undefined;
 /** The "Talk to the agent" card's button, as the splash renders it. */
 function agentCard(props: Partial<WelcomeSplashProps>): string {
   const html = renderToStaticMarkup(
-    React.createElement(WelcomeSplash, { onNewProject: noop, onOpenFolder: noop, onFocusAgent: noop, ...props }),
+    React.createElement(WelcomeSplash, {
+      onNewProject: noop,
+      onOpenFolder: noop,
+      onFocusAgent: noop,
+      ...props,
+    }),
   );
   const start = html.lastIndexOf("<button", html.indexOf("Talk to the agent"));
   return html.slice(start, html.indexOf("</button>", start));
@@ -29,10 +34,17 @@ describe("the welcome card's shortcut", () => {
   });
 
   it("shows one cap per key, hidden from the name, and names the shortcut on the button", () => {
-    const caps = keyCaps([{ ctrl: false, shift: true, alt: false, meta: true, label: "A", code: "KeyA" }], "mac");
+    const caps = keyCaps(
+      [{ ctrl: false, shift: true, alt: false, meta: true, label: "A", code: "KeyA" }],
+      "mac",
+    );
     const card = agentCard({ agentShortcut: caps });
     expect(card).toContain('aria-keyshortcuts="Shift+Meta+A"');
-    expect([...card.matchAll(/<kbd class="sl-kbd">([^<]*)<\/kbd>/g)].map((m) => m[1])).toEqual(["⇧", "⌘", "A"]);
+    expect([...card.matchAll(/<kbd class="sl-kbd">([^<]*)<\/kbd>/g)].map((m) => m[1])).toEqual([
+      "⇧",
+      "⌘",
+      "A",
+    ]);
     expect(card).toMatch(/<span class="spexr-welcome-card__keys" aria-hidden="true">/);
   });
 
@@ -42,7 +54,10 @@ describe("the welcome card's shortcut", () => {
     const repo = join(dirname(fileURLToPath(import.meta.url)), "../../../../..");
     const tips = readFileSync(join(repo, "packages/ui-kit/src/data/tips.ts"), "utf8");
     expect(tips).not.toMatch(/⌘⇧A|shortcut-agent|shift \+ A/i);
-    const contribution = readFileSync(join(repo, "packages/theia-extensions/src/browser/commands/spexr-commands-contribution.ts"), "utf8");
+    const contribution = readFileSync(
+      join(repo, "packages/theia-extensions/src/browser/commands/spexr-commands-contribution.ts"),
+      "utf8",
+    );
     expect(contribution).not.toMatch(/ctrlcmd\+shift\+a/i);
   });
 });

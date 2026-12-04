@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css");
 
 /** The declarations of the first rule whose selector is exactly `selector` in spexr.css. */
@@ -43,24 +44,29 @@ describe("controls on the kit", () => {
   });
 
   it("splits a card's terminal and browser with the kit resizer", () => {
-    expect(read("../darkfactory/agent-tile.tsx")).toMatch(/className="sl-resizer sl-resizer--horizontal spexr-df-split__divider"/);
+    expect(read("../darkfactory/agent-tile.tsx")).toMatch(
+      /className="sl-resizer sl-resizer--horizontal spexr-df-split__divider"/,
+    );
   });
 
   it("keeps no local paint for a state the kit already reads", () => {
     expect(css).not.toMatch(/\.sl-segmented__item\[aria-pressed/);
-    expect(css).not.toMatch(/smart-search__(progress-(track|fill)|map-fill|filter-)|spexr-progress__(bar|fill)|df-card__chip/);
+    expect(css).not.toMatch(
+      /smart-search__(progress-(track|fill)|map-fill|filter-)|spexr-progress__(bar|fill)|df-card__chip/,
+    );
   });
 
   it("stands the What's New dismiss's press down with the kit's knob", () => {
     expect(rule(".spexr-whats-new__dismiss")).toMatch(/--slfx-pane-swell:\s*1;/);
   });
 
-  it.each([".spexr-df-row", ".spexr-whats-new__dismiss", ".spexr-todo__more, .spexr-todo__done-toggle"])(
-    "%s leaves background and colour to the kit",
-    (sel) => {
-      expect(rule(sel)).not.toMatch(/(^|[\s;{])(background|color):/);
-    },
-  );
+  it.each([
+    ".spexr-df-row",
+    ".spexr-whats-new__dismiss",
+    ".spexr-todo__more, .spexr-todo__done-toggle",
+  ])("%s leaves background and colour to the kit", (sel) => {
+    expect(rule(sel)).not.toMatch(/(^|[\s;{])(background|color):/);
+  });
 });
 
 // The kit's switch track is border-box since 0.32: the compact track sized
@@ -82,7 +88,10 @@ describe("the compact switch", () => {
     const width = px(".spexr-df-switch .sl-switch__track", /width:\s*(\d+)px/);
     const height = px(".spexr-df-switch .sl-switch__track", /height:\s*(\d+)px/);
     const knob = px(".spexr-df-switch .sl-switch__track::after", /width:\s*(\d+)px/);
-    const travel = px(".spexr-df-switch .sl-switch__input:checked + .sl-switch__track::after", /translateX\((\d+)px\)/);
+    const travel = px(
+      ".spexr-df-switch .sl-switch__input:checked + .sl-switch__track::after",
+      /translateX\((\d+)px\)/,
+    );
     expect((height - 2 * EDGE - knob) / 2).toBe(INSET);
     expect(width - 2 * EDGE - (INSET + travel + knob)).toBe(INSET);
   });
@@ -90,9 +99,15 @@ describe("the compact switch", () => {
   it("stretches the held knob inside the track, at the kit's held-rule weights", () => {
     const width = px(".spexr-df-switch .sl-switch__track", /width:\s*(\d+)px/);
     const knob = px(".spexr-df-switch .sl-switch__track::after", /width:\s*(\d+)px/);
-    const travel = px(".spexr-df-switch .sl-switch__input:checked + .sl-switch__track::after", /translateX\((\d+)px\)/);
+    const travel = px(
+      ".spexr-df-switch .sl-switch__input:checked + .sl-switch__track::after",
+      /translateX\((\d+)px\)/,
+    );
     const held = px(`${HELD} .sl-switch__track::after`, /width:\s*(\d+)px/);
-    const heldTravel = px(`${HELD} .sl-switch__input:checked + .sl-switch__track::after`, /translateX\((\d+)px\)/);
+    const heldTravel = px(
+      `${HELD} .sl-switch__input:checked + .sl-switch__track::after`,
+      /translateX\((\d+)px\)/,
+    );
     expect(held).toBeGreaterThan(knob);
     expect(INSET + held).toBeLessThanOrEqual(width - 2 * EDGE - INSET);
     expect(INSET + heldTravel + held).toBe(INSET + travel + knob);

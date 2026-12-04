@@ -14,5 +14,6 @@ export const opencodeCore: HarnessCore = {
   id: "opencode",
   processNames: () => ["opencode"],
   isResumableId: (sessionId) => RESUMABLE_ID.test(sessionId),
-  buildResumeArgs: (sessionId, fork) => (fork ? ["--session", sessionId, "--fork"] : ["--session", sessionId]),
+  buildResumeArgs: (sessionId, fork) =>
+    fork ? ["--session", sessionId, "--fork"] : ["--session", sessionId],
 };

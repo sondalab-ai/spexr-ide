@@ -32,10 +32,12 @@ The Slice 1 acceptance criteria live in `docs/specs/0012-harness-adapter-slice-1
 ### Task 1: `HarnessAdapter` interface + `HarnessId`
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/common/harness/harness-types.ts`
 - Test: `packages/theia-extensions/src/common/harness/harness-types.test.ts`
 
 **Interfaces:**
+
 - Produces: `type HarnessId = "claude" | "opencode"`; `interface HarnessAdapter` with `id: HarnessId`, `processNames(): string[]`, `isResumableId(sessionId: string): boolean`, `buildResumeArgs(sessionId: string, fork: boolean): string[]`. (Launch/session/memory members arrive in later slices; keep it minimal to avoid dead stubs.)
 
 - [x] **Step 1: Write the failing test**
@@ -108,11 +110,13 @@ git commit -m "feat(harness): add HarnessAdapter interface and HarnessId"
 **Why:** `resume-args.ts` is pure (regex only, zero imports) but lives under `node/darkfactory/`. `ClaudeHarness` (common) and the browser terminal-manager both need it; `common/` importing `node/` is the wrong direction. Move the implementation to `common/harness/` and leave a one-line re-export shim at the old path so the existing test and the browser import keep working unchanged.
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/common/harness/resume-args.ts` (moved implementation)
 - Modify: `packages/theia-extensions/src/node/darkfactory/resume-args.ts` → becomes a re-export shim
 - (unchanged) `packages/theia-extensions/src/node/darkfactory/resume-args.test.ts` still imports `./resume-args.js`
 
 **Interfaces:**
+
 - Produces (from new path): `isSessionId(sessionId: string): boolean`, `buildResumeArgs(sessionId: string, fork: boolean): string[]` — identical signatures/behavior to today (throws on non-UUID).
 
 - [x] **Step 1: Create the moved implementation** at `common/harness/resume-args.ts` (verbatim copy of the current body)
@@ -159,10 +163,12 @@ git commit -m "refactor(harness): move resume-args to common with re-export shim
 ### Task 3: `ClaudeHarness` implementation
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/common/harness/claude-harness.ts`
 - Test: `packages/theia-extensions/src/common/harness/claude-harness.test.ts`
 
 **Interfaces:**
+
 - Consumes: `HarnessAdapter` (Task 1); `isSessionId`, `buildResumeArgs` from `./resume-args.js` (Task 2, same dir).
 - Produces: `const claudeHarness: HarnessAdapter`.
 
@@ -233,10 +239,12 @@ git commit -m "feat(harness): add ClaudeHarness delegating to existing helpers"
 ### Task 4: `HarnessRegistry` — detect + active selection
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/common/harness/harness-registry.ts`
 - Test: `packages/theia-extensions/src/common/harness/harness-registry.test.ts`
 
 **Interfaces:**
+
 - Consumes: `HarnessAdapter`, `HarnessId` (Task 1).
 - Produces:
   - `type DetectFn = (adapter: HarnessAdapter) => boolean`
@@ -337,10 +345,12 @@ git commit -m "feat(harness): add HarnessRegistry detect/select helpers"
 ### Task 5: Parametrize the Darkfactory process scanner by name set
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/darkfactory/process-scanner.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/process-scanner.test.ts`
 
 **Interfaces:**
+
 - Produces: `parseAgentPids(psStdout: string, names: string[]): number[]`. `parseClaudePids(psStdout: string): number[]` becomes a thin wrapper. `liveProjectDirs` gains an optional `names` param defaulting to `["claude"]`.
 
 - [x] **Step 1: Write the failing test** (append to `process-scanner.test.ts`)
@@ -425,10 +435,12 @@ git commit -m "feat(darkfactory): parametrize process scanner by agent name set"
 Two edits, behavior identical, covered by existing tests.
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/darkfactory/spexr-darkfactory-backend-service.ts`
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-terminal-manager.ts`
 
 **Interfaces:**
+
 - Consumes: `claudeHarness` (Task 3).
 
 - [x] **Step 1: Backend — feed the scanner from the harness.** In `spexr-darkfactory-backend-service.ts`, add the import and change the `liveDirs` default so the process-name set comes from `claudeHarness` (value is `["claude"]`, unchanged):
@@ -438,12 +450,14 @@ import { claudeHarness } from "../../common/harness/claude-harness.js";
 ```
 
 Change the constructor default:
+
 ```ts
-    // before:
-    // this.liveDirs = d.liveProjectDirs ?? (() => defaultLiveProjectDirs());
-    // after:
-    this.liveDirs =
-      d.liveProjectDirs ?? (() => defaultLiveProjectDirs(undefined, undefined, claudeHarness.processNames()));
+// before:
+// this.liveDirs = d.liveProjectDirs ?? (() => defaultLiveProjectDirs());
+// after:
+this.liveDirs =
+  d.liveProjectDirs ??
+  (() => defaultLiveProjectDirs(undefined, undefined, claudeHarness.processNames()));
 ```
 
 - [x] **Step 2: Browser — replace the inline resume dup with the harness.** In `darkfactory-terminal-manager.ts`, delete the local `UUID_RE`, `isSessionId`, and `buildResumeArgs` (lines 10-22) and import the harness instead:
@@ -453,6 +467,7 @@ import { claudeHarness } from "../../common/harness/claude-harness.js";
 ```
 
 Update the two call sites:
+
 ```ts
 // line ~70 guard:
 if (!claudeHarness.isResumableId(sessionId) || !projectPath) return undefined;

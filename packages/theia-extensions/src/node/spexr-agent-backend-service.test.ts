@@ -125,13 +125,10 @@ describe("resolveMemoryPaths", () => {
   it("falls back to the default account when no config dir is given", () => {
     const { target } = resolveMemoryPaths(root);
 
-    expect(target).toBe(
-      path.join(os.homedir(), ".claude", "projects", "-Users-x-proj", "memory"),
-    );
+    expect(target).toBe(path.join(os.homedir(), ".claude", "projects", "-Users-x-proj", "memory"));
   });
 
   it("links the workspace docs/memory folder", () => {
     expect(resolveMemoryPaths(root).source).toBe(path.join(root, "docs", "memory"));
   });
 });
-

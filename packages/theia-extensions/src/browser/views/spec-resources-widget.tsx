@@ -173,15 +173,18 @@ export class SpexrSpecResourcesWidget extends ReactWidget {
   }
 
   private readonly handleAdd = (): void => {
-    if (this.state) void this.commands.executeCommand(SpexrCommands.SPEC_ADD_CONTEXT.id, this.state.specUri);
+    if (this.state)
+      void this.commands.executeCommand(SpexrCommands.SPEC_ADD_CONTEXT.id, this.state.specUri);
   };
 
   private readonly handleOpen = (r: SpecResource): void => {
-    if (this.state) void this.commands.executeCommand(SpexrCommands.SPEC_CONTEXT_OPEN.id, this.toRef(r));
+    if (this.state)
+      void this.commands.executeCommand(SpexrCommands.SPEC_CONTEXT_OPEN.id, this.toRef(r));
   };
 
   private readonly handleRemove = (r: SpecResource): void => {
-    if (this.state) void this.commands.executeCommand(SpexrCommands.SPEC_CONTEXT_REMOVE.id, this.toRef(r));
+    if (this.state)
+      void this.commands.executeCommand(SpexrCommands.SPEC_CONTEXT_REMOVE.id, this.toRef(r));
   };
 
   private toRef(r: SpecResource): object {
@@ -276,7 +279,12 @@ interface SpecResourcesPanelProps {
   readonly onRemove: (r: SpecResource) => void;
 }
 
-const SpecResourcesPanel: React.FC<SpecResourcesPanelProps> = ({ state, onAdd, onOpen, onRemove }) => {
+const SpecResourcesPanel: React.FC<SpecResourcesPanelProps> = ({
+  state,
+  onAdd,
+  onOpen,
+  onRemove,
+}) => {
   if (!state) {
     return (
       <section className="spexr-spec-resources" aria-label="Linked resources">
@@ -307,7 +315,9 @@ const SpecResourcesPanel: React.FC<SpecResourcesPanelProps> = ({ state, onAdd, o
         <ul className="spexr-spec-resources__list" role="list">
           {state.resources.map((r) => (
             <li key={`${r.kind}:${r.storedAt}:${r.label}`} className="spexr-spec-resources__item">
-              <span className="sl-tag sl-tag--plain spexr-spec-resources__badge">{r.kind === "link" ? "Link" : "File"}</span>
+              <span className="sl-tag sl-tag--plain spexr-spec-resources__badge">
+                {r.kind === "link" ? "Link" : "File"}
+              </span>
               {r.href ? (
                 <a href={r.href} target="_blank" rel="noreferrer" title={r.href}>
                   {r.label}

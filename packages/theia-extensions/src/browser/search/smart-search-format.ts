@@ -23,10 +23,10 @@ export function isSpexrCacheLoss(path: string, changeType: number): boolean {
 
 export const CATEGORY_LABELS: Record<string, string> = {
   frontend: "Frontend",
-  backend:  "Backend",
-  test:     "Tests",
-  config:   "Config",
-  other:    "Other",
+  backend: "Backend",
+  test: "Tests",
+  config: "Config",
+  other: "Other",
 };
 
 /** Similarity in [0,1] → rounded percentage string. */

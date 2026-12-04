@@ -8,9 +8,11 @@ import type { ScheduleTask } from "./schedule-types.js";
 export function buildTaskArgs(task: ScheduleTask, rawPrompt: string, sessionId?: string): string[] {
   const prompt = rawPrompt.startsWith("-") ? ` ${rawPrompt}` : rawPrompt;
   if (task.harness === "claude") {
-    if (!sessionId) throw new Error("A Claude task is launched with the session id the runner chose.");
+    if (!sessionId)
+      throw new Error("A Claude task is launched with the session id the runner chose.");
     return [
-      "--session-id", sessionId,
+      "--session-id",
+      sessionId,
       ...(task.model ? ["--model", task.model] : []),
       ...(task.permissionMode ? ["--permission-mode", task.permissionMode] : []),
       prompt,
@@ -19,6 +21,7 @@ export function buildTaskArgs(task: ScheduleTask, rawPrompt: string, sessionId?:
   return [
     ...(task.model ? ["-m", task.model] : []),
     ...(task.permissionMode === "auto" ? ["--auto"] : []),
-    "--prompt", prompt,
+    "--prompt",
+    prompt,
   ];
 }

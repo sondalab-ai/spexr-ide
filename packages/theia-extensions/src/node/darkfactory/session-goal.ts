@@ -62,7 +62,8 @@ export async function readFirstPrompt(
       }
       if (entry.message?.role !== "user") continue;
       const text = userText(entry.message.content);
-      if (text && isGenuinePrompt(entry.isMeta === true, text)) return text.slice(0, MAX_GOAL_CHARS);
+      if (text && isGenuinePrompt(entry.isMeta === true, text))
+        return text.slice(0, MAX_GOAL_CHARS);
     }
     return "";
   } catch {

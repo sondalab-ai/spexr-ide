@@ -30,9 +30,14 @@ import type { Page } from "@playwright/test";
 type Area = "left" | "right" | "bottom";
 
 /** An island's rect, in CSS px; null when it is not laid out. */
-async function island(page: Page, area: Area): Promise<{ x: number; y: number; w: number; h: number } | null> {
+async function island(
+  page: Page,
+  area: Area,
+): Promise<{ x: number; y: number; w: number; h: number } | null> {
   return page.evaluate((area) => {
-    const r = document.querySelector<HTMLElement>(`.spexr-island[data-island="${area}"]`)?.getBoundingClientRect();
+    const r = document
+      .querySelector<HTMLElement>(`.spexr-island[data-island="${area}"]`)
+      ?.getBoundingClientRect();
     return r && r.width > 0 && r.height > 0 ? { x: r.x, y: r.y, w: r.width, h: r.height } : null;
   }, area);
 }
@@ -49,7 +54,9 @@ async function runCommand(page: Page, label: string): Promise<void> {
   await page.keyboard.press("F1");
   await input.waitFor({ state: "visible", timeout: 10_000 });
   await input.fill(`>${label}`);
-  await page.locator(".quick-input-list .monaco-list-row.focused", { hasText: label }).waitFor({ state: "visible", timeout: 15_000 });
+  await page
+    .locator(".quick-input-list .monaco-list-row.focused", { hasText: label })
+    .waitFor({ state: "visible", timeout: 15_000 });
   await page.keyboard.press("Enter");
   await page.locator(".quick-input-widget").waitFor({ state: "hidden", timeout: 15_000 });
 }
@@ -64,7 +71,9 @@ async function rightIslandWidth(page: Page): Promise<number | undefined> {
 async function dragLeftSash(page: Page, dx: number): Promise<void> {
   const at = await page.evaluate(() => {
     const split = document.getElementById("theia-left-right-split-panel");
-    const left = document.querySelector<HTMLElement>('.spexr-island[data-island="left"]')?.getBoundingClientRect();
+    const left = document
+      .querySelector<HTMLElement>('.spexr-island[data-island="left"]')
+      ?.getBoundingClientRect();
     const handle = split
       ? [...split.children]
           .filter((c): c is HTMLElement => c.classList.contains("lm-SplitPanel-handle"))
@@ -102,62 +111,101 @@ const SEARCH = "search-view-container";
 const EXPLORER = "explorer-view-container";
 
 test.describe("the default layout's island sizes", () => {
-  test("a workspace's first open sizes the islands: left 264 (the Explorer in front), right 352, bottom 204", async ({ page }) => {
+  test("a workspace's first open sizes the islands: left 264 (the Explorer in front), right 352, bottom 204", async ({
+    page,
+  }) => {
     // The agent terminal may have come to the front on its own (432); the Explorer is put there before the width is read.
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 }).toBeCloseTo(264, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 })
+      .toBeCloseTo(264, 0);
     await expect.poll(() => rightIslandWidth(page), { timeout: 15_000 }).toBeCloseTo(352, 0);
     // The bottom panel can start hidden; it opens at the size it was given.
-    if ((await island(page, "bottom")) === null) await runCommand(page, "View: Toggle Bottom Panel");
-    await expect.poll(async () => (await island(page, "bottom"))?.h, { timeout: 15_000 }).toBeCloseTo(204, 0);
+    if ((await island(page, "bottom")) === null)
+      await runCommand(page, "View: Toggle Bottom Panel");
+    await expect
+      .poll(async () => (await island(page, "bottom"))?.h, { timeout: 15_000 })
+      .toBeCloseTo(204, 0);
   });
 
-  test("switching the left view leaves the right and bottom islands where they are", async ({ page }) => {
+  test("switching the left view leaves the right and bottom islands where they are", async ({
+    page,
+  }) => {
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 }).toBeCloseTo(264, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 })
+      .toBeCloseTo(264, 0);
     await expect.poll(() => rightIslandWidth(page), { timeout: 15_000 }).toBeCloseTo(352, 0);
     const bottom = (await island(page, "bottom"))?.h;
     for (const view of [SEARCH, EXPLORER, SEARCH]) {
       await showLeftView(page, view);
-      await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 }).toBeCloseTo(264, 0);
+      await expect
+        .poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 })
+        .toBeCloseTo(264, 0);
     }
     await expect.poll(() => rightIslandWidth(page), { timeout: 15_000 }).toBeCloseTo(352, 0);
     // The bottom panel can start hidden; only a panel that was showing is compared.
     if (bottom !== undefined) expect((await island(page, "bottom"))?.h).toBeCloseTo(bottom, 0);
   });
 
-  test("the left island's width is each view's own: a drag on the Explorer stays with it", async ({ page }) => {
+  test("the left island's width is each view's own: a drag on the Explorer stays with it", async ({
+    page,
+  }) => {
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 }).toBeCloseTo(264, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 })
+      .toBeCloseTo(264, 0);
     await dragLeftSash(page, 60);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 }).toBeCloseTo(324, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 })
+      .toBeCloseTo(324, 0);
     await showLeftView(page, SEARCH);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 }).toBeCloseTo(264, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 })
+      .toBeCloseTo(264, 0);
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 }).toBeCloseTo(324, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 })
+      .toBeCloseTo(324, 0);
   });
 
   test("a restored layout keeps its own widths", async ({ page, workspace }) => {
     test.setTimeout(150_000);
     // The agent terminal may be in front on the full stack (432): the Explorer is put there first, as in the tests above.
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 }).toBeCloseTo(264, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 })
+      .toBeCloseTo(264, 0);
     await dragLeftSash(page, 100);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 }).toBeCloseTo(364, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 10_000 })
+      .toBeCloseTo(364, 0);
     // The width is saved shortly after the drag (left-island-width.ts), not only at unload: wait for it in storage.
     await expect
       .poll(
         () =>
-          page.evaluate(({ view, name }) => {
-            // The app's storage outlives the tests, each with its own workspace folder: the key is this workspace's.
-            const key = Object.keys(window.localStorage).find((k) => k.endsWith(":spexr.leftIsland.widths") && k.includes(name));
-            if (!key) return null;
-            try {
-              return (JSON.parse(window.localStorage.getItem(key) ?? "null") as Record<string, number> | null)?.[view] ?? null;
-            } catch {
-              return null;
-            }
-          }, { view: EXPLORER, name: workspace.split("/").pop() ?? "" }),
+          page.evaluate(
+            ({ view, name }) => {
+              // The app's storage outlives the tests, each with its own workspace folder: the key is this workspace's.
+              const key = Object.keys(window.localStorage).find(
+                (k) => k.endsWith(":spexr.leftIsland.widths") && k.includes(name),
+              );
+              if (!key) return null;
+              try {
+                return (
+                  (
+                    JSON.parse(window.localStorage.getItem(key) ?? "null") as Record<
+                      string,
+                      number
+                    > | null
+                  )?.[view] ?? null
+                );
+              } catch {
+                return null;
+              }
+            },
+            { view: EXPLORER, name: workspace.split("/").pop() ?? "" },
+          ),
         { timeout: 10_000 },
       )
       .toBe(364);
@@ -167,7 +215,9 @@ test.describe("the default layout's island sizes", () => {
     await page.waitForSelector("body[data-spexr-layout-ready]", { timeout: 60_000 });
     // The agent terminal may come to the front again on load; the Explorer's own width is read with the Explorer in front.
     await showLeftView(page, EXPLORER);
-    await expect.poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 }).toBeCloseTo(364, 0);
+    await expect
+      .poll(async () => (await island(page, "left"))?.w, { timeout: 15_000 })
+      .toBeCloseTo(364, 0);
     await expect.poll(() => rightIslandWidth(page), { timeout: 15_000 }).toBeCloseTo(352, 0);
   });
 });

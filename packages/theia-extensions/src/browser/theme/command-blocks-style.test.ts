@@ -8,13 +8,19 @@ import { TERMINAL_BLOCK } from "../shell/workbench-geometry.js";
 import { MAX_BLOCKS } from "../terminal/command-blocks-controller.js";
 import { contrastRatio, fromOklch, toOklch } from "./contrast-util.js";
 
-const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const kitDir = dirname(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js"));
 const kitFile = (name: string): string => readFileSync(join(kitDir, name), "utf8");
-const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim().replace(/\s+/g, " "), body: m[2]! }));
+const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selector: m[1]!.trim().replace(/\s+/g, " "),
+  body: m[2]!,
+}));
 const rules = (selector: string): string => {
-  const found = RULES.filter((r) => r.selector.split(/\s*,\s*(?![^(]*\))/).includes(selector)).map((r) => r.body);
+  const found = RULES.filter((r) => r.selector.split(/\s*,\s*(?![^(]*\))/).includes(selector)).map(
+    (r) => r.body,
+  );
   expect(found.length, `${selector} not found in spexr.css`).toBeGreaterThan(0);
   return found.join("\n");
 };
@@ -29,12 +35,20 @@ describe("the terminal command block in spexr.css", () => {
   it("is the table's frame: r8 and a 1px inset ring on the kit's control edge, outside the lines at the sides only, so it never bleeds into the previous row", () => {
     const frame = rules('.spexr-term-block[data-frame="true"]::after');
     expect(px(frame, "border-radius")).toBe(TERMINAL_BLOCK.radius);
-    expect(frame).toMatch(new RegExp(`inset:\\s*${TERMINAL_BLOCK.frameOutsetY} -${TERMINAL_BLOCK.frameOutsetX}px`));
-    expect(frame).toMatch(new RegExp(`box-shadow:\\s*inset 0 0 0 ${TERMINAL_BLOCK.ring}px var\\(--slc-edge-control\\)`));
+    expect(frame).toMatch(
+      new RegExp(`inset:\\s*${TERMINAL_BLOCK.frameOutsetY} -${TERMINAL_BLOCK.frameOutsetX}px`),
+    );
+    expect(frame).toMatch(
+      new RegExp(`box-shadow:\\s*inset 0 0 0 ${TERMINAL_BLOCK.ring}px var\\(--slc-edge-control\\)`),
+    );
   });
 
   it("rings a failure in the danger tone whole, in place of the control edge", () => {
-    expect(rules('.spexr-term-block[data-frame="true"][data-exit]:not([data-exit="0"], [data-exit="cancelled"])::after')).toMatch(/box-shadow:\s*inset 0 0 0 1px var\(--slc-danger\)/);
+    expect(
+      rules(
+        '.spexr-term-block[data-frame="true"][data-exit]:not([data-exit="0"], [data-exit="cancelled"])::after',
+      ),
+    ).toMatch(/box-shadow:\s*inset 0 0 0 1px var\(--slc-danger\)/);
   });
 
   it("is the kit's seam: 2px high with a rounded bottom, 44 long, 12 in, in the exit tone", () => {
@@ -51,7 +65,9 @@ describe("the terminal command block in spexr.css", () => {
     expect(px(fade, "width")).toBe(TERMINAL_BLOCK.metaFade);
     expect(px(fade, "left")).toBe(-TERMINAL_BLOCK.metaFade);
     expect(fade).toMatch(/linear-gradient\(to right, transparent, var\(--slc-surface\)\)/);
-    expect(rules(".spexr-term-block")).toMatch(/font-family:\s*var\(--sl-font-code, var\(--sl-font-mono\)\)/);
+    expect(rules(".spexr-term-block")).toMatch(
+      /font-family:\s*var\(--sl-font-code, var\(--sl-font-mono\)\)/,
+    );
   });
 
   it("is the table's chip: the code face at 11.5px on a 16px line, 8px from the right, 12px between its parts, muted, with the exit in its tone", () => {
@@ -76,12 +92,16 @@ describe("the terminal command block in spexr.css", () => {
   });
 
   it("draws a frame in forced colours, where shadows go", () => {
-    expect(css).toMatch(/@media \(forced-colors: active\)\s*\{[\s\S]*?outline:\s*1px solid CanvasText/);
+    expect(css).toMatch(
+      /@media \(forced-colors: active\)\s*\{[\s\S]*?outline:\s*1px solid CanvasText/,
+    );
   });
 
   it("writes no colour literal, and does not animate", () => {
     for (const r of RULES.filter((x) => /spexr-term-block/.test(x.selector))) {
-      expect(r.body, r.selector).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch)\(|\banimation\b|\btransition\b/);
+      expect(r.body, r.selector).not.toMatch(
+        /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch)\(|\banimation\b|\btransition\b/,
+      );
     }
   });
 });
@@ -100,14 +120,20 @@ describe("the command blocks' sources", () => {
     expect(src).toMatch(/terminalKindOf\(widget\.kind\) !== "editor"/);
     expect(src).toMatch(/SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE/);
     expect(src).toMatch(/terminal\.integrated\.enableCommandHistory/);
-    expect(JSON.parse(read("../../../../../apps/desktop/package.json")).theia.frontend.config.preferences["terminal.integrated.enableCommandHistory"]).toBe(true);
-    expect(read("../preferences/spexr-preferences.ts")).toMatch(/\[SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE\]: \{\s*type: "boolean",\s*default: true/);
+    expect(
+      JSON.parse(read("../../../../../apps/desktop/package.json")).theia.frontend.config
+        .preferences["terminal.integrated.enableCommandHistory"],
+    ).toBe(true);
+    expect(read("../preferences/spexr-preferences.ts")).toMatch(
+      /\[SPEXR_TERMINAL_COMMAND_BLOCKS_PREFERENCE\]: \{\s*type: "boolean",\s*default: true/,
+    );
   });
 });
 
 type Theme = "dark" | "light";
 const neutrals = kitNeutrals.products.spexr as unknown as Record<Theme, Record<string, string>>;
-const status = (theme: Theme, name: "success" | "danger"): string => new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
+const status = (theme: Theme, name: "success" | "danger"): string =>
+  new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
 
 // The owner's rules: text at least 4.5:1; a boundary or a state indicator at least 3:1.
 describe.each(["dark", "light"] as const)("the command block on %s", (theme) => {

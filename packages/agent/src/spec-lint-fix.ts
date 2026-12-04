@@ -50,9 +50,7 @@ export function buildSpecLintFixPrompt(input: SpecLintFixInput): string {
 function formatFinding(finding: SpecLintFixFinding, index: number): string {
   const where =
     finding.line === undefined ? finding.section : `${finding.section}, line ${finding.line}`;
-  const out = [
-    `${index + 1}. [${SEVERITY_LABEL[finding.severity]}] ${where} — ${finding.message}`,
-  ];
+  const out = [`${index + 1}. [${SEVERITY_LABEL[finding.severity]}] ${where} — ${finding.message}`];
   if (finding.sourceLine !== undefined && finding.sourceLine.trim().length > 0) {
     out.push(`   > ${finding.sourceLine.trimEnd()}`);
   }

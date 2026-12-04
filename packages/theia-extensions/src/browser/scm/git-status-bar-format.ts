@@ -18,7 +18,10 @@ export interface DivergenceEntry {
  * its conflicts are resolved: the panel's groups can all be empty with the
  * merge still uncommitted. Undefined when there is nothing to say.
  */
-export function formatDivergenceEntry(s: { ahead: number; mergeInProgress?: boolean }): DivergenceEntry | undefined {
+export function formatDivergenceEntry(s: {
+  ahead: number;
+  mergeInProgress?: boolean;
+}): DivergenceEntry | undefined {
   const texts: string[] = [];
   const labels: string[] = [];
   if (s.ahead > 0) {
@@ -61,16 +64,35 @@ export function formatSyncEntry(s: SyncState): SyncEntry | undefined {
   if (!s.upstream) return undefined;
   if (s.outcome === "failed") {
     const behind = s.behind > 0 ? ` · ↓${s.behind}` : "";
-    const known = s.behind > 0 ? `, ${s.behind} commit${s.behind === 1 ? "" : "s"} to pull as of the last good fetch` : "";
-    return { text: `$(warning) fetch failed${behind}`, tooltip: `The last fetch from ${s.upstream} failed — click to try again`, label: `Fetch failed${known}, click to try again` };
+    const known =
+      s.behind > 0
+        ? `, ${s.behind} commit${s.behind === 1 ? "" : "s"} to pull as of the last good fetch`
+        : "";
+    return {
+      text: `$(warning) fetch failed${behind}`,
+      tooltip: `The last fetch from ${s.upstream} failed — click to try again`,
+      label: `Fetch failed${known}, click to try again`,
+    };
   }
   if (s.behind > 0) {
-    return { text: `$(sync) ↓${s.behind} to pull`, tooltip: `${s.behind} commit${s.behind === 1 ? "" : "s"} to pull from ${s.upstream} — click to fetch`, label: `${s.behind} to pull, click to fetch` };
+    return {
+      text: `$(sync) ↓${s.behind} to pull`,
+      tooltip: `${s.behind} commit${s.behind === 1 ? "" : "s"} to pull from ${s.upstream} — click to fetch`,
+      label: `${s.behind} to pull, click to fetch`,
+    };
   }
   if (s.outcome === "unknown") {
-    return { text: "$(sync) synced", tooltip: `Up to date with ${s.upstream} as last seen; not fetched yet on this branch — click to fetch`, label: "Synced as last seen, not fetched yet, click to fetch" };
+    return {
+      text: "$(sync) synced",
+      tooltip: `Up to date with ${s.upstream} as last seen; not fetched yet on this branch — click to fetch`,
+      label: "Synced as last seen, not fetched yet, click to fetch",
+    };
   }
-  return { text: "$(sync) synced", tooltip: `Up to date with ${s.upstream} as of the last fetch — click to fetch`, label: "Synced, click to fetch" };
+  return {
+    text: "$(sync) synced",
+    tooltip: `Up to date with ${s.upstream} as of the last fetch — click to fetch`,
+    label: "Synced, click to fetch",
+  };
 }
 
 /** The part of a repository's status the bar's git entries read. */
@@ -94,9 +116,16 @@ export interface GitBarEntries {
  * none without a status, the branch with a tooltip, the divergence only when
  * there is something to say, the sync item only on a branch with an upstream.
  */
-export function planGitEntries(s: GitBarStatus | undefined, outcome: SyncState["outcome"]): GitBarEntries {
+export function planGitEntries(
+  s: GitBarStatus | undefined,
+  outcome: SyncState["outcome"],
+): GitBarEntries {
   if (!s) return {};
-  const tooltip = s.mergeInProgress ? "Merge in progress — commit to conclude it" : s.upstream ? `Tracking ${s.upstream}` : "No upstream branch";
+  const tooltip = s.mergeInProgress
+    ? "Merge in progress — commit to conclude it"
+    : s.upstream
+      ? `Tracking ${s.upstream}`
+      : "No upstream branch";
   const divergence = formatDivergenceEntry(s);
   const sync = formatSyncEntry({ upstream: s.upstream, behind: s.behind, outcome });
   return {
@@ -113,7 +142,11 @@ export interface EntryBar<E> {
 }
 
 /** The ids the three entries are set under. */
-export const GIT_ENTRY_IDS = { branch: "spexr-git-branch", divergence: "spexr-git-divergence", sync: "spexr-git-sync" } as const;
+export const GIT_ENTRY_IDS = {
+  branch: "spexr-git-branch",
+  divergence: "spexr-git-divergence",
+  sync: "spexr-git-sync",
+} as const;
 
 /**
  * Set the entries that exist and remove the ones that do not, so a pill that
@@ -123,7 +156,10 @@ export const GIT_ENTRY_IDS = { branch: "spexr-git-branch", divergence: "spexr-gi
 export function applyGitEntries<E>(
   bar: EntryBar<E>,
   entries: GitBarEntries,
-  make: (id: keyof typeof GIT_ENTRY_IDS, parts: { text: string; tooltip: string; label?: string }) => E,
+  make: (
+    id: keyof typeof GIT_ENTRY_IDS,
+    parts: { text: string; tooltip: string; label?: string },
+  ) => E,
 ): void {
   for (const key of Object.keys(GIT_ENTRY_IDS) as Array<keyof typeof GIT_ENTRY_IDS>) {
     const parts = entries[key];

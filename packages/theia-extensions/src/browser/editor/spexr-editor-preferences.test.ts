@@ -40,8 +40,18 @@ describe("the editor's preference defaults", () => {
 
   // A default for an id Theia does not know is ignored: read the installed schema.
   it("names preferences that Theia's editor schema has, with the value types used", () => {
-    const schema = readFileSync(require.resolve("@theia/editor/lib/common/editor-generated-preference-schema.js"), "utf8");
-    for (const id of ["editor.minimap.enabled", "editor.padding.top", "editor.glyphMargin", "editor.renderLineHighlight", "editor.folding", "editor.bracketPairColorization.enabled"]) {
+    const schema = readFileSync(
+      require.resolve("@theia/editor/lib/common/editor-generated-preference-schema.js"),
+      "utf8",
+    );
+    for (const id of [
+      "editor.minimap.enabled",
+      "editor.padding.top",
+      "editor.glyphMargin",
+      "editor.renderLineHighlight",
+      "editor.folding",
+      "editor.bracketPairColorization.enabled",
+    ]) {
       expect(schema, id).toContain(`"${id}": {`);
     }
     expect(/"editor\.padding\.top": \{\s+"type": "number"/.test(schema)).toBe(true);
@@ -50,8 +60,13 @@ describe("the editor's preference defaults", () => {
   });
 
   it("reaches the editor as Monaco's padding option: Theia nests a dotted preference name by its dots", () => {
-    const provider = readFileSync(require.resolve("@theia/monaco/lib/browser/monaco-editor-provider.js"), "utf8");
-    expect(provider).toMatch(/names = optionName\.split\('\.'\)|doSetOption\(options, value, optionName\.split\('\.'\)\)/);
+    const provider = readFileSync(
+      require.resolve("@theia/monaco/lib/browser/monaco-editor-provider.js"),
+      "utf8",
+    );
+    expect(provider).toMatch(
+      /names = optionName\.split\('\.'\)|doSetOption\(options, value, optionName\.split\('\.'\)\)/,
+    );
   });
 
   // S5a's preferences are in the stack: the capture takes them as shipped,
@@ -60,6 +75,9 @@ describe("the editor's preference defaults", () => {
     const prepare = readFileSync(join(repo, "tests/visual/prepare.ts"), "utf8");
     expect(defaults()["editor.fontSize"]).toBe(13);
     expect(defaults()["editor.lineHeight"]).toBe(22);
-    expect(/"editor\.(fontSize|lineHeight)":/.test(prepare), "drop the editor.fontSize / editor.lineHeight seed in tests/visual/prepare.ts: the product defaults them").toBe(false);
+    expect(
+      /"editor\.(fontSize|lineHeight)":/.test(prepare),
+      "drop the editor.fontSize / editor.lineHeight seed in tests/visual/prepare.ts: the product defaults them",
+    ).toBe(false);
   });
 });

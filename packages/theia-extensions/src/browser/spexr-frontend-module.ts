@@ -27,7 +27,10 @@ import {
 import { SpexrExpertsWidget } from "./views/experts-widget.js";
 import { SpexrTodoViewContribution, TODO_VIEW_ID } from "./todo/todo-view-contribution.js";
 import { SpexrTodoWidget } from "./todo/todo-widget.js";
-import { AgentPaneViewContribution, AGENT_PANE_VIEW_ID } from "./agent-pane/agent-pane-view-contribution.js";
+import {
+  AgentPaneViewContribution,
+  AGENT_PANE_VIEW_ID,
+} from "./agent-pane/agent-pane-view-contribution.js";
 import { AgentPaneWidget } from "./agent-pane/agent-pane-widget.js";
 import { SpexrOutlineViewContribution } from "./shell/spexr-outline-contribution.js";
 import { OutlineViewContribution } from "@theia/outline-view/lib/browser/outline-view-contribution";
@@ -86,10 +89,7 @@ import { SpexrGlyphLaneContribution } from "./editor/spexr-glyph-lane-contributi
 import { SpexrToastAnnouncer } from "./messages/toast-announcer.js";
 import { ClaudeTerminalManager } from "./agent/claude-terminal-manager.js";
 import { SpexrLaunchProfilesService } from "./agent/launch-profiles-service.js";
-import {
-  SpexrAgentServiceProxy,
-  AGENT_SESSION_SERVICE_PATH,
-} from "./agent/agent-service-proxy.js";
+import { SpexrAgentServiceProxy, AGENT_SESSION_SERVICE_PATH } from "./agent/agent-service-proxy.js";
 import { SpexrPreferenceContribution } from "./preferences/spexr-preferences.js";
 import { SpexrAiSurfaceCurationContribution } from "./shell/ai-surface-curation-contribution.js";
 import { SpexrTerminalStyleContribution } from "./terminal/spexr-terminal-style-contribution.js";
@@ -118,7 +118,10 @@ import { SpexrBreadcrumbsRenderer } from "./editor/spexr-breadcrumbs-renderer.js
 import { SpexrBreadcrumbMetaService } from "./editor/breadcrumb-meta-service.js";
 import { BreadcrumbRenderer } from "@theia/core/lib/browser/breadcrumbs/breadcrumb-renderer";
 import { BreadcrumbsRendererFactory } from "@theia/core/lib/browser/breadcrumbs/breadcrumbs-renderer";
-import { SpexrDebugContribution, SpexrExtensionsContribution } from "./shell/activity-view-contributions.js";
+import {
+  SpexrDebugContribution,
+  SpexrExtensionsContribution,
+} from "./shell/activity-view-contributions.js";
 import { DebugFrontendApplicationContribution } from "@theia/debug/lib/browser/debug-frontend-application-contribution";
 import { VSXExtensionsContribution } from "@theia/vsx-registry/lib/browser/vsx-extensions-contribution";
 import { SpexrAgentsCountService } from "./titlebar/agents-count-service.js";
@@ -126,7 +129,10 @@ import { SpexrAgentBadgeDecorator } from "./agent/agent-badge-decorator.js";
 import { TabBarDecorator } from "@theia/core/lib/browser/shell/tab-bar-decorator";
 import { StatusBarViewModel } from "@theia/core/lib/browser/status-bar/status-bar-view-model";
 import { SpexrStatusBarViewModel } from "./shell/status-bar-view-model.js";
-import { SpexrBottomPanelContribution, SpexrOutputAttach } from "./shell/bottom-panel-contribution.js";
+import {
+  SpexrBottomPanelContribution,
+  SpexrOutputAttach,
+} from "./shell/bottom-panel-contribution.js";
 import { SpexrOutlineIconTheme } from "./theme/outline-icon-theme.js";
 import { IconThemeContribution } from "@theia/core/lib/browser/icon-theme-contribution";
 import { LabelProviderContribution } from "@theia/core/lib/browser/label-provider";
@@ -153,11 +159,17 @@ import {
   SpexrResourceStatusBarContribution,
 } from "./resources/resource-status-bar-contribution.js";
 import { RESOURCE_SERVICE_PATH } from "../common/resource-protocol.js";
-import { SpexrPowerSaveContribution, SpexrPowerServiceProxy } from "./power/power-save-contribution.js";
+import {
+  SpexrPowerSaveContribution,
+  SpexrPowerServiceProxy,
+} from "./power/power-save-contribution.js";
 import { SpexrMotionIdleContribution } from "./power/motion-idle.js";
 import { POWER_SERVICE_PATH } from "../common/power-protocol.js";
 import { DECISION_SERVICE_PATH } from "../common/decision-protocol.js";
-import { SpexrSearchClientDispatcher, SpexrSearchClientToken } from "./search/smart-search-client.js";
+import {
+  SpexrSearchClientDispatcher,
+  SpexrSearchClientToken,
+} from "./search/smart-search-client.js";
 import { DescriptionJobStatusBarContribution } from "./search/description-job-status-bar-contribution.js";
 import { SpexrDarkfactoryWidget } from "./darkfactory/darkfactory-wall-widget.js";
 import { SpexrDarkfactoryViewContribution } from "./darkfactory/darkfactory-view-contribution.js";
@@ -170,8 +182,15 @@ import {
   SpexrDarkfactoryClientDispatcher,
   SpexrDarkfactoryClientToken,
 } from "./darkfactory/darkfactory-client.js";
-import { AGENT_PANE_SERVICE_PATH, AgentPaneClientDispatcher, AgentPaneServiceProxy } from "./agent/agent-pane-client.js";
-import { SpexrScheduleClientDispatcher, SpexrScheduleServiceProxy } from "./darkfactory/schedule/schedule-client.js";
+import {
+  AGENT_PANE_SERVICE_PATH,
+  AgentPaneClientDispatcher,
+  AgentPaneServiceProxy,
+} from "./agent/agent-pane-client.js";
+import {
+  SpexrScheduleClientDispatcher,
+  SpexrScheduleServiceProxy,
+} from "./darkfactory/schedule/schedule-client.js";
 import { SCHEDULE_SERVICE_PATH } from "../common/schedule/schedule-protocol.js";
 import { SpexrDarkfactoryTerminalManager } from "./darkfactory/darkfactory-terminal-manager.js";
 import { SpexrDarkfactorySidebarVisibilityContribution } from "./darkfactory/darkfactory-sidebar-visibility-contribution.js";
@@ -270,7 +289,9 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
   if (isBound(ElectronMainMenuFactory)) {
     rebind(ElectronMainMenuFactory).to(SpexrElectronMainMenuFactory).inSingletonScope();
   } else {
-    console.warn("spexr: Theia's Electron menu factory is not bound; browser menus keep their shortcuts as text.");
+    console.warn(
+      "spexr: Theia's Electron menu factory is not bound; browser menus keep their shortcuts as text.",
+    );
   }
 
   bind(SpexrShellLayoutContribution).toSelf().inSingletonScope();
@@ -570,21 +591,29 @@ export default new ContainerModule((bind, _unbind, isBound, rebind) => {
   bind(AgentPaneServiceProxy)
     .toDynamicValue((ctx) => {
       const connection = ctx.container.get(WebSocketConnectionProvider);
-      return connection.createProxy(AGENT_PANE_SERVICE_PATH, ctx.container.get(AgentPaneClientDispatcher));
+      return connection.createProxy(
+        AGENT_PANE_SERVICE_PATH,
+        ctx.container.get(AgentPaneClientDispatcher),
+      );
     })
     .inSingletonScope();
   bind(SpexrScheduleClientDispatcher).toSelf().inSingletonScope();
   bind(SpexrScheduleServiceProxy)
     .toDynamicValue((ctx) => {
       const connection = ctx.container.get(WebSocketConnectionProvider);
-      return connection.createProxy(SCHEDULE_SERVICE_PATH, ctx.container.get(SpexrScheduleClientDispatcher));
+      return connection.createProxy(
+        SCHEDULE_SERVICE_PATH,
+        ctx.container.get(SpexrScheduleClientDispatcher),
+      );
     })
     .inSingletonScope();
 
   bind(SpexrInlineDiagnosticsContribution).toSelf().inSingletonScope();
   bind(FrontendApplicationContribution).toService(SpexrInlineDiagnosticsContribution);
   bind(SpexrTerminalBlocksServiceProxy)
-    .toDynamicValue((ctx) => ctx.container.get(WebSocketConnectionProvider).createProxy(TERMINAL_BLOCKS_SERVICE_PATH))
+    .toDynamicValue((ctx) =>
+      ctx.container.get(WebSocketConnectionProvider).createProxy(TERMINAL_BLOCKS_SERVICE_PATH),
+    )
     .inSingletonScope();
   bind(SpexrCommandBlocksContribution).toSelf().inSingletonScope();
   bind(FrontendApplicationContribution).toService(SpexrCommandBlocksContribution);

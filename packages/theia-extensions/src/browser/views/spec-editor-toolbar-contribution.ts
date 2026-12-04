@@ -5,7 +5,10 @@ import type {
   TabBarToolbarRegistry,
 } from "@theia/core/lib/browser/shell/tab-bar-toolbar";
 import { EditorWidget } from "@theia/editor/lib/browser";
-import { SpexrCommands, SpexrCommandsContribution } from "../commands/spexr-commands-contribution.js";
+import {
+  SpexrCommands,
+  SpexrCommandsContribution,
+} from "../commands/spexr-commands-contribution.js";
 import { SPEC_PREVIEW_TOGGLE_COMMAND } from "./spec-preview-contribution.js";
 import { isMarkdownUri } from "./markdown-uri.js";
 

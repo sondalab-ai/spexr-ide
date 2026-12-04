@@ -10,12 +10,14 @@
 Add git support to SPEXR (Theia 1.71.0 + Electron) using `@theia/scm` (native Theia SCM panel) and a custom `ScmProvider` backed by `simple-git` on the Node backend.
 
 **In scope (v1):**
+
 - Status, stage/unstage, commit, inline diff
 - Push, pull, fetch (remote operations)
 - Branch checkout + create (no delete)
 - Git context injected into Claude agent system prompt
 
 **Out of scope (v1):**
+
 - Conflict resolution UI
 - Rebase / cherry-pick
 - Blame / history panel
@@ -36,6 +38,7 @@ git-scm-provider.ts  ←→  git-service-proxy.ts
 ```
 
 Agent context flow:
+
 ```
 ClaudeTerminalManager.buildLaunchContext(root)
     → SpexrGitBackendService.getStatus(root)
@@ -115,6 +118,7 @@ SpexrGitService interface {
 #### `browser/scm/git-service-proxy.ts`
 
 Mirror of `agent-service-proxy.ts`:
+
 ```typescript
 export const SpexrGitServiceProxy = Symbol("SpexrGitServiceProxy");
 // bound via WebSocketConnectionProvider.createProxy(GIT_SERVICE_PATH)
@@ -125,12 +129,14 @@ export const SpexrGitServiceProxy = Symbol("SpexrGitServiceProxy");
 Implements `ScmProvider` from `@theia/scm`.
 
 **Injected:**
+
 - `SpexrGitServiceProxy`
 - `FileSystemWatcher` (`@theia/filesystem`)
 - `WorkspaceService` (`@theia/workspace`)
 - `ScmService` (`@theia/scm`)
 
 **Key behaviours:**
+
 - `id = "spexr-git"`, `label = "Git"`
 - Two resource groups: `"index"` (staged) + `"workingTree"` (unstaged + untracked)
 - `onStart()`: registers self with `ScmService`, sets up file watching
@@ -140,6 +146,7 @@ Implements `ScmProvider` from `@theia/scm`.
 - `dispose()`: clears watchers, unregisters from `ScmService`
 
 **Commands registered in `spexr-commands-contribution.ts`:**
+
 ```
 spexr.git.stage
 spexr.git.unstage
@@ -158,6 +165,7 @@ spexr.git.createBranch
 #### `common/agent-protocol.ts`
 
 Add to `LaunchContextDto`:
+
 ```typescript
 readonly gitContext?: string;
 ```
@@ -169,6 +177,7 @@ readonly gitContext?: string;
 - Non-git workspace: catch error, leave `gitContext` undefined
 
 `formatGitContext(status: GitStatusDto): string` output:
+
 ```
 Git: branch=main, ahead=2, behind=0
 Staged: 3 files | Modified: 1 file | Untracked: 2 files
@@ -177,23 +186,25 @@ Staged: 3 files | Modified: 1 file | Untracked: 2 files
 #### `node/spexr-backend-module.ts`
 
 Add:
+
 ```typescript
 bind(SpexrGitBackendService).toSelf().inSingletonScope();
 bind(ConnectionHandler)
-  .toDynamicValue(ctx => new RpcConnectionHandler(
-    GIT_SERVICE_PATH,
-    () => ctx.container.get(SpexrGitBackendService)
-  ))
+  .toDynamicValue(
+    (ctx) =>
+      new RpcConnectionHandler(GIT_SERVICE_PATH, () => ctx.container.get(SpexrGitBackendService)),
+  )
   .inSingletonScope();
 ```
 
 #### `browser/spexr-frontend-module.ts`
 
 Add:
+
 ```typescript
 bind(SpexrGitServiceProxy)
-  .toDynamicValue(ctx =>
-    ctx.container.get(WebSocketConnectionProvider).createProxy(GIT_SERVICE_PATH)
+  .toDynamicValue((ctx) =>
+    ctx.container.get(WebSocketConnectionProvider).createProxy(GIT_SERVICE_PATH),
   )
   .inSingletonScope();
 
@@ -204,6 +215,7 @@ bind(FrontendApplicationContribution).toService(SpexrGitScmProvider);
 #### `packages/theia-extensions/package.json`
 
 Add to `dependencies`:
+
 ```json
 "@theia/scm": "^1.71.0",
 "simple-git": "^3.27.0"
@@ -212,6 +224,7 @@ Add to `dependencies`:
 #### `apps/desktop/package.json`
 
 Add to `dependencies`:
+
 ```json
 "@theia/scm": "^1.71.0"
 ```
@@ -220,13 +233,13 @@ Add to `dependencies`:
 
 ## Alternatives Considered
 
-| Option | Dropped reason |
-|---|---|
-| `@theia/git@1.60.2` direct | Requires `@theia/core@1.60.2` — dual Theia install, 11 versions behind |
-| `@theia/git` + pnpm overrides | API surface changed across 11 releases, high runtime crash risk |
-| Extend `SpexrAgentService` | Mixes agent + git concerns; service already large |
-| `@spexr/git` package | Over-engineering for v1 |
-| Polling instead of file watching | CPU waste; FileSystemWatcher already available |
+| Option                           | Dropped reason                                                         |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `@theia/git@1.60.2` direct       | Requires `@theia/core@1.60.2` — dual Theia install, 11 versions behind |
+| `@theia/git` + pnpm overrides    | API surface changed across 11 releases, high runtime crash risk        |
+| Extend `SpexrAgentService`       | Mixes agent + git concerns; service already large                      |
+| `@spexr/git` package             | Over-engineering for v1                                                |
+| Polling instead of file watching | CPU waste; FileSystemWatcher already available                         |
 
 ---
 

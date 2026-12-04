@@ -67,7 +67,9 @@ describe("expiringTiles", () => {
     const soon = tile("soon", { cacheDeadlineMs: NOW + 2 * 60_000 });
     const cold = tile("cold", { cacheDeadlineMs: NOW - 60_000 });
     const unknown = tile("unknown");
-    expect(expiringTiles([warm, soon, cold, unknown], NOW).map((t) => t.sessionId)).toEqual(["soon"]);
+    expect(expiringTiles([warm, soon, cold, unknown], NOW).map((t) => t.sessionId)).toEqual([
+      "soon",
+    ]);
   });
 });
 

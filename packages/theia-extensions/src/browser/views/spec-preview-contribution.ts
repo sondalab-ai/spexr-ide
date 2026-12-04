@@ -4,12 +4,8 @@ import {
   ApplicationShell,
   type Widget,
 } from "@theia/core/lib/browser";
-import type {
-  CommandContribution} from "@theia/core/lib/common/command";
-import {
-  type CommandRegistry,
-  type Command,
-} from "@theia/core/lib/common/command";
+import type { CommandContribution } from "@theia/core/lib/common/command";
+import { type CommandRegistry, type Command } from "@theia/core/lib/common/command";
 import { EditorManager, EditorWidget } from "@theia/editor/lib/browser";
 import { SpexrSpecPreviewWidget } from "./spec-preview-widget.js";
 import { decideSpecPreview } from "./spec-preview-policy.js";
@@ -84,7 +80,9 @@ export class SpexrSpecPreviewContribution
    */
   async togglePreview(): Promise<void> {
     if (this.preview.isAttached) {
-      await this.run(() => { this.preview.close(); });
+      await this.run(() => {
+        this.preview.close();
+      });
       // captureIntent is suppressed while programmatic=true, so set wantOpen
       // manually — otherwise enforce() would immediately reopen the preview.
       this.wantOpen = false;
@@ -127,9 +125,7 @@ export class SpexrSpecPreviewContribution
     if (this.programmatic || widget.id !== SpexrSpecPreviewWidget.ID) return;
     this.wantOpen = opened;
     if (!opened) {
-      this.closedForUri = this.editorManager.currentEditor
-        ?.getResourceUri()
-        ?.toString();
+      this.closedForUri = this.editorManager.currentEditor?.getResourceUri()?.toString();
     }
   }
 
@@ -168,7 +164,9 @@ export class SpexrSpecPreviewContribution
     if (action === "open") {
       await this.openPreviewFor(current as EditorWidget);
     } else if (action === "close") {
-      await this.run(() => { this.preview.close(); });
+      await this.run(() => {
+        this.preview.close();
+      });
     }
   }
 

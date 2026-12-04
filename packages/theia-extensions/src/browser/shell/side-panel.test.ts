@@ -21,9 +21,15 @@ function handler(size: number | undefined, calls: string[]) {
   };
 }
 
-function shellWith(side: "left" | "right", size: number | undefined, calls: string[]): SidePanelShell {
+function shellWith(
+  side: "left" | "right",
+  size: number | undefined,
+  calls: string[],
+): SidePanelShell {
   const h = handler(size, calls);
-  return side === "left" ? { leftPanelHandler: h, rightPanelHandler: undefined } : { leftPanelHandler: undefined, rightPanelHandler: h };
+  return side === "left"
+    ? { leftPanelHandler: h, rightPanelHandler: undefined }
+    : { leftPanelHandler: undefined, rightPanelHandler: h };
 }
 
 // Theia measures a side from the window's edge to its split handle, so a

@@ -7,10 +7,11 @@ import { SPEXR_COLOR_THEMES, SPEXR_COLOR_THEME_LABELS } from "./spexr-theme-ids.
 import { monacoThemeJson } from "./spexr-monaco-theme.js";
 
 /** Theia's own editor theme each spexr kind is built on: its workbench colours, and the Monaco base it extends. */
-const BUILT_ON: Readonly<Record<SpexrThemeKind, { editorTheme: string; base: "vs" | "vs-dark" }>> = {
-  light: { editorTheme: MonacoThemeRegistry.LIGHT_DEFAULT_THEME, base: "vs" },
-  dark: { editorTheme: MonacoThemeRegistry.DARK_DEFAULT_THEME, base: "vs-dark" },
-};
+const BUILT_ON: Readonly<Record<SpexrThemeKind, { editorTheme: string; base: "vs" | "vs-dark" }>> =
+  {
+    light: { editorTheme: MonacoThemeRegistry.LIGHT_DEFAULT_THEME, base: "vs" },
+    dark: { editorTheme: MonacoThemeRegistry.DARK_DEFAULT_THEME, base: "vs-dark" },
+  };
 
 /**
  * Registers `spexr-dark` and `spexr-light`: Monaco themes with the kit's
@@ -35,7 +36,12 @@ export class SpexrMonacoThemeContribution implements FrontendApplicationContribu
       const { editorTheme, base } = BUILT_ON[kind];
       const baseColors = this.monacoThemes.getThemeData(editorTheme)?.colors ?? {};
       this.monacoThemes.register(monacoThemeJson(kind, name, baseColors), undefined, name, base);
-      this.themeService.register({ id: name, label: SPEXR_COLOR_THEME_LABELS[kind], type: kind, editorTheme: name });
+      this.themeService.register({
+        id: name,
+        label: SPEXR_COLOR_THEME_LABELS[kind],
+        type: kind,
+        editorTheme: name,
+      });
     }
   }
 }

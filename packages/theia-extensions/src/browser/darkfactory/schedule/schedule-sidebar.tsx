@@ -14,7 +14,13 @@ import {
   type ValidationProblem,
 } from "../../../common/schedule/schedule-types.js";
 import { validateSchedule } from "../../../common/schedule/schedule-validate.js";
-import { patchLoop, withCheck, withCheckTimeout, withLoop, withMaxIterations } from "./loop-edit.js";
+import {
+  patchLoop,
+  withCheck,
+  withCheckTimeout,
+  withLoop,
+  withMaxIterations,
+} from "./loop-edit.js";
 import {
   bandsOf,
   duplicateSchedule,
@@ -135,7 +141,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   // would steal it back once the guard below happens to see the body again.
   const canRequestFocus = (): boolean => {
     const active = document.activeElement;
-    return !active || active === document.body || (sidebarRootRef.current?.contains(active) ?? false);
+    return (
+      !active || active === document.body || (sidebarRootRef.current?.contains(active) ?? false)
+    );
   };
   const saved = p.snapshot.schedules.find((s) => s.id === selectedId) ?? p.snapshot.schedules[0];
   const schedule = draft && draft.id === saved?.id ? draft : saved;
@@ -148,7 +156,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   // (or the all-clear empty array) meant for one schedule would land on, or
   // wipe, whatever the operator has since switched to. Cleared the same way
   // on the next edit or a run that started cleanly.
-  const [runProblems, setRunProblems] = React.useState<{ scheduleId: string; problems: ValidationProblem[] } | undefined>(undefined);
+  const [runProblems, setRunProblems] = React.useState<
+    { scheduleId: string; problems: ValidationProblem[] } | undefined
+  >(undefined);
   const edit = (next: Schedule): void => {
     setRunProblems(undefined);
     setDraft(next);
@@ -157,7 +167,10 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   const flush = (): void => saver.flush();
   React.useEffect(() => () => saver.dispose(), [saver]);
   const problems: ValidationProblem[] = schedule
-    ? [...validateSchedule(schedule), ...(runProblems?.scheduleId === schedule.id ? runProblems.problems : [])]
+    ? [
+        ...validateSchedule(schedule),
+        ...(runProblems?.scheduleId === schedule.id ? runProblems.problems : []),
+      ]
     : [];
   const bar = schedule ? runBar(schedule, run, problems) : undefined;
   const nameProblem = problems.find((x) => !x.task && x.field === "name")?.message;
@@ -172,7 +185,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   // so a screen reader never hears two competing announcements at once.
   React.useEffect(() => {
     const lines: string[] = [];
-    if (bar && bar.label !== prevBarLabelRef.current) lines.push(`Schedule ${bar.label.toLowerCase()}`);
+    if (bar && bar.label !== prevBarLabelRef.current)
+      lines.push(`Schedule ${bar.label.toLowerCase()}`);
     lines.push(...taskTransitions(prevRowsRef.current, rows));
     prevBarLabelRef.current = bar?.label;
     prevRowsRef.current = rows;
@@ -191,7 +205,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
       // The abort confirm was still open when the run ended on its own (not
       // from that confirm's own Abort button, which sets its own request):
       // only worth a request if focus was actually still on it.
-      if (confirmAbort && schedule && canRequestFocus()) setFocusTarget({ kind: "run-bar", scheduleId: schedule.id });
+      if (confirmAbort && schedule && canRequestFocus())
+        setFocusTarget({ kind: "run-bar", scheduleId: schedule.id });
       setConfirmAbort(false);
     } else setConfirmDelete(false);
   }, [running]);
@@ -256,7 +271,10 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
    * of the call, so a double click cannot start a second one that resolves
    * after the first and clobbers its result with a stale refusal.
    */
-  const taskAction = (act: (sid: string, tid: string) => Promise<ValidationProblem[]>, taskId: string): void => {
+  const taskAction = (
+    act: (sid: string, tid: string) => Promise<ValidationProblem[]>,
+    taskId: string,
+  ): void => {
     if (!schedule) return;
     const scheduleId = schedule.id;
     const key = pendingKey(scheduleId, taskId);
@@ -270,7 +288,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
         // requesting while focus is still where we can reason about it —
         // by the time this resolves the operator may already be in the new
         // card the wall opened, or have switched to a different schedule.
-        if (problems.length === 0 && canRequestFocus()) setFocusTarget({ kind: "row", scheduleId, taskId });
+        if (problems.length === 0 && canRequestFocus())
+          setFocusTarget({ kind: "row", scheduleId, taskId });
       })
       .finally(() => setPendingTasks((prev) => withPending(prev, key, false)));
   };
@@ -304,7 +323,12 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   };
 
   return (
-    <aside ref={sidebarRootRef} className="spexr-sched" style={{ width: p.width }} aria-label="Plant schedule">
+    <aside
+      ref={sidebarRootRef}
+      className="spexr-sched"
+      style={{ width: p.width }}
+      aria-label="Plant schedule"
+    >
       <header className="spexr-sched__head">
         <span className="sl-eyebrow">Plant schedule</span>
         <button
@@ -319,7 +343,11 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
       {!schedule ? (
         <div className="sl-empty sl-empty--shapes">
           <p>Lay out agent sessions, say which waits for which, and run them.</p>
-          <button ref={newScheduleBtnRef} className="sl-btn sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={addSchedule}>
+          <button
+            ref={newScheduleBtnRef}
+            className="sl-btn sl-fx-glass sl-fx-glass--pane sl-fx-press"
+            onClick={addSchedule}
+          >
             New schedule
           </button>
         </div>
@@ -360,7 +388,12 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
             >
               <i className="codicon codicon-add" />
             </button>
-            <button className="sl-icon-btn sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={duplicate} aria-label="Duplicate this schedule" title="Duplicate this schedule">
+            <button
+              className="sl-icon-btn sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={duplicate}
+              aria-label="Duplicate this schedule"
+              title="Duplicate this schedule"
+            >
               <i className="codicon codicon-copy" />
             </button>
             <button
@@ -438,7 +471,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                 className="sl-btn sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
                 onClick={() => {
                   const scheduleId = schedule.id;
-                  void p.onPause(scheduleId).then((problems) => setRunProblems({ scheduleId, problems }));
+                  void p
+                    .onPause(scheduleId)
+                    .then((problems) => setRunProblems({ scheduleId, problems }));
                 }}
                 title="No new task starts and no follow-up is pasted until you resume"
               >
@@ -450,7 +485,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                 className="sl-btn sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
                 onClick={() => {
                   const scheduleId = schedule.id;
-                  void p.onResume(scheduleId).then((problems) => setRunProblems({ scheduleId, problems }));
+                  void p
+                    .onResume(scheduleId)
+                    .then((problems) => setRunProblems({ scheduleId, problems }));
                 }}
                 title="Pastes the held follow-up and lets the run continue"
               >
@@ -468,7 +505,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                       setConfirmAbort(false);
                       // Prefers the plain Abort button once it re-mounts
                       // (Run stays disabled until the run actually ends).
-                      if (canRequestFocus()) setFocusTarget({ kind: "run-bar", scheduleId: schedule.id });
+                      if (canRequestFocus())
+                        setFocusTarget({ kind: "run-bar", scheduleId: schedule.id });
                     }}
                   >
                     Abort
@@ -504,7 +542,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                 onClick={() => {
                   flush();
                   const scheduleId = schedule.id;
-                  void p.onRun(schedule).then((problems) => setRunProblems({ scheduleId, problems }));
+                  void p
+                    .onRun(schedule)
+                    .then((problems) => setRunProblems({ scheduleId, problems }));
                 }}
               >
                 Run
@@ -515,7 +555,11 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
           {schedule.tasks.length === 0 ? (
             <div className="sl-empty">
               <p>No tasks yet. A task is one agent session, with its own folder and prompt.</p>
-              <button ref={addTaskBtnRef} className="sl-btn sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={addTask}>
+              <button
+                ref={addTaskBtnRef}
+                className="sl-btn sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
+                onClick={addTask}
+              >
                 <i className="codicon codicon-add" aria-hidden="true" /> Add a task
               </button>
             </div>
@@ -523,7 +567,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
             <ol className="spexr-sched__bands" aria-label="Tasks, in the order they start">
               {bandsOf(rows).map((band) => (
                 <li key={band.layer} className="spexr-sched__band">
-                  <span className="sl-eyebrow">{band.layer === 0 ? "Starts first" : `Then, step ${band.layer + 1}`}</span>
+                  <span className="sl-eyebrow">
+                    {band.layer === 0 ? "Starts first" : `Then, step ${band.layer + 1}`}
+                  </span>
                   <ol className="sl-list spexr-sched__tasks">
                     {band.rows.map((row) => (
                       <li
@@ -562,12 +608,24 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                             </span>
                           )}
                           {row.unattended && (
-                            <span className="sl-badge sl-badge--warning" title="Tools run without asking">
-                              <i className="codicon codicon-warning" aria-hidden="true" /> Unattended
+                            <span
+                              className="sl-badge sl-badge--warning"
+                              title="Tools run without asking"
+                            >
+                              <i className="codicon codicon-warning" aria-hidden="true" />{" "}
+                              Unattended
                             </span>
                           )}
-                          {row.waitsFor.length > 0 && <span className="spexr-sched__waits">after {row.waitsFor.join(", ")}</span>}
-                          {row.session && <span className="spexr-sched__waits spexr-sched__mono">session {row.session}</span>}
+                          {row.waitsFor.length > 0 && (
+                            <span className="spexr-sched__waits">
+                              after {row.waitsFor.join(", ")}
+                            </span>
+                          )}
+                          {row.session && (
+                            <span className="spexr-sched__waits spexr-sched__mono">
+                              session {row.session}
+                            </span>
+                          )}
                           {row.error && <span className="spexr-sched__error">{row.error}</span>}
                         </button>
                         <span className="spexr-sched__rowactions">
@@ -580,7 +638,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                                 aria-label={`Retry ${row.name}`}
                                 title="Start it again from iteration 1 in the same workspace. Its failed session is closed."
                               >
-                                <i className="codicon codicon-debug-restart" aria-hidden="true" /> Retry
+                                <i className="codicon codicon-debug-restart" aria-hidden="true" />{" "}
+                                Retry
                               </button>
                               <button
                                 className="sl-btn sl-btn--ghost sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
@@ -589,7 +648,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                                 aria-label={`Skip ${row.name}`}
                                 title="Let the tasks that wait for it start without it. Its hand-offs arrive empty; its session stays open."
                               >
-                                <i className="codicon codicon-debug-step-over" aria-hidden="true" /> Skip
+                                <i className="codicon codicon-debug-step-over" aria-hidden="true" />{" "}
+                                Skip
                               </button>
                             </>
                           )}
@@ -624,7 +684,11 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
             </ol>
           )}
           {!running && schedule.tasks.length > 0 && (
-            <button ref={addTaskBtnRef} className="sl-btn sl-btn--ghost sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={addTask}>
+            <button
+              ref={addTaskBtnRef}
+              className="sl-btn sl-btn--ghost sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={addTask}
+            >
               <i className="codicon codicon-add" aria-hidden="true" /> Add a task
             </button>
           )}
@@ -677,7 +741,12 @@ function TaskEditor(p: {
   /** Insert a hand-off at the caret (R23: buttons, so arrowing never inserts), then put the caret after it. */
   const insertHandOff = (token: string): void => {
     const el = promptRef.current;
-    const { start, end } = handOffRange(t.prompt.length, promptFocusedRef.current, el?.selectionStart ?? 0, el?.selectionEnd ?? 0);
+    const { start, end } = handOffRange(
+      t.prompt.length,
+      promptFocusedRef.current,
+      el?.selectionStart ?? 0,
+      el?.selectionEnd ?? 0,
+    );
     const { text, caret } = insertAt(t.prompt, start, end, token);
     set({ prompt: text });
     requestAnimationFrame(() => {
@@ -748,7 +817,12 @@ function TaskEditor(p: {
         "Workspace",
         "workspace",
         <span className="sl-select">
-          <select className="sl-field__input" aria-invalid={invalid("workspace")} value={current} onChange={(e) => p.onChange(withWorkspace(t, e.target.value))}>
+          <select
+            className="sl-field__input"
+            aria-invalid={invalid("workspace")}
+            value={current}
+            onChange={(e) => p.onChange(withWorkspace(t, e.target.value))}
+          >
             {workspaces.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -759,9 +833,12 @@ function TaskEditor(p: {
       )}
       {t.workspace.kind === "worktree" && (
         <p className="spexr-sched__hint">
-          A new folder next to the repository, on branch <code className="spexr-sched__mono">spexr/{p.schedule.id}/{t.id}</code>,
-          made from the project's last commit: uncommitted changes stay behind. It is kept after the run for you to review
-          and merge.
+          A new folder next to the repository, on branch{" "}
+          <code className="spexr-sched__mono">
+            spexr/{p.schedule.id}/{t.id}
+          </code>
+          , made from the project's last commit: uncommitted changes stay behind. It is kept after
+          the run for you to review and merge.
           {t.harness === "claude" &&
             " Claude asks once whether to trust a new folder: the task shows Needs you until you choose “Yes” in its card. Its default answer ends the session."}
         </p>
@@ -789,7 +866,12 @@ function TaskEditor(p: {
           "Account",
           "configDir",
           <span className="sl-select">
-            <select className="sl-field__input" aria-invalid={invalid("configDir")} value={t.configDir ?? ""} onChange={(e) => p.onChange(withAccount(t, e.target.value))}>
+            <select
+              className="sl-field__input"
+              aria-invalid={invalid("configDir")}
+              value={t.configDir ?? ""}
+              onChange={(e) => p.onChange(withAccount(t, e.target.value))}
+            >
               {accountOptions(p.configs, t.configDir).map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -814,16 +896,28 @@ function TaskEditor(p: {
         />,
       )}
       {handOffs.length > 0 ? (
-        <div className="spexr-sched__handoff" role="group" aria-label="Insert a hand-off into the prompt">
+        <div
+          className="spexr-sched__handoff"
+          role="group"
+          aria-label="Insert a hand-off into the prompt"
+        >
           <span className="spexr-sched__hint">Insert:</span>
           {handOffs.map((h) => (
-            <button key={h.token} type="button" className="sl-btn sl-btn--ghost sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={() => insertHandOff(h.token)} title={h.token}>
+            <button
+              key={h.token}
+              type="button"
+              className="sl-btn sl-btn--ghost sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={() => insertHandOff(h.token)}
+              title={h.token}
+            >
               <span>{h.label}</span>
             </button>
           ))}
         </div>
       ) : (
-        <p className="spexr-sched__hint">Once this task waits for another, you can hand it that task's reply or folder.</p>
+        <p className="spexr-sched__hint">
+          Once this task waits for another, you can hand it that task's reply or folder.
+        </p>
       )}
       <label className="sl-switch spexr-sched__loop-switch">
         <input
@@ -888,10 +982,11 @@ function TaskEditor(p: {
             />,
           )}
           <p className="spexr-sched__hint" id={`${t.id}-loop-check-hint`}>
-            Runs in the task's folder after a reply that ends with CONVERGED, one check at a time across all runs. If
-            it fails, its last 40 lines go into the next follow-up. It runs in a login shell without your .zshrc:
-            give full paths, or start with <code className="spexr-sched__mono">source ~/.zshrc &amp;&amp;</code>.
-            Placeholders are not filled in here.
+            Runs in the task's folder after a reply that ends with CONVERGED, one check at a time
+            across all runs. If it fails, its last 40 lines go into the next follow-up. It runs in a
+            login shell without your .zshrc: give full paths, or start with{" "}
+            <code className="spexr-sched__mono">source ~/.zshrc &amp;&amp;</code>. Placeholders are
+            not filled in here.
           </p>
           {t.loop.check !== undefined &&
             field(
@@ -910,7 +1005,8 @@ function TaskEditor(p: {
             )}
           {t.harness === "opencode" && (
             <p className="spexr-sched__hint">
-              opencode turn ends are read from the wall's scan, so each iteration can start up to about 20 seconds late.
+              opencode turn ends are read from the wall's scan, so each iteration can start up to
+              about 20 seconds late.
             </p>
           )}
         </fieldset>
@@ -956,7 +1052,10 @@ function TaskEditor(p: {
         <summary>
           Model and permissions
           {unattended && (
-            <span className="sl-badge sl-badge--warning spexr-sched__advanced-badge" title="This mode approves tools without asking">
+            <span
+              className="sl-badge sl-badge--warning spexr-sched__advanced-badge"
+              title="This mode approves tools without asking"
+            >
               <i className="codicon codicon-warning" aria-hidden="true" /> Unattended
             </span>
           )}
@@ -993,9 +1092,12 @@ function TaskEditor(p: {
           </span>,
         )}
         {unattended && (
-          <div className="sl-callout sl-callout--warning spexr-sched__perm-warning" id={permWarningId}>
-            <i className="codicon codicon-warning" aria-hidden="true" /> This mode approves tools without asking: the
-            session will edit and run commands without stopping for you.
+          <div
+            className="sl-callout sl-callout--warning spexr-sched__perm-warning"
+            id={permWarningId}
+          >
+            <i className="codicon codicon-warning" aria-hidden="true" /> This mode approves tools
+            without asking: the session will edit and run commands without stopping for you.
           </div>
         )}
       </details>
@@ -1003,7 +1105,10 @@ function TaskEditor(p: {
         {confirmRemove ? (
           <span className="spexr-sched__confirm" role="group" aria-label="Confirm remove task">
             Remove “{t.name}”?
-            <button className="sl-btn sl-btn--danger sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={p.onRemove}>
+            <button
+              className="sl-btn sl-btn--danger sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={p.onRemove}
+            >
               Remove
             </button>
             <button

@@ -35,10 +35,14 @@ describe("memoizeFor", () => {
 
   it("does not keep a failure", async () => {
     let fail = true;
-    const memo = memoizeFor(15_000, () => 0, async () => {
-      if (fail) throw new Error("boom");
-      return "ok";
-    });
+    const memo = memoizeFor(
+      15_000,
+      () => 0,
+      async () => {
+        if (fail) throw new Error("boom");
+        return "ok";
+      },
+    );
     await expect(memo()).rejects.toThrow("boom");
     fail = false;
     expect(await memo()).toBe("ok");

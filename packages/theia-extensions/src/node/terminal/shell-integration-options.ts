@@ -51,7 +51,12 @@ export function isCommandRun(args: string | string[] | undefined): boolean {
  * (another shell, a missing script), when the shell runs a command, or when
  * spexr's script is not there.
  */
-export function withSpexrBlocks<T extends ShellLaunch>(original: T, injected: T, scripts: SpexrScripts, nonce: string | undefined): T {
+export function withSpexrBlocks<T extends ShellLaunch>(
+  original: T,
+  injected: T,
+  scripts: SpexrScripts,
+  nonce: string | undefined,
+): T {
   // Without a nonce the scripts install nothing, so Theia's integration is left as it is.
   if (nonce === undefined) return injected;
   if (injected === original) return injected;
@@ -60,7 +65,11 @@ export function withSpexrBlocks<T extends ShellLaunch>(original: T, injected: T,
   const args = injected.args;
   if (Array.isArray(args) && args[0] === "--rcfile" && typeof args[1] === "string") {
     if (!scripts.bashRcfile) return injected;
-    return { ...injected, args: ["--rcfile", scripts.bashRcfile, ...args.slice(2)], env: { ...injected.env, SPEXR_THEIA_BASH_RCFILE: real(args[1]), SPEXR_BLOCK_NONCE: nonce } };
+    return {
+      ...injected,
+      args: ["--rcfile", scripts.bashRcfile, ...args.slice(2)],
+      env: { ...injected.env, SPEXR_THEIA_BASH_RCFILE: real(args[1]), SPEXR_BLOCK_NONCE: nonce },
+    };
   }
   const theiaZsh = injected.env?.THEIA_ZSH_DIR;
   if (typeof theiaZsh === "string" && theiaZsh) {
@@ -93,15 +102,31 @@ export type IntegratedShell = "bash" | "zsh" | undefined;
  * - bash: `--rcfile <its script>`, with the login flag taken out of the arguments (it conflicts with --rcfile);
  * - zsh: its ZDOTDIR, THEIA_ZSH_DIR, and the user's ZDOTDIR to put back.
  */
-export function theiaInjection<T extends ShellLaunch>(options: T, shell: IntegratedShell, dir: string, processZdotdir: string | undefined): T {
+export function theiaInjection<T extends ShellLaunch>(
+  options: T,
+  shell: IntegratedShell,
+  dir: string,
+  processZdotdir: string | undefined,
+): T {
   if (shell === "bash") {
-    const strip = (a: string | string[] | undefined): string[] | undefined => (typeof a === "string" ? a.trim().split(/\s+/) : a)?.filter((x) => x !== "-l" && x !== "--login");
-    return { ...options, args: ["--rcfile", `${dir}/bash/bash-integration.bash`, ...(strip(options.args) ?? [])] };
+    const strip = (a: string | string[] | undefined): string[] | undefined =>
+      (typeof a === "string" ? a.trim().split(/\s+/) : a)?.filter(
+        (x) => x !== "-l" && x !== "--login",
+      );
+    return {
+      ...options,
+      args: ["--rcfile", `${dir}/bash/bash-integration.bash`, ...(strip(options.args) ?? [])],
+    };
   }
   if (shell === "zsh") {
     return {
       ...options,
-      env: { ...options.env, ZDOTDIR: `${dir}/zsh/zdotdir/`, THEIA_ZSH_DIR: `${dir}/zsh`, THEIA_ORIGINAL_ZDOTDIR: options.env?.ZDOTDIR ?? processZdotdir ?? "" },
+      env: {
+        ...options.env,
+        ZDOTDIR: `${dir}/zsh/zdotdir/`,
+        THEIA_ZSH_DIR: `${dir}/zsh`,
+        THEIA_ORIGINAL_ZDOTDIR: options.env?.ZDOTDIR ?? processZdotdir ?? "",
+      },
     };
   }
   return options;

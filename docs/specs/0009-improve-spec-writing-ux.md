@@ -7,6 +7,7 @@ workflowStep: ship
 updatedAt: 2026-07-19
 forcedSteps: [ship]
 ---
+
 > **What is this file.** Implementation contract for a live spec-validation companion panel. Audience: SPEXR contributors. Owner: marcello.barile. The spec is the contract; acceptance criteria below are the verifiable surface. No companion solution-proposal file.
 
 ## Goal
@@ -39,7 +40,7 @@ The panel follows the same shape as `SpexrSpecResourcesWidget` (`spec-resources-
 
 ### Placement & registration
 
-- **Area** `bottom`, alongside *Linked resources*. `SpexrSpecLintViewContribution extends AbstractViewContribution`, `area: "bottom"`, `rank: 2` (Linked resources stays rank 1).
+- **Area** `bottom`, alongside _Linked resources_. `SpexrSpecLintViewContribution extends AbstractViewContribution`, `area: "bottom"`, `rank: 2` (Linked resources stays rank 1).
 - **View id** `spexr.view.spec-lint`; widget `SpexrSpecLintWidget`; `toggleCommandId: "spexr.view.spec-lint.toggle"`.
 - **Tab** `title.label = "Spec validation"`, `title.iconClass = "codicon codicon-checklist"`, `title.closable = true`. The count summary (AC-7) is also surfaced as a `title.badge` so the error/warning count is visible from the collapsed tab.
 
@@ -65,16 +66,16 @@ The panel follows the same shape as `SpexrSpecResourcesWidget` (`spec-resources-
 
 Reuses the `DriftFinding`/`SpecLintFinding` severities (`error | warn | info`) with theme-token colors, no hardcoded hex:
 
-| Severity | Icon (`codicon`) | Color token |
-|----------|------------------|-------------|
+| Severity | Icon (`codicon`)  | Color token                        |
+| -------- | ----------------- | ---------------------------------- |
 | `error`  | `codicon-error`   | `--theia-editorError-foreground`   |
 | `warn`   | `codicon-warning` | `--theia-editorWarning-foreground` |
 | `info`   | `codicon-info`    | `--theia-editorInfo-foreground`    |
 
 ### States
 
-- **No active spec editor** (non-spec editor or none) — neutral empty state: *"Open a spec to validate it."* (mirrors the *Linked resources* empty copy).
-- **Clean spec** (zero findings) — positive state: *"✓ No issues found."*, no list.
+- **No active spec editor** (non-spec editor or none) — neutral empty state: _"Open a spec to validate it."_ (mirrors the _Linked resources_ empty copy).
+- **Clean spec** (zero findings) — positive state: _"✓ No issues found."_, no list.
 - **Parse failure** — surfaced as a single `error` finding (per `AC-1`), never a blank/crashed panel.
 
 Styling reuses the existing `spexr-*` BEM classes and `spexr-button` variants where applicable; new classes are namespaced `spexr-spec-lint__*`.

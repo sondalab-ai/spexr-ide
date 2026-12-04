@@ -46,11 +46,22 @@ function specificity(selector: string): Weight {
   };
   while (i < selector.length) {
     const ch = selector[i]!;
-    if (ch === "#") { i++; ident(); w = add(w, [1, 0, 0]); }
-    else if (ch === ".") { i++; ident(); w = add(w, [0, 1, 0]); }
-    else if (ch === "[") { i = selector.indexOf("]", i) + 1; w = add(w, [0, 1, 0]); }
-    else if (ch === ":" && selector[i + 1] === ":") { i += 2; ident(); w = add(w, [0, 0, 1]); }
-    else if (ch === ":") {
+    if (ch === "#") {
+      i++;
+      ident();
+      w = add(w, [1, 0, 0]);
+    } else if (ch === ".") {
+      i++;
+      ident();
+      w = add(w, [0, 1, 0]);
+    } else if (ch === "[") {
+      i = selector.indexOf("]", i) + 1;
+      w = add(w, [0, 1, 0]);
+    } else if (ch === ":" && selector[i + 1] === ":") {
+      i += 2;
+      ident();
+      w = add(w, [0, 0, 1]);
+    } else if (ch === ":") {
       i++;
       const name = ident();
       if (selector[i] === "(") {
@@ -66,8 +77,10 @@ function specificity(selector: string): Weight {
         if (["is", "not", "has"].includes(name)) w = add(w, max(splitList(args).map(specificity)));
         else w = add(w, [0, 1, 0]);
       } else w = add(w, [0, 1, 0]);
-    } else if (/[a-zA-Z]/.test(ch)) { ident(); w = add(w, [0, 0, 1]); }
-    else i++;
+    } else if (/[a-zA-Z]/.test(ch)) {
+      ident();
+      w = add(w, [0, 0, 1]);
+    } else i++;
   }
   return w;
 }
@@ -82,7 +95,9 @@ function selectors(css: string, test: (s: string) => boolean): string[] {
 
 describe("the specificity helper", () => {
   it("weighs the shapes these tests compare", () => {
-    expect(specificity(".sl-switch:active:not(:has(:disabled)) .sl-switch__track::after")).toEqual([0, 4, 1]);
+    expect(specificity(".sl-switch:active:not(:has(:disabled)) .sl-switch__track::after")).toEqual([
+      0, 4, 1,
+    ]);
     expect(specificity(':root:not([data-sl-theme="high-contrast"]) #a .b')).toEqual([1, 3, 0]);
     expect(specificity(":where(.a, .b) .c")).toEqual([0, 1, 0]);
     expect(specificity("body.x #y .z")).toEqual([1, 2, 1]);
@@ -93,8 +108,15 @@ describe("the specificity helper", () => {
 // switch resizes its held knob under its own class, so its rules must outrank
 // the kit's, whatever the kit's weights become.
 describe("the compact switch's held rules", () => {
-  const kitHeld = selectors(kit, (s) => s.startsWith(".sl-switch:active") && s.endsWith(".sl-switch__track::after"));
-  const ours = selectors(spexr, (s) => s.startsWith(".spexr-df-switch.sl-switch:active") && s.endsWith(".sl-switch__track::after"));
+  const kitHeld = selectors(
+    kit,
+    (s) => s.startsWith(".sl-switch:active") && s.endsWith(".sl-switch__track::after"),
+  );
+  const ours = selectors(
+    spexr,
+    (s) =>
+      s.startsWith(".spexr-df-switch.sl-switch:active") && s.endsWith(".sl-switch__track::after"),
+  );
 
   it("finds the kit's two held rules and spexr's two", () => {
     expect(kitHeld).toHaveLength(2);
@@ -113,7 +135,10 @@ describe("the compact switch's held rules", () => {
 describe("the editor tab's tile", () => {
   /** The CSS the participants add (their addRule templates, interpolations blanked). */
   const participant = [
-    ...readFileSync(resolve("@theia/core/lib/browser/common-styling-participants.js"), "utf8").matchAll(/addRule\(`([\s\S]*?)`\)/g),
+    ...readFileSync(
+      resolve("@theia/core/lib/browser/common-styling-participants.js"),
+      "utf8",
+    ).matchAll(/addRule\(`([\s\S]*?)`\)/g),
   ]
     .map((m) => {
       let text = m[1]!;
@@ -122,31 +147,44 @@ describe("the editor tab's tile", () => {
     })
     .join("\n");
   const theirs = (part: string): string[] =>
-    selectors(participant, (s) => s.includes("#theia-main-content-panel") && s.includes(part) && !s.includes(":hover"));
+    selectors(
+      participant,
+      (s) => s.includes("#theia-main-content-panel") && s.includes(part) && !s.includes(":hover"),
+    );
   const NOT_HC = ':root:not([data-sl-theme="high-contrast"])';
 
   it("outranks Theia's current-tab rules", () => {
     const current = theirs(".lm-mod-current").filter((s) => !s.includes("theia-mod-dirty"));
     expect(current.length).toBeGreaterThanOrEqual(2);
-    const mine = specificity(`${NOT_HC} :is(#theia-main-content-panel, #theia-bottom-content-panel) .lm-TabBar .lm-TabBar-tab.lm-mod-current`);
+    const mine = specificity(
+      `${NOT_HC} :is(#theia-main-content-panel, #theia-bottom-content-panel) .lm-TabBar .lm-TabBar-tab.lm-mod-current`,
+    );
     for (const s of current) expect(cmp(mine, specificity(s)), s).toBeGreaterThan(0);
   });
 
   it("outranks Theia's modified-tab borders", () => {
     const dirty = theirs(".theia-mod-dirty");
     expect(dirty.length).toBeGreaterThanOrEqual(2);
-    const mine = specificity(`${NOT_HC} body.theia-editor-highlightModifiedTabs #theia-main-content-panel .lm-TabBar .lm-TabBar-tab.theia-mod-dirty.theia-mod-dirty`);
+    const mine = specificity(
+      `${NOT_HC} body.theia-editor-highlightModifiedTabs #theia-main-content-panel .lm-TabBar .lm-TabBar-tab.theia-mod-dirty.theia-mod-dirty`,
+    );
     for (const s of dirty) expect(cmp(mine, specificity(s)), s).toBeGreaterThan(0);
   });
 
   it("is a 28px tile whose margins fill Theia's 35px strip exactly", () => {
     const tabs = readFileSync(resolve("@theia/core/src/browser/style/tabs.css"), "utf8");
     const strip = Number(/--theia-private-horizontal-tab-height:\s*(\d+)px/.exec(tabs)![1]);
-    const start = spexr.indexOf(`\n${NOT_HC} :is(#theia-main-content-panel, #theia-bottom-content-panel) .lm-TabBar .lm-TabBar-tab {`);
+    const start = spexr.indexOf(
+      `\n${NOT_HC} :is(#theia-main-content-panel, #theia-bottom-content-panel) .lm-TabBar .lm-TabBar-tab {`,
+    );
     const tab = spexr.slice(start, spexr.indexOf("}", start));
     const height = Number(/\bheight:\s*(\d+)px/.exec(tab)![1]);
-    expect(tab).toMatch(/margin-top:\s*round\(down, calc\(\(var\(--theia-horizontal-toolbar-height\) - 28px\) \/ 2\), 1px\)/);
-    expect(tab).toMatch(/margin-bottom:\s*round\(up, calc\(\(var\(--theia-horizontal-toolbar-height\) - 28px\) \/ 2\), 1px\)/);
+    expect(tab).toMatch(
+      /margin-top:\s*round\(down, calc\(\(var\(--theia-horizontal-toolbar-height\) - 28px\) \/ 2\), 1px\)/,
+    );
+    expect(tab).toMatch(
+      /margin-bottom:\s*round\(up, calc\(\(var\(--theia-horizontal-toolbar-height\) - 28px\) \/ 2\), 1px\)/,
+    );
     expect(height).toBe(28);
     expect(height + Math.floor((strip - height) / 2) + Math.ceil((strip - height) / 2)).toBe(strip);
   });
@@ -155,15 +193,29 @@ describe("the editor tab's tile", () => {
 // Theia paints the shell's areas from id rules, and the kit's pane is one
 // class: the island rules must outrank both, whatever order the sheets load in.
 describe("the islands", () => {
-  const theia = (file: string): string => readFileSync(resolve(`@theia/core/src/browser/style/${file}`), "utf8");
+  const theia = (file: string): string =>
+    readFileSync(resolve(`@theia/core/src/browser/style/${file}`), "utf8");
   const workbench = readFileSync(resolve("@sondalab/ui-kit/workbench.css"), "utf8");
   const NOT_HC = ':root:not([data-sl-theme="high-contrast"])';
-  const exactly = (css: string, selector: string): string[] => selectors(css, (s) => s === selector);
+  const exactly = (css: string, selector: string): string[] =>
+    selectors(css, (s) => s === selector);
 
   it.each([
-    ["sidepanel.css", "#theia-left-content-panel > .lm-Panel", "#theia-app-shell.spexr-islands :is(#theia-left-content-panel, #theia-right-content-panel) > .lm-Panel"],
-    ["sidepanel.css", "#theia-bottom-content-panel .lm-TabBar", "#theia-bottom-content-panel.spexr-island .lm-TabBar"],
-    ["sidepanel.css", "#theia-bottom-content-panel:not(:has(.lm-TabBar))", "#theia-bottom-content-panel.spexr-island.sl-pane"],
+    [
+      "sidepanel.css",
+      "#theia-left-content-panel > .lm-Panel",
+      "#theia-app-shell.spexr-islands :is(#theia-left-content-panel, #theia-right-content-panel) > .lm-Panel",
+    ],
+    [
+      "sidepanel.css",
+      "#theia-bottom-content-panel .lm-TabBar",
+      "#theia-bottom-content-panel.spexr-island .lm-TabBar",
+    ],
+    [
+      "sidepanel.css",
+      "#theia-bottom-content-panel:not(:has(.lm-TabBar))",
+      "#theia-bottom-content-panel.spexr-island.sl-pane",
+    ],
     ["status-bar.css", "#theia-statusBar", "#theia-app-shell.spexr-islands > #theia-statusBar"],
     ["index.css", ".theia-maximized", ".spexr-island.theia-maximized"],
     ["index.css", ".theia-ApplicationShell", "#theia-app-shell.spexr-islands"],
@@ -178,8 +230,14 @@ describe("the islands", () => {
     const lumino = readFileSync(resolve("@lumino/widgets/style/splitpanel.css"), "utf8");
     const view = theia("view-container.css");
     for (const [orientation, ours] of [
-      ["horizontal", "#theia-app-shell.spexr-islands > #theia-left-right-split-panel > .lm-SplitPanel-handle::after"],
-      ["vertical", "#theia-app-shell.spexr-islands #theia-bottom-split-panel > .lm-SplitPanel-handle::after"],
+      [
+        "horizontal",
+        "#theia-app-shell.spexr-islands > #theia-left-right-split-panel > .lm-SplitPanel-handle::after",
+      ],
+      [
+        "vertical",
+        "#theia-app-shell.spexr-islands #theia-bottom-split-panel > .lm-SplitPanel-handle::after",
+      ],
     ] as const) {
       const theirs = [
         ...selectors(lumino, (s) => s.includes(`'${orientation}'`) && /handle:{1,2}after$/.test(s)),
@@ -202,10 +260,15 @@ describe("the islands", () => {
   });
 
   it("draw the activity bars over Theia's side tab rules", () => {
-    const side = selectors(theia("sidepanel.css"), (s) => s.startsWith(".lm-TabBar.theia-app-") && s.includes(".lm-TabBar-tab"));
+    const side = selectors(
+      theia("sidepanel.css"),
+      (s) => s.startsWith(".lm-TabBar.theia-app-") && s.includes(".lm-TabBar-tab"),
+    );
     expect(side.length).toBeGreaterThanOrEqual(4);
     const tab = specificity(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tab`);
-    const icon = specificity(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon:not(.codicon)`);
+    const icon = specificity(
+      `${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon:not(.codicon)`,
+    );
     for (const s of side) {
       const mine = s.includes("tabIcon") ? icon : tab;
       expect(cmp(mine, specificity(s)), s).toBeGreaterThan(0);
@@ -230,7 +293,10 @@ describe("the status dock", () => {
       "#theia-statusBar.lm-Widget .area:is(.left, .right) > .element.has-background:not(#session-preference-status)",
     ],
   ])("outranks %s", (theirs, ours) => {
-    expect(selectors(bar, (s) => s === theirs), theirs).toHaveLength(1);
+    expect(
+      selectors(bar, (s) => s === theirs),
+      theirs,
+    ).toHaveLength(1);
     expect(selectors(spexr, (s) => s === ours).length, ours).toBeGreaterThanOrEqual(1);
     expect(cmp(specificity(ours), specificity(theirs))).toBeGreaterThan(0);
   });
@@ -239,17 +305,37 @@ describe("the status dock", () => {
 // Theia's notifications.css, and its participant's grey container and hover,
 // set the same properties as spexr.css's toasts: spexr wins on weight.
 describe("the toasts", () => {
-  const sheet = readFileSync(resolve("@theia/messages/src/browser/style/notifications.css"), "utf8");
-  const participant = [...readFileSync(resolve("@theia/messages/lib/browser/notifications-contribution.js"), "utf8").matchAll(/addRule\(`([\s\S]*?)`\)/g)]
+  const sheet = readFileSync(
+    resolve("@theia/messages/src/browser/style/notifications.css"),
+    "utf8",
+  );
+  const participant = [
+    ...readFileSync(
+      resolve("@theia/messages/lib/browser/notifications-contribution.js"),
+      "utf8",
+    ).matchAll(/addRule\(`([\s\S]*?)`\)/g),
+  ]
     .map((m) => m[1]!.replace(/\$\{[^{}]*\}/g, "X"))
     .join("\n");
   const NOT_HC = ':root:not([data-sl-theme="high-contrast"])';
 
   it.each([
-    [".theia-notifications-container.theia-notification-toasts .theia-notification-list-item", `${NOT_HC} .theia-notification-toasts .theia-notification-list-item`],
-    [".theia-notifications-container.theia-notification-toasts .theia-notification-list-item-container", `${NOT_HC} .theia-notification-toasts .theia-notification-list-item-container`],
-    [".theia-notifications-container.theia-notification-center", `${NOT_HC} .theia-notifications-container.theia-notification-center`],
-    [".theia-notification-center .theia-notification-list-item:not(:last-child)", `${NOT_HC} .theia-notification-center .theia-notification-list-item`],
+    [
+      ".theia-notifications-container.theia-notification-toasts .theia-notification-list-item",
+      `${NOT_HC} .theia-notification-toasts .theia-notification-list-item`,
+    ],
+    [
+      ".theia-notifications-container.theia-notification-toasts .theia-notification-list-item-container",
+      `${NOT_HC} .theia-notification-toasts .theia-notification-list-item-container`,
+    ],
+    [
+      ".theia-notifications-container.theia-notification-center",
+      `${NOT_HC} .theia-notifications-container.theia-notification-center`,
+    ],
+    [
+      ".theia-notification-center .theia-notification-list-item:not(:last-child)",
+      `${NOT_HC} .theia-notification-center .theia-notification-list-item`,
+    ],
     [".theia-notification-icon:before", `${NOT_HC} .theia-notification-icon::before`],
     [".theia-notification-actions > li", `${NOT_HC} .theia-notification-actions > li`],
   ])("outranks %s", (theirs, ours) => {
@@ -261,12 +347,24 @@ describe("the toasts", () => {
 
   it("outranks the participant's grey container and its hover", () => {
     const theirs = selectors(participant, (s) => s.startsWith(".theia-notification-list-item"));
-    expect(theirs).toEqual(expect.arrayContaining([".theia-notification-list-item-container", ".theia-notification-list-item:hover:not(:focus)"]));
+    expect(theirs).toEqual(
+      expect.arrayContaining([
+        ".theia-notification-list-item-container",
+        ".theia-notification-list-item:hover:not(:focus)",
+      ]),
+    );
     const container = specificity(`${NOT_HC} .theia-notification-list-item-container`);
     const toast = specificity(`${NOT_HC} .theia-notification-toasts .theia-notification-list-item`);
-    const row = specificity(`${NOT_HC} .theia-notification-center .theia-notification-list-item:hover`);
-    expect(cmp(container, specificity(".theia-notification-list-item-container"))).toBeGreaterThan(0);
-    for (const mine of [toast, row]) expect(cmp(mine, specificity(".theia-notification-list-item:hover:not(:focus)"))).toBeGreaterThan(0);
+    const row = specificity(
+      `${NOT_HC} .theia-notification-center .theia-notification-list-item:hover`,
+    );
+    expect(cmp(container, specificity(".theia-notification-list-item-container"))).toBeGreaterThan(
+      0,
+    );
+    for (const mine of [toast, row])
+      expect(
+        cmp(mine, specificity(".theia-notification-list-item:hover:not(:focus)")),
+      ).toBeGreaterThan(0);
   });
 });
 
@@ -279,7 +377,10 @@ describe("the bottom island's tile tabs", () => {
   const LABEL = `${NOT_HC} #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab .theia-tab-icon-label.theia-tab-icon-label`;
 
   it("outrank every one of Theia's bottom tab and label rules", () => {
-    const theirs = selectors(side, (s) => s.startsWith("#theia-bottom-content-panel") && s.includes(".lm-TabBar-tab"));
+    const theirs = selectors(
+      side,
+      (s) => s.startsWith("#theia-bottom-content-panel") && s.includes(".lm-TabBar-tab"),
+    );
     expect(theirs.length).toBeGreaterThanOrEqual(5);
     for (const s of theirs) {
       const mine = s.includes(".theia-tab-icon-label")
@@ -306,7 +407,10 @@ describe("the global focus ring", () => {
     const theirs = selectors(core, (s) => s === ":focus:not(iframe)");
     expect(theirs).toHaveLength(1);
     for (const ours of [ring, mouse]) {
-      expect(selectors(spexr, (s) => s === ours), ours).toHaveLength(1);
+      expect(
+        selectors(spexr, (s) => s === ours),
+        ours,
+      ).toHaveLength(1);
       expect(cmp(specificity(ours), specificity(theirs[0]!)), ours).toBeGreaterThan(0);
     }
   });
@@ -330,7 +434,9 @@ describe("the body of the Spec tab and of the Darkfactory wall", () => {
       const sel = `${body}${state}`;
       it(`${sel} draws no outline and outranks the global ring`, () => {
         const clean = spexr.replace(/\/\*[\s\S]*?\*\//g, "");
-        const rules = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => splitList(m[1]!.replace(/\s+/g, " ")).includes(sel));
+        const rules = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) =>
+          splitList(m[1]!.replace(/\s+/g, " ")).includes(sel),
+        );
         expect(rules, sel).toHaveLength(1);
         expect(rules[0]![2]!.trim(), sel).toBe("outline: none;");
         expect(cmp(specificity(sel), ring), sel).toBeGreaterThan(0);
@@ -378,17 +484,27 @@ describe("the ring's width and offset", () => {
       }),
     ...cssFiles(join(theiaDir, "monaco-editor-core", "esm")),
   ];
-  const norm = (s: string): string => s.replace(/\s+/g, " ").replace(/\s*>\s*/g, " > ").trim();
+  const norm = (s: string): string =>
+    s
+      .replace(/\s+/g, " ")
+      .replace(/\s*>\s*/g, " > ")
+      .trim();
   type Block = { selectors: string[]; body: string };
   const blocks = (css: string): Block[] =>
-    [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: splitList(norm(m[1]!)), body: m[2]! }));
+    [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selectors: splitList(norm(m[1]!)),
+      body: m[2]!,
+    }));
   const ring = specificity("html :focus-visible:not(iframe)");
 
   const partials = sheets.flatMap((file) =>
     blocks(readFileSync(file, "utf8")).flatMap(({ selectors: list, body }) => {
       const outline = /(?:^|;)\s*outline\s*:\s*([^;]+)/.exec(body)?.[1]?.trim();
       // A rule that draws no ring at all is wholly its own.
-      const none = (outline !== undefined && /^(none|0)\b/.test(outline)) || /outline-width\s*:\s*0\b/.test(body) || /outline-style\s*:\s*none\b/.test(body);
+      const none =
+        (outline !== undefined && /^(none|0)\b/.test(outline)) ||
+        /outline-width\s*:\s*0\b/.test(body) ||
+        /outline-style\s*:\s*none\b/.test(body);
       const width = /outline-width\s*:/.test(body) || (outline !== undefined && !none);
       const offset = /outline-offset\s*:/.test(body);
       if (none || width === offset) return [];
@@ -401,13 +517,21 @@ describe("the ring's width and offset", () => {
   );
 
   const fixes = blocks(spexr)
-    .filter(({ body }) => /outline-width\s*:\s*var\(--sl-focus-ring-width\)/.test(body) && /outline-offset\s*:\s*calc\(-1 \* var\(--sl-focus-ring-width\)\)/.test(body))
+    .filter(
+      ({ body }) =>
+        /outline-width\s*:\s*var\(--sl-focus-ring-width\)/.test(body) &&
+        /outline-offset\s*:\s*calc\(-1 \* var\(--sl-focus-ring-width\)\)/.test(body),
+    )
     .flatMap(({ selectors: list, body }) =>
       list.map((s) => ({
         selector: s,
-        members: /^:root :is\((.*)\)$/.exec(s) ? splitList(/^:root :is\((.*)\)$/.exec(s)![1]!).map(norm) : [],
+        members: /^:root :is\((.*)\)$/.exec(s)
+          ? splitList(/^:root :is\((.*)\)$/.exec(s)![1]!).map(norm)
+          : [],
         // Both halves, or a Monaco !important on one of them still wins it.
-        important: /outline-width\s*:[^;]*!important/.test(body) && /outline-offset\s*:[^;]*!important/.test(body),
+        important:
+          /outline-width\s*:[^;]*!important/.test(body) &&
+          /outline-offset\s*:[^;]*!important/.test(body),
       })),
     );
 
@@ -429,7 +553,10 @@ describe("the ring's width and offset", () => {
     for (const partial of partials) {
       const fix = fixes.find((f) => f.members.includes(partial.selector));
       expect(fix, partial.selector).toBeDefined();
-      expect(cmp(specificity(fix!.selector), specificity(partial.selector)), partial.selector).toBeGreaterThan(0);
+      expect(
+        cmp(specificity(fix!.selector), specificity(partial.selector)),
+        partial.selector,
+      ).toBeGreaterThan(0);
       expect(fix!.important, partial.selector).toBe(partial.important);
     }
   });
@@ -437,11 +564,24 @@ describe("the ring's width and offset", () => {
   // Theia's custom select draws its resting border as an outline; a mouse
   // focus must not take it away.
   it("keeps the custom select's resting outline on a mouse focus", () => {
-    const theirs = blocks(readFileSync(resolve("@theia/core/src/browser/style/select-component.css"), "utf8")).find((b) => b.selectors.includes(".theia-select-component"))!;
-    const mine = blocks(spexr).find((b) => b.selectors.includes("html .theia-select-component:focus:where(:not(:focus-visible))"));
+    const theirs = blocks(
+      readFileSync(resolve("@theia/core/src/browser/style/select-component.css"), "utf8"),
+    ).find((b) => b.selectors.includes(".theia-select-component"))!;
+    const mine = blocks(spexr).find((b) =>
+      b.selectors.includes("html .theia-select-component:focus:where(:not(:focus-visible))"),
+    );
     expect(mine).toBeDefined();
-    expect(/outline:\s*([^;]+);/.exec(mine!.body)![1]!.trim()).toBe(/outline:\s*([^;]+);/.exec(theirs.body)![1]!.trim());
-    expect(/outline-offset:\s*([^;]+);/.exec(mine!.body)![1]!.trim()).toBe(/outline-offset:\s*([^;]+);/.exec(theirs.body)![1]!.trim());
-    expect(cmp(specificity("html .theia-select-component:focus:where(:not(:focus-visible))"), specificity("html :focus:where(:not(:focus-visible)):not(iframe)"))).toBeGreaterThan(0);
+    expect(/outline:\s*([^;]+);/.exec(mine!.body)![1]!.trim()).toBe(
+      /outline:\s*([^;]+);/.exec(theirs.body)![1]!.trim(),
+    );
+    expect(/outline-offset:\s*([^;]+);/.exec(mine!.body)![1]!.trim()).toBe(
+      /outline-offset:\s*([^;]+);/.exec(theirs.body)![1]!.trim(),
+    );
+    expect(
+      cmp(
+        specificity("html .theia-select-component:focus:where(:not(:focus-visible))"),
+        specificity("html :focus:where(:not(:focus-visible)):not(iframe)"),
+      ),
+    ).toBeGreaterThan(0);
   });
 });

@@ -38,7 +38,9 @@ describe("statusLabel", () => {
   it("describes each index state", () => {
     expect(statusLabel({ state: "ready", indexed: 10, total: 10 })).toBe("Ready");
     expect(statusLabel({ state: "indexing", indexed: 3, total: 12 })).toBe("Indexing… 3/12");
-    expect(statusLabel({ state: "error", indexed: 0, total: 0, message: "x" })).toBe("Search unavailable");
+    expect(statusLabel({ state: "error", indexed: 0, total: 0, message: "x" })).toBe(
+      "Search unavailable",
+    );
     expect(statusLabel({ state: "idle", indexed: 0, total: 0 })).toBe("Idle");
   });
 });

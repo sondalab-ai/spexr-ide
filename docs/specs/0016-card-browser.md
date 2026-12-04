@@ -7,6 +7,7 @@ workflowStep: ship
 forcedSteps: [plan, implement, validate, ship]
 updatedAt: 2026-09-25
 ---
+
 > **What is this file.** Implementation contract for an embedded browser in the
 > Darkfactory pinned card, opened by a dedicated button, which follows the web
 > pages a session produces (a pull request it opened, a local dev server it
@@ -57,6 +58,7 @@ wall's scrolling and overlays, and needs its bounds pushed over IPC on every
 layout change.
 
 Electron main (`packages/theia-extensions/src/electron-main`):
+
 - A subclass of `ElectronMainApplication`, rebound in SPEXR's electron-main
   module, adds `webviewTag: true` to the window's default `webPreferences`,
   keeping every other default.
@@ -74,6 +76,7 @@ Electron main (`packages/theia-extensions/src/electron-main`):
 
 A backend method `listSessionLinks(sessionId)` returns the links found in the
 session's transcript, newest first, deduplicated by URL:
+
 - **pull requests**: `https://github.com/<owner>/<repo>/pull/<n>`, labelled
   `PR #<n> · <repo>`;
 - **local servers**: `http(s)://localhost:<port>`, `127.0.0.1` and `0.0.0.0`

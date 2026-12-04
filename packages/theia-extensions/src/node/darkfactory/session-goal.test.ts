@@ -23,24 +23,34 @@ describe("readFirstPrompt", () => {
     const filler = "F".repeat(40_000);
     const path = await transcript([
       JSON.stringify({ isMeta: true, message: { role: "user", content: "Caveat: injected" } }),
-      JSON.stringify({ message: { role: "user", content: `<system-reminder>${filler}</system-reminder>` } }),
-      JSON.stringify({ message: { role: "user", content: "add new effects to the design system" } }),
+      JSON.stringify({
+        message: { role: "user", content: `<system-reminder>${filler}</system-reminder>` },
+      }),
+      JSON.stringify({
+        message: { role: "user", content: "add new effects to the design system" },
+      }),
     ]);
     expect(await readFirstPrompt(path)).toBe("add new effects to the design system");
   });
 
   it("skips tool results and meta entries", async () => {
     const path = await transcript([
-      JSON.stringify({ message: { role: "user", content: [{ type: "tool_result", content: "ok" }] } }),
+      JSON.stringify({
+        message: { role: "user", content: [{ type: "tool_result", content: "ok" }] },
+      }),
       JSON.stringify({ isMeta: true, message: { role: "user", content: "Caveat: injected" } }),
-      JSON.stringify({ message: { role: "user", content: [{ type: "text", text: "fix the git panel" }] } }),
+      JSON.stringify({
+        message: { role: "user", content: [{ type: "text", text: "fix the git panel" }] },
+      }),
     ]);
     expect(await readFirstPrompt(path)).toBe("fix the git panel");
   });
 
   it("returns empty for a missing file or a transcript with no genuine prompt", async () => {
     expect(await readFirstPrompt("/nope/missing.jsonl")).toBe("");
-    const path = await transcript([JSON.stringify({ message: { role: "assistant", content: "hi" } })]);
+    const path = await transcript([
+      JSON.stringify({ message: { role: "assistant", content: "hi" } }),
+    ]);
     expect(await readFirstPrompt(path)).toBe("");
   });
 

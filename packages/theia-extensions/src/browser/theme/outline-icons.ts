@@ -37,7 +37,10 @@ export const OUTLINE_FOLDER_CLASS = "spexr-outline-icon--folder";
  * editor draws as a split icon), an `untitled:` or `git:` one, and the AI
  * variable URIs keep their own icons. As Theia's plugin icon themes do.
  */
-export function handlesElement(facts: { readonly kind: "uri" | "iconReference" | "fileStat" | "other"; readonly scheme?: string | undefined }): boolean {
+export function handlesElement(facts: {
+  readonly kind: "uri" | "iconReference" | "fileStat" | "other";
+  readonly scheme?: string | undefined;
+}): boolean {
   switch (facts.kind) {
     case "uri":
     case "fileStat":
@@ -64,7 +67,9 @@ export function outlineKindOf(element: IconElement): OutlineKind {
 
 /** The icon class string for a kind: the codicon, the theme's hook and, for a folder, its marker. */
 export function outlineIconClass(kind: OutlineKind): string {
-  return kind === "folder" ? `codicon codicon-folder ${OUTLINE_ICON_CLASS} ${OUTLINE_FOLDER_CLASS}` : `codicon codicon-file ${OUTLINE_ICON_CLASS}`;
+  return kind === "folder"
+    ? `codicon codicon-folder ${OUTLINE_ICON_CLASS} ${OUTLINE_FOLDER_CLASS}`
+    : `codicon codicon-file ${OUTLINE_ICON_CLASS}`;
 }
 
 /** The priority the theme answers with while it is active: above the label provider's defaults, as Theia's "none" theme. */
@@ -74,8 +79,13 @@ export const OUTLINE_PRIORITY = Number.MAX_SAFE_INTEGER - 1024;
 export function factsOf(element: object): Parameters<typeof handlesElement>[0] {
   if (element instanceof URI) return { kind: "uri", scheme: element.scheme };
   const candidate = element as { kind?: unknown; uri?: unknown; resource?: unknown };
-  if (candidate.kind === "uriIconReference") return { kind: "iconReference", scheme: candidate.uri instanceof URI ? candidate.uri.scheme : undefined };
-  if (candidate.resource instanceof URI) return { kind: "fileStat", scheme: candidate.resource.scheme };
+  if (candidate.kind === "uriIconReference")
+    return {
+      kind: "iconReference",
+      scheme: candidate.uri instanceof URI ? candidate.uri.scheme : undefined,
+    };
+  if (candidate.resource instanceof URI)
+    return { kind: "fileStat", scheme: candidate.resource.scheme };
   return { kind: "other" };
 }
 

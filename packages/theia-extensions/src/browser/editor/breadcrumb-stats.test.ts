@@ -10,10 +10,14 @@ function make(over: Partial<StatsDeps> = {}) {
     readHead: async (_root, rel) => {
       state.reads++;
       const text = state.heads.get(rel);
-      if (text === undefined) throw new Error(`fatal: path '${rel}' exists on disk, but not in 'HEAD'`);
+      if (text === undefined)
+        throw new Error(`fatal: path '${rel}' exists on disk, but not in 'HEAD'`);
       return text;
     },
-    diff: (previous, current) => ({ added: current.split("\n").length, removed: previous.split("\n").length }),
+    diff: (previous, current) => ({
+      added: current.split("\n").length,
+      removed: previous.split("\n").length,
+    }),
     ...over,
   };
   return { stats: new BreadcrumbStats(deps), state };
@@ -110,7 +114,13 @@ describe("the breadcrumb stats (E7)", () => {
 
   it("finds a nested repository's file by the longest root", async () => {
     const seen: string[] = [];
-    const { stats } = make({ roots: () => ["/repo", "/repo/sub"], readHead: async (root, rel) => { seen.push(`${root}:${rel}`); return "h"; } });
+    const { stats } = make({
+      roots: () => ["/repo", "/repo/sub"],
+      readHead: async (root, rel) => {
+        seen.push(`${root}:${rel}`);
+        return "h";
+      },
+    });
     await stats.refresh("u", "/repo/sub/b.ts", "x");
     expect(seen).toEqual(["/repo/sub:b.ts"]);
   });

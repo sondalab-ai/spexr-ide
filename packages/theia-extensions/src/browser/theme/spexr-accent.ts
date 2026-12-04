@@ -39,13 +39,21 @@ const gamma = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** 
 
 /** `#rrggbb` -> OKLCH [L, C, h°]. */
 function toOklch(hex: string): [number, number, number] {
-  const [r, g, b] = [1, 3, 5].map((i) => linear(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const [r, g, b] = [1, 3, 5].map((i) => linear(parseInt(hex.slice(i, i + 2), 16) / 255)) as [
+    number,
+    number,
+    number,
+  ];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI];
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    Math.hypot(A, B),
+    (Math.atan2(B, A) * 180) / Math.PI,
+  ];
 }
 
 /** OKLCH -> `#rrggbb`, each channel clamped to sRGB (the steps below stay inside it). */
@@ -60,13 +68,21 @@ function fromOklch([L, C, h]: [number, number, number]): string {
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ]
-    .map((c) => Math.round(gamma(Math.min(1, Math.max(0, c))) * 255).toString(16).padStart(2, "0"))
+    .map((c) =>
+      Math.round(gamma(Math.min(1, Math.max(0, c))) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
     .join("")}`;
 }
 
 /** WCAG relative luminance of a `#rrggbb`. */
 function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => linear(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const [r, g, b] = [1, 3, 5].map((i) => linear(parseInt(hex.slice(i, i + 2), 16) / 255)) as [
+    number,
+    number,
+    number,
+  ];
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -82,8 +98,15 @@ function luminance(hex: string): number {
  */
 export function fillStep(hex: string, state: keyof typeof KIT_FILL_STEP): string {
   const [L, C, h] = toOklch(hex);
-  const pressedDark = (luminance(hex) * ((L - 0.1) / L) ** 3 + 0.05) / (KIT_LABEL.poleDark ** 3 + 0.05);
-  return fromOklch(towardPole([L, C, h], KIT_FILL_STEP[state], L > KIT_LABEL.poleL && pressedDark < KIT_LABEL.hold));
+  const pressedDark =
+    (luminance(hex) * ((L - 0.1) / L) ** 3 + 0.05) / (KIT_LABEL.poleDark ** 3 + 0.05);
+  return fromOklch(
+    towardPole(
+      [L, C, h],
+      KIT_FILL_STEP[state],
+      L > KIT_LABEL.poleL && pressedDark < KIT_LABEL.hold,
+    ),
+  );
 }
 
 /**
@@ -93,7 +116,11 @@ export function fillStep(hex: string, state: keyof typeof KIT_FILL_STEP): string
  * the way to white that is left, to the power 1.5. Either way the colour
  * stays in sRGB.
  */
-function towardPole([L, C, h]: [number, number, number], step: number, lighter: boolean): [number, number, number] {
+function towardPole(
+  [L, C, h]: [number, number, number],
+  step: number,
+  lighter: boolean,
+): [number, number, number] {
   return lighter
     ? [Math.min(1, L + step), C * Math.max(0, 1 - step / Math.max(1 - L, 0.001)) ** 1.5, h]
     : [Math.max(0, L - step), C * Math.max(0, 1 - step / Math.max(L, 0.001)), h];
@@ -110,7 +137,10 @@ function towardPole([L, C, h]: [number, number, number], step: number, lighter: 
  * to the installed kit. Outside an inversion band `--slc-<tone>-text` is the
  * tone itself, so these are the text tones too.
  */
-export const KIT_STATUS_TONES: Record<ThemeKind, { success: string; warning: string; danger: string; info: string }> = {
+export const KIT_STATUS_TONES: Record<
+  ThemeKind,
+  { success: string; warning: string; danger: string; info: string }
+> = {
   light: { success: "#4a6205", warning: "#795305", danger: "#a72b05", info: "#3853af" },
   dark: { success: "#98b958", warning: "#db9e2e", danger: "#fe8263", info: "#87a7fd" },
 };
@@ -157,5 +187,7 @@ export function accentText(theme: ThemeKind): string {
  */
 export function accentTextActive(theme: ThemeKind): string {
   const [L, C, h] = toOklch(ACCENT[theme]);
-  return fromOklch(towardPole([Math.min(L, KIT_ACCENT_TEXT_LMAX[theme]), C, h], KIT_SHADE_STEP, theme === "dark"));
+  return fromOklch(
+    towardPole([Math.min(L, KIT_ACCENT_TEXT_LMAX[theme]), C, h], KIT_SHADE_STEP, theme === "dark"),
+  );
 }

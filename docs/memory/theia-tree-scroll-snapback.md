@@ -7,7 +7,7 @@ metadata:
 
 `TreeWidget.View.render` (`@theia/core/lib/browser/tree/tree-widget.js`) passes `Virtuoso` an **inline arrow** as `ref`. React sees a new function identity on every render, so after each commit it detaches (`ref(null)`) and re-attaches the ref — and the callback called `scrollIntoViewIfNeeded()`, i.e. `list.scrollIntoView({ index: scrollToRow, align: 'center' })`.
 
-Effect: *any* re-render of a tree yanked the viewport back to the focused/selected row, even when `scrollToRow` had not changed. The sibling `componentDidUpdate` guard (`scrollToRow !== prevProps.scrollToRow`) was doing the right thing and was bypassed by the ref path.
+Effect: _any_ re-render of a tree yanked the viewport back to the focused/selected row, even when `scrollToRow` had not changed. The sibling `componentDidUpdate` guard (`scrollToRow !== prevProps.scrollToRow`) was doing the right thing and was bypassed by the ref path.
 
 The re-renders come from the listeners registered in `TreeWidget.init` — decoration changes, `labelProvider.onDidChange`, `model.onDidUpdate`, and `onResize`. In SPEXR the frequent ones are our own `GitIgnoredDecorationProvider` and `GitStateDecorationProvider`: both are driven by `FileService.onDidFilesChange` and fire their change emitter **without diffing**, so any file churn reached `FileTreeDecoratorAdapter` → `TreeWidget.updateDecorations` → `update()`. Symptom as reported: scrolling the explorer away from the selected file snapped straight back to it.
 

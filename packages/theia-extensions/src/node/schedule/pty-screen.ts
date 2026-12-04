@@ -79,7 +79,8 @@ export function isIdleScreen(screen: ScreenSnapshot): boolean {
     }
   }
   if (closing < 0) return false;
-  if (rows.slice(closing + 1, last + 1).some((r) => PROMPT.test(r) || /─{3,}/.test(r))) return false;
+  if (rows.slice(closing + 1, last + 1).some((r) => PROMPT.test(r) || /─{3,}/.test(r)))
+    return false;
 
   let opening = -1;
   for (let i = closing - 1; i >= 0 && i >= closing - 1 - MAX_INPUT_ROWS; i--) {
@@ -94,7 +95,10 @@ export function isIdleScreen(screen: ScreenSnapshot): boolean {
   if (rows.slice(input + 1, closing).some((r) => PROMPT.test(r))) return false;
   if (screen.cursorRow < input || screen.cursorRow >= closing) return false;
 
-  const outside = [...rows.slice(Math.max(0, opening - CHROME_ROWS_ABOVE), opening), ...rows.slice(closing + 1, last + 1)];
+  const outside = [
+    ...rows.slice(Math.max(0, opening - CHROME_ROWS_ABOVE), opening),
+    ...rows.slice(closing + 1, last + 1),
+  ];
   return !outside.some((r) => CHROME.some((c) => c.test(r)));
 }
 
@@ -140,7 +144,8 @@ export class PtyScreen {
     if (this.disposed || this.broken) return undefined;
     const buffer = this.term.buffer.active;
     const rows: string[] = [];
-    for (let y = 0; y < this.term.rows; y++) rows.push(buffer.getLine(buffer.baseY + y)?.translateToString(true) ?? "");
+    for (let y = 0; y < this.term.rows; y++)
+      rows.push(buffer.getLine(buffer.baseY + y)?.translateToString(true) ?? "");
     return { rows, cursorRow: buffer.cursorY };
   }
 

@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CheckQueue, LineTail, runCheck, type CheckRequest, type CheckResult } from "./check-runner.js";
+import {
+  CheckQueue,
+  LineTail,
+  runCheck,
+  type CheckRequest,
+  type CheckResult,
+} from "./check-runner.js";
 
 const dirs: string[] = [];
 const strays: number[] = [];
@@ -64,13 +70,20 @@ describe("LineTail", () => {
 describe("runCheck", () => {
   it("passes on exit 0, in the workspace", async () => {
     const cwd = await tmp();
-    expect(await runCheck({ command: "pwd -P", cwd, timeoutMs: 5_000 }, sh)).toEqual({ ok: true, tail: await realpath(cwd) });
+    expect(await runCheck({ command: "pwd -P", cwd, timeoutMs: 5_000 }, sh)).toEqual({
+      ok: true,
+      tail: await realpath(cwd),
+    });
   });
 
   it("fails on a non-zero exit and keeps the last 40 lines", async () => {
     const cwd = await tmp();
     const r = await runCheck(
-      { command: "i=0; while [ $i -lt 50 ]; do i=$((i+1)); echo line $i; done; exit 3", cwd, timeoutMs: 5_000 },
+      {
+        command: "i=0; while [ $i -lt 50 ]; do i=$((i+1)); echo line $i; done; exit 3",
+        cwd,
+        timeoutMs: 5_000,
+      },
       sh,
     );
     expect(r.ok).toBe(false);
@@ -82,13 +95,18 @@ describe("runCheck", () => {
 
   it("keeps what the command wrote to stderr", async () => {
     const cwd = await tmp();
-    expect(await runCheck({ command: "echo oops >&2; exit 1", cwd, timeoutMs: 5_000 }, sh)).toEqual({ ok: false, tail: "oops" });
+    expect(await runCheck({ command: "echo oops >&2; exit 1", cwd, timeoutMs: 5_000 }, sh)).toEqual(
+      { ok: false, tail: "oops" },
+    );
   });
 
   it("kills the whole process group on timeout: a child sleep is gone too", async () => {
     const cwd = await tmp();
     const pidFile = join(cwd, "child.pid");
-    const r = await runCheck({ command: `sleep 30 & echo $! > '${pidFile}'; wait`, cwd, timeoutMs: 1_000 }, sh);
+    const r = await runCheck(
+      { command: `sleep 30 & echo $! > '${pidFile}'; wait`, cwd, timeoutMs: 1_000 },
+      sh,
+    );
     expect(r.ok).toBe(false);
     expect(r.tail).toContain("timed out");
     const pid = Number((await readFile(pidFile, "utf8")).trim());
@@ -123,7 +141,10 @@ describe("runCheck", () => {
   it("kills what the shell left running in its group once it exits", async () => {
     const cwd = await tmp();
     const pidFile = join(cwd, "left.pid");
-    const r = await runCheck({ command: `sleep 30 & echo $! > '${pidFile}'; exit 0`, cwd, timeoutMs: 5_000 }, sh);
+    const r = await runCheck(
+      { command: `sleep 30 & echo $! > '${pidFile}'; exit 0`, cwd, timeoutMs: 5_000 },
+      sh,
+    );
     expect(r.ok).toBe(true);
     const pid = Number((await readFile(pidFile, "utf8")).trim());
     strays.push(pid);
@@ -150,7 +171,10 @@ describe("runCheck", () => {
   });
 
   it("reports a check that cannot start instead of throwing", async () => {
-    const r = await runCheck({ command: "true", cwd: "/nonexistent-spexr-check", timeoutMs: 1_000 }, sh);
+    const r = await runCheck(
+      { command: "true", cwd: "/nonexistent-spexr-check", timeoutMs: 1_000 },
+      sh,
+    );
     expect(r.ok).toBe(false);
     expect(r.tail).toContain("could not start");
   });
@@ -213,6 +237,11 @@ describe("CheckQueue", () => {
       timeoutMs: 5_000,
     });
     await Promise.all([q.run(check("a"), () => true), q.run(check("b"), () => true)]);
-    expect((await readFile(log, "utf8")).trim().split("\n")).toEqual(["start-a", "end-a", "start-b", "end-b"]);
+    expect((await readFile(log, "utf8")).trim().split("\n")).toEqual([
+      "start-a",
+      "end-a",
+      "start-b",
+      "end-b",
+    ]);
   });
 });

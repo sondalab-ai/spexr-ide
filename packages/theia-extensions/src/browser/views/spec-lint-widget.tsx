@@ -89,9 +89,7 @@ export class SpexrSpecLintWidget extends ReactWidget {
 
   @postConstruct()
   protected init(): void {
-    this.toDispose.push(
-      this.editorManager.onCurrentEditorChanged(() => this.retarget()),
-    );
+    this.toDispose.push(this.editorManager.onCurrentEditorChanged(() => this.retarget()));
     this.toDispose.push(this.trackedDisposables);
     this.retarget();
     this.update();
@@ -273,7 +271,10 @@ const SpecLintPanel: React.FC<SpecLintPanelProps> = ({ state, onSelect, onFix })
         const group = report.findings.filter((f) => f.severity === severity);
         if (group.length === 0) return null;
         return (
-          <div key={severity} className={`spexr-spec-lint__group ${SEVERITY_META[severity].className}`}>
+          <div
+            key={severity}
+            className={`spexr-spec-lint__group ${SEVERITY_META[severity].className}`}
+          >
             <h3 className="spexr-spec-lint__group-title">{SEVERITY_META[severity].label}</h3>
             <ul className="spexr-spec-lint__list" role="list">
               {group.map((f, i) => (
@@ -284,7 +285,9 @@ const SpecLintPanel: React.FC<SpecLintPanelProps> = ({ state, onSelect, onFix })
                     onClick={() => onSelect(f)}
                     aria-label={`${f.section}: ${f.message}`}
                   >
-                    <span className={`spexr-spec-lint__icon codicon ${SEVERITY_META[severity].icon}`} />
+                    <span
+                      className={`spexr-spec-lint__icon codicon ${SEVERITY_META[severity].icon}`}
+                    />
                     <span className="spexr-spec-lint__body">
                       <span className="spexr-spec-lint__message">
                         <span className="spexr-spec-lint__section">{f.section}</span>
@@ -310,8 +313,10 @@ const SpecLintPanel: React.FC<SpecLintPanelProps> = ({ state, onSelect, onFix })
 
 function summaryText(report: SpecLintReport): string {
   const parts: string[] = [];
-  if (report.errorCount > 0) parts.push(`${report.errorCount} ${plural(report.errorCount, "error")}`);
-  if (report.warnCount > 0) parts.push(`${report.warnCount} ${plural(report.warnCount, "warning")}`);
+  if (report.errorCount > 0)
+    parts.push(`${report.errorCount} ${plural(report.errorCount, "error")}`);
+  if (report.warnCount > 0)
+    parts.push(`${report.warnCount} ${plural(report.warnCount, "warning")}`);
   if (report.infoCount > 0) parts.push(`${report.infoCount} info`);
   return parts.join(", ");
 }

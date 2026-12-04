@@ -51,16 +51,24 @@ describe("the frame", () => {
   });
 
   it("paints a hovered sash as a 2px line centred in the gap, not the whole gap", () => {
-    const across = rule("#theia-app-shell.spexr-islands > #theia-left-right-split-panel > .lm-SplitPanel-handle::after");
+    const across = rule(
+      "#theia-app-shell.spexr-islands > #theia-left-right-split-panel > .lm-SplitPanel-handle::after",
+    );
     expect(across).toMatch(/width:\s*2px;/);
     expect(across).toMatch(/min-width:\s*0;/);
-    const down = rule("#theia-app-shell.spexr-islands #theia-bottom-split-panel > .lm-SplitPanel-handle::after");
+    const down = rule(
+      "#theia-app-shell.spexr-islands #theia-bottom-split-panel > .lm-SplitPanel-handle::after",
+    );
     expect(down).toMatch(/height:\s*2px;/);
     expect(down).toMatch(/min-height:\s*0;/);
   });
 
   it("drops the rules the islands replace", () => {
-    expect(rule("#theia-app-shell.spexr-islands :is(#theia-left-content-panel, #theia-right-content-panel) > .lm-Panel")).toMatch(/border:\s*0/);
+    expect(
+      rule(
+        "#theia-app-shell.spexr-islands :is(#theia-left-content-panel, #theia-right-content-panel) > .lm-Panel",
+      ),
+    ).toMatch(/border:\s*0/);
     expect(rule("#theia-bottom-content-panel.spexr-island.sl-pane,")).toMatch(/border:\s*0/);
     // No rule above the status bar, and no transparent pixel either: the bar's 28px are its own.
     expect(rule("#theia-app-shell.spexr-islands > #theia-statusBar")).toMatch(/border-top:\s*0;/);
@@ -83,7 +91,9 @@ describe("an island's fill", () => {
     ]) {
       expect(fill, name).toMatch(new RegExp(`--theia-${name}:\\s*var\\(--spexr-island-fill\\);`));
     }
-    expect(rule(`${NOT_HC} .spexr-island[data-lit]`)).toMatch(/--spexr-island-fill:\s*var\(--slc-raised\)/);
+    expect(rule(`${NOT_HC} .spexr-island[data-lit]`)).toMatch(
+      /--spexr-island-fill:\s*var\(--slc-raised\)/,
+    );
   });
 
   it("reaches the Monaco body of an editor and of the Output view, not every Monaco input", () => {
@@ -102,23 +112,30 @@ describe("an island's ring", () => {
     expect(ring).toMatch(/pointer-events:\s*none/);
     expect(ring).toMatch(/border-radius:\s*inherit/);
     // The ring on the outermost pixel, the lit line flush under it: no gap.
-    expect(ring).toMatch(/box-shadow:\s*inset 0 0 0 1px var\(--slc-border\), inset 0 2px 0 var\(--slc-lit\);/);
+    expect(ring).toMatch(
+      /box-shadow:\s*inset 0 0 0 1px var\(--slc-border\), inset 0 2px 0 var\(--slc-lit\);/,
+    );
     expect(rule(".spexr-island.sl-pane,")).toMatch(/box-shadow:\s*none/);
   });
 
   it("owns its outermost pixel: the content starts inside it, flush", () => {
-    expect(rule(".spexr-island.sl-pane.lm-Widget")).toMatch(/padding:\s*var\(--spexr-island-ring\);/);
+    expect(rule(".spexr-island.sl-pane.lm-Widget")).toMatch(
+      /padding:\s*var\(--spexr-island-ring\);/,
+    );
     expect(rule(":root {\n  --spexr-island-ring")).toMatch(/--spexr-island-ring:\s*1px;/);
   });
 
   it("leaves nothing of a collapsed side beside its activity bar", () => {
-    const side = ":is(#theia-left-content-panel, #theia-right-content-panel).theia-mod-collapsed > .spexr-island";
+    const side =
+      ":is(#theia-left-content-panel, #theia-right-content-panel).theia-mod-collapsed > .spexr-island";
     expect(rule(`${side}.sl-pane.lm-Widget`)).toMatch(/padding:\s*0;/);
     expect(rule(`${side}::after`)).toMatch(/display:\s*none/);
   });
 
   it("is the theme's line in high contrast, with no lit line or glow", () => {
-    expect(rule(':root[data-sl-theme="high-contrast"] .spexr-island::after')).toMatch(/box-shadow:\s*inset 0 0 0 1px var\(--slc-border\);/);
+    expect(rule(':root[data-sl-theme="high-contrast"] .spexr-island::after')).toMatch(
+      /box-shadow:\s*inset 0 0 0 1px var\(--slc-border\);/,
+    );
   });
 
   it("has no glow of its own: a lit island's ring is every island's, and its light is the kit's three pieces (S5f)", () => {
@@ -136,11 +153,17 @@ describe("the bottom island's tabs", () => {
   const TAB = `${NOT_HC} :is(#theia-main-content-panel, #theia-bottom-content-panel) .lm-TabBar .lm-TabBar-tab`;
 
   it("key the accent seam to the lit bottom island's active tab bar", () => {
-    expect(rule(`${NOT_HC} #theia-bottom-content-panel .lm-TabBar {`)).toMatch(/--spexr-seam-ink:\s*var\(--slc-text-muted\)/);
-    expect(rule(`${NOT_HC} #theia-bottom-content-panel.spexr-island[data-lit] .lm-TabBar.theia-tabBar-active`)).toMatch(
-      /--spexr-seam-ink:\s*var\(--slc-seam\)/,
+    expect(rule(`${NOT_HC} #theia-bottom-content-panel .lm-TabBar {`)).toMatch(
+      /--spexr-seam-ink:\s*var\(--slc-text-muted\)/,
     );
-    const accent = [...css.matchAll(/\n([^{}\n]*)\{\s*--spexr-seam-ink:\s*var\(--slc-seam\);/g)].map((m) => m[1]!.trim());
+    expect(
+      rule(
+        `${NOT_HC} #theia-bottom-content-panel.spexr-island[data-lit] .lm-TabBar.theia-tabBar-active`,
+      ),
+    ).toMatch(/--spexr-seam-ink:\s*var\(--slc-seam\)/);
+    const accent = [
+      ...css.matchAll(/\n([^{}\n]*)\{\s*--spexr-seam-ink:\s*var\(--slc-seam\);/g),
+    ].map((m) => m[1]!.trim());
     for (const s of accent.filter((selector) => selector.includes("#theia-bottom-content-panel"))) {
       expect(s).toContain("#theia-bottom-content-panel.spexr-island[data-lit]");
     }
@@ -155,7 +178,9 @@ describe("the bottom island's tabs", () => {
     expect(own).toMatch(/font-size:\s*0\.78125rem/);
     expect(own).toMatch(/padding-inline:\s*8px/);
     // It follows the shared tile rule, which it outweighs only by order.
-    expect(css.indexOf(`\n${NOT_HC} #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab {`)).toBeGreaterThan(css.indexOf(`\n${TAB} {`));
+    expect(
+      css.indexOf(`\n${NOT_HC} #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab {`),
+    ).toBeGreaterThan(css.indexOf(`\n${TAB} {`));
     expect(tab).toMatch(/color:\s*var\(--slc-text-muted\)/);
     const current = rule(`${TAB}.lm-mod-current,`);
     expect(current).toMatch(/background-color:\s*var\(--slc-tile\)/);
@@ -165,7 +190,11 @@ describe("the bottom island's tabs", () => {
   });
 
   it("hand the label the tab's ink, over Theia's own label colours", () => {
-    expect(rule(`${NOT_HC} #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab .theia-tab-icon-label.theia-tab-icon-label`)).toMatch(/color:\s*inherit/);
+    expect(
+      rule(
+        `${NOT_HC} #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab .theia-tab-icon-label.theia-tab-icon-label`,
+      ),
+    ).toMatch(/color:\s*inherit/);
   });
 });
 
@@ -174,10 +203,16 @@ describe("the bottom island's tabs", () => {
 // tab was a second accent seam on screen.
 describe("the editor's current tab", () => {
   it("takes the accent seam only in the active group of the lit main island", () => {
-    const accent = [...css.matchAll(/\n([^{}\n]*)\{\s*--spexr-seam-ink:\s*var\(--slc-seam\);/g)].map((m) => m[1]!.trim());
+    const accent = [
+      ...css.matchAll(/\n([^{}\n]*)\{\s*--spexr-seam-ink:\s*var\(--slc-seam\);/g),
+    ].map((m) => m[1]!.trim());
     const tabStrips = accent.filter((selector) => selector.includes("#theia-main-content-panel"));
-    expect(tabStrips).toEqual([`${NOT_HC} #theia-main-content-panel.spexr-island[data-lit] .lm-TabBar.theia-tabBar-active`]);
-    expect(rule(`${NOT_HC} #theia-main-content-panel .lm-TabBar {`)).toMatch(/--spexr-seam-ink:\s*var\(--slc-text-muted\)/);
+    expect(tabStrips).toEqual([
+      `${NOT_HC} #theia-main-content-panel.spexr-island[data-lit] .lm-TabBar.theia-tabBar-active`,
+    ]);
+    expect(rule(`${NOT_HC} #theia-main-content-panel .lm-TabBar {`)).toMatch(
+      /--spexr-seam-ink:\s*var\(--slc-text-muted\)/,
+    );
   });
 });
 
@@ -191,7 +226,10 @@ describe("the stacking inside an island", () => {
     const lumino = Math.max(
       zIndex("@lumino/widgets/style/dockpanel.css", ".lm-DockPanel-tabBar"),
       zIndex("@lumino/widgets/style/dockpanel.css", ".lm-DockPanel-handle"),
-      zIndex("@theia/core/src/browser/style/dockpanel.css", '.lm-DockPanel-handle[data-orientation="vertical"]'),
+      zIndex(
+        "@theia/core/src/browser/style/dockpanel.css",
+        '.lm-DockPanel-handle[data-orientation="vertical"]',
+      ),
     );
     expect(ring).toBeGreaterThan(lumino);
   });
@@ -220,7 +258,9 @@ describe("the activity bars", () => {
     expect(tab).toMatch(/border:\s*0/);
     expect(tab).toMatch(/color:\s*var\(--slc-text-muted\)/);
     expect(tab).toMatch(/background-color:\s*transparent/);
-    expect(rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon {`)).toMatch(/height:\s*2\.25rem/);
+    expect(rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon {`)).toMatch(
+      /height:\s*2\.25rem/,
+    );
   });
 
   it("raise the current view as a flat tile with its glyph in the accent and no seam", () => {
@@ -228,7 +268,9 @@ describe("the activity bars", () => {
     expect(current).toMatch(/background-color:\s*var\(--slc-tile\)/);
     expect(current).not.toMatch(/background-image|background-size/);
     expect(current).toMatch(/box-shadow:\s*var\(--slc-depth-flat\)/);
-    expect(rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current .lm-TabBar-tabIcon`)).toMatch(/color:\s*var\(--slc-accent-text\)/);
+    expect(
+      rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tab.lm-mod-current .lm-TabBar-tabIcon`),
+    ).toMatch(/color:\s*var\(--slc-accent-text\)/);
   });
 
   it("draw the kit's count badge straddling the tile's top-right corner, clear of the glyph: mono 9px, a 16px badge at r6, ringed in the canvas", () => {
@@ -248,11 +290,15 @@ describe("the activity bars", () => {
   });
 
   it("let the side tab show what hangs outside its tile (Lumino's tab clips by default)", () => {
-    expect(rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tab {`)).toMatch(/overflow:\s*visible/);
+    expect(rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tab {`)).toMatch(
+      /overflow:\s*visible/,
+    );
   });
 
   it("show git-branch on the Source Control tab, not Theia's source-control glyph", () => {
-    const icon = rule(`${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon.codicon-source-control::before`);
+    const icon = rule(
+      `${NOT_HC} .lm-TabBar.theia-app-sides .lm-TabBar-tabIcon.codicon-source-control::before`,
+    );
     expect(icon).toMatch(/content:\s*"\\ec6f"/);
   });
 });
@@ -260,7 +306,8 @@ describe("the activity bars", () => {
 // Theia's tree toward the kit's .sl-tree; its selected row is S2's tile.
 // Theia renders the commit box, so it takes the kit's field look from CSS; the generate action rides inside it.
 describe("the SCM commit box", () => {
-  const BOX = ".spexr-scm-input .theia-scm-input-message-container textarea.theia-scm-input-message";
+  const BOX =
+    ".spexr-scm-input .theia-scm-input-message-container textarea.theia-scm-input-message";
 
   it("is the kit's sunken field: well, hairline edge, r-md", () => {
     const box = rule(`${BOX} {`);
@@ -278,7 +325,9 @@ describe("the SCM commit box", () => {
 
 describe("the tree's twisty", () => {
   it("is the muted ink and turns on the kit's motion tokens, never while busy", () => {
-    expect(rule(`${NOT_HC} .theia-Tree .theia-ExpansionToggle {`)).toMatch(/color:\s*var\(--slc-text-muted\)/);
+    expect(rule(`${NOT_HC} .theia-Tree .theia-ExpansionToggle {`)).toMatch(
+      /color:\s*var\(--slc-text-muted\)/,
+    );
     expect(rule(`${NOT_HC} .theia-Tree .theia-ExpansionToggle:not(.theia-mod-busy)`)).toMatch(
       /transition:\s*transform var\(--sl-motion-fast\) var\(--sl-motion-ease\)/,
     );
@@ -288,7 +337,10 @@ describe("the tree's twisty", () => {
 // Theia's inputs are the kit's sunken field; the Search view's resting edge was the fill's own colour.
 describe("input fields at rest", () => {
   it("take the kit's sunken fill and resting hairline from the theme variables", () => {
-    const chrome = readFileSync(fileURLToPath(new URL("./theia-chrome-css.ts", import.meta.url)), "utf8");
+    const chrome = readFileSync(
+      fileURLToPath(new URL("./theia-chrome-css.ts", import.meta.url)),
+      "utf8",
+    );
     expect(chrome).toContain("--theia-input-background: var(--slc-sunken) !important;");
     expect(chrome).toContain("--theia-input-border: var(--slc-edge-hairline) !important;");
   });
@@ -309,7 +361,10 @@ describe("input fields at rest", () => {
 // "Understand the codebase" is the kit's primary button, not a bespoke animated gradient.
 describe("the Smart Search action", () => {
   it("is the kit's primary button and carries no loop of its own", () => {
-    const widget = readFileSync(fileURLToPath(new URL("../search/smart-search-widget.tsx", import.meta.url)), "utf8");
+    const widget = readFileSync(
+      fileURLToPath(new URL("../search/smart-search-widget.tsx", import.meta.url)),
+      "utf8",
+    );
     expect(widget).toMatch(/className="sl-btn sl-btn--primary spexr-smart-search__map-cta/);
     expect(css).not.toMatch(/spexr-aurora-sweep|spexr-glyph-breathe|spexr-smart-search__map-glyph/);
   });

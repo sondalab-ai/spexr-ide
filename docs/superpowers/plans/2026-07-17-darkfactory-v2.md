@@ -42,11 +42,13 @@
 ### Task 1: Process scanner
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/process-scanner.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/process-scanner.test.ts`
 - Delete: `packages/theia-extensions/src/node/darkfactory/open-transcripts.ts` and `open-transcripts.test.ts`
 
 **Interfaces:**
+
 - Produces: `parseClaudePids(psStdout: string): number[]`, `parseCwd(lsofStdout: string): string | undefined`, and `liveProjectDirs(deps?): Promise<Set<string> | null>` (the set of cwds of running `claude` processes, or `null` on failure).
 
 - [ ] **Step 1: Write the failing test**
@@ -55,12 +57,7 @@
 import { parseClaudePids, parseCwd, liveProjectDirs } from "./process-scanner.js";
 
 test("parseClaudePids keeps pids whose comm is exactly 'claude'", () => {
-  const ps = [
-    "  PID COMM",
-    " 2098 claude",
-    " 2175 node",
-    " 2624 claude",
-  ].join("\n");
+  const ps = ["  PID COMM", " 2098 claude", " 2175 node", " 2624 claude"].join("\n");
   expect(parseClaudePids(ps)).toEqual([2098, 2624]);
 });
 
@@ -78,7 +75,10 @@ test("liveProjectDirs returns the set of claude cwds", async () => {
 });
 
 test("liveProjectDirs returns null when ps fails", async () => {
-  const set = await liveProjectDirs({ runPs: () => Promise.reject(new Error("no ps")), runLsofCwd: async () => "" });
+  const set = await liveProjectDirs({
+    runPs: () => Promise.reject(new Error("no ps")),
+    runLsofCwd: async () => "",
+  });
   expect(set).toBeNull();
 });
 ```
@@ -129,9 +129,14 @@ function run(cmd: string, args: string[], timeoutMs: number): Promise<string> {
  * Working directories of all running `claude` processes, or `null` when
  * detection failed (caller falls back to modified-time-only liveness).
  */
-export async function liveProjectDirs(deps?: ScannerDeps, timeoutMs = 1500): Promise<Set<string> | null> {
+export async function liveProjectDirs(
+  deps?: ScannerDeps,
+  timeoutMs = 1500,
+): Promise<Set<string> | null> {
   const runPs = deps?.runPs ?? (() => run("ps", ["-Ao", "pid,comm"], timeoutMs));
-  const runLsofCwd = deps?.runLsofCwd ?? ((pid: number) => run("lsof", ["-p", String(pid), "-d", "cwd", "-Fn"], timeoutMs));
+  const runLsofCwd =
+    deps?.runLsofCwd ??
+    ((pid: number) => run("lsof", ["-p", String(pid), "-d", "cwd", "-Fn"], timeoutMs));
   try {
     const pids = parseClaudePids(await runPs());
     const dirs = new Set<string>();
@@ -140,7 +145,9 @@ export async function liveProjectDirs(deps?: ScannerDeps, timeoutMs = 1500): Pro
         try {
           const cwd = parseCwd(await runLsofCwd(pid));
           if (cwd) dirs.add(cwd);
-        } catch { /* skip this pid */ }
+        } catch {
+          /* skip this pid */
+        }
       }),
     );
     return dirs;
@@ -170,10 +177,12 @@ git commit -m "feat(darkfactory): scan running claude processes by cwd (replaces
 ### Task 2: Session state
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/session-state.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/session-state.test.ts`
 
 **Interfaces:**
+
 - Consumes: `AgentState` from the protocol (Task 5 reworks it to `"working" | "idle" | "done"`; land Task 5 before this or define locally and re-export — this plan imports it from the protocol).
 - Produces: `classifySession(projectPath, mtimeMs, isNewestInProject, liveDirs, nowMs, workingWindowMs): AgentState`.
 
@@ -186,7 +195,9 @@ const WORKING_WINDOW = 45_000;
 const NOW = 1_000_000_000_000;
 
 test("working: live process in project AND newest transcript AND recent write", () => {
-  expect(classifySession("/p", NOW - 10_000, true, new Set(["/p"]), NOW, WORKING_WINDOW)).toBe("working");
+  expect(classifySession("/p", NOW - 10_000, true, new Set(["/p"]), NOW, WORKING_WINDOW)).toBe(
+    "working",
+  );
 });
 
 test("idle: recent write but no live process in project", () => {
@@ -194,11 +205,15 @@ test("idle: recent write but no live process in project", () => {
 });
 
 test("idle: live process but this session is not the newest in its project", () => {
-  expect(classifySession("/p", NOW - 10_000, false, new Set(["/p"]), NOW, WORKING_WINDOW)).toBe("idle");
+  expect(classifySession("/p", NOW - 10_000, false, new Set(["/p"]), NOW, WORKING_WINDOW)).toBe(
+    "idle",
+  );
 });
 
 test("done: old write, no live process", () => {
-  expect(classifySession("/p", NOW - 10 * 3_600_000, true, new Set(), NOW, WORKING_WINDOW)).toBe("done");
+  expect(classifySession("/p", NOW - 10 * 3_600_000, true, new Set(), NOW, WORKING_WINDOW)).toBe(
+    "done",
+  );
 });
 
 test("null liveDirs (scan failed) never yields working", () => {
@@ -255,10 +270,12 @@ git commit -m "feat(darkfactory): classify session working/idle/done by process 
 ### Task 3: Action distiller
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/action-distiller.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/action-distiller.test.ts`
 
 **Interfaces:**
+
 - Consumes: transcript entry objects (loosely typed, like `TurnEntry` in `turns.ts`).
 - Produces: `distillAction(entries): { line: string; tool?: string; target?: string }` — a one-line human action derived from the last meaningful transcript entry.
 
@@ -269,20 +286,45 @@ import { distillAction } from "./action-distiller.js";
 
 test("last tool_use → verb + target", () => {
   const entries = [
-    { message: { role: "assistant", content: [{ type: "tool_use", name: "Edit", input: { file_path: "/x/src/auth.ts" } }] } },
+    {
+      message: {
+        role: "assistant",
+        content: [{ type: "tool_use", name: "Edit", input: { file_path: "/x/src/auth.ts" } }],
+      },
+    },
   ];
-  expect(distillAction(entries)).toEqual({ line: "Editing auth.ts", tool: "Edit", target: "auth.ts" });
+  expect(distillAction(entries)).toEqual({
+    line: "Editing auth.ts",
+    tool: "Edit",
+    target: "auth.ts",
+  });
 });
 
 test("Bash tool → running command", () => {
   const entries = [
-    { message: { role: "assistant", content: [{ type: "tool_use", name: "Bash", input: { command: "pnpm test" } }] } },
+    {
+      message: {
+        role: "assistant",
+        content: [{ type: "tool_use", name: "Bash", input: { command: "pnpm test" } }],
+      },
+    },
   ];
-  expect(distillAction(entries)).toEqual({ line: "Running: pnpm test", tool: "Bash", target: "pnpm test" });
+  expect(distillAction(entries)).toEqual({
+    line: "Running: pnpm test",
+    tool: "Bash",
+    target: "pnpm test",
+  });
 });
 
 test("trailing assistant text → thinking/replying", () => {
-  const entries = [{ message: { role: "assistant", content: [{ type: "text", text: "Here is the plan for the refactor" }] } }];
+  const entries = [
+    {
+      message: {
+        role: "assistant",
+        content: [{ type: "text", text: "Here is the plan for the refactor" }],
+      },
+    },
+  ];
   expect(distillAction(entries).line).toMatch(/^Here is the plan/);
 });
 
@@ -312,15 +354,22 @@ export interface DistilledAction {
 }
 
 const VERB: Record<string, string> = {
-  Edit: "Editing", Write: "Writing", Read: "Reading", Bash: "Running",
-  Grep: "Searching", Glob: "Finding", Task: "Delegating", WebFetch: "Fetching",
+  Edit: "Editing",
+  Write: "Writing",
+  Read: "Reading",
+  Bash: "Running",
+  Grep: "Searching",
+  Glob: "Finding",
+  Task: "Delegating",
+  WebFetch: "Fetching",
 };
 
 function toolTarget(name: string, input: Record<string, unknown> | undefined): string | undefined {
   if (!input) return undefined;
   if (name === "Bash") return typeof input.command === "string" ? input.command : undefined;
   const p = input.file_path ?? input.path ?? input.pattern ?? input.url ?? input.description;
-  if (typeof p === "string") return name === "Edit" || name === "Write" || name === "Read" ? basename(p) : p;
+  if (typeof p === "string")
+    return name === "Edit" || name === "Write" || name === "Read" ? basename(p) : p;
   return undefined;
 }
 
@@ -335,11 +384,17 @@ export function distillAction(entries: DistillEntry[]): DistilledAction {
       continue;
     }
     for (let j = content.length - 1; j >= 0; j--) {
-      const b = content[j] as { type?: string; name?: string; text?: string; input?: Record<string, unknown> };
+      const b = content[j] as {
+        type?: string;
+        name?: string;
+        text?: string;
+        input?: Record<string, unknown>;
+      };
       if (b.type === "tool_use" && b.name) {
         const target = toolTarget(b.name, b.input);
         const verb = VERB[b.name] ?? `${b.name}`;
-        const line = b.name === "Bash" && target ? `Running: ${target}` : target ? `${verb} ${target}` : verb;
+        const line =
+          b.name === "Bash" && target ? `Running: ${target}` : target ? `${verb} ${target}` : verb;
         return { line: line.slice(0, 80), tool: b.name, target };
       }
       if (b.type === "text" && b.text?.trim()) {
@@ -365,10 +420,12 @@ git commit -m "feat(darkfactory): distil a one-line action from the transcript"
 ### Task 4: Extend formatters (attention sort + permission labels)
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-format.ts`
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-format.test.ts`
 
 **Interfaces:**
+
 - Produces: `attentionRank(state, needsYou): number`, `sortTiles(tiles): AgentTile[]` (needs-you → working → idle → done), `permissionLabel(mode): string`, `modeLabel(mode): string | undefined`.
 
 - [ ] **Step 1: Write the failing test** (append to the existing describe)
@@ -379,9 +436,23 @@ import type { AgentTile } from "../../common/darkfactory-protocol.js";
 
 test("sortTiles orders needs-you, working, idle, done", () => {
   const t = (id: string, state: AgentTile["state"], needsYou = false): AgentTile =>
-    ({ sessionId: id, projectPath: "/p", projectName: "p", transcriptPath: "/p/" + id, state, needsYou,
-       actionLine: "", lastActivityMs: 0, accentId: 0 } as AgentTile);
-  const out = sortTiles([t("a", "done"), t("b", "working"), t("c", "idle", true), t("d", "working", true)]);
+    ({
+      sessionId: id,
+      projectPath: "/p",
+      projectName: "p",
+      transcriptPath: "/p/" + id,
+      state,
+      needsYou,
+      actionLine: "",
+      lastActivityMs: 0,
+      accentId: 0,
+    }) as AgentTile;
+  const out = sortTiles([
+    t("a", "done"),
+    t("b", "working"),
+    t("c", "idle", true),
+    t("d", "working", true),
+  ]);
   expect(out.map((x) => x.sessionId)).toEqual(["c", "d", "b", "a"]);
 });
 
@@ -426,10 +497,14 @@ export function sortTiles(tiles: AgentTile[]): AgentTile[] {
 
 export function permissionLabel(mode: string | undefined): string {
   switch (mode) {
-    case "auto": return "Auto-approve tools";
-    case "plan": return "Plan mode";
-    case "default": return "Ask each time";
-    default: return mode ? mode : "Ask each time";
+    case "auto":
+      return "Auto-approve tools";
+    case "plan":
+      return "Plan mode";
+    case "default":
+      return "Ask each time";
+    default:
+      return mode ? mode : "Ask each time";
   }
 }
 
@@ -454,9 +529,11 @@ git commit -m "feat(darkfactory): attention-sort tiles and humanise permission/m
 ### Task 5: Rework the protocol for tiles
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/common/darkfactory-protocol.ts`
 
 **Interfaces:**
+
 - Produces: `AgentState = "working" | "idle" | "done"`; `AgentTile` (sessionId, transcriptPath, projectPath, projectName, state, needsYou, needsYouCertain, actionLine, tool?, target?, gitBranch?, mode?, permissionMode?, lastActivityMs, turnCount, accentId); reworked `SpexrDarkfactoryService` (`listTiles()`, `openAgent(sessionId)`, follow subscription) and `SpexrDarkfactoryClient` (`onTilesChanged`, `onFollowChunk`). Keep the service path constant.
 
 - [ ] **Step 1: Rewrite the protocol** (replace v1 types)
@@ -530,10 +607,12 @@ git commit -m "feat(darkfactory): rework protocol around attention tiles and foc
 ### Task 6: Rework the backend service (tiles)
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/darkfactory/spexr-darkfactory-backend-service.ts`
 - Modify: `packages/theia-extensions/src/node/darkfactory/spexr-darkfactory-backend-service.test.ts`
 
 **Interfaces:**
+
 - Consumes: `parseTranscript` (v1), `liveProjectDirs` (Task 1), `classifySession` (Task 2), `distillAction` (Task 3), protocol tiles (Task 5).
 - Produces: `SpexrDarkfactoryBackendService implements SpexrDarkfactoryService` — `listTiles`, `planFocus`, `startFollow`/`stopFollow`, `setClient`, plus the scan/watch machinery. Keep the constructor test-seam pattern from v1 (`DarkfactoryDeps` with `now`, `projectsDir`, `listTranscripts`, and a `liveProjectDirs` override).
 
@@ -549,10 +628,18 @@ function svc(over: Partial<ConstructorParameters<typeof SpexrDarkfactoryBackendS
   return new SpexrDarkfactoryBackendService({
     projectsDir: "/PD",
     now: () => NOW,
-    listTranscripts: () => Promise.resolve([
-      { sessionId: "s1", transcriptPath: "/PD/-proj/s1.jsonl", mtimeMs: NOW - 5_000,
-        readLines: () => Promise.resolve([`{"cwd":"/Users/x/src/proj","type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","name":"Edit","input":{"file_path":"/x/auth.ts"}}]}}`]) },
-    ]),
+    listTranscripts: () =>
+      Promise.resolve([
+        {
+          sessionId: "s1",
+          transcriptPath: "/PD/-proj/s1.jsonl",
+          mtimeMs: NOW - 5_000,
+          readLines: () =>
+            Promise.resolve([
+              `{"cwd":"/Users/x/src/proj","type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","name":"Edit","input":{"file_path":"/x/auth.ts"}}]}}`,
+            ]),
+        },
+      ]),
     liveProjectDirs: () => Promise.resolve(new Set(["/Users/x/src/proj"])),
     ...over,
   });
@@ -563,8 +650,11 @@ describe("SpexrDarkfactoryBackendService v2", () => {
     const tiles = await svc().listTiles();
     expect(tiles).toHaveLength(1);
     expect(tiles[0]).toMatchObject({
-      sessionId: "s1", projectName: "proj", state: "working",
-      actionLine: "Editing auth.ts", tool: "Edit",
+      sessionId: "s1",
+      projectName: "proj",
+      state: "working",
+      actionLine: "Editing auth.ts",
+      tool: "Edit",
     });
     expect(typeof tiles[0]!.accentId).toBe("number");
   });
@@ -612,12 +702,14 @@ git commit -m "feat(darkfactory): build attention tiles, plan focus, stream foll
 ### Task 7: Wall widget + tile component
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/agent-tile.tsx`
 - Rewrite: `packages/theia-extensions/src/browser/darkfactory/darkfactory-widget.tsx` → rename to `darkfactory-wall-widget.tsx` (keep the exported class name `SpexrDarkfactoryWidget` and `static ID` so the frontend-module and view-contribution bindings are unchanged)
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-client.ts` (add `onFollowChunk` + `onTilesChanged`)
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css` (replace the v1 `.spexr-df-*` block with the wall styles)
 
 **Interfaces:**
+
 - Consumes: `sortTiles`, `permissionLabel`, `modeLabel`, `relativeTime` (Task 4); `SpexrDarkfactoryServiceProxy`, `SpexrDarkfactoryClientDispatcher`; protocol `AgentTile`.
 - Produces: `SpexrDarkfactoryWidget` rendering the tile grid; `AgentTile` React component.
 
@@ -638,8 +730,12 @@ export class SpexrDarkfactoryClientDispatcher implements SpexrDarkfactoryClient 
   private readonly follow = new Emitter<{ sessionId: string; turns: string }>();
   readonly onFollowChunk$: Event<{ sessionId: string; turns: string }> = this.follow.event;
 
-  onTilesChanged(tiles: AgentTile[]): void { this.tiles.fire(tiles); }
-  onFollowChunk(sessionId: string, turns: string): void { this.follow.fire({ sessionId, turns }); }
+  onTilesChanged(tiles: AgentTile[]): void {
+    this.tiles.fire(tiles);
+  }
+  onFollowChunk(sessionId: string, turns: string): void {
+    this.follow.fire({ sessionId, turns });
+  }
 }
 ```
 
@@ -651,11 +747,17 @@ import type { AgentTile } from "../../common/darkfactory-protocol.js";
 import { permissionLabel, modeLabel, relativeTime } from "./darkfactory-format.js";
 
 const PERMISSION_ICON: Record<string, string> = {
-  auto: "codicon-check-all", plan: "codicon-map", default: "codicon-question",
+  auto: "codicon-check-all",
+  plan: "codicon-map",
+  default: "codicon-question",
 };
 
 /** One glanceable agent tile. Click selects it for the focus pane. */
-export function AgentTileCard(props: { tile: AgentTile; now: number; onOpen: (t: AgentTile) => void }): React.ReactElement {
+export function AgentTileCard(props: {
+  tile: AgentTile;
+  now: number;
+  onOpen: (t: AgentTile) => void;
+}): React.ReactElement {
   const { tile, now, onOpen } = props;
   return (
     <button
@@ -681,7 +783,9 @@ export function AgentTileCard(props: { tile: AgentTile; now: number; onOpen: (t:
           </span>
         )}
         <span className="spexr-df-tile__perm" title={permissionLabel(tile.permissionMode)}>
-          <i className={`codicon ${PERMISSION_ICON[tile.permissionMode ?? "default"] ?? "codicon-question"}`} />
+          <i
+            className={`codicon ${PERMISSION_ICON[tile.permissionMode ?? "default"] ?? "codicon-question"}`}
+          />
         </span>
         {modeLabel(tile.mode) && <em>{modeLabel(tile.mode)}</em>}
         <time>{relativeTime(tile.lastActivityMs, now)}</time>
@@ -726,12 +830,14 @@ git commit -m "feat(darkfactory): render the attention wall of agent tiles"
 ### Task 8: Session-keyed resume terminals
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-terminal-manager.ts`
 - Create: `packages/theia-extensions/src/node/darkfactory/resume-args.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/resume-args.test.ts`
 - Modify: `spexr-frontend-module.ts` (bind the manager)
 
 **Interfaces:**
+
 - Produces: `buildResumeArgs(sessionId, fork): string[]` (pure, validated) and `SpexrDarkfactoryTerminalManager.openResume(sessionId, projectPath, fork)` creating/ revealing a session-keyed `TerminalService` terminal.
 
 - [ ] **Step 1: Write the failing test for `buildResumeArgs`**
@@ -740,11 +846,18 @@ git commit -m "feat(darkfactory): render the attention wall of agent tiles"
 import { buildResumeArgs } from "./resume-args.js";
 
 test("valid uuid → --resume <id>", () => {
-  expect(buildResumeArgs("edd149a5-2e9b-4db6-9380-66e962be6802", false)).toEqual(["--resume", "edd149a5-2e9b-4db6-9380-66e962be6802"]);
+  expect(buildResumeArgs("edd149a5-2e9b-4db6-9380-66e962be6802", false)).toEqual([
+    "--resume",
+    "edd149a5-2e9b-4db6-9380-66e962be6802",
+  ]);
 });
 
 test("fork adds --fork-session", () => {
-  expect(buildResumeArgs("edd149a5-2e9b-4db6-9380-66e962be6802", true)).toEqual(["--resume", "edd149a5-2e9b-4db6-9380-66e962be6802", "--fork-session"]);
+  expect(buildResumeArgs("edd149a5-2e9b-4db6-9380-66e962be6802", true)).toEqual([
+    "--resume",
+    "edd149a5-2e9b-4db6-9380-66e962be6802",
+    "--fork-session",
+  ]);
 });
 
 test("non-uuid sessionId is rejected", () => {
@@ -777,6 +890,7 @@ Run: `cd packages/theia-extensions && npx vitest run resume-args`
 - [ ] **Step 5: Implement the terminal manager** (`darkfactory-terminal-manager.ts`)
 
 Model it on `ClaudeTerminalManager` (read `packages/theia-extensions/src/browser/agent/claude-terminal-manager.ts` for the exact `TerminalService.newTerminal` options, profile resolution via `SPEXR_CLAUDE_EXECUTABLE_PREFERENCE` / `SPEXR_CLAUDE_CONFIG_DIR_PREFERENCE`, and the `shellQuote`/`resolveShell` pattern), but:
+
 - Keep a `Map<string, TerminalWidget>` keyed by `spexr-df-<sessionId>` so each session gets its own terminal.
 - `openResume(sessionId, projectPath, fork)`: reuse the widget if present (reveal it); else `newTerminal({ id: "spexr-df-" + sessionId, title: basename(projectPath), cwd: projectPath, shellArgs: <resolved resume args>, env: <configDir env> })`, then `terminalService.open(widget)` in the **main** area, and `activateWidget`.
 - Resume args come from `buildResumeArgs` (imported from the node module is not allowed in browser — instead inline the same UUID guard in the browser manager, or expose a tiny pure browser helper; keep the validation on the browser side too before spawning).
@@ -803,10 +917,12 @@ git commit -m "feat(darkfactory): open session-keyed claude --resume terminals"
 ### Task 9: Focus pane wiring (resume vs follow)
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-wall-widget.tsx`
 - Create: `packages/theia-extensions/src/browser/darkfactory/follow-pane.tsx`
 
 **Interfaces:**
+
 - Consumes: `SpexrDarkfactoryService.planFocus`/`startFollow`/`stopFollow`, `onFollowChunk$`, `SpexrDarkfactoryTerminalManager`.
 - Produces: focus behaviour — on tile open, `planFocus(sessionId)`; if `resume-terminal` → `terminalManager.openResume(...)`; if `readonly-follow` → open the `follow-pane` (a widget or in-widget panel) that subscribes to `onFollowChunk$` for that session and renders streamed turns, with a "Fork & take over" button calling `openResume(sessionId, projectPath, true)`.
 
@@ -848,11 +964,13 @@ git commit -m "feat(darkfactory): focus mode — resume terminal or read-only fo
 ### Task 10: Needs-you heuristic (external, best-effort)
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/needs-you.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/needs-you.test.ts`
 - Modify: `spexr-darkfactory-backend-service.ts` (populate `needsYou` / `needsYouCertain` on tiles)
 
 **Interfaces:**
+
 - Produces: `guessNeedsYou(entries, isLive, mtimeMs, nowMs): boolean` — true when a live session's last transcript entry ended in a permission-requiring tool-use and no newer write followed within a short settle window.
 
 - [ ] **Step 1: Write the failing test**
@@ -861,7 +979,14 @@ git commit -m "feat(darkfactory): focus mode — resume terminal or read-only fo
 import { guessNeedsYou } from "./needs-you.js";
 
 const NOW = 1_000_000;
-const permTurn = [{ message: { role: "assistant", content: [{ type: "tool_use", name: "Bash", input: { command: "rm x" } }] } }];
+const permTurn = [
+  {
+    message: {
+      role: "assistant",
+      content: [{ type: "tool_use", name: "Bash", input: { command: "rm x" } }],
+    },
+  },
+];
 
 test("live + trailing permission tool-use + settled → maybe waiting", () => {
   expect(guessNeedsYou(permTurn, true, NOW - 4_000, NOW)).toBe(true);
@@ -876,7 +1001,14 @@ test("recent write (still streaming) → false", () => {
 });
 
 test("trailing plain text (not a tool) → false", () => {
-  expect(guessNeedsYou([{ message: { role: "assistant", content: [{ type: "text", text: "done" }] } }], true, NOW - 4_000, NOW)).toBe(false);
+  expect(
+    guessNeedsYou(
+      [{ message: { role: "assistant", content: [{ type: "text", text: "done" }] } }],
+      true,
+      NOW - 4_000,
+      NOW,
+    ),
+  ).toBe(false);
 });
 ```
 
@@ -891,7 +1023,9 @@ Run: `cd packages/theia-extensions && npx vitest run needs-you`
 const PERMISSION_TOOLS = new Set(["Bash", "Edit", "Write", "WebFetch"]);
 const SETTLE_MS = 2_000;
 
-interface NeedsYouEntry { message?: { role?: string; content?: unknown }; }
+interface NeedsYouEntry {
+  message?: { role?: string; content?: unknown };
+}
 
 /**
  * Best-effort guess that an external live session is waiting for the user:
@@ -899,7 +1033,12 @@ interface NeedsYouEntry { message?: { role?: string; content?: unknown }; }
  * `SETTLE_MS` (so it is not mid-stream). Heuristic — the real prompt is in the
  * process TTY, not the transcript.
  */
-export function guessNeedsYou(entries: NeedsYouEntry[], isLive: boolean, mtimeMs: number, nowMs: number): boolean {
+export function guessNeedsYou(
+  entries: NeedsYouEntry[],
+  isLive: boolean,
+  mtimeMs: number,
+  nowMs: number,
+): boolean {
   if (!isLive || nowMs - mtimeMs < SETTLE_MS) return false;
   const last = entries[entries.length - 1]?.message;
   if (last?.role !== "assistant" || !Array.isArray(last.content)) return false;
@@ -924,11 +1063,13 @@ git commit -m "feat(darkfactory): best-effort needs-you heuristic for external a
 ### Task 11: Exact needs-you for embedded terminals + alert motion
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-terminal-manager.ts` (expose a per-session "awaiting input" signal)
 - Modify: `packages/theia-extensions/src/browser/darkfactory/darkfactory-wall-widget.tsx` (merge embedded exact signal over the backend tiles; mark `needsYouCertain`)
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css` (alert motion + optional chime hook)
 
 **Interfaces:**
+
 - Produces: `SpexrDarkfactoryTerminalManager.awaitingInput(sessionId): boolean` (derived from the embedded PTY — e.g. the readiness/idle heuristic already used by `ClaudeTerminalManager.armReadiness`, reused to detect a settled prompt), and an `onAwaitingChanged` event the widget merges into tile state as `needsYou = true, needsYouCertain = true`.
 
 - [ ] **Step 1: Implement the embedded signal** — reuse the PTY-idle readiness approach from `ClaudeTerminalManager` (`READY_IDLE_MS`) to mark an embedded session "awaiting input" after output settles following a prompt. Expose `awaitingInput(sessionId)` + an emitter `onAwaitingChanged$`.

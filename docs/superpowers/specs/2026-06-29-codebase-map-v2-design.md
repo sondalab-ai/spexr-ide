@@ -43,10 +43,10 @@ Verified by worker instrumentation against the real model:
 Split the two consumers, which have opposite constraints, and use a fit-for-purpose
 engine for each:
 
-| Flow | Consumer | Engine | Why |
-|------|----------|--------|-----|
-| **A. On-demand** | search result display (top-N) | **per-file single 0.5B** | reliable file-specific prose; no batch pathologies (RC1/RC2 vanish) |
-| **B. Map** | agent-orientation export (whole repo) | **local Claude CLI, batched, with pre-flight token estimate + user confirmation** | high quality, reliable batching; not latency-sensitive |
+| Flow             | Consumer                              | Engine                                                                            | Why                                                                 |
+| ---------------- | ------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **A. On-demand** | search result display (top-N)         | **per-file single 0.5B**                                                          | reliable file-specific prose; no batch pathologies (RC1/RC2 vanish) |
+| **B. Map**       | agent-orientation export (whole repo) | **local Claude CLI, batched, with pre-flight token estimate + user confirmation** | high quality, reliable batching; not latency-sensitive              |
 
 Search display prefers the best available description: **Claude store → 0.5B
 on-demand → static**.
@@ -102,8 +102,8 @@ Before any `claude` process is spawned:
 - Compute `fileCount`, `chunkCount`, **estimated input tokens** (≈ total prompt
   characters / 4, summed across chunks, incl. per-prompt overhead) and **estimated
   output tokens** (≈ `fileCount × 20`).
-- Show a **Theia modal dialog**: *"Map this codebase will send N files to Claude in
-  ~C calls — estimated ~X input + ~Y output tokens. Proceed?"* with **Proceed /
+- Show a **Theia modal dialog**: _"Map this codebase will send N files to Claude in
+  ~C calls — estimated ~X input + ~Y output tokens. Proceed?"_ with **Proceed /
   Cancel**. The job starts only on Proceed. The estimate is labeled as approximate.
 
 ### B4. Descriptions store (resolves RC3)

@@ -2,7 +2,12 @@ import { watch, type FSWatcher } from "node:fs";
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join, normalize } from "node:path";
 import { parseSpecPlan } from "@spexr/spec";
-import { buildAgentPaneSnapshot, diffSnapshots, parseCheckboxes, type PaneEntry } from "./agent-events.js";
+import {
+  buildAgentPaneSnapshot,
+  diffSnapshots,
+  parseCheckboxes,
+  type PaneEntry,
+} from "./agent-events.js";
 import { chooseSuccessor, type SuccessorCandidate } from "./agent-successor.js";
 import { configDirs, projectsDirOf } from "./config-dirs.js";
 import { readFollowChunk, type FollowCursor } from "./follow-reader.js";
@@ -15,7 +20,13 @@ import { parseTranscript } from "./transcript-parser.js";
 import { buildFollowEvents, type TurnEntry } from "./turns.js";
 import type { FollowEvent } from "../../common/darkfactory-protocol.js";
 import { PANE_LOG_EVENTS } from "../../common/agent-pane-protocol.js";
-import type { AgentPaneBinding, AgentPaneClient, AgentPaneService, AgentPaneSnapshot, PanePlanItem } from "../../common/agent-pane-protocol.js";
+import type {
+  AgentPaneBinding,
+  AgentPaneClient,
+  AgentPaneService,
+  AgentPaneSnapshot,
+  PanePlanItem,
+} from "../../common/agent-pane-protocol.js";
 
 /** How much of a transcript's end the first read takes: a turn's head can be far back in a long one. */
 const TAIL_BYTES = 4 << 20;
@@ -54,9 +65,14 @@ export interface AgentPaneDeps {
   counter?: ToolCounter;
 }
 
-const defaultWatch = (path: string, onChange: (filename?: string) => void): { close(): void } | undefined => {
+const defaultWatch = (
+  path: string,
+  onChange: (filename?: string) => void,
+): { close(): void } | undefined => {
   try {
-    const w: FSWatcher = watch(path, (_event, filename) => onChange(filename ? String(filename) : undefined));
+    const w: FSWatcher = watch(path, (_event, filename) =>
+      onChange(filename ? String(filename) : undefined),
+    );
     // A watcher that fails later throws out of the backend unless handled.
     w.on("error", () => w.close());
     return w;
@@ -136,11 +152,15 @@ interface FolderScan {
  */
 export class AgentPaneBackendService implements AgentPaneService {
   private client: AgentPaneClient | undefined;
-  private readonly deps: Required<Pick<AgentPaneDeps, "configDirs" | "now" | "watch" | "liveDirs" | "specPlan" | "debounceMs">> & { namesPath: string };
+  private readonly deps: Required<
+    Pick<AgentPaneDeps, "configDirs" | "now" | "watch" | "liveDirs" | "specPlan" | "debounceMs">
+  > & { namesPath: string };
   private readonly lineage = new SessionLineage();
   private readonly counter: ToolCounter;
   private live: { at: number; value: Set<string> | null } | undefined;
-  private specPlanCache: { workspace: string; at: number; dirMtime: number; value: PanePlanItem[] | undefined } | undefined;
+  private specPlanCache:
+    | { workspace: string; at: number; dirMtime: number; value: PanePlanItem[] | undefined }
+    | undefined;
 
   private binding: AgentPaneBinding | undefined;
   private transcript: string | undefined;
@@ -187,8 +207,13 @@ export class AgentPaneBackendService implements AgentPaneService {
   async follow(binding: AgentPaneBinding): Promise<AgentPaneSnapshot | undefined> {
     // The id names a file under a Claude config dir and the path a folder to
     // look in: neither may carry anything but what Claude and the backend write.
-    if (!SESSION_ID.test(binding.sessionId)) throw new Error("agent pane: the session id is not a UUID");
-    if (!isAbsolute(binding.workspacePath) || normalize(binding.workspacePath).replace(/(.)[\\/]+$/, "$1") !== binding.workspacePath.replace(/(.)[\\/]+$/, "$1")) {
+    if (!SESSION_ID.test(binding.sessionId))
+      throw new Error("agent pane: the session id is not a UUID");
+    if (
+      !isAbsolute(binding.workspacePath) ||
+      normalize(binding.workspacePath).replace(/(.)[\\/]+$/, "$1") !==
+        binding.workspacePath.replace(/(.)[\\/]+$/, "$1")
+    ) {
       throw new Error("agent pane: the workspace path is not an absolute, normalised path");
     }
     await this.stop();
@@ -250,7 +275,12 @@ export class AgentPaneBackendService implements AgentPaneService {
     const dirs = [...new Set([...this.projectDirs(b.workspacePath), ...this.projectDirs(real)])];
     for (const dir of dirs) {
       const file = join(dir, `${b.sessionId}.jsonl`);
-      if (await stat(file).then(() => true, () => false)) {
+      if (
+        await stat(file).then(
+          () => true,
+          () => false,
+        )
+      ) {
         this.attach(file, dir);
         return;
       }
@@ -258,7 +288,12 @@ export class AgentPaneBackendService implements AgentPaneService {
     // Claude has not written its first line: the folder, once it exists, tells when it does.
     if (!this.dirWatcher) {
       for (const dir of dirs) {
-        if (await stat(dir).then(() => true, () => false)) {
+        if (
+          await stat(dir).then(
+            () => true,
+            () => false,
+          )
+        ) {
           this.armDirWatcher(dir);
           return;
         }
@@ -344,7 +379,9 @@ export class AgentPaneBackendService implements AgentPaneService {
     if (!b || !file) return;
     const chunk = await readFollowChunk(file, this.cursor, TAIL_BYTES);
     if (epoch !== this.epoch) return;
-    const restarted = this.cursor === undefined || (this.cursor && chunk.cursor && chunk.cursor.offset < this.cursor.offset);
+    const restarted =
+      this.cursor === undefined ||
+      (this.cursor && chunk.cursor && chunk.cursor.offset < this.cursor.offset);
     this.cursor = chunk.cursor;
     if (restarted) {
       this.entries = [];
@@ -384,16 +421,31 @@ export class AgentPaneBackendService implements AgentPaneService {
     this.again = true;
   }
 
-  private async snapshot(b: AgentPaneBinding, file: string, epoch: number): Promise<AgentPaneSnapshot> {
+  private async snapshot(
+    b: AgentPaneBinding,
+    file: string,
+    epoch: number,
+  ): Promise<AgentPaneSnapshot> {
     const parsed = parseTranscript(this.raw);
     this.cwd = parsed.cwd ?? this.cwd;
     const [names, liveDirs, mtimeMs] = await Promise.all([
       loadSessionNames(this.deps.namesPath),
       this.liveDirs(),
-      stat(file).then((s) => s.mtimeMs, () => this.deps.now()),
+      stat(file).then(
+        (s) => s.mtimeMs,
+        () => this.deps.now(),
+      ),
     ]);
     const status = parsed.cwd
-      ? classifySession(parsed.cwd, mtimeMs, mtimeMs >= this.maxOtherMtime, liveDirs, this.deps.now(), this.entries, parsed.permissionMode)
+      ? classifySession(
+          parsed.cwd,
+          mtimeMs,
+          mtimeMs >= this.maxOtherMtime,
+          liveDirs,
+          this.deps.now(),
+          this.entries,
+          parsed.permissionMode,
+        )
       : undefined;
     const title = names.get(b.sessionId) || b.title || parsed.goal.slice(0, 120) || undefined;
     const inputs = {
@@ -419,9 +471,13 @@ export class AgentPaneBackendService implements AgentPaneService {
   /** The workspace's spec plan, read at most every few seconds and not at all while the folder is unchanged. */
   private async specPlan(workspace: string): Promise<PanePlanItem[] | undefined> {
     const now = this.deps.now();
-    const dirMtime = await stat(join(workspace, "docs", "specs", ".context")).then((s) => s.mtimeMs, () => 0);
+    const dirMtime = await stat(join(workspace, "docs", "specs", ".context")).then(
+      (s) => s.mtimeMs,
+      () => 0,
+    );
     const c = this.specPlanCache;
-    if (c && c.workspace === workspace && c.dirMtime === dirMtime && now - c.at < SPEC_PLAN_TTL_MS) return c.value;
+    if (c && c.workspace === workspace && c.dirMtime === dirMtime && now - c.at < SPEC_PLAN_TTL_MS)
+      return c.value;
     const value = await this.deps.specPlan(workspace).catch(() => undefined);
     this.specPlanCache = { workspace, at: now, dirMtime, value };
     return value;
@@ -443,7 +499,10 @@ export class AgentPaneBackendService implements AgentPaneService {
    */
   private async scanFolder(file: string, readOnly = false): Promise<FolderScan | undefined> {
     const dir = join(file, "..");
-    const dirMtime = await stat(dir).then((s) => s.mtimeMs, () => undefined);
+    const dirMtime = await stat(dir).then(
+      (s) => s.mtimeMs,
+      () => undefined,
+    );
     const changed = this.dirDirty || dirMtime !== this.dirMtime || this.pendingCandidates;
     if (!changed) return undefined;
     const now = this.deps.now();
@@ -468,26 +527,42 @@ export class AgentPaneBackendService implements AgentPaneService {
       return undefined;
     }
     const ownId = file.slice(dir.length + 1, -".jsonl".length);
-    const ownMtime = await stat(file).then((s) => s.mtimeMs, () => 0);
+    const ownMtime = await stat(file).then(
+      (s) => s.mtimeMs,
+      () => 0,
+    );
     const newer: FolderScan["newer"] = [];
     let maxOther = 0;
     for (const name of names) {
       const sessionId = name.slice(0, -".jsonl".length);
       if (sessionId === ownId) continue;
       const path = join(dir, name);
-      const mtimeMs = await stat(path).then((s) => s.mtimeMs, () => 0);
+      const mtimeMs = await stat(path).then(
+        (s) => s.mtimeMs,
+        () => 0,
+      );
       maxOther = Math.max(maxOther, mtimeMs);
       // A read-only look only needs how new its neighbours are, never who might continue it.
       if (readOnly || mtimeMs <= ownMtime) continue;
       const root = await readRoot(path);
-      newer.push({ sessionId, mtimeMs, file: path, ...(root?.atMs !== undefined ? { firstAtMs: root.atMs } : {}), ...(root ? { rootUuid: root.uuid } : {}) });
+      newer.push({
+        sessionId,
+        mtimeMs,
+        file: path,
+        ...(root?.atMs !== undefined ? { firstAtMs: root.atMs } : {}),
+        ...(root ? { rootUuid: root.uuid } : {}),
+      });
     }
     this.maxOtherMtime = maxOther;
     return { newer, maxOtherMtime: maxOther };
   }
 
   /** The transcript the conversation moved to, among those the scan found newer than ours. */
-  private async findSuccessor(b: AgentPaneBinding, file: string, scan: FolderScan): Promise<{ sessionId: string; file: string; dir: string } | undefined> {
+  private async findSuccessor(
+    b: AgentPaneBinding,
+    file: string,
+    scan: FolderScan,
+  ): Promise<{ sessionId: string; file: string; dir: string } | undefined> {
     const dir = join(file, "..");
     this.pendingCandidates = scan.newer.length > 0;
     if (scan.newer.length === 0) return undefined;
@@ -496,16 +571,27 @@ export class AgentPaneBackendService implements AgentPaneService {
       const live = await this.liveDirs();
       if (!live || !this.cwd || !live.has(this.cwd)) return undefined;
     }
-    const ownMtime = await stat(file).then((s) => s.mtimeMs, () => 0);
+    const ownMtime = await stat(file).then(
+      (s) => s.mtimeMs,
+      () => 0,
+    );
     const own = await readRoot(file);
     const lastAtMs = this.lastEntryMs();
     const nodes: LineageNode[] = [
       lineageNode(b.sessionId, file, ownMtime, this.entries),
-      ...(await Promise.all(scan.newer.map(async (c) => lineageNode(c.sessionId, c.file, c.mtimeMs, (await tailEntries(c.file)) as unknown[])))),
+      ...(await Promise.all(
+        scan.newer.map(async (c) =>
+          lineageNode(c.sessionId, c.file, c.mtimeMs, (await tailEntries(c.file)) as unknown[]),
+        ),
+      )),
     ];
     const superseded = await this.lineage.superseded(nodes);
     const chosen = chooseSuccessor(
-      { sessionId: b.sessionId, ...(lastAtMs !== undefined ? { lastAtMs } : {}), ...(own ? { rootUuid: own.uuid } : {}) },
+      {
+        sessionId: b.sessionId,
+        ...(lastAtMs !== undefined ? { lastAtMs } : {}),
+        ...(own ? { rootUuid: own.uuid } : {}),
+      },
       superseded,
       scan.newer,
     );

@@ -13,7 +13,8 @@ export const DEFAULT_LOOP: TaskLoop = {
  * (dropping every loop setting; the caller keeps it to pass back as `previous`).
  */
 export function withLoop(task: ScheduleTask, on: boolean, previous?: TaskLoop): ScheduleTask {
-  if (on) return task.loop ? task : { ...task, loop: previous ? { ...previous } : { ...DEFAULT_LOOP } };
+  if (on)
+    return task.loop ? task : { ...task, loop: previous ? { ...previous } : { ...DEFAULT_LOOP } };
   const { loop: _dropped, ...rest } = task;
   return rest;
 }

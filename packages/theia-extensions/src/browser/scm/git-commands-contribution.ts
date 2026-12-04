@@ -691,7 +691,10 @@ export class SpexrGitCommandsContribution implements CommandContribution, MenuCo
       return;
     }
     if (provider.inputValue.trim().length > 0) {
-      this.notice(provider, "The commit message box already has text — clear it to generate a new message.");
+      this.notice(
+        provider,
+        "The commit message box already has text — clear it to generate a new message.",
+      );
       return;
     }
     await this.runGitOp("Generate commit message", async () => {

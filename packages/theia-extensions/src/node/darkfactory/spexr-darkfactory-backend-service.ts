@@ -255,7 +255,12 @@ interface SessionMeta {
  * the last scan already has, and the archived sessions parsed on demand — go
  * through this, so a new match field cannot reach one and miss the other.
  */
-function matchOf({ score, dense, lexical, terms }: RankedSession): Omit<SessionHit, "tile" | "archived"> {
+function matchOf({
+  score,
+  dense,
+  lexical,
+  terms,
+}: RankedSession): Omit<SessionHit, "tile" | "archived"> {
   return { score, dense, lexical, terms };
 }
 
@@ -301,12 +306,11 @@ function projectNameOf(
 }
 
 /** Lineage facts for the scanned Claude transcripts; other harnesses write no copies. */
-function lineageNodes(
-  parsed: Map<string, { u: UnifiedRef; entries: TurnEntry[] }>,
-): LineageNode[] {
+function lineageNodes(parsed: Map<string, { u: UnifiedRef; entries: TurnEntry[] }>): LineageNode[] {
   const nodes: LineageNode[] = [];
   for (const [sessionId, { u, entries }] of parsed) {
-    if (u.claude) nodes.push(lineageNode(sessionId, u.claude.transcriptPath, u.ref.mtimeMs, entries));
+    if (u.claude)
+      nodes.push(lineageNode(sessionId, u.claude.transcriptPath, u.ref.mtimeMs, entries));
   }
   return nodes;
 }
@@ -315,7 +319,10 @@ function lineageNodes(
  * Successor → the sessions it took over, newest first, so a name given to an
  * older copy is found before one given to an even older one.
  */
-function ancestorsBySuccessor(supersededBy: Map<string, string>, refs: UnifiedRef[]): Map<string, string[]> {
+function ancestorsBySuccessor(
+  supersededBy: Map<string, string>,
+  refs: UnifiedRef[],
+): Map<string, string[]> {
   const mtime = new Map(refs.map((u) => [u.ref.sessionId, u.ref.mtimeMs]));
   const out = new Map<string, string[]>();
   for (const [from, to] of supersededBy) out.set(to, [...(out.get(to) ?? []), from]);
@@ -750,7 +757,10 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
     parsed: Map<string, { u: UnifiedRef; entries: TurnEntry[]; parsed: ParsedTranscript }>;
   }> {
     const sorted = [...allRefs].sort((a, b) => b.ref.mtimeMs - a.ref.mtimeMs).slice(0, SCAN_REACH);
-    const parsed = new Map<string, { u: UnifiedRef; entries: TurnEntry[]; parsed: ParsedTranscript }>();
+    const parsed = new Map<
+      string,
+      { u: UnifiedRef; entries: TurnEntry[]; parsed: ParsedTranscript }
+    >();
     let superseded = new Map<string, string>();
     for (let at = 0; at < sorted.length; at += RECENT_LIMIT) {
       // Parses run concurrently (bounded) — sequential parsing serialized ~60
@@ -774,7 +784,8 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
     const reached = new Set(sorted.map((u) => u.ref.sessionId));
     for (const id of this.unshown.keys()) if (!reached.has(id)) this.unshown.delete(id);
     const paths = new Set(sorted.map((u) => u.claude?.transcriptPath));
-    for (const path of this.firstPrompts.keys()) if (!paths.has(path)) this.firstPrompts.delete(path);
+    for (const path of this.firstPrompts.keys())
+      if (!paths.has(path)) this.firstPrompts.delete(path);
     this.supersededBy = superseded;
     // Iterate the sorted refs (not the parse map) so order stays recency-based, not completion-order.
     const refs = sorted
@@ -831,7 +842,11 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
 
   /** A scanned session's entries through the loader the scan kept; [] when unknown. */
   async scanEntries(sessionId: string): Promise<unknown[]> {
-    return (await this.meta(sessionId)?.loadEntries?.().catch(() => [])) ?? [];
+    return (
+      (await this.meta(sessionId)
+        ?.loadEntries?.()
+        .catch(() => [])) ?? []
+    );
   }
 
   /**
@@ -863,7 +878,10 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
       await this.writeSessionNames(names);
     }
 
-    const gone = staleProjectNames(projectNames, await this.projectDirState([...projectNames.keys()]));
+    const gone = staleProjectNames(
+      projectNames,
+      await this.projectDirState([...projectNames.keys()]),
+    );
     if (gone.length > 0) {
       for (const path of gone) projectNames.delete(path);
       await this.projectNameStore.save(projectNames);
@@ -915,7 +933,8 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
       // No encoder (no model): nothing to index, but the tool counts are still due.
       this.indexing = true;
       try {
-        if (await syncToolCounts(this.toolCounter, await this.indexableSessions())) void this.pushTiles();
+        if (await syncToolCounts(this.toolCounter, await this.indexableSessions()))
+          void this.pushTiles();
       } finally {
         this.indexing = false;
       }
@@ -1068,9 +1087,7 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
       mtimeMs: u.ref.mtimeMs,
       loadEntries: u.ref.loadEntries,
       parse: () => u.harness.parseTranscript(u.ref),
-      ...(u.claude
-        ? { readGoalHead: () => readFirstPrompt(u.claude!.transcriptPath) }
-        : {}),
+      ...(u.claude ? { readGoalHead: () => readFirstPrompt(u.claude!.transcriptPath) } : {}),
       ...nameOf(names, u.ref.sessionId),
     }));
   }
@@ -1231,7 +1248,11 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
     const emit = async (): Promise<void> => {
       const entry = this.follows.get(sessionId);
       if (!entry) return;
-      const { lines: fresh, cursor } = await readFollowChunk(meta.transcriptPath, entry.cursor, FOLLOW_TAIL_BYTES);
+      const { lines: fresh, cursor } = await readFollowChunk(
+        meta.transcriptPath,
+        entry.cursor,
+        FOLLOW_TAIL_BYTES,
+      );
       entry.cursor = cursor;
       if (fresh.length === 0) return;
       const entries = fresh.map(parseLine).filter((e): e is TurnEntry => !!e);
@@ -1561,4 +1582,3 @@ function debounce<T extends (...a: never[]) => void>(fn: T, ms: number): T {
     t = setTimeout(() => fn(...a), ms);
   }) as T;
 }
-

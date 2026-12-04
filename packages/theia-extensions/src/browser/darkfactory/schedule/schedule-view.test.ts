@@ -18,13 +18,36 @@ const s: Schedule = {
   id: "s",
   name: "S",
   tasks: [
-    { id: "a", name: "A", needs: [], project: "/r", workspace: { kind: "folder" }, harness: "claude", prompt: "p", permissionMode: "bypassPermissions" },
-    { id: "b", name: "B", needs: ["a"], project: "/r", workspace: { kind: "folder" }, harness: "claude", prompt: "p", loop: { stopCriteria: "s", followUp: "f", maxIterations: 5 } },
+    {
+      id: "a",
+      name: "A",
+      needs: [],
+      project: "/r",
+      workspace: { kind: "folder" },
+      harness: "claude",
+      prompt: "p",
+      permissionMode: "bypassPermissions",
+    },
+    {
+      id: "b",
+      name: "B",
+      needs: ["a"],
+      project: "/r",
+      workspace: { kind: "folder" },
+      harness: "claude",
+      prompt: "p",
+      loop: { stopCriteria: "s", followUp: "f", maxIterations: 5 },
+    },
   ],
 };
 const run = (a: string, b: string, o: Partial<RunState> = {}): RunState => ({
-  scheduleId: "s", runId: "r", status: "running", startedAtMs: 0, launches: {},
-  tasks: { a: { status: a as never, iteration: 1 }, b: { status: b as never, iteration: 2 } }, ...o,
+  scheduleId: "s",
+  runId: "r",
+  status: "running",
+  startedAtMs: 0,
+  launches: {},
+  tasks: { a: { status: a as never, iteration: 1 }, b: { status: b as never, iteration: 2 } },
+  ...o,
 });
 
 describe("STATUS_VIEW", () => {
@@ -39,7 +62,10 @@ describe("STATUS_VIEW", () => {
 describe("taskRows", () => {
   it("lays tasks out by layer with what they wait for", () => {
     const rows = taskRows(s);
-    expect(rows.map((r) => [r.id, r.layer, r.waitsFor])).toEqual([["a", 0, []], ["b", 1, ["A"]]]);
+    expect(rows.map((r) => [r.id, r.layer, r.waitsFor])).toEqual([
+      ["a", 0, []],
+      ["b", 1, ["A"]],
+    ]);
     expect(rows[0]!.status).toBe("pending");
   });
   it("shows run state, iteration and the unattended warning", () => {
@@ -53,12 +79,31 @@ describe("taskRows", () => {
       id: "c",
       name: "C",
       tasks: [
-        { id: "a", name: "A", needs: ["b"], project: "/r", workspace: { kind: "folder" }, harness: "claude", prompt: "p" },
-        { id: "b", name: "B", needs: ["a"], project: "/r", workspace: { kind: "folder" }, harness: "claude", prompt: "p" },
+        {
+          id: "a",
+          name: "A",
+          needs: ["b"],
+          project: "/r",
+          workspace: { kind: "folder" },
+          harness: "claude",
+          prompt: "p",
+        },
+        {
+          id: "b",
+          name: "B",
+          needs: ["a"],
+          project: "/r",
+          workspace: { kind: "folder" },
+          harness: "claude",
+          prompt: "p",
+        },
       ],
     };
     const rows = taskRows(cyclic);
-    expect(rows.map((r) => [r.id, r.layer])).toEqual([["a", 0], ["b", 0]]);
+    expect(rows.map((r) => [r.id, r.layer])).toEqual([
+      ["a", 0],
+      ["b", 0],
+    ]);
   });
 });
 
@@ -83,21 +128,35 @@ describe("taskTransitions", () => {
 describe("runBar", () => {
   it("offers Run for a valid idle schedule and lists the problems otherwise", () => {
     expect(runBar(s, undefined, [])).toMatchObject({ canRun: true, canAbort: false });
-    const bad = runBar(s, undefined, [{ task: "a", field: "prompt", message: "Write the prompt." }]);
+    const bad = runBar(s, undefined, [
+      { task: "a", field: "prompt", message: "Write the prompt." },
+    ]);
     expect(bad.canRun).toBe(false);
     expect(bad.reasons).toEqual(["A: Write the prompt."]);
   });
   it("offers Abort while running, and Run again after the run ended", () => {
-    expect(runBar(s, run("running", "pending"), [])).toMatchObject({ canRun: false, canAbort: true });
-    expect(runBar(s, run("converged", "converged", { status: "finished" }), [])).toMatchObject({ canRun: true, canAbort: false });
+    expect(runBar(s, run("running", "pending"), [])).toMatchObject({
+      canRun: false,
+      canAbort: true,
+    });
+    expect(runBar(s, run("converged", "converged", { status: "finished" }), [])).toMatchObject({
+      canRun: true,
+      canAbort: false,
+    });
   });
   it("lists a schedule-level (backend) refusal by its message alone, with no task to name", () => {
-    const refused = runBar(s, undefined, [{ field: "run", message: "A task has no usable launch command." }]);
+    const refused = runBar(s, undefined, [
+      { field: "run", message: "A task has no usable launch command." },
+    ]);
     expect(refused.canRun).toBe(false);
     expect(refused.reasons).toEqual(["A task has no usable launch command."]);
   });
   it("offers Pause while running, Resume only after an operator pause, and names a failure pause", () => {
-    expect(runBar(s, run("running", "pending"), [])).toMatchObject({ canPause: true, canResume: false, label: "Running" });
+    expect(runBar(s, run("running", "pending"), [])).toMatchObject({
+      canPause: true,
+      canResume: false,
+      label: "Running",
+    });
     expect(runBar(s, run("running", "held", { pausedBy: "operator" }), [])).toMatchObject({
       canPause: false,
       canResume: true,
@@ -123,17 +182,50 @@ describe("rows for the graph (Slice 4)", () => {
     id: "g",
     name: "G",
     tasks: [
-      { id: "a", name: "A", needs: [], project: "/r", workspace: { kind: "worktree" }, harness: "claude", prompt: "p" },
-      { id: "b", name: "B", needs: ["a"], project: "/r", workspace: { kind: "sameAs", task: "a" }, harness: "opencode", prompt: "p" },
-      { id: "c", name: "C", needs: [], project: "/q", workspace: { kind: "folder" }, harness: "claude", prompt: "p" },
+      {
+        id: "a",
+        name: "A",
+        needs: [],
+        project: "/r",
+        workspace: { kind: "worktree" },
+        harness: "claude",
+        prompt: "p",
+      },
+      {
+        id: "b",
+        name: "B",
+        needs: ["a"],
+        project: "/r",
+        workspace: { kind: "sameAs", task: "a" },
+        harness: "opencode",
+        prompt: "p",
+      },
+      {
+        id: "c",
+        name: "C",
+        needs: [],
+        project: "/q",
+        workspace: { kind: "folder" },
+        harness: "claude",
+        prompt: "p",
+      },
     ],
   };
   const runOf = (tasks: RunState["tasks"], status: RunState["status"] = "running"): RunState => ({
-    scheduleId: "g", runId: "r", status, startedAtMs: 0, launches: {}, tasks,
+    scheduleId: "g",
+    runId: "r",
+    status,
+    startedAtMs: 0,
+    launches: {},
+    tasks,
   });
 
   it("names each row's workspace", () => {
-    expect(taskRows(g).map((r) => [r.id, r.workspace])).toEqual([["a", "Worktree"], ["c", "Project folder"], ["b", "Same as A"]]);
+    expect(taskRows(g).map((r) => [r.id, r.workspace])).toEqual([
+      ["a", "Worktree"],
+      ["c", "Project folder"],
+      ["b", "Same as A"],
+    ]);
   });
   it("offers Retry and Skip only on a failed or interrupted task of a running run (R21)", () => {
     const tasks: RunState["tasks"] = {
@@ -141,20 +233,30 @@ describe("rows for the graph (Slice 4)", () => {
       b: { status: "pending", iteration: 0 },
       c: { status: "interrupted", iteration: 1 },
     };
-    expect(taskRows(g, runOf(tasks)).map((r) => [r.id, r.canRetry])).toEqual([["a", true], ["c", true], ["b", false]]);
+    expect(taskRows(g, runOf(tasks)).map((r) => [r.id, r.canRetry])).toEqual([
+      ["a", true],
+      ["c", true],
+      ["b", false],
+    ]);
     expect(taskRows(g, runOf(tasks, "aborted")).some((r) => r.canRetry)).toBe(false);
   });
   it("shows the opencode session the runner adopted (spec, Risks)", () => {
-    const rows = taskRows(g, runOf({
-      a: { status: "converged", iteration: 1, sessionId: "u-a" },
-      b: { status: "running", iteration: 1, sessionId: "ses_42" },
-      c: { status: "pending", iteration: 0 },
-    }));
+    const rows = taskRows(
+      g,
+      runOf({
+        a: { status: "converged", iteration: 1, sessionId: "u-a" },
+        b: { status: "running", iteration: 1, sessionId: "ses_42" },
+        c: { status: "pending", iteration: 0 },
+      }),
+    );
     expect(rows.find((r) => r.id === "b")!.session).toBe("ses_42");
     expect("session" in rows.find((r) => r.id === "a")!).toBe(false);
   });
   it("groups rows into layer bands", () => {
-    expect(bandsOf(taskRows(g)).map((b) => [b.layer, b.rows.map((r) => r.id)])).toEqual([[0, ["a", "c"]], [1, ["b"]]]);
+    expect(bandsOf(taskRows(g)).map((b) => [b.layer, b.rows.map((r) => r.id)])).toEqual([
+      [0, ["a", "c"]],
+      [1, ["b"]],
+    ]);
   });
   it("highlights every task upstream of the selection, and nothing without one", () => {
     expect([...upstreamHighlight(g, "b")]).toEqual(["a"]);

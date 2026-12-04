@@ -4,8 +4,16 @@ import { WORKING_HOLD_MS } from "../darkfactory/working-hold.js";
 import { AgentsCount } from "./agents-count.js";
 
 const tile = (sessionId: string, over: Partial<AgentTile> = {}): AgentTile =>
-  ({ sessionId, state: "working", needsYou: false, needsYouCertain: false, lastFailed: false, ...over }) as AgentTile;
-const idle = (sessionId: string, over: Partial<AgentTile> = {}): AgentTile => tile(sessionId, { state: "idle", ...over });
+  ({
+    sessionId,
+    state: "working",
+    needsYou: false,
+    needsYouCertain: false,
+    lastFailed: false,
+    ...over,
+  }) as AgentTile;
+const idle = (sessionId: string, over: Partial<AgentTile> = {}): AgentTile =>
+  tile(sessionId, { state: "idle", ...over });
 
 describe("AgentsCount", () => {
   it("counts the working sessions a push brings", () => {
@@ -52,22 +60,36 @@ describe("AgentsCount", () => {
   it("drops the hold at once for a session that failed or waits on a prompt", () => {
     const agents = new AgentsCount();
     agents.push([tile("a"), tile("b")], 0);
-    expect(agents.push([idle("a", { lastFailed: true }), idle("b", { needsYou: true, needsYouCertain: true })], 500)).toEqual({ count: 0 });
+    expect(
+      agents.push(
+        [idle("a", { lastFailed: true }), idle("b", { needsYou: true, needsYouCertain: true })],
+        500,
+      ),
+    ).toEqual({ count: 0 });
   });
 
   it("holds across a read as across a push: a read is fed through the same hold", () => {
     const agents = new AgentsCount();
     agents.push([tile("a")], 0);
     const token = agents.startRead()!;
-    expect(agents.finishRead(token, [idle("a")], 1_000)).toEqual({ count: 1, nextExpiry: WORKING_HOLD_MS });
+    expect(agents.finishRead(token, [idle("a")], 1_000)).toEqual({
+      count: 1,
+      nextExpiry: WORKING_HOLD_MS,
+    });
   });
 });
 
 describe("AgentsCount.live", () => {
   it("is the working tiles, so a sum over them is for the agents the count counts", () => {
     const agents = new AgentsCount();
-    agents.push([tile("a", { toolCount: 14 }), idle("b", { toolCount: 212 }), tile("c", { toolCount: 198 })], 0);
-    expect(agents.live().map((t) => [t.sessionId, t.toolCount])).toEqual([["a", 14], ["c", 198]]);
+    agents.push(
+      [tile("a", { toolCount: 14 }), idle("b", { toolCount: 212 }), tile("c", { toolCount: 198 })],
+      0,
+    );
+    expect(agents.live().map((t) => [t.sessionId, t.toolCount])).toEqual([
+      ["a", 14],
+      ["c", 198],
+    ]);
   });
 
   it("is empty before any tiles", () => {

@@ -1,4 +1,9 @@
-import { inlineDiagnostics, type InlineDiagnostic, type InlineLayout, type InlineMarker } from "./inline-diagnostics.js";
+import {
+  inlineDiagnostics,
+  type InlineDiagnostic,
+  type InlineLayout,
+  type InlineMarker,
+} from "./inline-diagnostics.js";
 
 /** One open editor, as the refresher drives it: Monaco's side of it is the contribution's. */
 export interface InlineEditorPort {
@@ -27,14 +32,19 @@ export interface Timers {
   now(): number;
 }
 
-const REAL: Timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>), now: () => Date.now() };
+const REAL: Timers = {
+  set: (fn, ms) => setTimeout(fn, ms),
+  clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+  now: () => Date.now(),
+};
 
 /** After the last change; and never later than {@link MAX_WAIT_MS} after the first of a burst, however it keeps coming. */
 export const REFRESH_MS = 200;
 export const MAX_WAIT_MS = 1000;
 
 /** A key that changes when what would be drawn changes: the chip, and the whole message of the hover (a change past the cut still redraws). */
-const keyOf = (shown: readonly InlineDiagnostic[]): string => shown.map((d) => `${d.line}:${d.tone}:${d.text}:${d.full}`).join("\n");
+const keyOf = (shown: readonly InlineDiagnostic[]): string =>
+  shown.map((d) => `${d.line}:${d.tone}:${d.text}:${d.full}`).join("\n");
 
 /**
  * Keeps the editors' inline diagnostics up to date without work the screen

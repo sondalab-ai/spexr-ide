@@ -12,7 +12,7 @@
 
 - `packages/spec` is browser-safe: no Node built-ins (per `frontmatter.ts` header comment). New code must not add any.
 - All new/changed exports flow through `packages/spec/src/index.ts`'s existing `export * from "./workflow.js"` — no index.ts edit needed unless a new file is added (none is).
-- Match existing code style: no comments except non-obvious *why*, `readonly` on interface fields, named exports, no default exports.
+- Match existing code style: no comments except non-obvious _why_, `readonly` on interface fields, named exports, no default exports.
 - Spec doc of record: `docs/superpowers/specs/2026-07-12-workflow-step-force-complete-design.md`.
 
 ---
@@ -20,6 +20,7 @@
 ### Task 1: Persist `forcedSteps` in spec frontmatter
 
 **Files:**
+
 - Modify: `packages/spec/src/types.ts:34-43` (`SpecFrontmatter`)
 - Modify: `packages/spec/src/parser.ts:46-71` (`readFrontmatter`)
 - Modify: `packages/spec/src/writer.ts:4-27` (`FrontmatterPatch`, `patchFrontmatter`)
@@ -27,6 +28,7 @@
 - Modify: `packages/spec/src/writer.test.ts`
 
 **Interfaces:**
+
 - Produces: `SpecFrontmatter.forcedSteps?: readonly WorkflowStep[]`; `FrontmatterPatch.forcedSteps?: readonly WorkflowStep[] | null` (null removes the key, matching the existing `workflowStep: null` convention at `writer.ts:20-22`); `parseSpec(raw, path).frontmatter.forcedSteps` populated from YAML array `forcedSteps: [plan, implement]`.
 - Consumes: `WORKFLOW_STEP_ORDER`, `WorkflowStep` from `./types.js` (already imported in both files).
 
@@ -119,16 +121,16 @@ Expected: PASS (3 tests).
 In `packages/spec/src/writer.test.ts`, add (matching the existing `describe("patchFrontmatter", ...)` block's style):
 
 ```ts
-  it("adds forcedSteps as an array", () => {
-    const next = patchFrontmatter(SAMPLE, { forcedSteps: ["specify", "context"] });
-    expect(next).toMatch(/forcedSteps: \[specify, context\]/);
-  });
+it("adds forcedSteps as an array", () => {
+  const next = patchFrontmatter(SAMPLE, { forcedSteps: ["specify", "context"] });
+  expect(next).toMatch(/forcedSteps: \[specify, context\]/);
+});
 
-  it("removes forcedSteps when null", () => {
-    const withForced = patchFrontmatter(SAMPLE, { forcedSteps: ["plan"] });
-    const removed = patchFrontmatter(withForced, { forcedSteps: null });
-    expect(removed).not.toMatch(/forcedSteps:/);
-  });
+it("removes forcedSteps when null", () => {
+  const withForced = patchFrontmatter(SAMPLE, { forcedSteps: ["plan"] });
+  const removed = patchFrontmatter(withForced, { forcedSteps: null });
+  expect(removed).not.toMatch(/forcedSteps:/);
+});
 ```
 
 - [ ] **Step 7: Run it, confirm it fails**
@@ -194,10 +196,12 @@ git commit -m "feat(spec): persist forcedSteps in spec frontmatter"
 ### Task 2: Domain logic — force/unforce and effective progress
 
 **Files:**
+
 - Modify: `packages/spec/src/workflow.ts` (add after `persistedStateForStep`, end of file)
 - Modify: `packages/spec/src/workflow.test.ts`
 
 **Interfaces:**
+
 - Consumes: `SpecFrontmatter`, `WorkflowStep`, `WORKFLOW_STEP_ORDER` from `./types.js` (already imported); `resolveCurrentStep`, `computeProgress`, `WorkflowSignals`, `WorkflowProgress`, `WORKFLOW_STEP_LABEL` (all already defined earlier in this same file, no new import needed).
 - Produces (new exports from `workflow.ts`, re-exported via `index.ts`'s `export * from "./workflow.js"`):
   - `effectiveCurrentStep(frontmatter, signals): WorkflowStep | "done"`
@@ -228,21 +232,20 @@ Then add these new `describe` blocks below the existing ones (following the file
 
 ```ts
 describe("effectiveCurrentStep", () => {
-  const SIGNALS_NONE = { hasAcceptanceCriteria: false, hasContext: false, hasClarifications: false };
+  const SIGNALS_NONE = {
+    hasAcceptanceCriteria: false,
+    hasContext: false,
+    hasClarifications: false,
+  };
 
   it("matches resolveCurrentStep when nothing is forced", () => {
-    expect(
-      effectiveCurrentStep({ status: "draft" }, SIGNALS_NONE),
-    ).toBe("specify");
+    expect(effectiveCurrentStep({ status: "draft" }, SIGNALS_NONE)).toBe("specify");
   });
 
   it("advances past a forced step", () => {
-    expect(
-      effectiveCurrentStep(
-        { status: "draft", forcedSteps: ["specify"] },
-        SIGNALS_NONE,
-      ),
-    ).toBe("context");
+    expect(effectiveCurrentStep({ status: "draft", forcedSteps: ["specify"] }, SIGNALS_NONE)).toBe(
+      "context",
+    );
   });
 
   it("does not regress when natural signals are already ahead of the forced step", () => {
@@ -257,7 +260,10 @@ describe("effectiveCurrentStep", () => {
   it("returns done when forcing the last step", () => {
     expect(
       effectiveCurrentStep(
-        { status: "validated", forcedSteps: ["specify", "context", "clarify", "plan", "implement", "validate", "ship"] },
+        {
+          status: "validated",
+          forcedSteps: ["specify", "context", "clarify", "plan", "implement", "validate", "ship"],
+        },
         { hasAcceptanceCriteria: true, hasContext: true, hasClarifications: true },
       ),
     ).toBe("done");
@@ -265,7 +271,11 @@ describe("effectiveCurrentStep", () => {
 });
 
 describe("forceCompleteStep", () => {
-  const SIGNALS_NONE = { hasAcceptanceCriteria: false, hasContext: false, hasClarifications: false };
+  const SIGNALS_NONE = {
+    hasAcceptanceCriteria: false,
+    hasContext: false,
+    hasClarifications: false,
+  };
 
   it("forces the current step", () => {
     const result = forceCompleteStep({ status: "draft" }, SIGNALS_NONE, "specify");
@@ -344,7 +354,8 @@ export function effectiveCurrentStep(
   const forced = frontmatter.forcedSteps ?? [];
   if (forced.length === 0) return natural;
   const forcedIdx = WORKFLOW_STEP_ORDER.indexOf(forced[forced.length - 1]!);
-  const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+  const naturalIdx =
+    natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
   const idx = Math.max(naturalIdx, forcedIdx + 1);
   return idx >= WORKFLOW_STEP_ORDER.length ? "done" : WORKFLOW_STEP_ORDER[idx]!;
 }
@@ -410,7 +421,8 @@ export function computeEffectiveProgress(
   signals: WorkflowSignals,
 ): EffectiveWorkflowProgress {
   const natural = resolveCurrentStep(frontmatter, signals);
-  const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+  const naturalIdx =
+    natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
   const forcedSteps = frontmatter.forcedSteps ?? [];
   const progress = computeProgress(effectiveCurrentStep(frontmatter, signals));
   const unverifiedForcedSteps = forcedSteps.filter(
@@ -442,9 +454,11 @@ git commit -m "feat(spec): add forceCompleteStep/unforceStep and computeEffectiv
 ### Task 3: Force/unforce commands
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/commands/spexr-commands-contribution.ts`
 
 **Interfaces:**
+
 - Consumes: `forceCompleteStep`, `unforceStep as unforceWorkflowStep`, `hasAuthoredAcceptanceCriteria`, `parseSpec`, `patchFrontmatter`, `WorkflowStep` from `@spexr/spec` (extend the existing import block); `this.loadWorkflowSignals(uri, slug)` (existing private method, `spexr-commands-contribution.ts:452-463`); `this.resolveSpecUri`, `this.coerceWorkflowStep` (existing private methods); `this.messages.warn` / `.error` (existing `MessageService`, used throughout this file, e.g. `warnDependency` at line 436-450).
 - Produces: `SpexrCommands.SPEC_FORCE_STEP`, `SpexrCommands.SPEC_UNFORCE_STEP` (command ids `spexr.spec.forceStep` / `spexr.spec.unforceStep`), consumed by Task 4's widget handlers.
 
@@ -479,14 +493,14 @@ In the `SpexrCommands` const object (`spexr-commands-contribution.ts:45-...`), a
 In the registration block, after the `SPEC_TOGGLE_TASK` registration (line 363-366):
 
 ```ts
-    commands.registerCommand(SpexrCommands.SPEC_FORCE_STEP, {
-      execute: (rawUri: unknown, rawStep: unknown) =>
-        this.forceStep(this.resolveSpecUri(rawUri), this.coerceWorkflowStep(rawStep)),
-    });
-    commands.registerCommand(SpexrCommands.SPEC_UNFORCE_STEP, {
-      execute: (rawUri: unknown, rawStep: unknown) =>
-        this.unforceStep(this.resolveSpecUri(rawUri), this.coerceWorkflowStep(rawStep)),
-    });
+commands.registerCommand(SpexrCommands.SPEC_FORCE_STEP, {
+  execute: (rawUri: unknown, rawStep: unknown) =>
+    this.forceStep(this.resolveSpecUri(rawUri), this.coerceWorkflowStep(rawStep)),
+});
+commands.registerCommand(SpexrCommands.SPEC_UNFORCE_STEP, {
+  execute: (rawUri: unknown, rawStep: unknown) =>
+    this.unforceStep(this.resolveSpecUri(rawUri), this.coerceWorkflowStep(rawStep)),
+});
 ```
 
 - [ ] **Step 4: Add the three private methods**
@@ -561,9 +575,11 @@ git commit -m "feat(theia-extensions): add force/unforce workflow-step commands"
 ### Task 4: Wire force/unforce into the spec widget
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/views/spec-widget.tsx`
 
 **Interfaces:**
+
 - Consumes: `computeEffectiveProgress`, `type EffectiveWorkflowProgress` from `@spexr/spec` (replaces `computeProgress`/`resolveCurrentStep` calls in `buildEntry`); `SpexrCommands.SPEC_FORCE_STEP`, `SpexrCommands.SPEC_UNFORCE_STEP` from Task 3.
 - Produces: `SpecPanelProps.onForceStep`, `SpecPanelProps.onUnforceStep` (new props, consumed by Task 5's `SpecWorkflowStepper`); `SpecEntry.progress` type changes from `WorkflowProgress` to `EffectiveWorkflowProgress`.
 
@@ -598,20 +614,20 @@ Add two props to `SpecPanelProps` (next to `onTaskToggle`):
 Replace lines 168-181 (the `resolveCurrentStep(...)` call through the success-path `return`) with:
 
 ```ts
-      const signals = {
-        hasAcceptanceCriteria: hasAuthoredAcceptanceCriteria(spec.acceptanceCriteria),
-        hasContext,
-        hasClarifications,
-        hasPlan,
-        ...(driftReport ? { driftReport } : {}),
-      };
-      return {
-        uri: uri.toString(),
-        name: filename,
-        title: spec.frontmatter.title || filename,
-        progress: computeEffectiveProgress(spec.frontmatter, signals),
-        planTasks,
-      };
+const signals = {
+  hasAcceptanceCriteria: hasAuthoredAcceptanceCriteria(spec.acceptanceCriteria),
+  hasContext,
+  hasClarifications,
+  hasPlan,
+  ...(driftReport ? { driftReport } : {}),
+};
+return {
+  uri: uri.toString(),
+  name: filename,
+  title: spec.frontmatter.title || filename,
+  progress: computeEffectiveProgress(spec.frontmatter, signals),
+  planTasks,
+};
 ```
 
 And update the catch-path fallback (currently `progress: computeProgress("specify")`, line 187) to:
@@ -659,7 +675,7 @@ In the `SpecPanel` functional component's destructured props, add `onForceStep, 
 - [ ] **Step 6: Typecheck**
 
 Run: `cd packages/theia-extensions && pnpm typecheck`
-Expected: errors referencing `SpecWorkflowStepperProps` missing `forcedSteps`/`unverifiedForcedSteps`/`onForceStep`/`onUnforceStep` — expected until Task 5 adds them. Confirm no *other* errors (i.e. everything in this task's own files is otherwise correctly typed against the Task 2/3 exports).
+Expected: errors referencing `SpecWorkflowStepperProps` missing `forcedSteps`/`unverifiedForcedSteps`/`onForceStep`/`onUnforceStep` — expected until Task 5 adds them. Confirm no _other_ errors (i.e. everything in this task's own files is otherwise correctly typed against the Task 2/3 exports).
 
 - [ ] **Step 7: Commit**
 
@@ -673,10 +689,12 @@ git commit -m "feat(theia-extensions): wire force/unforce handlers into spec wid
 ### Task 5: Stepper UI — force / undo / warning icons
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/views/spec-workflow-stepper.tsx`
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css`
 
 **Interfaces:**
+
 - Consumes: `EffectiveWorkflowProgress` fields `forcedSteps`/`unverifiedForcedSteps` (Task 2); `onForceStep`/`onUnforceStep` props threaded in from Task 4.
 - Produces: fully working UI; no further consumers.
 
@@ -719,43 +737,49 @@ const StepButton: React.FC<{
 In `spec-workflow-stepper.tsx`, the `StepButton` currently returns a `<li>` containing the `<button>` and the portal tooltip (lines 57-96). Add two overlay buttons and a warning badge as siblings of the main `<button>`, inside the same `<li>`:
 
 ```tsx
-      {state === "current" && onForceStep ? (
-        <button
-          type="button"
-          className="spexr-stepper__overlay spexr-stepper__overlay--force"
-          onClick={(e) => {
-            e.stopPropagation();
-            onForceStep(step);
-          }}
-          title="Force this step complete"
-          aria-label={`Force ${label} complete`}
-        >
-          ✔
-        </button>
-      ) : null}
-      {isLastForced && onUnforceStep ? (
-        <button
-          type="button"
-          className="spexr-stepper__overlay spexr-stepper__overlay--undo"
-          onClick={(e) => {
-            e.stopPropagation();
-            onUnforceStep(step);
-          }}
-          title="Undo forced completion"
-          aria-label={`Undo forced completion of ${label}`}
-        >
-          ↺
-        </button>
-      ) : null}
-      {isUnverified ? (
-        <span
-          className="spexr-stepper__warning"
-          title="Marked complete manually — automatic check for this step has not passed."
-          aria-label={`${label} was marked complete manually and has not passed its automatic check`}
-        >
-          ⚠
-        </span>
-      ) : null}
+{
+  state === "current" && onForceStep ? (
+    <button
+      type="button"
+      className="spexr-stepper__overlay spexr-stepper__overlay--force"
+      onClick={(e) => {
+        e.stopPropagation();
+        onForceStep(step);
+      }}
+      title="Force this step complete"
+      aria-label={`Force ${label} complete`}
+    >
+      ✔
+    </button>
+  ) : null;
+}
+{
+  isLastForced && onUnforceStep ? (
+    <button
+      type="button"
+      className="spexr-stepper__overlay spexr-stepper__overlay--undo"
+      onClick={(e) => {
+        e.stopPropagation();
+        onUnforceStep(step);
+      }}
+      title="Undo forced completion"
+      aria-label={`Undo forced completion of ${label}`}
+    >
+      ↺
+    </button>
+  ) : null;
+}
+{
+  isUnverified ? (
+    <span
+      className="spexr-stepper__warning"
+      title="Marked complete manually — automatic check for this step has not passed."
+      aria-label={`${label} was marked complete manually and has not passed its automatic check`}
+    >
+      ⚠
+    </span>
+  ) : null;
+}
 ```
 
 Place this block right after the closing `</button>` of the main step button and before the `{pos ? createPortal(...) : null}` tooltip block, so it renders inside `<li className="spexr-stepper__item ...">`.
@@ -765,25 +789,27 @@ Place this block right after the closing `</button>` of the main step button and
 Replace the `SpecWorkflowStepper` component body's `.map` (lines 108-117) with:
 
 ```tsx
-      {WORKFLOW_STEP_ORDER.map((step, index) => {
-        const forced = forcedSteps ?? [];
-        const isLastForced = forced.length > 0 && forced[forced.length - 1] === step;
-        const isUnverified = (unverifiedForcedSteps ?? []).includes(step);
-        return (
-          <StepButton
-            key={step}
-            step={step}
-            index={index}
-            state={progress.stateByStep[step]}
-            busy={busy}
-            onStepClick={onStepClick}
-            isLastForced={isLastForced}
-            isUnverified={isUnverified}
-            {...(onForceStep ? { onForceStep } : {})}
-            {...(onUnforceStep ? { onUnforceStep } : {})}
-          />
-        );
-      })}
+{
+  WORKFLOW_STEP_ORDER.map((step, index) => {
+    const forced = forcedSteps ?? [];
+    const isLastForced = forced.length > 0 && forced[forced.length - 1] === step;
+    const isUnverified = (unverifiedForcedSteps ?? []).includes(step);
+    return (
+      <StepButton
+        key={step}
+        step={step}
+        index={index}
+        state={progress.stateByStep[step]}
+        busy={busy}
+        onStepClick={onStepClick}
+        isLastForced={isLastForced}
+        isUnverified={isUnverified}
+        {...(onForceStep ? { onForceStep } : {})}
+        {...(onUnforceStep ? { onUnforceStep } : {})}
+      />
+    );
+  });
+}
 ```
 
 And destructure the two new array props plus `onForceStep`/`onUnforceStep` in `SpecWorkflowStepper`'s own prop list (line 99-104):

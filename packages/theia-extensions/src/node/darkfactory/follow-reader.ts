@@ -42,7 +42,8 @@ export async function readFollowChunk(
     let skipping = restart ? start > 0 : cursor.skipping === true;
     if (skipping) {
       const firstNl = data.indexOf(NEWLINE);
-      if (firstNl === -1) return { lines: [], cursor: { offset: size, pending: Buffer.alloc(0), skipping } };
+      if (firstNl === -1)
+        return { lines: [], cursor: { offset: size, pending: Buffer.alloc(0), skipping } };
       data = data.subarray(firstNl + 1);
       skipping = false;
     }

@@ -42,16 +42,29 @@ afterEach(async () => {
 });
 
 /** Write a transcript and return its node, as a scan would build it. */
-async function transcript(sessionId: string, mtimeMs: number, entries: object[]): Promise<LineageNode> {
+async function transcript(
+  sessionId: string,
+  mtimeMs: number,
+  entries: object[],
+): Promise<LineageNode> {
   const path = join(dir, `${sessionId}.jsonl`);
-  const lines = [{ type: "ai-title", aiTitle: "t", sessionId }, { type: "mode", mode: "normal" }, ...entries];
+  const lines = [
+    { type: "ai-title", aiTitle: "t", sessionId },
+    { type: "mode", mode: "normal" },
+    ...entries,
+  ];
   await writeFile(path, lines.map((e) => JSON.stringify(e)).join("\n") + "\n");
   return lineageNode(sessionId, path, mtimeMs, lines);
 }
 
 describe("lineageNode", () => {
   it("takes the tip from the last uuid entry", () => {
-    const n = lineageNode("s", "/p", 1, [{ type: "ai-title" }, msg("a", null), msg("b", "a"), { type: "last-prompt" }]);
+    const n = lineageNode("s", "/p", 1, [
+      { type: "ai-title" },
+      msg("a", null),
+      msg("b", "a"),
+      { type: "last-prompt" },
+    ]);
     expect(n.tipUuid).toBe("b");
   });
 });
@@ -60,12 +73,24 @@ describe("readRoot", () => {
   it("finds the first message past an opening line larger than the scan's head read", async () => {
     const path = join(dir, "attached.jsonl");
     const attachment = { type: "attachment", content: "x".repeat(200_000) };
-    await writeFile(path, [attachment, msg("r", null, "2026-09-28T10:00:00.000Z"), msg("r1", "r")].map((e) => JSON.stringify(e)).join("\n"));
-    expect(await readRoot(path)).toEqual({ uuid: "r", atMs: Date.parse("2026-09-28T10:00:00.000Z"), compact: false });
+    await writeFile(
+      path,
+      [attachment, msg("r", null, "2026-09-28T10:00:00.000Z"), msg("r1", "r")]
+        .map((e) => JSON.stringify(e))
+        .join("\n"),
+    );
+    expect(await readRoot(path)).toEqual({
+      uuid: "r",
+      atMs: Date.parse("2026-09-28T10:00:00.000Z"),
+      compact: false,
+    });
   });
 
   it("marks a transcript that opens on a compaction", async () => {
-    const node = await transcript("s", 1, [boundary("cb", "2026-09-28T10:23:02.442Z"), msg("c", "cb")]);
+    const node = await transcript("s", 1, [
+      boundary("cb", "2026-09-28T10:23:02.442Z"),
+      msg("c", "cb"),
+    ]);
     expect(await readRoot(node.transcriptPath)).toEqual({
       uuid: "cb",
       atMs: Date.parse("2026-09-28T10:23:02.442Z"),
@@ -99,9 +124,19 @@ describe("SessionLineage", () => {
   it("collapses a chain of plain resumes onto the newest copy", async () => {
     const a = await transcript("a", 100, [msg("r", null), msg("a1", "r")]);
     const b = await transcript("b", 200, [msg("r", null), msg("a1", "r"), msg("b1", "a1")]);
-    const c = await transcript("c", 300, [msg("r", null), msg("a1", "r"), msg("b1", "a1"), msg("c1", "b1")]);
+    const c = await transcript("c", 300, [
+      msg("r", null),
+      msg("a1", "r"),
+      msg("b1", "a1"),
+      msg("c1", "b1"),
+    ]);
     const out = await new SessionLineage().superseded([a, b, c]);
-    expect(out).toEqual(new Map([["a", "c"], ["b", "c"]]));
+    expect(out).toEqual(
+      new Map([
+        ["a", "c"],
+        ["b", "c"],
+      ]),
+    );
   });
 
   it("keeps both branches of a fork that each moved on", async () => {
@@ -140,10 +175,25 @@ describe("SessionLineage", () => {
   it("does not search a compaction original that was active after the copy", async () => {
     const contains = vi.fn(async () => true);
     const at = Date.parse("2026-09-28T10:23:00.000Z");
-    const roots = rootsOf({ "/o": { uuid: "r", atMs: at - 1, compact: false }, "/c": { uuid: "cb", atMs: at, compact: true } });
-    const original: LineageNode = { sessionId: "o", transcriptPath: "/o", mtimeMs: at + 10_000, tipUuid: "o9" };
-    const copy: LineageNode = { sessionId: "c", transcriptPath: "/c", mtimeMs: at + 5_000, tipUuid: "c9" };
-    expect(await new SessionLineage(contains, roots).superseded([original, copy])).toEqual(new Map());
+    const roots = rootsOf({
+      "/o": { uuid: "r", atMs: at - 1, compact: false },
+      "/c": { uuid: "cb", atMs: at, compact: true },
+    });
+    const original: LineageNode = {
+      sessionId: "o",
+      transcriptPath: "/o",
+      mtimeMs: at + 10_000,
+      tipUuid: "o9",
+    };
+    const copy: LineageNode = {
+      sessionId: "c",
+      transcriptPath: "/c",
+      mtimeMs: at + 5_000,
+      tipUuid: "c9",
+    };
+    expect(await new SessionLineage(contains, roots).superseded([original, copy])).toEqual(
+      new Map(),
+    );
     expect(contains).not.toHaveBeenCalled();
   });
 
@@ -152,7 +202,12 @@ describe("SessionLineage", () => {
     const roots = vi.fn(async (): Promise<LineageRoot> => ({ uuid: "r", compact: false }));
     const lineage = new SessionLineage(contains, roots);
     const a: LineageNode = { sessionId: "a", transcriptPath: "/a", mtimeMs: 1, tipUuid: "a1" };
-    const b = (mtimeMs: number): LineageNode => ({ sessionId: "b", transcriptPath: "/b", mtimeMs, tipUuid: `b${mtimeMs}` });
+    const b = (mtimeMs: number): LineageNode => ({
+      sessionId: "b",
+      transcriptPath: "/b",
+      mtimeMs,
+      tipUuid: `b${mtimeMs}`,
+    });
     expect(await lineage.superseded([a, b(2)])).toEqual(new Map([["a", "b"]]));
     expect(await lineage.superseded([a, b(3)])).toEqual(new Map([["a", "b"]]));
     expect(contains).toHaveBeenCalledTimes(1);
@@ -161,7 +216,8 @@ describe("SessionLineage", () => {
 
   it("reads a root again when the first read found none", async () => {
     let calls = 0;
-    const roots = async (): Promise<LineageRoot | undefined> => (++calls === 1 ? undefined : { uuid: "r", compact: false });
+    const roots = async (): Promise<LineageRoot | undefined> =>
+      ++calls === 1 ? undefined : { uuid: "r", compact: false };
     const lineage = new SessionLineage(async () => true, roots);
     const a: LineageNode = { sessionId: "a", transcriptPath: "/a", mtimeMs: 1, tipUuid: "a1" };
     const b: LineageNode = { sessionId: "b", transcriptPath: "/b", mtimeMs: 2, tipUuid: "b1" };

@@ -1,13 +1,36 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_FETCH_TIMEOUT_MS, FetchCoordinator, MANUAL_SUCCESS_TICKS, MANUAL_SUCCESS_TTL_MS, applyStatus, FetchQueue, MANUAL_FETCH_TIMEOUT_MS, withTimeout, type FetchDeps } from "./fetch-state.js";
+import {
+  BACKGROUND_FETCH_TIMEOUT_MS,
+  FetchCoordinator,
+  MANUAL_SUCCESS_TICKS,
+  MANUAL_SUCCESS_TTL_MS,
+  applyStatus,
+  FetchQueue,
+  MANUAL_FETCH_TIMEOUT_MS,
+  withTimeout,
+  type FetchDeps,
+} from "./fetch-state.js";
 
-const own = (file: string): string => readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
+const own = (file: string): string =>
+  readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
 
 /** A coordinator over fakes: `manual` and `background` are what the two fetches do, `events` counts announcements. */
-function make(over: Partial<{ manual: () => Promise<void>; background: () => Promise<void>; timeouts: FetchDeps["timeouts"]; now: () => number }> = {}) {
-  const state = { events: 0, manual: async () => undefined, background: async () => undefined, ...over } as { events: number; manual: () => Promise<void>; background: () => Promise<void> };
+function make(
+  over: Partial<{
+    manual: () => Promise<void>;
+    background: () => Promise<void>;
+    timeouts: FetchDeps["timeouts"];
+    now: () => number;
+  }> = {},
+) {
+  const state = {
+    events: 0,
+    manual: async () => undefined,
+    background: async () => undefined,
+    ...over,
+  } as { events: number; manual: () => Promise<void>; background: () => Promise<void> };
   const fetches = new FetchCoordinator({
     runManual: () => state.manual(),
     runBackground: () => state.background(),
@@ -51,7 +74,7 @@ describe("the fetch outcome (S6d, S3)", () => {
     expect(state.events).toBe(2); // failed, then ok: the ticks announced nothing
   });
 
-  it("spends a manual success after enough failed background ticks, so \"synced\" does not outlive the network", async () => {
+  it('spends a manual success after enough failed background ticks, so "synced" does not outlive the network', async () => {
     const { fetches } = make({ background: fails });
     await fetches.manualFetch();
     for (let tick = 1; tick < MANUAL_SUCCESS_TICKS; tick++) {
@@ -127,7 +150,11 @@ describe("the fetch outcome (S6d, S3)", () => {
   it("counts a fetch that outlasts its limit as failed, a manual one getting the longer limit", async () => {
     expect(MANUAL_FETCH_TIMEOUT_MS).toBeGreaterThan(BACKGROUND_FETCH_TIMEOUT_MS);
     const hang = (): Promise<void> => new Promise(() => undefined);
-    const { fetches } = make({ manual: hang, background: hang, timeouts: { manual: 20, background: 10 } });
+    const { fetches } = make({
+      manual: hang,
+      background: hang,
+      timeouts: { manual: 20, background: 10 },
+    });
     await fetches.backgroundFetch();
     expect(fetches.outcome).toBe("failed");
     let failure = "";
@@ -157,7 +184,14 @@ describe("the fetch queue", () => {
   function task(log: string[], name: string) {
     let finish!: () => void;
     const done = new Promise<void>((resolve) => (finish = resolve));
-    return { run: async () => { log.push(`${name} start`); await done; log.push(`${name} end`); }, finish };
+    return {
+      run: async () => {
+        log.push(`${name} start`);
+        await done;
+        log.push(`${name} end`);
+      },
+      finish,
+    };
   }
 
   it("runs a fetch by hand after a background one, never beside it", async () => {
@@ -182,13 +216,18 @@ describe("the fetch queue", () => {
     const queue = new FetchQueue();
     let runs = 0;
     const gate = task([], "m");
-    const run = async (): Promise<void> => { runs++; await gate.run(); };
+    const run = async (): Promise<void> => {
+      runs++;
+      await gate.run();
+    };
     const a = queue.manual(run);
     const b = queue.manual(run);
     expect(a).toBe(b);
     gate.finish();
     await a;
-    await queue.manual(async () => { runs++; });
+    await queue.manual(async () => {
+      runs++;
+    });
     expect(runs).toBe(2);
   });
 
@@ -196,7 +235,9 @@ describe("the fetch queue", () => {
     const queue = new FetchQueue();
     let failure = "";
     try {
-      await queue.enqueue(async () => { throw new Error("offline"); });
+      await queue.enqueue(async () => {
+        throw new Error("offline");
+      });
     } catch (err) {
       failure = (err as Error).message;
     }
@@ -219,7 +260,10 @@ describe("withTimeout", () => {
 });
 
 describe("a status arriving (S6d)", () => {
-  const same = (a: { branch: string; n: number } | undefined, b: { branch: string; n: number }): boolean => a?.branch === b.branch && a.n === b.n;
+  const same = (
+    a: { branch: string; n: number } | undefined,
+    b: { branch: string; n: number },
+  ): boolean => a?.branch === b.branch && a.n === b.n;
 
   it("stores the new status first and resets the fetch outcome after it, so a listener sees the new branch", () => {
     const log: string[] = [];
@@ -240,7 +284,9 @@ describe("a status arriving (S6d)", () => {
     const hooks = { store: () => void log.push("store"), resetFetch: () => void log.push("reset") };
     expect(applyStatus({ branch: "main", n: 1 }, { branch: "main", n: 2 }, same, hooks)).toBe(true);
     expect(applyStatus(undefined, { branch: "main", n: 1 }, same, hooks)).toBe(true);
-    expect(applyStatus({ branch: "main", n: 1 }, { branch: "main", n: 1 }, same, hooks)).toBe(false);
+    expect(applyStatus({ branch: "main", n: 1 }, { branch: "main", n: 1 }, same, hooks)).toBe(
+      false,
+    );
     expect(log).toEqual(["store", "store"]);
   });
 });

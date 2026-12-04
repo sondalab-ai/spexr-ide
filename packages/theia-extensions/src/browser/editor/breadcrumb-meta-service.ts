@@ -73,7 +73,12 @@ export class SpexrBreadcrumbMetaService implements FrontendApplicationContributi
   onStart(): void {
     this.stats = new BreadcrumbStats({
       roots: () => this.registry.all.map((p) => p.root).filter((r): r is string => !!r),
-      signature: async (root, rel) => headSignature(this.registry.all.find((p) => p.root === root)?.lastStatus, rel, await this.shas.get(root)),
+      signature: async (root, rel) =>
+        headSignature(
+          this.registry.all.find((p) => p.root === root)?.lastStatus,
+          rel,
+          await this.shas.get(root),
+        ),
       readHead: (root, rel) => this.git.getFileAtRevision(root, rel, "HEAD"),
       diff: diffStats,
     });
@@ -89,7 +94,8 @@ export class SpexrBreadcrumbMetaService implements FrontendApplicationContributi
   }
 
   onStop(): void {
-    for (const uri of this.watchers.uris()) for (const widget of this.watchers.widgets(uri)) this.unwatch(uri, widget);
+    for (const uri of this.watchers.uris())
+      for (const widget of this.watchers.widgets(uri)) this.unwatch(uri, widget);
     this.toDispose.dispose();
   }
 
@@ -101,7 +107,10 @@ export class SpexrBreadcrumbMetaService implements FrontendApplicationContributi
         widget.editor.onDocumentContentChanged(() => {
           const pending = this.timers.get(uri);
           if (pending) clearTimeout(pending);
-          this.timers.set(uri, setTimeout(() => this.refreshUri(uri), REFRESH_DELAY_MS));
+          this.timers.set(
+            uri,
+            setTimeout(() => this.refreshUri(uri), REFRESH_DELAY_MS),
+          );
         }),
         widget.onDidChangeVisibility((visible) => visible && void this.refresh(widget)),
       ];
@@ -150,7 +159,14 @@ export class SpexrBreadcrumbMetaService implements FrontendApplicationContributi
     if (widget.isDisposed || !widget.isVisible) return;
     const uri = widget.editor.uri.toString();
     const path = widget.editor.uri.path.fsPath();
-    if (!repoRootFor(path, this.registry.all.map((p) => p.root).filter((r): r is string => !!r))) return;
-    if (await this.stats.refresh(uri, path, widget.editor.document.getText())) this.changed.fire(uri);
+    if (
+      !repoRootFor(
+        path,
+        this.registry.all.map((p) => p.root).filter((r): r is string => !!r),
+      )
+    )
+      return;
+    if (await this.stats.refresh(uri, path, widget.editor.document.getText()))
+      this.changed.fire(uri);
   }
 }

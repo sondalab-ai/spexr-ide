@@ -61,7 +61,9 @@ export class ProjectGroups {
   }
 
   private async find(dir: string): Promise<{ group: ProjectGroup; settled: boolean }> {
-    const scratch = (await this.scratchDirs()).find((root) => dir === root || dir.startsWith(`${root}/`));
+    const scratch = (await this.scratchDirs()).find(
+      (root) => dir === root || dir.startsWith(`${root}/`),
+    );
     if (scratch) return { group: { path: scratch, scratch: true }, settled: true };
 
     const worktree = CLAUDE_WORKTREE.exec(dir);

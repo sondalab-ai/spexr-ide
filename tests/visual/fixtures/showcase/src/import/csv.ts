@@ -29,7 +29,12 @@ export function parseStatement(text: string, locale: Locale = "en-GB"): Row[] {
     const cells = splitCsvLine(line);
     if (cells.length < 3) throw new Error(`line ${i + 2}: expected 3 columns`);
     const [date, description, amount] = cells as [string, string, string];
-    return { date: parseDate(date, locale), description: description.trim(), amount: toCents(amount), line: i + 2 };
+    return {
+      date: parseDate(date, locale),
+      description: description.trim(),
+      amount: toCents(amount),
+      line: i + 2,
+    };
   });
 }
 

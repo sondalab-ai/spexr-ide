@@ -26,7 +26,10 @@ export function takeAgentPaneReveal(storage: Pick<Storage, "getItem" | "setItem"
  * migration; after that nothing is done, so a pane the user closed stays
  * closed. The migration's flag is consumed in every case.
  */
-export function agentPaneStartup(fresh: boolean, storage: Pick<Storage, "getItem" | "setItem">): { open: boolean } {
+export function agentPaneStartup(
+  fresh: boolean,
+  storage: Pick<Storage, "getItem" | "setItem">,
+): { open: boolean } {
   const migrate = takeAgentPaneReveal(storage);
   return { open: fresh || migrate };
 }

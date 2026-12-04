@@ -46,7 +46,7 @@ describe("decorationForFile", () => {
     });
   });
 
-  it("maps an untracked file (\"?\") to the VS Code convention letter U", () => {
+  it('maps an untracked file ("?") to the VS Code convention letter U', () => {
     expect(decorationForFile(file({ unstagedState: "?" }))).toEqual({
       letter: "U",
       colorId: "gitDecoration.untrackedResourceForeground",
@@ -55,7 +55,7 @@ describe("decorationForFile", () => {
     });
   });
 
-  it("maps a conflicted file (unstagedState \"U\") to !", () => {
+  it('maps a conflicted file (unstagedState "U") to !', () => {
     expect(decorationForFile(file({ unstagedState: "U" }))).toEqual({
       letter: "!",
       colorId: "gitDecoration.conflictingResourceForeground",

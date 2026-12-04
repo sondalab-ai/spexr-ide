@@ -22,6 +22,7 @@
 ## File Structure
 
 **Backend (node), all under `packages/theia-extensions/src/node/darkfactory/`:**
+
 - `transcript-parser.ts` — pure: `string[]` transcript lines → parsed fields. Testable, no `fs`.
 - `liveness.ts` — pure: classify one session as `live` / `idle` / `archived`.
 - `open-transcripts.ts` — run `lsof`, return the set of transcript paths open by `claude` processes (or `null` on failure).
@@ -29,14 +30,17 @@
 - `spexr-darkfactory-backend-service.ts` — orchestrates scan, watch, liveness poll, summarize, reveal.
 
 **Worker reuse (existing files):**
+
 - `packages/theia-extensions/src/node/search/description-format.ts` — add summary request kind + prompt.
 - `packages/theia-extensions/src/node/search/description-worker.ts` — branch on request kind.
 - `packages/theia-extensions/src/node/search/worker-description-generator.ts` — add `summarize()`.
 
 **Protocol (common):**
+
 - `packages/theia-extensions/src/common/darkfactory-protocol.ts` — types, service + client interfaces, service path.
 
 **Frontend (browser), all under `packages/theia-extensions/src/browser/darkfactory/`:**
+
 - `darkfactory-service-proxy.ts` — proxy Symbol + re-exports.
 - `darkfactory-client.ts` — client dispatcher (`onAgentsChanged` event).
 - `darkfactory-format.ts` — pure formatters: relative time, state label/color, group-by-project.
@@ -44,6 +48,7 @@
 - `darkfactory-view-contribution.ts` — `AbstractViewContribution` (tab, command, keybinding).
 
 **Wiring (existing files):**
+
 - `packages/theia-extensions/src/node/spexr-backend-module.ts` — bind service + connection handler.
 - `packages/theia-extensions/src/browser/spexr-frontend-module.ts` — bind proxy, client, widget factory, view contribution.
 
@@ -54,10 +59,12 @@
 ### Task 1: Transcript parser
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/transcript-parser.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/transcript-parser.test.ts`
 
 **Interfaces:**
+
 - Produces: `parseTranscript(lines: string[]): ParsedTranscript` and the `ParsedTranscript` type used by Task 6 (the service).
 
 - [ ] **Step 1: Write the failing test**
@@ -116,7 +123,9 @@ export interface ParsedTranscript {
 function userText(content: unknown): string | undefined {
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    const t = content.find((b) => b && typeof b === "object" && (b as { type?: string }).type === "text");
+    const t = content.find(
+      (b) => b && typeof b === "object" && (b as { type?: string }).type === "text",
+    );
     const text = (t as { text?: string } | undefined)?.text;
     if (typeof text === "string") return text;
   }
@@ -189,10 +198,12 @@ git commit -m "feat(darkfactory): parse Claude transcript into display fields"
 ### Task 2: Liveness classifier
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/liveness.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/liveness.test.ts`
 
 **Interfaces:**
+
 - Consumes: `AgentState` from Task 5 (`common/darkfactory-protocol.ts`). Until Task 5 lands, this file defines the string union inline and Task 5 imports it back — to avoid that, **do Task 5 before Task 2** if executing out of order. As written here, `liveness.ts` imports `AgentState` from the protocol.
 - Produces: `classifyState(transcriptPath, mtimeMs, openPaths, nowMs, idleWindowMs): AgentState`.
 
@@ -264,10 +275,12 @@ git commit -m "feat(darkfactory): classify session live/idle/archived"
 ### Task 3: Open-transcript detection via lsof
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/open-transcripts.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/open-transcripts.test.ts`
 
 **Interfaces:**
+
 - Produces: `parseLsofOutput(stdout: string, projectsDir: string): Set<string>` (pure, tested) and `openTranscriptPaths(projectsDir, deps?): Promise<Set<string> | null>` (runs `lsof`; injected runner for tests).
 
 - [ ] **Step 1: Write the failing test**
@@ -331,12 +344,17 @@ export function parseLsofOutput(stdout: string, projectsDir: string): Set<string
 function defaultRun(projectsDir: string, timeoutMs: number): Promise<string> {
   return new Promise((resolve, reject) => {
     // -c claude: files opened by processes named "claude"; -Fn: output file names, one per line.
-    execFile("lsof", ["-c", "claude", "-Fn"], { timeout: timeoutMs, maxBuffer: 8 << 20 }, (err, stdout) => {
-      // lsof exits non-zero when *some* pids are inaccessible even though stdout is valid;
-      // only reject when there is no usable output at all.
-      if (err && !stdout) reject(err);
-      else resolve(stripFnPrefix(stdout));
-    });
+    execFile(
+      "lsof",
+      ["-c", "claude", "-Fn"],
+      { timeout: timeoutMs, maxBuffer: 8 << 20 },
+      (err, stdout) => {
+        // lsof exits non-zero when *some* pids are inaccessible even though stdout is valid;
+        // only reject when there is no usable output at all.
+        if (err && !stdout) reject(err);
+        else resolve(stripFnPrefix(stdout));
+      },
+    );
   });
 }
 
@@ -386,6 +404,7 @@ git commit -m "feat(darkfactory): detect claude-held transcripts via lsof"
 ### Task 4: Extend the worker for summaries
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/node/search/description-format.ts`
 - Modify: `packages/theia-extensions/src/node/search/description-worker.ts`
 - Modify: `packages/theia-extensions/src/node/search/worker-description-generator.ts`
@@ -394,6 +413,7 @@ git commit -m "feat(darkfactory): detect claude-held transcripts via lsof"
 - Test: `packages/theia-extensions/src/node/search/worker-description-generator.test.ts` (extend if present, else create)
 
 **Interfaces:**
+
 - Consumes: existing `WorkerDescriptionGenerator`, `WorkerRequest`, `WorkerResponse`.
 - Produces: `buildTurnsText(entries, maxTurns): string`; `WorkerDescriptionGenerator.summarize(turnsText: string): Promise<string | null>`.
 
@@ -498,9 +518,16 @@ Import the new symbols and replace the body of `handle` so summaries use the sum
 
 ```ts
 import {
-  GEN_MODEL_ID, MAX_NEW_TOKENS, DESCRIPTION_SYSTEM_PROMPT,
-  SUMMARY_MAX_NEW_TOKENS, SUMMARY_SYSTEM_PROMPT, buildSummaryPrompt,
-  buildPrompt, cleanGenerated, type WorkerRequest, type WorkerResponse,
+  GEN_MODEL_ID,
+  MAX_NEW_TOKENS,
+  DESCRIPTION_SYSTEM_PROMPT,
+  SUMMARY_MAX_NEW_TOKENS,
+  SUMMARY_SYSTEM_PROMPT,
+  buildSummaryPrompt,
+  buildPrompt,
+  cleanGenerated,
+  type WorkerRequest,
+  type WorkerResponse,
 } from "./description-format.js";
 
 async function handle(req: WorkerRequest): Promise<void> {
@@ -511,7 +538,10 @@ async function handle(req: WorkerRequest): Promise<void> {
     const user = kind === "summary" ? buildSummaryPrompt(content) : buildPrompt(relPath, content);
     const maxTokens = kind === "summary" ? SUMMARY_MAX_NEW_TOKENS : MAX_NEW_TOKENS;
     const out = await pipe(
-      [{ role: "system", content: system }, { role: "user", content: user }],
+      [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
       { max_new_tokens: maxTokens, do_sample: false },
     );
     const msgs = out[0]?.generated_text;
@@ -561,8 +591,13 @@ import type { WorkerLike } from "./worker-description-generator.js";
 test("summarize posts a summary request and resolves with worker text", async () => {
   let posted: unknown;
   const fake: WorkerLike = {
-    postMessage: (m) => { posted = m; setTimeout(() => cb!({ id: (m as { id: number }).id, type: "done", text: "fixing auth" }), 0); },
-    on: (ev, fn) => { if (ev === "message") cb = fn as typeof cb; },
+    postMessage: (m) => {
+      posted = m;
+      setTimeout(() => cb!({ id: (m as { id: number }).id, type: "done", text: "fixing auth" }), 0);
+    },
+    on: (ev, fn) => {
+      if (ev === "message") cb = fn as typeof cb;
+    },
     terminate: () => undefined,
   };
   let cb: ((m: { id: number; type: string; text: string | null }) => void) | undefined;
@@ -594,9 +629,11 @@ git commit -m "feat(darkfactory): reuse the Qwen worker for one-line session sum
 ### Task 5: Protocol
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/common/darkfactory-protocol.ts`
 
 **Interfaces:**
+
 - Produces: `AgentState`, `AgentSession`, `AgentSummary`, `SpexrDarkfactoryService`, `SpexrDarkfactoryClient`, `DARKFACTORY_SERVICE_PATH` — consumed by Tasks 2, 6, 7, 8, 9, 10.
 
 - [ ] **Step 1: Write the protocol (no test — pure declarations)**
@@ -668,11 +705,13 @@ git commit -m "feat(darkfactory): add service/client protocol"
 ### Task 6: Backend service
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/node/darkfactory/spexr-darkfactory-backend-service.ts`
 - Test: `packages/theia-extensions/src/node/darkfactory/spexr-darkfactory-backend-service.test.ts`
 - Modify: `packages/theia-extensions/src/node/spexr-backend-module.ts`
 
 **Interfaces:**
+
 - Consumes: `parseTranscript` (Task 1), `classifyState` (Task 2), `openTranscriptPaths` (Task 3), `buildTurnsText` (Task 4), `DescriptionGeneratorToken`/`DescriptionGenerator` (existing), protocol types (Task 5).
 - Produces: `SpexrDarkfactoryBackendService implements SpexrDarkfactoryService`, with `setClient(client)` and injectable filesystem/dir seams for testing (`ProjectsDirToken`, defaulting to `~/.claude/projects`).
 
@@ -688,12 +727,24 @@ function svc(over: Partial<ConstructorParameters<typeof SpexrDarkfactoryBackendS
     projectsDir: "/PD",
     now: () => 100 * 3_600_000,
     idleWindowMs: IDLE_WINDOW,
-    listTranscripts: () => Promise.resolve([
-      { sessionId: "s1", transcriptPath: "/PD/-proj/s1.jsonl", mtimeMs: 99 * 3_600_000,
-        readLines: () => Promise.resolve([`{"cwd":"/Users/x/src/proj","gitBranch":"main","type":"user","message":{"role":"user","content":"do X"}}`]) },
-    ]),
+    listTranscripts: () =>
+      Promise.resolve([
+        {
+          sessionId: "s1",
+          transcriptPath: "/PD/-proj/s1.jsonl",
+          mtimeMs: 99 * 3_600_000,
+          readLines: () =>
+            Promise.resolve([
+              `{"cwd":"/Users/x/src/proj","gitBranch":"main","type":"user","message":{"role":"user","content":"do X"}}`,
+            ]),
+        },
+      ]),
     openTranscriptPaths: () => Promise.resolve(new Set<string>()),
-    generator: { generate: async () => null, summarize: async () => null, isAvailable: () => false },
+    generator: {
+      generate: async () => null,
+      summarize: async () => null,
+      isAvailable: () => false,
+    },
     ...over,
   });
 }
@@ -702,8 +753,13 @@ test("listAgents maps a transcript to an idle AgentSession", async () => {
   const agents = await svc({}).listAgents();
   expect(agents).toHaveLength(1);
   expect(agents[0]).toMatchObject({
-    sessionId: "s1", projectPath: "/Users/x/src/proj", projectName: "proj",
-    gitBranch: "main", state: "idle", lastPrompt: "do X", turnCount: 1,
+    sessionId: "s1",
+    projectPath: "/Users/x/src/proj",
+    projectName: "proj",
+    gitBranch: "main",
+    state: "idle",
+    lastPrompt: "do X",
+    turnCount: 1,
   });
 });
 
@@ -716,7 +772,16 @@ test("summarize falls back to heuristic when the model is unavailable", async ()
 
 test("model summary is used and cached per mtime", async () => {
   let calls = 0;
-  const s = svc({ generator: { generate: async () => null, isAvailable: () => true, summarize: async () => { calls++; return "doing X"; } } });
+  const s = svc({
+    generator: {
+      generate: async () => null,
+      isAvailable: () => true,
+      summarize: async () => {
+        calls++;
+        return "doing X";
+      },
+    },
+  });
   await s.listAgents();
   expect(await s.summarize("s1")).toEqual({ sessionId: "s1", text: "doing X", fromModel: true });
   await s.summarize("s1");
@@ -736,13 +801,19 @@ import { homedir } from "node:os";
 import { join, basename } from "node:path";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { watch, type FSWatcher } from "node:fs";
-import { DescriptionGeneratorToken, type DescriptionGenerator } from "../search/description-format.js";
+import {
+  DescriptionGeneratorToken,
+  type DescriptionGenerator,
+} from "../search/description-format.js";
 import { parseTranscript } from "./transcript-parser.js";
 import { classifyState } from "./liveness.js";
 import { openTranscriptPaths as defaultOpenTranscriptPaths } from "./open-transcripts.js";
 import { buildTurnsText, type TurnEntry } from "./turns.js";
 import type {
-  AgentSession, AgentSummary, SpexrDarkfactoryService, SpexrDarkfactoryClient,
+  AgentSession,
+  AgentSummary,
+  SpexrDarkfactoryService,
+  SpexrDarkfactoryClient,
 } from "../../common/darkfactory-protocol.js";
 
 const IDLE_WINDOW_MS = 12 * 3_600_000;
@@ -778,7 +849,10 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
   private client?: SpexrDarkfactoryClient;
   private watcher?: FSWatcher;
   /** sessionId → { transcriptPath, mtimeMs, lastPrompt } from the last scan. */
-  private readonly index = new Map<string, { transcriptPath: string; mtimeMs: number; lastPrompt: string }>();
+  private readonly index = new Map<
+    string,
+    { transcriptPath: string; mtimeMs: number; lastPrompt: string }
+  >();
   /** sessionId → { mtimeMs, summary } cache. */
   private readonly summaryCache = new Map<string, { mtimeMs: number; summary: AgentSummary }>();
 
@@ -813,16 +887,31 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
       if (!parsed.cwd) continue; // no real project path → skip
       const state = classifyState(ref.transcriptPath, ref.mtimeMs, open, now, this.idleWindowMs);
       if (state === "archived" && !includeArchived) {
-        this.index.set(ref.sessionId, { transcriptPath: ref.transcriptPath, mtimeMs: ref.mtimeMs, lastPrompt: parsed.lastPrompt });
+        this.index.set(ref.sessionId, {
+          transcriptPath: ref.transcriptPath,
+          mtimeMs: ref.mtimeMs,
+          lastPrompt: parsed.lastPrompt,
+        });
         continue;
       }
-      this.index.set(ref.sessionId, { transcriptPath: ref.transcriptPath, mtimeMs: ref.mtimeMs, lastPrompt: parsed.lastPrompt });
+      this.index.set(ref.sessionId, {
+        transcriptPath: ref.transcriptPath,
+        mtimeMs: ref.mtimeMs,
+        lastPrompt: parsed.lastPrompt,
+      });
       agents.push({
-        sessionId: ref.sessionId, transcriptPath: ref.transcriptPath,
-        projectPath: parsed.cwd, projectName: basename(parsed.cwd),
-        gitBranch: parsed.gitBranch, state, lastActivityMs: ref.mtimeMs,
-        turnCount: parsed.userTurns, lastPrompt: parsed.lastPrompt,
-        lastTool: parsed.lastTool, mode: parsed.mode, permissionMode: parsed.permissionMode,
+        sessionId: ref.sessionId,
+        transcriptPath: ref.transcriptPath,
+        projectPath: parsed.cwd,
+        projectName: basename(parsed.cwd),
+        gitBranch: parsed.gitBranch,
+        state,
+        lastActivityMs: ref.mtimeMs,
+        turnCount: parsed.userTurns,
+        lastPrompt: parsed.lastPrompt,
+        lastTool: parsed.lastTool,
+        mode: parsed.mode,
+        permissionMode: parsed.permissionMode,
       });
     }
     return sortAgents(agents);
@@ -847,17 +936,28 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
 
   async revealInFileManager(projectPath: string): Promise<void> {
     const { execFile } = await import("node:child_process");
-    const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
+    const cmd =
+      process.platform === "darwin"
+        ? "open"
+        : process.platform === "win32"
+          ? "explorer"
+          : "xdg-open";
     await new Promise<void>((resolve) => execFile(cmd, [projectPath], () => resolve()));
   }
 
   private ensureWatching(): void {
     if (this.watcher) return;
     try {
-      this.watcher = watch(this.projectsDir, { recursive: true }, debounce(async () => {
-        this.client?.onAgentsChanged(await this.listAgents());
-      }, 400));
-    } catch { /* directory missing → nothing to watch */ }
+      this.watcher = watch(
+        this.projectsDir,
+        { recursive: true },
+        debounce(async () => {
+          this.client?.onAgentsChanged(await this.listAgents());
+        }, 400),
+      );
+    } catch {
+      /* directory missing → nothing to watch */
+    }
   }
 
   private async scanDisk(): Promise<TranscriptRef[]> {
@@ -871,14 +971,24 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
     for (const dir of projectDirs) {
       const full = join(this.projectsDir, dir);
       let files: string[];
-      try { files = await readdir(full); } catch { continue; }
+      try {
+        files = await readdir(full);
+      } catch {
+        continue;
+      }
       for (const f of files) {
         if (!f.endsWith(".jsonl")) continue;
         const transcriptPath = join(full, f);
         let mtimeMs: number;
-        try { mtimeMs = (await stat(transcriptPath)).mtimeMs; } catch { continue; }
+        try {
+          mtimeMs = (await stat(transcriptPath)).mtimeMs;
+        } catch {
+          continue;
+        }
         refs.push({
-          sessionId: f.replace(/\.jsonl$/, ""), transcriptPath, mtimeMs,
+          sessionId: f.replace(/\.jsonl$/, ""),
+          transcriptPath,
+          mtimeMs,
           readLines: () => readFileLines(transcriptPath),
         });
       }
@@ -892,30 +1002,51 @@ export class SpexrDarkfactoryBackendService implements SpexrDarkfactoryService {
 }
 
 function isGenerator(x: unknown): x is DescriptionGenerator {
-  return !!x && typeof (x as DescriptionGenerator).summarize === "function" && typeof (x as DescriptionGenerator).isAvailable === "function";
+  return (
+    !!x &&
+    typeof (x as DescriptionGenerator).summarize === "function" &&
+    typeof (x as DescriptionGenerator).isAvailable === "function"
+  );
 }
 
 function nullGenerator(): DescriptionGenerator {
-  return { generate: () => Promise.resolve(null), summarize: () => Promise.resolve(null), isAvailable: () => false };
+  return {
+    generate: () => Promise.resolve(null),
+    summarize: () => Promise.resolve(null),
+    isAvailable: () => false,
+  };
 }
 
 function parseLine(line: string): TurnEntry | undefined {
-  try { return JSON.parse(line) as TurnEntry; } catch { return undefined; }
+  try {
+    return JSON.parse(line) as TurnEntry;
+  } catch {
+    return undefined;
+  }
 }
 
 async function readFileLines(path: string): Promise<string[]> {
-  try { return (await readFile(path, "utf8")).split("\n"); } catch { return []; }
+  try {
+    return (await readFile(path, "utf8")).split("\n");
+  } catch {
+    return [];
+  }
 }
 
 /** Live first, then most-recently-active first. */
 export function sortAgents(agents: AgentSession[]): AgentSession[] {
   const rank = { live: 0, idle: 1, archived: 2 } as const;
-  return [...agents].sort((a, b) => rank[a.state] - rank[b.state] || b.lastActivityMs - a.lastActivityMs);
+  return [...agents].sort(
+    (a, b) => rank[a.state] - rank[b.state] || b.lastActivityMs - a.lastActivityMs,
+  );
 }
 
 function debounce<T extends (...a: never[]) => void>(fn: T, ms: number): T {
   let t: ReturnType<typeof setTimeout> | undefined;
-  return ((...a: Parameters<T>) => { if (t) clearTimeout(t); t = setTimeout(() => fn(...a), ms); }) as T;
+  return ((...a: Parameters<T>) => {
+    if (t) clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  }) as T;
 }
 ```
 
@@ -930,7 +1061,10 @@ Run: `pnpm --filter @spexr/theia-extensions test -- spexr-darkfactory-backend-se
 Add imports and, inside the `ContainerModule`, the binding (mirrors the search service, which also calls `setClient`):
 
 ```ts
-import { DARKFACTORY_SERVICE_PATH, type SpexrDarkfactoryClient } from "../common/darkfactory-protocol.js";
+import {
+  DARKFACTORY_SERVICE_PATH,
+  type SpexrDarkfactoryClient,
+} from "../common/darkfactory-protocol.js";
 import { SpexrDarkfactoryBackendService } from "./darkfactory/spexr-darkfactory-backend-service.js";
 
 // …inside ContainerModule:
@@ -965,10 +1099,12 @@ git commit -m "feat(darkfactory): backend service — scan, liveness, summaries,
 ### Task 7: Formatters (pure)
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-format.ts`
 - Test: `packages/theia-extensions/src/browser/darkfactory/darkfactory-format.test.ts`
 
 **Interfaces:**
+
 - Produces: `relativeTime(ms, now)`, `stateLabel(state)`, `stateColor(state)`, `groupByProject(agents)` — consumed by Task 9 (widget).
 
 - [ ] **Step 1: Write the failing test**
@@ -992,8 +1128,14 @@ test("stateLabel maps enum to copy", () => {
 
 test("groupByProject clusters by projectPath, preserving order", () => {
   const mk = (id: string, path: string): AgentSession => ({
-    sessionId: id, transcriptPath: `/t/${id}.jsonl`, projectPath: path, projectName: path.split("/").pop()!,
-    state: "idle", lastActivityMs: 0, turnCount: 0, lastPrompt: "",
+    sessionId: id,
+    transcriptPath: `/t/${id}.jsonl`,
+    projectPath: path,
+    projectName: path.split("/").pop()!,
+    state: "idle",
+    lastActivityMs: 0,
+    turnCount: 0,
+    lastPrompt: "",
   });
   const groups = groupByProject([mk("a", "/x/p1"), mk("b", "/x/p2"), mk("c", "/x/p1")]);
   expect(groups.map((g) => g.projectPath)).toEqual(["/x/p1", "/x/p2"]);
@@ -1025,7 +1167,11 @@ export function stateLabel(state: AgentState): string {
 }
 
 export function stateColor(state: AgentState): string {
-  return state === "live" ? "var(--spexr-df-live)" : state === "idle" ? "var(--spexr-df-idle)" : "var(--spexr-df-archived)";
+  return state === "live"
+    ? "var(--spexr-df-live)"
+    : state === "idle"
+      ? "var(--spexr-df-idle)"
+      : "var(--spexr-df-archived)";
 }
 
 export interface ProjectGroup {
@@ -1064,17 +1210,22 @@ git commit -m "feat(darkfactory): frontend formatters (time, state, grouping)"
 ### Task 8: Service proxy + client dispatcher
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-service-proxy.ts`
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-client.ts`
 
 **Interfaces:**
+
 - Produces: `SpexrDarkfactoryServiceProxy` (Symbol), `SpexrDarkfactoryClientDispatcher` + `SpexrDarkfactoryClientToken`, with `onAgentsChanged$: Event<AgentSession[]>`.
 
 - [ ] **Step 1: Write the proxy Symbol module (mirrors `agent-service-proxy.ts`)**
 
 ```ts
 import { WebSocketConnectionProvider } from "@theia/core/lib/browser/messaging/ws-connection-provider";
-import { DARKFACTORY_SERVICE_PATH, type SpexrDarkfactoryService } from "../../common/darkfactory-protocol.js";
+import {
+  DARKFACTORY_SERVICE_PATH,
+  type SpexrDarkfactoryService,
+} from "../../common/darkfactory-protocol.js";
 
 export const SpexrDarkfactoryServiceProxy = Symbol("SpexrDarkfactoryServiceProxy");
 export { DARKFACTORY_SERVICE_PATH, WebSocketConnectionProvider };
@@ -1116,9 +1267,11 @@ git commit -m "feat(darkfactory): frontend RPC proxy + client dispatcher"
 ### Task 9: Widget
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-widget.tsx`
 
 **Interfaces:**
+
 - Consumes: `SpexrDarkfactoryServiceProxy`, `SpexrDarkfactoryClientDispatcher`, formatters (Task 7), `WorkspaceService`, `ClipboardService`.
 - Produces: `SpexrDarkfactoryWidget` with static `ID = "spexr.view.darkfactory"`.
 
@@ -1142,7 +1295,8 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
   static readonly ID = "spexr.view.darkfactory";
 
   @inject(SpexrDarkfactoryServiceProxy) private readonly service!: SpexrDarkfactoryService;
-  @inject(SpexrDarkfactoryClientDispatcher) private readonly client!: SpexrDarkfactoryClientDispatcher;
+  @inject(SpexrDarkfactoryClientDispatcher)
+  private readonly client!: SpexrDarkfactoryClientDispatcher;
   @inject(WorkspaceService) private readonly workspace!: WorkspaceService;
   @inject(ClipboardService) private readonly clipboard!: ClipboardService;
 
@@ -1181,7 +1335,11 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const now = Date.now();
     const groups = groupByProject(this.agents);
     if (groups.length === 0) {
-      return <div className="spexr-df-empty">No Claude agents found. Start a session to see it here.</div>;
+      return (
+        <div className="spexr-df-empty">
+          No Claude agents found. Start a session to see it here.
+        </div>
+      );
     }
     return (
       <div className="spexr-df-root">
@@ -1192,15 +1350,23 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
               <code className="spexr-df-path">{g.projectPath}</code>
               <span className="spexr-df-actions">
                 <button onClick={() => this.openInSpexr(g.projectPath)}>Open in SPEXR</button>
-                <button onClick={() => this.service.revealInFileManager(g.projectPath)}>Reveal</button>
+                <button onClick={() => this.service.revealInFileManager(g.projectPath)}>
+                  Reveal
+                </button>
                 <button onClick={() => this.clipboard.writeText(g.projectPath)}>Copy path</button>
               </span>
             </header>
             {g.sessions.map((a) => (
               <article className="spexr-df-card" key={a.sessionId}>
-                <span className="spexr-df-led" style={{ background: stateColor(a.state) }} title={stateLabel(a.state)} />
+                <span
+                  className="spexr-df-led"
+                  style={{ background: stateColor(a.state) }}
+                  title={stateLabel(a.state)}
+                />
                 {a.gitBranch && <span className="spexr-df-branch">{a.gitBranch}</span>}
-                <span className="spexr-df-summary">{this.summaries.get(a.sessionId) ?? a.lastPrompt}</span>
+                <span className="spexr-df-summary">
+                  {this.summaries.get(a.sessionId) ?? a.lastPrompt}
+                </span>
                 <span className="spexr-df-meta">
                   {a.mode && <em>{a.mode}</em>}
                   {a.permissionMode && <em>{a.permissionMode}</em>}
@@ -1232,16 +1398,58 @@ Create `packages/theia-extensions/src/browser/darkfactory/darkfactory.css` (impo
   padding: 16px;
   overflow: auto;
 }
-.spexr-df-group { margin-bottom: 24px; }
-.spexr-df-group-head { display: flex; align-items: baseline; gap: 12px; }
-.spexr-df-project { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
-.spexr-df-path { font-family: var(--theia-code-font-family); opacity: 0.6; font-size: 11px; }
-.spexr-df-card { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--theia-editorWidget-border); }
-.spexr-df-led { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.spexr-df-card:has(.spexr-df-led[title="Live"]) .spexr-df-led { animation: spexr-df-pulse 1.6s ease-in-out infinite; }
-@keyframes spexr-df-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-.spexr-df-summary { flex: 1; }
-.spexr-df-meta { display: flex; gap: 8px; opacity: 0.7; font-size: 11px; }
+.spexr-df-group {
+  margin-bottom: 24px;
+}
+.spexr-df-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.spexr-df-project {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.spexr-df-path {
+  font-family: var(--theia-code-font-family);
+  opacity: 0.6;
+  font-size: 11px;
+}
+.spexr-df-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--theia-editorWidget-border);
+}
+.spexr-df-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.spexr-df-card:has(.spexr-df-led[title="Live"]) .spexr-df-led {
+  animation: spexr-df-pulse 1.6s ease-in-out infinite;
+}
+@keyframes spexr-df-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.spexr-df-summary {
+  flex: 1;
+}
+.spexr-df-meta {
+  display: flex;
+  gap: 8px;
+  opacity: 0.7;
+  font-size: 11px;
+}
 ```
 
 Match the existing convention for loading CSS in this package (the smart-search widget shows how). Adjust selectors to the repo's approach if styles are injected differently.
@@ -1261,10 +1469,12 @@ git commit -m "feat(darkfactory): agent overview widget"
 ### Task 10: View contribution + wiring
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/darkfactory/darkfactory-view-contribution.ts`
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 7–9.
 - Produces: `SpexrDarkfactoryViewContribution` (opens the tab, command `spexr.view.darkfactory.toggle`).
 
@@ -1298,8 +1508,14 @@ Add imports:
 ```ts
 import { SpexrDarkfactoryWidget } from "./darkfactory/darkfactory-widget.js";
 import { SpexrDarkfactoryViewContribution } from "./darkfactory/darkfactory-view-contribution.js";
-import { SpexrDarkfactoryServiceProxy, DARKFACTORY_SERVICE_PATH } from "./darkfactory/darkfactory-service-proxy.js";
-import { SpexrDarkfactoryClientDispatcher, SpexrDarkfactoryClientToken } from "./darkfactory/darkfactory-client.js";
+import {
+  SpexrDarkfactoryServiceProxy,
+  DARKFACTORY_SERVICE_PATH,
+} from "./darkfactory/darkfactory-service-proxy.js";
+import {
+  SpexrDarkfactoryClientDispatcher,
+  SpexrDarkfactoryClientToken,
+} from "./darkfactory/darkfactory-client.js";
 ```
 
 Inside the module callback (mirroring the Welcome tab + the search proxy-with-client):
@@ -1340,6 +1556,7 @@ Expected: webpack build succeeds (backend + frontend bundles include the new fil
 - [ ] **Step 5: Manual end-to-end verification**
 
 Launch SPEXR. Open the Darkfactory tab (Cmd+Shift+D). Verify:
+
 - Cards appear grouped by project for machine-wide sessions.
 - A session currently running in a terminal shows the pulsing Live light; others show Idle.
 - Each card fills in a one-line summary shortly after load.

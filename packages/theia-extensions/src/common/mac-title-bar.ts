@@ -90,7 +90,10 @@ export function zoomFactor(level: number): number {
  * circles' centre is the bar's centre at the bar's height in points (44 ×
  * the zoom factor). The horizontal place stays put: the lights do not scale.
  */
-export function trafficLightPosition(geometry: LightsGeometry, factor = 1): { x: number; y: number } {
+export function trafficLightPosition(
+  geometry: LightsGeometry,
+  factor = 1,
+): { x: number; y: number } {
   const barPt = TITLE_BAR_HEIGHT * factor;
   return {
     x: TITLE_BAR_PADDING - geometry.circle.insetX,
@@ -138,7 +141,10 @@ export interface WindowChrome {
  */
 export function macWindowChrome(platform: string, release: string): WindowChrome {
   if (platform !== "darwin") return {};
-  return { titleBarStyle: "hiddenInset", trafficLightPosition: trafficLightPosition(lightsGeometry(darwinMajor(release))) };
+  return {
+    titleBarStyle: "hiddenInset",
+    trafficLightPosition: trafficLightPosition(lightsGeometry(darwinMajor(release))),
+  };
 }
 
 /**
@@ -174,7 +180,11 @@ export interface FullScreenSource {
  * reopens a window in full screen, but a reload, or a transition that ends
  * while the page starts, would otherwise go unseen.
  */
-export function followFullScreen(mac: boolean, source: FullScreenSource, show: (lights: boolean) => void): void {
+export function followFullScreen(
+  mac: boolean,
+  source: FullScreenSource,
+  show: (lights: boolean) => void,
+): void {
   if (!mac) return;
   source.onWindowEvent(FULL_SCREEN_EVENTS.enter, () => show(trafficLightInset(mac, true)));
   source.onWindowEvent(FULL_SCREEN_EVENTS.leave, () => show(trafficLightInset(mac, false)));

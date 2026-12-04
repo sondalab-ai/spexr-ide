@@ -26,7 +26,12 @@ export const TOASTS_SHOWN = 3;
 export const ANNOUNCEMENT_MAX = 1000;
 
 /** The words a severity is announced with: the tone a sighted user reads off the glyph. */
-const PREFIX: Record<ToastNote["type"], string> = { info: "", progress: "", warning: "Warning: ", error: "Error: " };
+const PREFIX: Record<ToastNote["type"], string> = {
+  info: "",
+  progress: "",
+  warning: "Warning: ",
+  error: "Error: ",
+};
 
 /**
  * What to announce for an update of Theia's notifications, and the toasts
@@ -51,7 +56,13 @@ export function toastAnnouncements(
     let text = plain(toast.message).replace(/\s+/g, " ").trim();
     if (!text) return [];
     if (text.length > ANNOUNCEMENT_MAX) text = `${text.slice(0, ANNOUNCEMENT_MAX - 1).trimEnd()}…`;
-    return [{ messageId: toast.messageId, region: toast.type === "error" ? "alert" : "polite", text: PREFIX[toast.type] + text }];
+    return [
+      {
+        messageId: toast.messageId,
+        region: toast.type === "error" ? "alert" : "polite",
+        text: PREFIX[toast.type] + text,
+      },
+    ];
   });
   return { announce, shown: new Set(onScreen.map((toast) => toast.messageId)) };
 }
@@ -65,7 +76,8 @@ export interface TextNode {
 }
 
 /** Elements that end a line: their text is set apart from their neighbours'. */
-const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIGCAPTION|FIGURE|FOOTER|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TBODY|TD|TH|THEAD|TR|UL)$/;
+const BLOCK =
+  /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIGCAPTION|FIGURE|FOOTER|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TBODY|TD|TH|THEAD|TR|UL)$/;
 
 /**
  * A message's text, from its parsed HTML: the text nodes in order, with a

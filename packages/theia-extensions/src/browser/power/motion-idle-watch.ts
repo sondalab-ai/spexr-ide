@@ -9,14 +9,27 @@ const POINTER_EVENTS = ["pointerdown", "pointermove", "wheel"] as const;
  * time; a single timer re-checks at the idle deadline. Returns a stop
  * function that removes every listener and timer.
  */
-export function watchMotionIdle(win: Window, doc: Document, apply: (paused: boolean) => void): () => void {
-  const state: MotionIdleState = { focused: doc.hasFocus(), hidden: doc.hidden, lastInputAt: Date.now() };
+export function watchMotionIdle(
+  win: Window,
+  doc: Document,
+  apply: (paused: boolean) => void,
+): () => void {
+  const state: MotionIdleState = {
+    focused: doc.hasFocus(),
+    hidden: doc.hidden,
+    lastInputAt: Date.now(),
+  };
   let paused = false;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
   let blurTimer: ReturnType<typeof setTimeout> | undefined;
   const cleanups: Array<() => void> = [];
 
-  const listen = (target: EventTarget, type: string, handler: () => void, options?: AddEventListenerOptions): void => {
+  const listen = (
+    target: EventTarget,
+    type: string,
+    handler: () => void,
+    options?: AddEventListenerOptions,
+  ): void => {
     target.addEventListener(type, handler, options);
     cleanups.push(() => target.removeEventListener(type, handler, options));
   };

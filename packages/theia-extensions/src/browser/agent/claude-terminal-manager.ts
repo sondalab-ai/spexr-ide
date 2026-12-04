@@ -11,7 +11,11 @@ import { nls } from "@theia/core/lib/common/nls";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
 import { TerminalService } from "@theia/terminal/lib/browser/base/terminal-service";
 import { AGENT_TERMINAL_KIND } from "../terminal/terminal-style.js";
-import { evictOnAttachFailure, isReusableTerminal, isTerminalLive } from "../terminal/terminal-liveness.js";
+import {
+  evictOnAttachFailure,
+  isReusableTerminal,
+  isTerminalLive,
+} from "../terminal/terminal-liveness.js";
 import type { TerminalWidget } from "@theia/terminal/lib/browser/base/terminal-widget";
 import type { MemoryLinkStatus } from "../../common/agent-protocol.js";
 import { SpexrAgentServiceProxy } from "./agent-service-proxy.js";
@@ -46,7 +50,6 @@ import {
 import { CLAUDE_TERMINAL_ID } from "./claude-terminal-id.js";
 
 export { CLAUDE_TERMINAL_ID };
-
 
 /** Quiet period after the last PTY output that signals the TUI finished rendering. */
 const READY_IDLE_MS = 1_200;
@@ -148,7 +151,11 @@ export class ClaudeTerminalManager {
     if (existing) {
       // A terminal restored from the saved layout runs in the remembered folder.
       // Only in a trusted workspace: an adopted terminal is a running agent the composer and the flows then write to.
-      if (target === this.agentRootUri() && (await this.isTrusted()) && (await isTerminalLive(existing))) {
+      if (
+        target === this.agentRootUri() &&
+        (await this.isTrusted()) &&
+        (await isTerminalLive(existing))
+      ) {
         this.widget = existing;
         this.runningRoot = target;
         existing.setTitle(this.title(undefined, target));
@@ -184,7 +191,12 @@ export class ClaudeTerminalManager {
     await this.loadAgentRoot();
     const target = rootUri ?? this.agentRootUri();
     if (target) {
-      await this.preferences.set(SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE, expert.id, PreferenceScope.Folder, target);
+      await this.preferences.set(
+        SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE,
+        expert.id,
+        PreferenceScope.Folder,
+        target,
+      );
     }
     if (
       this.widget &&
@@ -213,7 +225,12 @@ export class ClaudeTerminalManager {
     await this.loadAgentRoot();
     const target = rootUri ?? this.agentRootUri();
     if (target) {
-      await this.preferences.set(SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE, "", PreferenceScope.Folder, target);
+      await this.preferences.set(
+        SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE,
+        "",
+        PreferenceScope.Folder,
+        target,
+      );
     }
     this.disposeCurrent();
     return this.launchSession(undefined, target);
@@ -221,7 +238,8 @@ export class ClaudeTerminalManager {
 
   /** The expert stored as active for a folder (the agent's own by default). */
   activeExpertId(rootUri = this.rootUri()): string | undefined {
-    const stored = this.preferences.get<string>(SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE, "", rootUri) ?? "";
+    const stored =
+      this.preferences.get<string>(SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE, "", rootUri) ?? "";
     return stored.trim() || undefined;
   }
 
@@ -305,7 +323,9 @@ export class ClaudeTerminalManager {
       ? nls.localize("spexr/agent/expertTitle", "Agent · {0}", expert.name)
       : nls.localize("spexr/agent/title", "Agent");
     const root = this.workspace.tryGetRoots().find((r) => r.resource.toString() === rootUri);
-    return root && this.workspace.tryGetRoots().length > 1 ? `${base} · ${root.resource.path.base}` : base;
+    return root && this.workspace.tryGetRoots().length > 1
+      ? `${base} · ${root.resource.path.base}`
+      : base;
   }
 
   private async resolveExpert(
@@ -368,7 +388,10 @@ export class ClaudeTerminalManager {
       await this.linkMemory(workspaceRoot, account.configDir.trim() || undefined);
       // A fresh id per launch: Claude refuses `--session-id` for one that already exists.
       const sessionId = generateUuid();
-      const { args: shellArgs, applied } = withSessionId(await this.buildShellArgs(workspaceRoot, expert?.id), sessionId);
+      const { args: shellArgs, applied } = withSessionId(
+        await this.buildShellArgs(workspaceRoot, expert?.id),
+        sessionId,
+      );
       await this.launch(workspaceRoot, account, shellArgs, expert, root.resource.toString());
       // Only an id the launch carried is the session's; one that was left out must not be followed.
       if (applied) this.rememberSessionId(root.resource.toString(), sessionId);
@@ -678,7 +701,9 @@ export class ClaudeTerminalManager {
   }
 
   private executablePath(): string {
-    return this.preferences.get<string>(SPEXR_CLAUDE_EXECUTABLE_PREFERENCE, "", this.rootUri()) ?? "";
+    return (
+      this.preferences.get<string>(SPEXR_CLAUDE_EXECUTABLE_PREFERENCE, "", this.rootUri()) ?? ""
+    );
   }
 
   /**
@@ -724,6 +749,11 @@ export class ClaudeTerminalManager {
       await this.preferences.set(SPEXR_CLAUDE_ACTIVE_PROFILE_PREFERENCE, id, PreferenceScope.User);
       return;
     }
-    await this.preferences.set(SPEXR_CLAUDE_ACTIVE_PROFILE_PREFERENCE, id, PreferenceScope.Folder, root);
+    await this.preferences.set(
+      SPEXR_CLAUDE_ACTIVE_PROFILE_PREFERENCE,
+      id,
+      PreferenceScope.Folder,
+      root,
+    );
   }
 }

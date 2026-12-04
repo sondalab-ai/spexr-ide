@@ -46,7 +46,10 @@ A paragraph with **bold**, *emphasis* and \`code\`.
 async function tokenClasses(page: Page, file: string): Promise<string[] | null> {
   return page.evaluate((name) => {
     const widget = [...document.querySelectorAll<HTMLElement>("[id]")].find(
-      (w) => w.id.includes(name) && !!w.querySelector(".monaco-editor") && w.getBoundingClientRect().width > 0,
+      (w) =>
+        w.id.includes(name) &&
+        !!w.querySelector(".monaco-editor") &&
+        w.getBoundingClientRect().width > 0,
     );
     if (!widget) return null;
     const classes = new Set<string>();
@@ -58,7 +61,10 @@ async function tokenClasses(page: Page, file: string): Promise<string[] | null> 
 }
 
 test.describe("VS Code builtins", () => {
-  test("a spec file is highlighted by the builtin Markdown grammar", async ({ page, workspace }) => {
+  test("a spec file is highlighted by the builtin Markdown grammar", async ({
+    page,
+    workspace,
+  }) => {
     const file = path.join(workspace, "docs/specs", FILE);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, SPEC, "utf8");

@@ -29,7 +29,11 @@ export interface InspectedValues {
 
 /** The user's own `editor.glyphMargin`, narrowest scope first; undefined when none is set. */
 export function explicitGlyphMargin(inspection: InspectedValues | undefined): boolean | undefined {
-  for (const value of [inspection?.workspaceFolderValue, inspection?.workspaceValue, inspection?.globalValue]) {
+  for (const value of [
+    inspection?.workspaceFolderValue,
+    inspection?.workspaceValue,
+    inspection?.globalValue,
+  ]) {
     if (typeof value === "boolean") return value;
   }
   return undefined;
@@ -43,7 +47,10 @@ export interface GlyphLaneSources {
 }
 
 /** The `glyphMargin` option to set on an editor of `uri`, or undefined to leave it alone. */
-export function glyphMarginOption(sources: GlyphLaneSources, uri: string): { glyphMargin: boolean } | undefined {
+export function glyphMarginOption(
+  sources: GlyphLaneSources,
+  uri: string,
+): { glyphMargin: boolean } | undefined {
   const lane = glyphLane({
     explicit: explicitGlyphMargin(sources.inspect()),
     debugActive: sources.sessionCount() > 0,
@@ -82,7 +89,10 @@ export class GlyphLaneModel {
 /** The slice of an editor the lane updates: its Monaco control, which reports the options it holds (`getRawOptions`, merged by every `updateOptions`). */
 export interface LaneEditor {
   readonly uri: { toString(): string };
-  getControl(): { getRawOptions(): { glyphMargin?: boolean | undefined }; updateOptions(options: { glyphMargin: boolean }): void };
+  getControl(): {
+    getRawOptions(): { glyphMargin?: boolean | undefined };
+    updateOptions(options: { glyphMargin: boolean }): void;
+  };
 }
 
 /**
@@ -92,7 +102,10 @@ export interface LaneEditor {
  * off after it), and an editor whose preference decides (no option) is never
  * touched.
  */
-export function refreshGlyphLanes(editors: Iterable<LaneEditor>, model: Pick<GlyphLaneModel, "optionFor">): void {
+export function refreshGlyphLanes(
+  editors: Iterable<LaneEditor>,
+  model: Pick<GlyphLaneModel, "optionFor">,
+): void {
   for (const editor of editors) {
     const option = model.optionFor(editor.uri.toString());
     const control = editor.getControl();

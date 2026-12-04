@@ -70,12 +70,12 @@ Most editors bolt an agent into a sidebar. SPEXR inverts the layout: the Claude 
 
 ### Requirements
 
-| Requirement | Notes |
-|---|---|
+| Requirement                                   | Notes                                                                                                                                                                                                                                                      |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Claude Code CLI installed & authenticated** | **Hard dependency.** SPEXR does not call the Anthropic API directly — it spawns your locally installed `claude` binary and reuses its stored credentials (`~/.claude`). No `ANTHROPIC_API_KEY` is read. A missing or ambiguous binary is a blocking error. |
-| Node.js ≥ 22.17.0 | `.nvmrc` pins the dev version; `nvm use` picks it up. |
-| pnpm ≥ 9 | `corepack enable` is enough; the repo pins `pnpm@9.12.0`. |
-| Git | Required for the spec → diff → PR flow. |
+| Node.js ≥ 22.17.0                             | `.nvmrc` pins the dev version; `nvm use` picks it up.                                                                                                                                                                                                      |
+| pnpm ≥ 9                                      | `corepack enable` is enough; the repo pins `pnpm@9.12.0`.                                                                                                                                                                                                  |
+| Git                                           | Required for the spec → diff → PR flow.                                                                                                                                                                                                                    |
 
 Verify the CLI before launching SPEXR:
 
@@ -108,12 +108,14 @@ Download the latest installer from the [Releases page](https://github.com/sondal
 #### Linux
 
 **AppImage (any distro):**
+
 ```bash
 chmod +x SPEXR-<version>-linux-x64.AppImage
 ./SPEXR-<version>-linux-x64.AppImage
 ```
 
 **Debian / Ubuntu:**
+
 ```bash
 sudo dpkg -i SPEXR-<version>-linux-x64.deb
 # then launch via Applications menu or:
@@ -172,9 +174,9 @@ Each spec can carry its own knowledge base — kickoff briefs, customer feedback
 - **From the Spec view** — open a spec; the tab toolbar exposes:
   - **Send to agent** (rocket icon) — hands the spec body to the Claude session.
   - **Add context** (library icon) — quick pick:
-    - *From file…* — copies one or more local files into `.context/<slug>/`. Filename collisions get a `-2`, `-3` suffix.
-    - *From URL…* — appends `- [label](url) — YYYY-MM-DD` to `.context/<slug>/_links.md`.
-- **From the Spec list panel** — every spec offers *Send to agent* (primary) and *Open* (secondary).
+    - _From file…_ — copies one or more local files into `.context/<slug>/`. Filename collisions get a `-2`, `-3` suffix.
+    - _From URL…_ — appends `- [label](url) — YYYY-MM-DD` to `.context/<slug>/_links.md`.
+- **From the Spec list panel** — every spec offers _Send to agent_ (primary) and _Open_ (secondary).
 
 Context is storage-only for now: files and links sit next to the spec, ready for the agent to load on a future handoff.
 
@@ -274,23 +276,23 @@ tag push
             └─ release  GitHub Release + installer attachments (needs all builds)
 ```
 
-| Job | Runner | Artifacts |
-|---|---|---|
-| `e2e` | `ubuntu-latest` | Playwright HTML report (on failure, 7-day retention) |
-| `build / mac` | `macos-latest` | `SPEXR-<v>-mac-{x64,arm64}.{dmg,zip}` |
-| `build / win` | `windows-latest` | `SPEXR-<v>-win-x64.{exe,zip}` |
-| `build / linux` | `ubuntu-latest` | `SPEXR-<v>-linux-x64.{AppImage,deb}` |
-| `release` | `ubuntu-latest` | GitHub Release (auto-created, changelog body) |
+| Job             | Runner           | Artifacts                                            |
+| --------------- | ---------------- | ---------------------------------------------------- |
+| `e2e`           | `ubuntu-latest`  | Playwright HTML report (on failure, 7-day retention) |
+| `build / mac`   | `macos-latest`   | `SPEXR-<v>-mac-{x64,arm64}.{dmg,zip}`                |
+| `build / win`   | `windows-latest` | `SPEXR-<v>-win-x64.{exe,zip}`                        |
+| `build / linux` | `ubuntu-latest`  | `SPEXR-<v>-linux-x64.{AppImage,deb}`                 |
+| `release`       | `ubuntu-latest`  | GitHub Release (auto-created, changelog body)        |
 
 The E2E job is a hard gate: if any Playwright test fails the build and release jobs do not run.
 
 #### Code signing (current state)
 
-| Platform | Status | Notes |
-|---|---|---|
-| macOS | **Unsigned** | `CSC_IDENTITY_AUTO_DISCOVERY: false` in CI. Users must right-click → Open on first launch. Add `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` to repo secrets to enable notarized builds. |
-| Windows | **Unsigned** | SmartScreen warns on first run. Add an EV certificate secret to enable signing. |
-| Linux | N/A | No signing required for AppImage/deb. |
+| Platform | Status       | Notes                                                                                                                                                                                                  |
+| -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| macOS    | **Unsigned** | `CSC_IDENTITY_AUTO_DISCOVERY: false` in CI. Users must right-click → Open on first launch. Add `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` to repo secrets to enable notarized builds. |
+| Windows  | **Unsigned** | SmartScreen warns on first run. Add an EV certificate secret to enable signing.                                                                                                                        |
+| Linux    | N/A          | No signing required for AppImage/deb.                                                                                                                                                                  |
 
 #### Running E2E
 
@@ -304,8 +306,8 @@ Some behaviour needs a running application and cannot be asserted from a test �
 whether the source-control panel notices a change made from a terminal, for one.
 Those checks live in [`docs/testing/`](docs/testing/), one file per area:
 
-| Area | File |
-|---|---|
+| Area            | File                                                                   |
+| --------------- | ---------------------------------------------------------------------- |
 | Git integration | [`docs/testing/git-manual-tests.md`](docs/testing/git-manual-tests.md) |
 
 ### Contributing workflow
@@ -319,7 +321,7 @@ SPEXR dogfoods its own spec-driven flow:
 5. **Keep specs honest.** When behavior supersedes an AC, mark it (strike-through + pointer to the new AC) rather than deleting history — see `docs/specs/0002-agent-transport.md`.
 6. **Open a PR** against the AC it satisfies. Humans handle commits and merges.
 
-Conventions: TypeScript strict, no dead code or speculative abstractions, comments only for non-obvious *why*, follow the surrounding style (`.editorconfig` + `.prettierrc.json` are authoritative). `pnpm format` before pushing.
+Conventions: TypeScript strict, no dead code or speculative abstractions, comments only for non-obvious _why_, follow the surrounding style (`.editorconfig` + `.prettierrc.json` are authoritative). `pnpm format` before pushing.
 
 ---
 

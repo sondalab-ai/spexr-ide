@@ -4,14 +4,22 @@ import { routeTodo } from "./todo-routing.js";
 
 const INSTALLED = ["software-engineering", "marketing", "review"];
 
-function choice(pick: string, probabilities: Record<string, number>, model: "kev-4b" | "kev-0.6b" = "kev-4b"): Decision {
+function choice(
+  pick: string,
+  probabilities: Record<string, number>,
+  model: "kev-4b" | "kev-0.6b" = "kev-4b",
+): Decision {
   return { type: "choice", choice: pick, confidence: probabilities[pick]!, probabilities, model };
 }
 
 describe("routeTodo", () => {
   it("hands the item over on its own when the model is sure enough", () => {
     const d = choice("marketing", { "software-engineering": 0.05, marketing: 0.9, review: 0.05 });
-    expect(routeTodo(d, INSTALLED)).toEqual({ kind: "auto", expertId: "marketing", confidence: 0.9 });
+    expect(routeTodo(d, INSTALLED)).toEqual({
+      kind: "auto",
+      expertId: "marketing",
+      confidence: 0.9,
+    });
   });
 
   it("asks when the model is unsure, most likely expert first and selected", () => {
@@ -30,11 +38,17 @@ describe("routeTodo", () => {
   it("holds each model to its own threshold", () => {
     const probs = { "software-engineering": 0.75, marketing: 0.2, review: 0.05 };
     expect(routeTodo(choice("software-engineering", probs, "kev-4b"), INSTALLED).kind).toBe("auto");
-    expect(routeTodo(choice("software-engineering", probs, "kev-0.6b"), INSTALLED).kind).toBe("ask");
+    expect(routeTodo(choice("software-engineering", probs, "kev-0.6b"), INSTALLED).kind).toBe(
+      "ask",
+    );
   });
 
   it("never lets the light model act alone, however sure it says it is", () => {
-    const d = choice("marketing", { "software-engineering": 0.005, marketing: 0.99, review: 0.005 }, "kev-0.6b");
+    const d = choice(
+      "marketing",
+      { "software-engineering": 0.005, marketing: 0.99, review: 0.005 },
+      "kev-0.6b",
+    );
     expect(routeTodo(d, INSTALLED)).toMatchObject({ kind: "ask", preselect: "marketing" });
   });
 

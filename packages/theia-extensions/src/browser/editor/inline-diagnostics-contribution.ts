@@ -7,8 +7,17 @@ import { MonacoEditor } from "@theia/monaco/lib/browser/monaco-editor";
 import { ProblemManager } from "@theia/markers/lib/browser/problem/problem-manager";
 import * as monaco from "@theia/monaco-editor-core";
 import { SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE } from "../preferences/spexr-preferences.js";
-import { displayWidth, inlineClass, plainTextBlock, type InlineDiagnostic, type InlineLayout } from "./inline-diagnostics.js";
-import { InlineDiagnosticsRefresher, type InlineEditorPort } from "./inline-diagnostics-refresher.js";
+import {
+  displayWidth,
+  inlineClass,
+  plainTextBlock,
+  type InlineDiagnostic,
+  type InlineLayout,
+} from "./inline-diagnostics.js";
+import {
+  InlineDiagnosticsRefresher,
+  type InlineEditorPort,
+} from "./inline-diagnostics-refresher.js";
 
 /**
  * Draws each warning and error of an open file as a chip after its line
@@ -30,19 +39,24 @@ export class SpexrInlineDiagnosticsContribution implements FrontendApplicationCo
   @inject(EditorManager) private readonly editors!: EditorManager;
   @inject(PreferenceService) private readonly preferences!: PreferenceService;
 
-  private readonly collections = new Map<MonacoEditor, monaco.editor.IEditorDecorationsCollection>();
+  private readonly collections = new Map<
+    MonacoEditor,
+    monaco.editor.IEditorDecorationsCollection
+  >();
   private readonly listeners = new Map<MonacoEditor, DisposableCollection>();
   private refresher!: InlineDiagnosticsRefresher;
 
   onStart(): void {
     this.refresher = new InlineDiagnosticsRefresher({
       editors: () => this.ports(),
-      enabled: () => this.preferences.get<boolean>(SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE, true) !== false,
+      enabled: () =>
+        this.preferences.get<boolean>(SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE, true) !== false,
       warn: (message, error) => console.warn(`[spexr] ${message}`, error),
     });
     this.problems.onDidChangeMarkers((uri) => this.refresher.markersChanged(uri.toString()));
     this.preferences.onPreferenceChanged((e) => {
-      if (e.preferenceName === SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE) this.refresher.schedule();
+      if (e.preferenceName === SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE)
+        this.refresher.schedule();
     });
     this.editors.onCreated((widget) => this.track(widget));
     this.editors.onCurrentEditorChanged(() => this.refresher.schedule());
@@ -66,7 +80,13 @@ export class SpexrInlineDiagnosticsContribution implements FrontendApplicationCo
         uri: resource.toString(),
         visible: widget.isVisible,
         markers: () =>
-          this.problems.findMarkers({ uri: resource }).map((m) => ({ line: m.data.range.start.line + 1, severity: m.data.severity, message: m.data.message })),
+          this.problems
+            .findMarkers({ uri: resource })
+            .map((m) => ({
+              line: m.data.range.start.line + 1,
+              severity: m.data.severity,
+              message: m.data.message,
+            })),
         layout: () => this.layout(editor),
         apply: (shown) => this.apply(editor, shown),
         clear: () => this.collections.get(editor)?.clear(),
@@ -79,14 +99,18 @@ export class SpexrInlineDiagnosticsContribution implements FrontendApplicationCo
     const control = editor.getControl();
     const model = control.getModel();
     const info = control.getLayoutInfo();
-    const charWidth = control.getOption(monaco.editor.EditorOption.fontInfo).typicalHalfwidthCharacterWidth || 8;
+    const charWidth =
+      control.getOption(monaco.editor.EditorOption.fontInfo).typicalHalfwidthCharacterWidth || 8;
     const wrapAt = control.getOption(monaco.editor.EditorOption.wrappingInfo).wrappingColumn;
     const columns = wrapAt > 0 ? wrapAt : Math.floor(info.contentWidth / charWidth);
     const tabSize = model?.getOptions().tabSize ?? 4;
     return {
       columns,
       lineCount: model?.getLineCount() ?? 0,
-      lineLength: (line) => (model && line <= model.getLineCount() ? displayWidth(model.getLineContent(line), tabSize, columns) : 0),
+      lineLength: (line) =>
+        model && line <= model.getLineCount()
+          ? displayWidth(model.getLineContent(line), tabSize, columns)
+          : 0,
     };
   }
 
@@ -106,7 +130,12 @@ export class SpexrInlineDiagnosticsContribution implements FrontendApplicationCo
           range: new monaco.Range(d.line, end, d.line, end),
           options: {
             showIfCollapsed: true,
-            after: { content: d.text, inlineClassName: inlineClass(d.tone), inlineClassNameAffectsLetterSpacing: true, cursorStops: monaco.editor.InjectedTextCursorStops.None },
+            after: {
+              content: d.text,
+              inlineClassName: inlineClass(d.tone),
+              inlineClassNameAffectsLetterSpacing: true,
+              cursorStops: monaco.editor.InjectedTextCursorStops.None,
+            },
             // The whole message, as plain text: nothing in it is Markdown or a command.
             hoverMessage: { value: plainTextBlock(d.full), isTrusted: false },
           },

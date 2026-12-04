@@ -16,8 +16,12 @@ const SESSION_FLAGS = ["--session-id", "--resume", "-r", "--continue", "-c"];
  * which is where a launch profile's wrapper command receives it too (the args
  * follow the command in the `-c` line, see {@link launchLine}).
  */
-export function withSessionId(shellArgs: readonly string[], sessionId: string): { args: string[]; applied: boolean } {
-  if (shellArgs.some((a) => SESSION_FLAGS.includes(a) || a.startsWith("--session-id="))) return { args: [...shellArgs], applied: false };
+export function withSessionId(
+  shellArgs: readonly string[],
+  sessionId: string,
+): { args: string[]; applied: boolean } {
+  if (shellArgs.some((a) => SESSION_FLAGS.includes(a) || a.startsWith("--session-id=")))
+    return { args: [...shellArgs], applied: false };
   return { args: [...shellArgs, "--session-id", sessionId], applied: true };
 }
 
@@ -35,7 +39,9 @@ export function shellQuote(arg: string): string {
  */
 export function launchLine(plan: LaunchPlan, shellArgs: readonly string[]): string {
   const bin = plan.unquoted ? plan.command : shellQuote(plan.command);
-  const account = plan.exportConfigDir ? `export CLAUDE_CONFIG_DIR=${shellQuoteConfigDir(plan.exportConfigDir)}` : "unset CLAUDE_CONFIG_DIR";
+  const account = plan.exportConfigDir
+    ? `export CLAUDE_CONFIG_DIR=${shellQuoteConfigDir(plan.exportConfigDir)}`
+    : "unset CLAUDE_CONFIG_DIR";
   return `${account}; ${[bin, ...shellArgs.map(shellQuote)].join(" ")}`;
 }
 

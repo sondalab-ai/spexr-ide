@@ -45,10 +45,10 @@ describe("readFollowChunk", () => {
   });
 
   it("holds back a line still being written until its newline arrives", async () => {
-    await writeFile(file, "a\n{\"half");
+    await writeFile(file, 'a\n{"half');
     const first = await readFollowChunk(file, undefined, 1024);
     expect(first.lines).toEqual(["a"]);
-    await appendFile(file, "\":1}\n");
+    await appendFile(file, '":1}\n');
     const second = await readFollowChunk(file, first.cursor, 1024);
     expect(second.lines).toEqual(['{"half":1}']);
   });

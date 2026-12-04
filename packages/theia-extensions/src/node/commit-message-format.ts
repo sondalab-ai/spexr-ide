@@ -22,8 +22,14 @@ const PROSE_LINE_CHARS = 90;
  * "common") both name where code lives, never what it is about.
  */
 const CONTAINER_DIRS = new Set([
-  "packages", "apps", "src", "lib", "dist",
-  "browser", "node", "common",
+  "packages",
+  "apps",
+  "src",
+  "lib",
+  "dist",
+  "browser",
+  "node",
+  "common",
 ]);
 
 function segments(path: string): string[] {
@@ -177,7 +183,8 @@ export function splitDiffByFile(diff: string): DiffSides[] {
     if (!open) return;
     // A deletion has no post-image, so the file is named by the side that exists.
     const path = post && post !== "/dev/null" ? post : pre;
-    if (path && path !== "/dev/null") out.push({ path, added: added.join("\n"), removed: removed.join("\n") });
+    if (path && path !== "/dev/null")
+      out.push({ path, added: added.join("\n"), removed: removed.join("\n") });
   };
   for (const line of diff.split("\n")) {
     if (line.startsWith("diff --git ")) {
@@ -222,9 +229,8 @@ export function buildCommitPrompt(files: readonly StagedFile[], diff: string): s
   // only when skipping them would leave nothing to say.
   const production = files.filter((f) => !isTestPath(f.path));
   const named = collectNames(production, sides);
-  const { introduced, dropped } = named.introduced.length + named.dropped.length > 0
-    ? named
-    : collectNames(files, sides);
+  const { introduced, dropped } =
+    named.introduced.length + named.dropped.length > 0 ? named : collectNames(files, sides);
 
   const prose = sampleProse(files, sides);
 
@@ -241,11 +247,17 @@ export function buildCommitPrompt(files: readonly StagedFile[], diff: string): s
   if (introduced.length > 0) {
     parts.push(`\nThe change introduces: ${introduced.slice(0, MAX_ADDED_SYMBOLS).join(", ")}`);
   }
-  if (dropped.length > 0) parts.push(`The change drops: ${dropped.slice(0, MAX_REMOVED_SYMBOLS).join(", ")}`);
+  if (dropped.length > 0)
+    parts.push(`The change drops: ${dropped.slice(0, MAX_REMOVED_SYMBOLS).join(", ")}`);
   // Prose is the fallback, not a supplement: given both, the model answers about
   // the stylesheet comment it just read instead of the change it was shown.
   if (introduced.length + dropped.length === 0 && prose.length > 0) {
-    parts.push(`\nText added:\n${prose.slice(0, MAX_PROSE_LINES).map((l) => `- ${l}`).join("\n")}`);
+    parts.push(
+      `\nText added:\n${prose
+        .slice(0, MAX_PROSE_LINES)
+        .map((l) => `- ${l}`)
+        .join("\n")}`,
+    );
   }
   parts.push("\nWrite the one-line summary.");
   return parts.join("\n");
@@ -261,7 +273,10 @@ const MIN_PROSE_CHARS = 4;
  * that said what the change was never reached the model. Duplicates are dropped
  * for the same reason.
  */
-function sampleProse(files: readonly StagedFile[], sides: ReadonlyMap<string, DiffSides>): string[] {
+function sampleProse(
+  files: readonly StagedFile[],
+  sides: ReadonlyMap<string, DiffSides>,
+): string[] {
   const perFile = files
     .filter((f) => isProsePath(f.path) && sides.has(f.path))
     .map((f) =>

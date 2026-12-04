@@ -26,7 +26,9 @@ export function parseCpuTime(text: string): number {
   const m = text.trim().match(/^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);
   if (!m) return 0;
   const [, days, hours, minutes, seconds] = m;
-  return Number(days ?? 0) * 86400 + Number(hours ?? 0) * 3600 + Number(minutes) * 60 + Number(seconds);
+  return (
+    Number(days ?? 0) * 86400 + Number(hours ?? 0) * 3600 + Number(minutes) * 60 + Number(seconds)
+  );
 }
 
 /**
@@ -85,7 +87,9 @@ export function summarizeTree(
 
   // Depth-first over the tree, remembering whether we are below the backend.
   const root = byPid.get(pids.rootPid);
-  const stack: Array<{ row: ProcessRow; underBackend: boolean }> = root ? [{ row: root, underBackend: false }] : [];
+  const stack: Array<{ row: ProcessRow; underBackend: boolean }> = root
+    ? [{ row: root, underBackend: false }]
+    : [];
   const seen = new Set<number>();
   while (stack.length > 0) {
     const { row: r, underBackend } = stack.pop()!;

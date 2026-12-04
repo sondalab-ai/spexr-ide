@@ -22,8 +22,14 @@ import type { WorktreeRequest } from "./workspace.js";
 export interface RunnerPorts {
   launch(line: string, cwd: string): Promise<{ terminalId: number; processId: number }>;
   onExit(terminalId: number, listener: () => void): () => void;
-  watchClaude(req: { sessionId: string; configDir: string; permissionMode?: string }, listener: (e: WatchEvent) => void): TaskWatch;
-  watchOpencode(req: { workspace: string; permissionMode?: string }, listener: (e: WatchEvent) => void): TaskWatch;
+  watchClaude(
+    req: { sessionId: string; configDir: string; permissionMode?: string },
+    listener: (e: WatchEvent) => void,
+  ): TaskWatch;
+  watchOpencode(
+    req: { workspace: string; permissionMode?: string },
+    listener: (e: WatchEvent) => void,
+  ): TaskWatch;
   rename(sessionId: string, name: string): Promise<void>;
   newSessionId(): string;
   now(): number;
@@ -88,21 +94,31 @@ export class ScheduleRunner {
   /** Delete a schedule and any run state it left behind; refuses one whose run is in progress. */
   async removeSchedule(scheduleId: string): Promise<void> {
     await this.serial(async () => {
-      if (this.file.runs[scheduleId]?.status === "running") throw new Error("Abort the run before deleting its schedule.");
+      if (this.file.runs[scheduleId]?.status === "running")
+        throw new Error("Abort the run before deleting its schedule.");
       const runs = { ...this.file.runs };
       delete runs[scheduleId];
-      this.file = { ...this.file, schedules: this.file.schedules.filter((s) => s.id !== scheduleId), runs };
+      this.file = {
+        ...this.file,
+        schedules: this.file.schedules.filter((s) => s.id !== scheduleId),
+        runs,
+      };
       await this.persist();
     });
   }
 
-  async run(scheduleId: string, launches: Record<string, TaskLaunch>): Promise<ValidationProblem[]> {
+  async run(
+    scheduleId: string,
+    launches: Record<string, TaskLaunch>,
+  ): Promise<ValidationProblem[]> {
     return this.serial(async () => {
       const schedule = this.schedule(scheduleId);
       if (!schedule) return [{ field: "id", message: "Unknown schedule." }];
       const problems = validateSchedule(schedule);
       if (problems.length > 0) return problems;
-      const bad = schedule.tasks.map((t) => launchProblem(launches[t.id])).find((x) => x !== undefined);
+      const bad = schedule.tasks
+        .map((t) => launchProblem(launches[t.id]))
+        .find((x) => x !== undefined);
       if (bad) return [bad];
       if (this.file.runs[scheduleId]?.status === "running") {
         return [{ field: "run", message: "This schedule is already running." }];
@@ -154,10 +170,15 @@ export class ScheduleRunner {
   /** Why retry or skip cannot apply (R21); read inside the queue, against the state it would change. */
   private taskActionProblem(scheduleId: string, taskId: string): ValidationProblem | undefined {
     const run = this.file.runs[scheduleId];
-    if (!this.schedule(scheduleId) || run?.status !== "running") return { field: "run", message: "This schedule is not running." };
+    if (!this.schedule(scheduleId) || run?.status !== "running")
+      return { field: "run", message: "This schedule is not running." };
     const state = run.tasks[taskId];
     if (!state || !RETRYABLE_STATUSES.has(state.status)) {
-      return { task: taskId, field: "run", message: "Only a failed or interrupted task can be retried or skipped." };
+      return {
+        task: taskId,
+        field: "run",
+        message: "Only a failed or interrupted task can be retried or skipped.",
+      };
     }
     return undefined;
   }
@@ -169,11 +190,21 @@ export class ScheduleRunner {
   }
 
   /** The folder a task runs in (R20): its project, its worktree (made or reused, R15), or its upstream's real folder. */
-  private async workspaceFor(schedule: Schedule, run: RunState, task: ScheduleTask, reuse: boolean): Promise<string> {
+  private async workspaceFor(
+    schedule: Schedule,
+    run: RunState,
+    task: ScheduleTask,
+    reuse: boolean,
+  ): Promise<string> {
     const plan = workspacePlan(schedule, run, task.id);
     if (plan.kind === "path") return plan.path;
     if (plan.kind === "missing") throw new Error(plan.reason);
-    return this.ports.prepareWorktree({ project: task.project, scheduleId: schedule.id, taskId: task.id, reuse });
+    return this.ports.prepareWorktree({
+      project: task.project,
+      scheduleId: schedule.id,
+      taskId: task.id,
+      reuse,
+    });
   }
 
   /** On backend start: tasks that were running when the app went away are interrupted. */
@@ -201,7 +232,8 @@ export class ScheduleRunner {
       }
       const stale = runId !== undefined && prev.runId !== runId;
       // R14: a pty that started for a run that is gone has no card and nothing watching it.
-      if (event.type === "started" && (stale || prev.status !== "running")) await this.closeTerminal(event);
+      if (event.type === "started" && (stale || prev.status !== "running"))
+        await this.closeTerminal(event);
       if (stale) return;
       const { run, effects } = step(schedule, prev, event);
       await this.commit(scheduleId, run, effects);
@@ -230,13 +262,16 @@ export class ScheduleRunner {
     this.file = { ...this.file, runs: { ...this.file.runs, [scheduleId]: run } };
     await this.persist();
     for (const [taskId, t] of Object.entries(run.tasks)) {
-      if (run.status !== "running" || !ACTIVE_STATUSES.has(t.status)) this.release(scheduleId, taskId);
+      if (run.status !== "running" || !ACTIVE_STATUSES.has(t.status))
+        this.release(scheduleId, taskId);
     }
     for (const e of effects) {
       // Fire-and-forget: perform() reports its own failures back through
       // dispatch(); this only guards against it rejecting outright (a bug),
       // which must not become an unhandled rejection.
-      void this.perform(scheduleId, run.runId, e).catch((err) => console.error("[schedule] effect failed", err));
+      void this.perform(scheduleId, run.runId, e).catch((err) =>
+        console.error("[schedule] effect failed", err),
+      );
     }
   }
 
@@ -256,7 +291,9 @@ export class ScheduleRunner {
   private async perform(scheduleId: string, runId: string, e: Effect): Promise<void> {
     switch (e.type) {
       case "name":
-        await this.ports.rename(e.sessionId, e.name).catch((err) => console.error("[schedule] renaming the session failed", err));
+        await this.ports
+          .rename(e.sessionId, e.name)
+          .catch((err) => console.error("[schedule] renaming the session failed", err));
         return;
       case "paste":
         // Re-armed first: the reply to this paste counts even if it lands between
@@ -291,18 +328,26 @@ export class ScheduleRunner {
 
   /** Close a pty the run no longer wants (R13, R14); the port checks the process id first. */
   private async closeTerminal(t: { terminalId: number; processId: number }): Promise<void> {
-    await this.ports.close(t.terminalId, t.processId).catch((err) => console.error("[schedule] closing a session failed", err));
+    await this.ports
+      .close(t.terminalId, t.processId)
+      .catch((err) => console.error("[schedule] closing a session failed", err));
   }
 
   /** Launch a task's pty and register its watcher and exit listener; every outcome goes back through dispatch(), bound to `runId`. */
-  private async start(scheduleId: string, runId: string, e: Extract<Effect, { type: "start" }>): Promise<void> {
+  private async start(
+    scheduleId: string,
+    runId: string,
+    e: Extract<Effect, { type: "start" }>,
+  ): Promise<void> {
     const schedule = this.schedule(scheduleId);
     const task = schedule?.tasks.find((t) => t.id === e.task);
     const run = this.file.runs[scheduleId];
     const launch = task && run?.launches[task.id];
     // Bound to this run: dispatch() drops it inside the queue if Abort→Run has since replaced run `runId`.
     const send = (event: EngineEvent): void => {
-      void this.dispatch(scheduleId, event, runId).catch((err) => console.error("[schedule] dispatch failed", err));
+      void this.dispatch(scheduleId, event, runId).catch((err) =>
+        console.error("[schedule] dispatch failed", err),
+      );
     };
     // An early-out only: it reads `this.file` outside the queue, so on a busy
     // queue it can still see a superseded run as current and register a
@@ -320,7 +365,12 @@ export class ScheduleRunner {
     try {
       workspace = await this.workspaceFor(schedule, run, task, e.reuse === true);
     } catch (err) {
-      if (isCurrentRun()) send({ type: "start-failed", task: task.id, error: err instanceof Error ? err.message : String(err) });
+      if (isCurrentRun())
+        send({
+          type: "start-failed",
+          task: task.id,
+          error: err instanceof Error ? err.message : String(err),
+        });
       return;
     }
     if (!isCurrentRun()) return;
@@ -337,7 +387,11 @@ export class ScheduleRunner {
       terminal = await this.ports.launch(line, workspace);
     } catch (err) {
       if (!isCurrentRun()) return;
-      send({ type: "start-failed", task: task.id, error: err instanceof Error ? err.message : String(err) });
+      send({
+        type: "start-failed",
+        task: task.id,
+        error: err instanceof Error ? err.message : String(err),
+      });
       return;
     }
     if (!isCurrentRun()) {
@@ -359,19 +413,37 @@ export class ScheduleRunner {
               },
               onWatch,
             )
-          : this.ports.watchOpencode({ workspace, ...(task.permissionMode ? { permissionMode: task.permissionMode } : {}) }, onWatch);
+          : this.ports.watchOpencode(
+              {
+                workspace,
+                ...(task.permissionMode ? { permissionMode: task.permissionMode } : {}),
+              },
+              onWatch,
+            );
       registered.push(() => watch.stop());
-      const stopExit = this.ports.onExit(terminal.terminalId, () => send({ type: "exited", task: task.id }));
+      const stopExit = this.ports.onExit(terminal.terminalId, () =>
+        send({ type: "exited", task: task.id }),
+      );
       registered.push(stopExit);
     } catch (err) {
       for (const stop of registered) stop();
-      send({ type: "start-failed", task: task.id, error: err instanceof Error ? err.message : String(err) });
+      send({
+        type: "start-failed",
+        task: task.id,
+        error: err instanceof Error ? err.message : String(err),
+      });
       await this.closeTerminal(terminal); // R14: nothing would ever watch it
       return;
     }
     this.registerReleases(scheduleId, task.id, registered);
     this.watches.set(`${scheduleId}/${task.id}`, watch);
-    send({ type: "started", task: task.id, ...terminal, workspace, ...(sessionId ? { sessionId } : {}) });
+    send({
+      type: "started",
+      task: task.id,
+      ...terminal,
+      workspace,
+      ...(sessionId ? { sessionId } : {}),
+    });
   }
 
   /**
@@ -380,18 +452,34 @@ export class ScheduleRunner {
    * bound to that run. A check that throws counts as failed, with the reason
    * as its output.
    */
-  private async check(scheduleId: string, runId: string, e: Extract<Effect, { type: "check" }>): Promise<void> {
+  private async check(
+    scheduleId: string,
+    runId: string,
+    e: Extract<Effect, { type: "check" }>,
+  ): Promise<void> {
     const stillWanted = (): boolean => {
       const run = this.file.runs[scheduleId];
-      return run?.runId === runId && run.status === "running" && run.tasks[e.task]?.status === "checking";
+      return (
+        run?.runId === runId && run.status === "running" && run.tasks[e.task]?.status === "checking"
+      );
     };
     let result: CheckResult | undefined;
     try {
-      result = await this.ports.check({ command: e.command, cwd: e.cwd, timeoutMs: e.timeoutSec * 1000 }, stillWanted);
+      result = await this.ports.check(
+        { command: e.command, cwd: e.cwd, timeoutMs: e.timeoutSec * 1000 },
+        stillWanted,
+      );
     } catch (err) {
-      result = { ok: false, tail: `The check could not run: ${err instanceof Error ? err.message : String(err)}` };
+      result = {
+        ok: false,
+        tail: `The check could not run: ${err instanceof Error ? err.message : String(err)}`,
+      };
     }
     if (!result) return;
-    await this.dispatch(scheduleId, { type: "check-done", task: e.task, ok: result.ok, tail: result.tail }, runId);
+    await this.dispatch(
+      scheduleId,
+      { type: "check-done", task: e.task, ok: result.ok, tail: result.tail },
+      runId,
+    );
   }
 }

@@ -52,7 +52,10 @@ describe("firstPrompt", () => {
     expect(firstPrompt(base, "Fix the build.")).toBe("Fix the build.");
   });
   it("appends the stop criteria and the marker instruction for a looping task", () => {
-    const looped = { ...base, loop: { stopCriteria: "All tests pass.", followUp: "Go on.", maxIterations: 3 } };
+    const looped = {
+      ...base,
+      loop: { stopCriteria: "All tests pass.", followUp: "Go on.", maxIterations: 3 },
+    };
     const p = firstPrompt(looped, "Fix the build.");
     expect(p.startsWith("Fix the build.")).toBe(true);
     expect(p).toContain("All tests pass.");
@@ -61,7 +64,10 @@ describe("firstPrompt", () => {
 });
 
 describe("followUpPrompt", () => {
-  const looped = { ...base, loop: { stopCriteria: "S", followUp: "Keep going.", maxIterations: 3, check: "pnpm test" } };
+  const looped = {
+    ...base,
+    loop: { stopCriteria: "S", followUp: "Keep going.", maxIterations: 3, check: "pnpm test" },
+  };
   it("repeats the marker reminder", () => {
     const p = followUpPrompt(looped);
     expect(p.startsWith("Keep going.")).toBe(true);

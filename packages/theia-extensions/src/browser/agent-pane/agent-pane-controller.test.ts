@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AgentPaneController, type PaneTerminal } from "./agent-pane-controller.js";
-import type { AgentPaneBinding, AgentPaneService, AgentPaneSnapshot } from "../../common/agent-pane-protocol.js";
+import type {
+  AgentPaneBinding,
+  AgentPaneService,
+  AgentPaneSnapshot,
+} from "../../common/agent-pane-protocol.js";
 
 const A = "aaaaaaaa-0000-4000-8000-000000000001";
 const B = "bbbbbbbb-0000-4000-8000-000000000002";
@@ -10,7 +14,9 @@ class FakeService implements AgentPaneService {
   follows: AgentPaneBinding[] = [];
   stops = 0;
   /** Settles a follow; set per test. */
-  answer: (b: AgentPaneBinding) => Promise<AgentPaneSnapshot | undefined> = async (b) => ({ sessionId: b.sessionId });
+  answer: (b: AgentPaneBinding) => Promise<AgentPaneSnapshot | undefined> = async (b) => ({
+    sessionId: b.sessionId,
+  });
   async follow(b: AgentPaneBinding): Promise<AgentPaneSnapshot | undefined> {
     this.follows.push(b);
     return this.answer(b);
@@ -46,12 +52,24 @@ class FakeTerminal implements PaneTerminal {
   }
 }
 
-function make(): { service: FakeService; terminal: FakeTerminal; c: AgentPaneController; changes: { n: number }; warnings: string[] } {
+function make(): {
+  service: FakeService;
+  terminal: FakeTerminal;
+  c: AgentPaneController;
+  changes: { n: number };
+  warnings: string[];
+} {
   const service = new FakeService();
   const terminal = new FakeTerminal();
   const changes = { n: 0 };
   const warnings: string[] = [];
-  const c = new AgentPaneController(service, terminal, (uri) => uri.replace("file://", ""), () => void changes.n++, (m) => void warnings.push(m));
+  const c = new AgentPaneController(
+    service,
+    terminal,
+    (uri) => uri.replace("file://", ""),
+    () => void changes.n++,
+    (m) => void warnings.push(m),
+  );
   return { service, terminal, c, changes, warnings };
 }
 
@@ -69,7 +87,9 @@ describe("AgentPaneController.bind", () => {
     const { service, terminal, c } = make();
     terminal.stored = B;
     await c.bind();
-    expect(service.follows).toEqual([{ sessionId: B, workspacePath: "/w/proj", fromStorage: true }]);
+    expect(service.follows).toEqual([
+      { sessionId: B, workspacePath: "/w/proj", fromStorage: true },
+    ]);
   });
 
   it("prefers the running id over the stored one, and does not mark it", async () => {
@@ -125,7 +145,10 @@ describe("AgentPaneController.bind", () => {
   it("drops the answer of a follow that a later bind overtook", async () => {
     const { service, terminal, c } = make();
     let late!: (s: AgentPaneSnapshot) => void;
-    service.answer = (b) => (b.sessionId === A ? new Promise<AgentPaneSnapshot>((r) => (late = r)) : Promise.resolve({ sessionId: b.sessionId }));
+    service.answer = (b) =>
+      b.sessionId === A
+        ? new Promise<AgentPaneSnapshot>((r) => (late = r))
+        : Promise.resolve({ sessionId: b.sessionId });
     terminal.running = A;
     const first = c.bind();
     await Promise.resolve();
@@ -304,7 +327,11 @@ describe("AgentPaneController.view", () => {
     terminal.running = A;
     await c.bind();
     await c.view(B, "/w/proj/packages/sub");
-    expect(service.follows[1]).toEqual({ sessionId: B, workspacePath: "/w/proj/packages/sub", readOnly: true });
+    expect(service.follows[1]).toEqual({
+      sessionId: B,
+      workspacePath: "/w/proj/packages/sub",
+      readOnly: true,
+    });
     await c.view(undefined);
     expect(service.follows[2]).toEqual({ sessionId: A, workspacePath: "/w/proj" });
   });

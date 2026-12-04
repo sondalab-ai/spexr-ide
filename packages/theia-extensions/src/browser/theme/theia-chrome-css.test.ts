@@ -16,10 +16,18 @@ function value(theme: string, name: string): string | undefined {
 // the kit's tile under the primary ink (kit 0.31), in light and dark.
 describe("Theia's selection", () => {
   it.each(["light", "dark"])("is the tile under the primary ink on %s", (theme) => {
-    for (const name of ["list-activeSelectionBackground", "list-inactiveSelectionBackground", "quickInputList-focusBackground"]) {
+    for (const name of [
+      "list-activeSelectionBackground",
+      "list-inactiveSelectionBackground",
+      "quickInputList-focusBackground",
+    ]) {
       expect(value(theme, name), name).toBe("var(--slc-tile)");
     }
-    for (const name of ["list-activeSelectionForeground", "list-inactiveSelectionForeground", "quickInputList-focusForeground"]) {
+    for (const name of [
+      "list-activeSelectionForeground",
+      "list-inactiveSelectionForeground",
+      "quickInputList-focusForeground",
+    ]) {
       expect(value(theme, name), name).toBe("var(--slc-text)");
     }
     expect(value(theme, "list-highlightForeground")).toBe("var(--slc-accent-text)");
@@ -44,19 +52,28 @@ describe("Theia's accent as text", () => {
 
   it("steps a hovered link one shade further from its ground", () => {
     const step = "var(--slc-shade-step, 0.075)";
-    expect(value("light", "textLink-activeForeground")).toBe(`oklch(from var(--slc-accent-text) calc(l - ${step}) calc(c * max(0, 1 - ${step} / max(l, 0.001))) h)`);
-    expect(value("dark", "textLink-activeForeground")).toBe(`oklch(from var(--slc-accent-text) calc(l + ${step}) calc(c * pow(max(0, 1 - ${step} / max(1 - l, 0.001)), 1.5)) h)`);
+    expect(value("light", "textLink-activeForeground")).toBe(
+      `oklch(from var(--slc-accent-text) calc(l - ${step}) calc(c * max(0, 1 - ${step} / max(l, 0.001))) h)`,
+    );
+    expect(value("dark", "textLink-activeForeground")).toBe(
+      `oklch(from var(--slc-accent-text) calc(l + ${step}) calc(c * pow(max(0, 1 - ${step} / max(1 - l, 0.001)), 1.5)) h)`,
+    );
   });
 });
 
 /** A file of the installed @sondalab/ui-kit. */
-const kitFile = (name: string): string => readFileSync(createRequire(import.meta.url).resolve(`@sondalab/ui-kit/${name}`), "utf8");
+const kitFile = (name: string): string =>
+  readFileSync(createRequire(import.meta.url).resolve(`@sondalab/ui-kit/${name}`), "utf8");
 
 /** Every stylesheet spexr ships: its ui-kit package's and the Theia extension's. */
 function spexrStylesheets(dir = fileURLToPath(new URL("../../../../", import.meta.url))): string[] {
   return ["ui-kit/src", "theia-extensions/src"].flatMap(function walk(rel: string): string[] {
     return readdirSync(join(dir, rel), { withFileTypes: true }).flatMap((e) =>
-      e.isDirectory() ? walk(join(rel, e.name)) : e.name.endsWith(".css") ? [join(dir, rel, e.name)] : [],
+      e.isDirectory()
+        ? walk(join(rel, e.name))
+        : e.name.endsWith(".css")
+          ? [join(dir, rel, e.name)]
+          : [],
     );
   });
 }
@@ -75,32 +92,56 @@ describe("Theia's labelled fills", () => {
     for (const theme of ["light", "dark"] as const) {
       const at = products.indexOf(`[data-sl-product="spexr"][data-sl-theme="${theme}"]`);
       expect(at, `spexr's ${theme} block in products.css`).toBeGreaterThanOrEqual(0);
-      expect(products.slice(at, products.indexOf("}", at))).toContain(`--slc-accent-fill: ${ACCENT_FILL[theme]};`);
+      expect(products.slice(at, products.indexOf("}", at))).toContain(
+        `--slc-accent-fill: ${ACCENT_FILL[theme]};`,
+      );
     }
   });
 
   it("reach spexr, which loads products.css and marks its theme element as spexr's", () => {
-    const src = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+    const src = (rel: string): string =>
+      readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
     expect(src("../style/spexr.css")).toContain(`@import "@spexr/ui-kit/themes/products.css";`);
-    expect(src("../../../../ui-kit/src/themes/products.css")).toContain(`@import "@sondalab/ui-kit/themes/products.css";`);
+    expect(src("../../../../ui-kit/src/themes/products.css")).toContain(
+      `@import "@sondalab/ui-kit/themes/products.css";`,
+    );
     const contribution = src("./spexr-theme-contribution.ts");
-    expect(contribution).toContain(`document.documentElement.setAttribute("data-sl-theme", spexrTheme);`);
-    expect(contribution).toContain(`document.documentElement.setAttribute("data-sl-product", "spexr");`);
+    expect(contribution).toContain(
+      `document.documentElement.setAttribute("data-sl-theme", spexrTheme);`,
+    );
+    expect(contribution).toContain(
+      `document.documentElement.setAttribute("data-sl-product", "spexr");`,
+    );
   });
 
   it("are set by no stylesheet of spexr's", () => {
     const sheets = spexrStylesheets();
-    expect(sheets.some((f) => f.endsWith("spexr-overrides.css")), "spexr-overrides.css found").toBe(true);
-    for (const file of sheets) expect(readFileSync(file, "utf8"), file).not.toMatch(/--slc-accent-fill\s*:/);
-    for (const theme of ["light", "dark", "high-contrast"]) expect(theiaChromeCss(theme)).not.toMatch(/--slc-accent-fill\s*:/);
+    expect(
+      sheets.some((f) => f.endsWith("spexr-overrides.css")),
+      "spexr-overrides.css found",
+    ).toBe(true);
+    for (const file of sheets)
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/--slc-accent-fill\s*:/);
+    for (const theme of ["light", "dark", "high-contrast"])
+      expect(theiaChromeCss(theme)).not.toMatch(/--slc-accent-fill\s*:/);
   });
 
   it.each(["light", "dark"] as const)("carry the kit's label on the fill on %s", (theme) => {
-    for (const name of ["button-background", "badge-background", "activityBarBadge-background", "menu-selectionBackground"]) {
+    for (const name of [
+      "button-background",
+      "badge-background",
+      "activityBarBadge-background",
+      "menu-selectionBackground",
+    ]) {
       expect(value(theme, name), name).toBe(ACCENT_FILL[theme]);
     }
     expect(value(theme, "button-hoverBackground")).toBe(fillStep(ACCENT_FILL[theme], "hover"));
-    for (const name of ["button-foreground", "badge-foreground", "activityBarBadge-foreground", "menu-selectionForeground"]) {
+    for (const name of [
+      "button-foreground",
+      "badge-foreground",
+      "activityBarBadge-foreground",
+      "menu-selectionForeground",
+    ]) {
       expect(value(theme, name), name).toBe(labelOn(ACCENT_FILL[theme]));
     }
   });
@@ -111,7 +152,9 @@ describe("Theia's labelled fills", () => {
 describe("Theia's accent", () => {
   it.each(["light", "dark"] as const)("is the registry's accent on %s", (theme) => {
     expect(value(theme, "focusBorder")).toBe(ACCENT[theme]);
-    expect(value(theme, "button-secondaryBackground")).toBe(`color-mix(in srgb, ${ACCENT[theme]} ${theme === "dark" ? 12 : 10}%, transparent)`);
+    expect(value(theme, "button-secondaryBackground")).toBe(
+      `color-mix(in srgb, ${ACCENT[theme]} ${theme === "dark" ? 12 : 10}%, transparent)`,
+    );
   });
 });
 
@@ -132,28 +175,48 @@ describe("Theia's status bar", () => {
   // black under the muted ink, and the offline bar's label the registry's
   // editor background, which spexr does not set. Each is a kit fill with the
   // kit's label on it now (contrast.test.ts measures them).
-  it.each(["light", "dark"] as const)("gives a prominent item the muted ink as a fill, with the kit's label, on %s", (theme) => {
-    for (const state of ["", "Hover"]) {
-      expect(value(theme, `statusBarItem-prominent${state}Background`), state).toBe("var(--slc-text-muted)");
-      expect(value(theme, `statusBarItem-prominent${state}Foreground`), state).toBe("oklch(from var(--slc-text-muted) var(--_sl-on))");
-    }
-  });
+  it.each(["light", "dark"] as const)(
+    "gives a prominent item the muted ink as a fill, with the kit's label, on %s",
+    (theme) => {
+      for (const state of ["", "Hover"]) {
+        expect(value(theme, `statusBarItem-prominent${state}Background`), state).toBe(
+          "var(--slc-text-muted)",
+        );
+        expect(value(theme, `statusBarItem-prominent${state}Foreground`), state).toBe(
+          "oklch(from var(--slc-text-muted) var(--_sl-on))",
+        );
+      }
+    },
+  );
 
-  it.each(["light", "dark"] as const)("turns the offline bar the kit's warning, stepped by the kit's rule, on %s", (theme) => {
-    expect(value(theme, "statusBar-offlineBackground")).toBe("var(--slc-warning)");
-    expect(value(theme, "statusBar-offlineForeground")).toBe("var(--slc-on-warning)");
-    expect(value(theme, "statusBarItem-offlineHoverBackground")).toBe("oklch(from var(--slc-warning) var(--_sl-step-hover))");
-    expect(value(theme, "statusBarItem-offlineActiveBackground")).toBe("oklch(from var(--slc-warning) var(--_sl-step-press))");
-  });
+  it.each(["light", "dark"] as const)(
+    "turns the offline bar the kit's warning, stepped by the kit's rule, on %s",
+    (theme) => {
+      expect(value(theme, "statusBar-offlineBackground")).toBe("var(--slc-warning)");
+      expect(value(theme, "statusBar-offlineForeground")).toBe("var(--slc-on-warning)");
+      expect(value(theme, "statusBarItem-offlineHoverBackground")).toBe(
+        "oklch(from var(--slc-warning) var(--_sl-step-hover))",
+      );
+      expect(value(theme, "statusBarItem-offlineActiveBackground")).toBe(
+        "oklch(from var(--slc-warning) var(--_sl-step-press))",
+      );
+    },
+  );
 });
 
 // A notification's glyph (and the language status's) was the editor's error,
 // warning and info colours; it is the kit's tone, as the toast's tick is.
 describe("Theia's notification glyphs", () => {
   it.each(["light", "dark"] as const)("are the kit's tones on %s", (theme) => {
-    expect(value(theme, "notificationsInfoIcon-foreground")).toBe("var(--slc-info-text, var(--slc-info))");
-    expect(value(theme, "notificationsWarningIcon-foreground")).toBe("var(--slc-warning-text, var(--slc-warning))");
-    expect(value(theme, "notificationsErrorIcon-foreground")).toBe("var(--slc-danger-text, var(--slc-danger))");
+    expect(value(theme, "notificationsInfoIcon-foreground")).toBe(
+      "var(--slc-info-text, var(--slc-info))",
+    );
+    expect(value(theme, "notificationsWarningIcon-foreground")).toBe(
+      "var(--slc-warning-text, var(--slc-warning))",
+    );
+    expect(value(theme, "notificationsErrorIcon-foreground")).toBe(
+      "var(--slc-danger-text, var(--slc-danger))",
+    );
   });
 });
 
@@ -178,7 +241,14 @@ describe("Theia's tree guides", () => {
 // own tab rules read there are no longer set.
 describe("the editor tabs' Theia colours", () => {
   it.each(["light", "dark"])("are not injected on %s", (theme) => {
-    for (const name of ["tab-activeBorderTop", "tab-unfocusedActiveBorderTop", "tab-activeBackground", "tab-hoverBackground", "tab-inactiveBackground", "tab-border"]) {
+    for (const name of [
+      "tab-activeBorderTop",
+      "tab-unfocusedActiveBorderTop",
+      "tab-activeBackground",
+      "tab-hoverBackground",
+      "tab-inactiveBackground",
+      "tab-border",
+    ]) {
       expect(value(theme, name), name).toBeUndefined();
     }
   });
@@ -195,7 +265,9 @@ describe("Theia's severity colours", () => {
       expect(value(theme, `problems${severity}Icon-foreground`), severity).toBe(expected);
     }
     expect(value(theme, "list-errorForeground")).toBe("var(--slc-danger-text, var(--slc-danger))");
-    expect(value(theme, "list-warningForeground")).toBe("var(--slc-warning-text, var(--slc-warning))");
+    expect(value(theme, "list-warningForeground")).toBe(
+      "var(--slc-warning-text, var(--slc-warning))",
+    );
   });
 });
 
@@ -203,7 +275,9 @@ describe("Theia's severity colours", () => {
 // injection there is the faces only, no indigo fill, no light accent.
 describe("high contrast", () => {
   it("gets the UI and code faces and nothing else", () => {
-    const vars = [...theiaChromeCss("high-contrast").matchAll(/--theia-([\w-]+):/g)].map((m) => m[1]);
+    const vars = [...theiaChromeCss("high-contrast").matchAll(/--theia-([\w-]+):/g)].map(
+      (m) => m[1],
+    );
     expect(vars).toEqual(["ui-font-family", "code-font-family"]);
   });
 });
@@ -225,13 +299,22 @@ describe("Theia's code font", () => {
 // --monaco-monospace-font, which Monaco declares on .monaco-editor ("SF Mono",
 // Monaco, Menlo, …); the code face must win there as well as on :root.
 describe("Monaco's own code font", () => {
-  it.each(["light", "dark", "high-contrast"])("is the code face, inside the editor too, on %s", (theme) => {
-    const rule = [...theiaChromeCss(theme).replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[2]!.includes("--monaco-monospace-font"),
-    );
-    expect(rule?.[1]!.split(",").map((s) => s.trim())).toEqual([":root", "body", ".monaco-editor"]);
-    expect(rule?.[2]).toContain("--monaco-monospace-font: var(--sl-font-code) !important;");
-  });
+  it.each(["light", "dark", "high-contrast"])(
+    "is the code face, inside the editor too, on %s",
+    (theme) => {
+      const rule = [
+        ...theiaChromeCss(theme)
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+      ].find((m) => m[2]!.includes("--monaco-monospace-font"));
+      expect(rule?.[1]!.split(",").map((s) => s.trim())).toEqual([
+        ":root",
+        "body",
+        ".monaco-editor",
+      ]);
+      expect(rule?.[2]).toContain("--monaco-monospace-font: var(--sl-font-code) !important;");
+    },
+  );
 });
 
 // --sl-font-code was JetBrains Mono first (owner, 2026-10-02); it is the

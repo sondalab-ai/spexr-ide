@@ -1,7 +1,12 @@
 import * as React from "@theia/core/shared/react";
 import { LifeGrid, SPECIES, gridSizeFor } from "./life-grid.js";
 import { advanceTrail } from "./life-trail.js";
-import { MOTION_ATTRIBUTE, POWER_SAVE_ATTRIBUTE, isMotionPaused, isPowerSaving } from "../power/power-save-dom.js";
+import {
+  MOTION_ATTRIBUTE,
+  POWER_SAVE_ATTRIBUTE,
+  isMotionPaused,
+  isPowerSaving,
+} from "../power/power-save-dom.js";
 
 /** Cell pitch, generation period, and the share of brightness a dead cell keeps per generation. */
 const CELL_PX = 4;
@@ -81,7 +86,17 @@ export const LifeBackground = React.memo(function LifeBackground(): React.ReactE
       cellCtx.putImageData(image, 0, 0);
       ctx.imageSmoothingEnabled = false;
       const dpr = window.devicePixelRatio || 1;
-      ctx.drawImage(cellCanvas, 0, 0, grid.cols, grid.rows, 0, 0, grid.cols * CELL_PX * dpr, grid.rows * CELL_PX * dpr);
+      ctx.drawImage(
+        cellCanvas,
+        0,
+        0,
+        grid.cols,
+        grid.rows,
+        0,
+        0,
+        grid.cols * CELL_PX * dpr,
+        grid.rows * CELL_PX * dpr,
+      );
     };
 
     const resize = (): void => {
@@ -105,7 +120,12 @@ export const LifeBackground = React.memo(function LifeBackground(): React.ReactE
     };
 
     const running = (): boolean =>
-      onScreen && !document.hidden && !reduced.matches && !highContrast() && !isPowerSaving() && !isMotionPaused();
+      onScreen &&
+      !document.hidden &&
+      !reduced.matches &&
+      !highContrast() &&
+      !isPowerSaving() &&
+      !isMotionPaused();
     const sync = (): void => {
       if (running() && timer === undefined) {
         timer = setInterval(() => {
@@ -133,7 +153,10 @@ export const LifeBackground = React.memo(function LifeBackground(): React.ReactE
     });
     visibility.observe(host);
     const theme = new MutationObserver(restyle);
-    theme.observe(root, { attributes: true, attributeFilter: ["data-sl-theme", POWER_SAVE_ATTRIBUTE, MOTION_ATTRIBUTE] });
+    theme.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-sl-theme", POWER_SAVE_ATTRIBUTE, MOTION_ATTRIBUTE],
+    });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", restyle);
 

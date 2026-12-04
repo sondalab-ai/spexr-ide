@@ -7,6 +7,7 @@ workflowStep: ship
 forcedSteps: [plan, implement, validate, ship]
 updatedAt: 2026-09-25
 ---
+
 > **What is this file.** Implementation contract for a shared, local "decision"
 > service: SPEXR asks a small on-device model a typed question (pick one of
 > these options, yes or no, rate on a scale) and gets back a calibrated
@@ -33,11 +34,11 @@ typed questions go in, one forward pass returns a probability per option.
 
 ## Glossary
 
-- **Typed decision.** A question with a fixed answer type: *choice* (one of up
-  to 255 options), *yes/no* ("noul" in open-jev), or *score* (2–10 ordered
+- **Typed decision.** A question with a fixed answer type: _choice_ (one of up
+  to 255 options), _yes/no_ ("noul" in open-jev), or _score_ (2–10 ordered
   levels). The answer is always one of the declared options.
 - **Calibrated confidence.** The probability the model gives its answer, such
-  that answers given with confidence *p* are right about *p* of the time. It is
+  that answers given with confidence _p_ are right about _p_ of the time. It is
   what lets a caller act only when the model is sure.
 - **open-jev.** MIT TypeScript library that runs Jev-shaped models through
   `@huggingface/transformers` (browser or Node, CPU/WebGPU/WASM):
@@ -56,15 +57,15 @@ owner's to confirm (assumption — labelled by the implementing agent,
 2026-09-24). The set is skewed to software engineering (28 of 59, ~47%), which
 is also the "always pick software engineering" baseline.
 
-| Approach | Accuracy | Real / synthetic | EN / IT | Confident answers | Warm latency |
-|---|---|---|---|---|---|
-| **kev-4b, choice over experts** | **83%** | 79% / 87% | 81% / 88% | 97% right on the 58% with confidence ≥ 0.7 | ~0.9 s CPU |
-| **kev-0.6b, choice over experts** | **78%** | 93% / 65% | 81% / 69% | 80% right on the 75% with confidence ≥ 0.7 | ~0.12 s CPU |
-| kev-0.6b, choice over kinds of work | 71% | 75% / 68% | 74% / 63% | 73% on 56% | ~0.12 s |
-| Qwen2.5-Coder 1.5B labels the kind of work ([PR 48](https://github.com/sondalab-ai/spexr-ide/pull/48)) | 63% | 82% / 45% | 63% / 63% | none | ~0.3 s GPU |
-| open-jev DeBERTa-v3-large, choice over kinds | 56% | 89% / 26% | 53% / 63% | none above 0.5 | ~0.1 s |
-| MiniLM embeddings + example centroids | 49% | 39% / 58% | 58% / 25% | 81% on 27% | ~1 ms |
-| Natural language inference (NLI), DeBERTa-v3-xsmall zero-shot | 31% | 14% / 45% | 30% / 31% | none above 0.5 | ~35 ms |
+| Approach                                                                                               | Accuracy | Real / synthetic | EN / IT   | Confident answers                          | Warm latency |
+| ------------------------------------------------------------------------------------------------------ | -------- | ---------------- | --------- | ------------------------------------------ | ------------ |
+| **kev-4b, choice over experts**                                                                        | **83%**  | 79% / 87%        | 81% / 88% | 97% right on the 58% with confidence ≥ 0.7 | ~0.9 s CPU   |
+| **kev-0.6b, choice over experts**                                                                      | **78%**  | 93% / 65%        | 81% / 69% | 80% right on the 75% with confidence ≥ 0.7 | ~0.12 s CPU  |
+| kev-0.6b, choice over kinds of work                                                                    | 71%      | 75% / 68%        | 74% / 63% | 73% on 56%                                 | ~0.12 s      |
+| Qwen2.5-Coder 1.5B labels the kind of work ([PR 48](https://github.com/sondalab-ai/spexr-ide/pull/48)) | 63%      | 82% / 45%        | 63% / 63% | none                                       | ~0.3 s GPU   |
+| open-jev DeBERTa-v3-large, choice over kinds                                                           | 56%      | 89% / 26%        | 53% / 63% | none above 0.5                             | ~0.1 s       |
+| MiniLM embeddings + example centroids                                                                  | 49%      | 39% / 58%        | 58% / 25% | 81% on 27%                                 | ~1 ms        |
+| Natural language inference (NLI), DeBERTa-v3-xsmall zero-shot                                          | 31%      | 14% / 45%        | 30% / 31% | none above 0.5                             | ~35 ms       |
 
 Reading it: the Jev-shaped models win clearly, and only they hold up in
 Italian. kev-4b is the most accurate and — more useful — the best calibrated:
@@ -80,12 +81,12 @@ How often each model is right when it acts on its own, and on what share of the
 items it would, at each confidence threshold:
 
 | Confidence ≥ | kev-4b: right / acts on | kev-0.6b: right / acts on |
-|---|---|---|
-| 0.5 | 85% / 90% | 77% / 95% |
-| 0.6 | 91% / 75% | 79% / 88% |
-| 0.7 | **97% / 58%** | 80% / 75% |
-| 0.8 | 97% / 49% | 85% / 58% |
-| 0.9 | 100% / 19% | 87% / 39% |
+| ------------ | ----------------------- | ------------------------- |
+| 0.5          | 85% / 90%               | 77% / 95%                 |
+| 0.6          | 91% / 75%               | 79% / 88%                 |
+| 0.7          | **97% / 58%**           | 80% / 75%                 |
+| 0.8          | 97% / 49%               | 85% / 58%                 |
+| 0.9          | 100% / 19%              | 87% / 39%                 |
 
 kev-4b at 0.7 decides six items in ten on its own and is almost always right;
 kev-0.6b never reaches that: at any threshold it still gets about one in
@@ -111,10 +112,10 @@ app, and both matter:
 The harness (below) measures the shipped configuration — the app's service,
 the catalog's routing descriptions, three rotations — on the same set:
 
-| Model | Accuracy | EN / IT | Right / decides alone at ≥0.6, 0.7, 0.8 | Latency (loaded) |
-|---|---|---|---|---|
-| **kev-4b** | **86%** | 86% / 88% | 95% / 71%, **97% / 56%**, 100% / 36% | ~2.4 s (three passes) |
-| kev-0.6b | 68% | 67% / 69% | 72% / 90%, 71% / 76%, 74% / 53% | ~0.4 s |
+| Model      | Accuracy | EN / IT   | Right / decides alone at ≥0.6, 0.7, 0.8 | Latency (loaded)      |
+| ---------- | -------- | --------- | --------------------------------------- | --------------------- |
+| **kev-4b** | **86%**  | 86% / 88% | 95% / 71%, **97% / 56%**, 100% / 36%    | ~2.4 s (three passes) |
+| kev-0.6b   | 68%      | 67% / 69% | 72% / 90%, 71% / 76%, 74% / 53%         | ~0.4 s                |
 
 These figures were tuned on the same 59 tasks they
 are measured on (97% at 0.7 is 32 of 33), so real items will likely score

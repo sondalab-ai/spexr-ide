@@ -1,6 +1,10 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core/lib/common/event";
-import type { SpexrSearchClient, DescriptionUpdate, DescriptionJobStatus } from "../../common/search-protocol.js";
+import type {
+  SpexrSearchClient,
+  DescriptionUpdate,
+  DescriptionJobStatus,
+} from "../../common/search-protocol.js";
 
 export const SpexrSearchClientToken = Symbol("SpexrSearchClientDispatcher");
 

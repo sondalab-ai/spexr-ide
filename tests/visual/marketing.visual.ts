@@ -19,11 +19,15 @@ const OUT = path.join(__dirname, "out", "marketing");
 const DPR = Number(process.env.VISUAL_DPR ?? "2");
 /** Fetched by the workflow (`fetch-model`); set explicitly so the webpack bundle cannot resolve another package dir. */
 const MODELS_DIR = path.resolve(__dirname, "../../packages/theia-extensions/resources/models");
-const RUN_ROOT = path.join(process.env.RUNNER_TEMP ?? path.join(__dirname, ".run"), "spexr-marketing");
+const RUN_ROOT = path.join(
+  process.env.RUNNER_TEMP ?? path.join(__dirname, ".run"),
+  "spexr-marketing",
+);
 /** The card browser follows the newest localhost link in the session, http://localhost:4317/report. */
 const WWW_PORT = 4317;
 /** Whether the workflow fetched the local models; without them no model scene can finish, so none waits long. */
-const MODELS_ON_DISK = fs.existsSync(MODELS_DIR) && fs.readdirSync(MODELS_DIR).some((f) => !f.startsWith("."));
+const MODELS_ON_DISK =
+  fs.existsSync(MODELS_DIR) && fs.readdirSync(MODELS_DIR).some((f) => !f.startsWith("."));
 /**
  * The local models run on the runner's CPU. Four scenes may each wait this
  * long; with the rest that stays under the Capture step's 55 minutes and the
@@ -69,7 +73,14 @@ interface Shot {
 
 /** Open a view through its palette toggle, unless it is already showing (the toggle would close it). */
 async function reveal(page: Page, label: string, selector: string): Promise<void> {
-  if (await page.locator(selector).first().isVisible().catch(() => false)) return;
+  if (
+    await page
+      .locator(selector)
+      .first()
+      .isVisible()
+      .catch(() => false)
+  )
+    return;
   await runCommand(page, label);
   await page.locator(selector).first().waitFor({ state: "visible", timeout: 30_000 });
 }
@@ -89,7 +100,9 @@ async function layout(page: Page, want: Record<Side, boolean>): Promise<void> {
   for (const side of ["left", "right", "bottom"] as const) {
     // spexr's shell wraps each area in an island (shell/islands.ts; tests/e2e/tests/islands.spec.ts).
     const open = await page.evaluate((area) => {
-      const r = document.querySelector(`.spexr-island[data-island="${area}"]`)?.getBoundingClientRect();
+      const r = document
+        .querySelector(`.spexr-island[data-island="${area}"]`)
+        ?.getBoundingClientRect();
       return !!r && r.width > 40 && r.height > 40;
     }, side);
     if (open !== want[side]) await runCommand(page, TOGGLE[side]);
@@ -98,16 +111,29 @@ async function layout(page: Page, want: Record<Side, boolean>): Promise<void> {
 }
 
 /** Resolve once `count` elements match, or throw after `timeout`. */
-async function atLeast(page: Page, selector: string, count: number, timeout: number): Promise<void> {
-  await page.waitForFunction(({ s, n }) => document.querySelectorAll(s).length >= n, { s: selector, n: count }, { timeout, polling: 500 });
+async function atLeast(
+  page: Page,
+  selector: string,
+  count: number,
+  timeout: number,
+): Promise<void> {
+  await page.waitForFunction(
+    ({ s, n }) => document.querySelectorAll(s).length >= n,
+    { s: selector, n: count },
+    { timeout, polling: 500 },
+  );
 }
 
 test("marketing dark", async () => {
   test.setTimeout(60 * 60_000);
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  const meta: { dpr: number; shots: Shot[]; modelsOnDisk?: boolean; window?: string } = { dpr: DPR, shots: [] };
-  const save = (): void => fs.writeFileSync(path.join(OUT, "meta.json"), JSON.stringify(meta, null, 2));
+  const meta: { dpr: number; shots: Shot[]; modelsOnDisk?: boolean; window?: string } = {
+    dpr: DPR,
+    shots: [],
+  };
+  const save = (): void =>
+    fs.writeFileSync(path.join(OUT, "meta.json"), JSON.stringify(meta, null, 2));
 
   meta.modelsOnDisk = MODELS_ON_DISK;
   save();
@@ -142,11 +168,17 @@ test("marketing dark", async () => {
     meta.window = await page.evaluate(() => `${innerWidth}x${innerHeight}@${devicePixelRatio}`);
     save();
     if (meta.window !== `${CONTENT.width}x${CONTENT.height}@${DPR}`) {
-      throw new Error(`the window is ${meta.window}, not ${CONTENT.width}x${CONTENT.height}@${DPR}: the screen is too small`);
+      throw new Error(
+        `the window is ${meta.window}, not ${CONTENT.width}x${CONTENT.height}@${DPR}: the screen is too small`,
+      );
     }
 
     /** Wait for `ready`, then capture the window. A timeout is recorded, not thrown. */
-    const shoot = async (scene: string, ready: () => Promise<unknown>, timeout = 60_000): Promise<Shot> => {
+    const shoot = async (
+      scene: string,
+      ready: () => Promise<unknown>,
+      timeout = 60_000,
+    ): Promise<Shot> => {
       const t0 = Date.now();
       let note: string | undefined;
       let timer: NodeJS.Timeout | undefined;
@@ -161,12 +193,23 @@ test("marketing dark", async () => {
       if (timer) clearTimeout(timer);
       // Focusing a field can scroll the whole document by a few px; the shell never scrolls on its own.
       await page.evaluate(() => {
-        for (const el of [document.scrollingElement, document.body, document.getElementById("theia-app-shell")]) if (el) el.scrollTop = 0;
+        for (const el of [
+          document.scrollingElement,
+          document.body,
+          document.getElementById("theia-app-shell"),
+        ])
+          if (el) el.scrollTop = 0;
       });
       await parkPointer(page);
       const file = path.join(OUT, `${scene}.png`);
       const r = await captureStable(page, file);
-      const shot: Shot = { scene, file: path.basename(file), stable: r.stable, waitedMs: Date.now() - t0, ...(note ? { note } : {}) };
+      const shot: Shot = {
+        scene,
+        file: path.basename(file),
+        stable: r.stable,
+        waitedMs: Date.now() - t0,
+        ...(note ? { note } : {}),
+      };
       meta.shots.push(shot);
       save();
       return shot;
@@ -189,10 +232,16 @@ test("marketing dark", async () => {
         await layout(page, { left: true, right: false, bottom: false });
         // The plain-text Search part shares the container; collapse it so smart search gets the height.
         // Theia's view-container part (`.part`) holding the text search widget (#search-in-workspace); its header toggles it.
-        const textSearch = page.locator(".theia-view-container .part", { has: page.locator("#search-in-workspace") }).first();
-        if (!(await textSearch.locator(".theia-mod-collapsed").count())) await textSearch.locator(".theia-view-container-part-header").first().click();
+        const textSearch = page
+          .locator(".theia-view-container .part", { has: page.locator("#search-in-workspace") })
+          .first();
+        if (!(await textSearch.locator(".theia-mod-collapsed").count()))
+          await textSearch.locator(".theia-view-container-part-header").first().click();
         await page.waitForTimeout(600);
-        await page.waitForFunction((s) => !document.querySelector(s), SEL.searchBusy, { timeout: SLOW, polling: 1000 });
+        await page.waitForFunction((s) => !document.querySelector(s), SEL.searchBusy, {
+          timeout: SLOW,
+          polling: 1000,
+        });
         await page.locator(SEL.searchInput).fill("where do bank dates get parsed");
         await page.keyboard.press("Enter");
         await atLeast(page, SEL.searchDesc, 3, SLOW);
@@ -227,21 +276,34 @@ test("marketing dark", async () => {
         await atLeast(page, SEL.card, 5, 60_000);
         await page.locator(SEL.needsYou).first().waitFor({ state: "visible", timeout: 60_000 });
         await page.locator(SEL.cardOverview).first().waitFor({ state: "visible", timeout: SLOW });
-        await page.waitForFunction((s) => !document.querySelector(s), SEL.cardSummaryLoading, { timeout: SLOW, polling: 1000 });
+        await page.waitForFunction((s) => !document.querySelector(s), SEL.cardSummaryLoading, {
+          timeout: SLOW,
+          polling: 1000,
+        });
       },
       SLOW,
     );
     // ledgerline's group holds the Claude sessions and the opencode one.
     {
       const t0 = Date.now();
-      const group = page.locator(SEL.group, { has: page.locator(SEL.groupName, { hasText: "ledgerline" }) }).first();
+      const group = page
+        .locator(SEL.group, { has: page.locator(SEL.groupName, { hasText: "ledgerline" }) })
+        .first();
       const box = await group.boundingBox({ timeout: 10_000 }).catch(() => null);
       const file = path.join(OUT, "mk-harness.png");
       if (box) {
         await parkPointer(page);
-        await captureCrop(page, file, [{ x: box.x, y: box.y, w: box.width, h: Math.min(box.height, CONTENT.height - box.y) }]);
+        await captureCrop(page, file, [
+          { x: box.x, y: box.y, w: box.width, h: Math.min(box.height, CONTENT.height - box.y) },
+        ]);
       }
-      meta.shots.push({ scene: "mk-harness", file: path.basename(file), stable: !!box, waitedMs: Date.now() - t0, ...(box ? {} : { note: "no ledgerline group" }) });
+      meta.shots.push({
+        scene: "mk-harness",
+        file: path.basename(file),
+        stable: !!box,
+        waitedMs: Date.now() - t0,
+        ...(box ? {} : { note: "no ledgerline group" }),
+      });
       save();
     }
 
@@ -253,11 +315,18 @@ test("marketing dark", async () => {
         if (await openSchedule.isVisible().catch(() => false)) await openSchedule.click();
         await page.locator(SEL.dfSearch).fill("the one about month-end dates");
         await page.keyboard.press("Enter");
-        await page.waitForFunction((s) => /^[1-9]\d* found$/.test(document.querySelector(s)?.textContent?.trim() ?? ""), SEL.dfSearchCount, { timeout: SLOW, polling: 500 });
+        await page.waitForFunction(
+          (s) => /^[1-9]\d* found$/.test(document.querySelector(s)?.textContent?.trim() ?? ""),
+          SEL.dfSearchCount,
+          { timeout: SLOW, polling: 500 },
+        );
       },
       SLOW,
     );
-    await page.locator(SEL.dfSearch).fill("", { timeout: 10_000 }).catch(() => undefined);
+    await page
+      .locator(SEL.dfSearch)
+      .fill("", { timeout: 10_000 })
+      .catch(() => undefined);
     await page.keyboard.press("Escape");
 
     await shoot(
@@ -268,8 +337,13 @@ test("marketing dark", async () => {
         await page.locator(SEL.browserSwitch).first().click();
         await page.waitForFunction(
           (s) => {
-            const wv = document.querySelector(s) as (HTMLElement & { getURL?: () => string; isLoading?: () => boolean }) | null;
-            return !!wv && (wv.getAttribute("src") ?? "").includes("localhost:4317") && wv.isLoading?.() === false;
+            const wv = document.querySelector(s) as
+              (HTMLElement & { getURL?: () => string; isLoading?: () => boolean }) | null;
+            return (
+              !!wv &&
+              (wv.getAttribute("src") ?? "").includes("localhost:4317") &&
+              wv.isLoading?.() === false
+            );
           },
           SEL.webview,
           { timeout: 120_000, polling: 500 },
@@ -296,7 +370,13 @@ test("marketing dark", async () => {
         await reveal(page, "View: Toggle Source Control", ".spexr-scm-input");
         await layout(page, { left: true, right: false, bottom: false });
         await page.locator(SEL.generate).click();
-        await page.waitForFunction((s) => ((document.querySelector(s) as HTMLTextAreaElement | null)?.value ?? "").trim().length > 0, SEL.commitBox, { timeout: SLOW, polling: 1000 });
+        await page.waitForFunction(
+          (s) =>
+            ((document.querySelector(s) as HTMLTextAreaElement | null)?.value ?? "").trim().length >
+            0,
+          SEL.commitBox,
+          { timeout: SLOW, polling: 1000 },
+        );
       },
       SLOW,
     );

@@ -59,14 +59,26 @@ describe("staleProjectNames", () => {
   const unreachable = { exists: false, parentExists: false };
 
   it("drops a name whose project directory was deleted", () => {
-    expect(staleProjectNames(names("/a", "/b"), new Map([["/a", alive], ["/b", gone]]))).toEqual([
-      "/b",
-    ]);
+    expect(
+      staleProjectNames(
+        names("/a", "/b"),
+        new Map([
+          ["/a", alive],
+          ["/b", gone],
+        ]),
+      ),
+    ).toEqual(["/b"]);
   });
 
   it("keeps a name whose whole parent is unreachable, as an unplugged volume is", () => {
     expect(
-      staleProjectNames(names("/a", "/vol/b"), new Map([["/a", alive], ["/vol/b", unreachable]])),
+      staleProjectNames(
+        names("/a", "/vol/b"),
+        new Map([
+          ["/a", alive],
+          ["/vol/b", unreachable],
+        ]),
+      ),
     ).toEqual([]);
   });
 

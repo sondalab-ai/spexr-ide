@@ -2,8 +2,10 @@
 
 type Rgb = [number, number, number];
 
-const channels = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-const linear = (c: number): number => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+const channels = (hex: string): Rgb =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+const linear = (c: number): number =>
+  c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4;
 
 /** WCAG relative luminance of a `#rrggbb`. */
 export function luminance(hex: string): number {
@@ -27,7 +29,13 @@ export function over(wash: string, ground: string): string {
   const alpha = Math.round((parseInt(wash.slice(7, 9), 16) / 255) * 100) / 100;
   const top = channels(wash);
   const bottom = channels(ground);
-  return `#${top.map((c, i) => Math.round(bottom[i]! + (c - bottom[i]!) * alpha).toString(16).padStart(2, "0")).join("")}`;
+  return `#${top
+    .map((c, i) =>
+      Math.round(bottom[i]! + (c - bottom[i]!) * alpha)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 const gamma = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -40,7 +48,11 @@ export function toOklch(hex: string): [number, number, number] {
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI];
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    Math.hypot(A, B),
+    (Math.atan2(B, A) * 180) / Math.PI,
+  ];
 }
 
 /** OKLCH as `#rrggbb`, each channel clipped to the gamut as Chrome paints it. */
@@ -55,5 +67,11 @@ export function fromOklch([L, C, h]: [number, number, number]): string {
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
-  return `#${lin.map((c) => Math.round(255 * Math.min(1, Math.max(0, gamma(Math.min(1, Math.max(0, c)))))).toString(16).padStart(2, "0")).join("")}`;
+  return `#${lin
+    .map((c) =>
+      Math.round(255 * Math.min(1, Math.max(0, gamma(Math.min(1, Math.max(0, c))))))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }

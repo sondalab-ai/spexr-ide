@@ -5,8 +5,12 @@ import { join } from "node:path";
 import { DescriptionsStore } from "./descriptions-store.js";
 
 let root: string;
-beforeEach(async () => { root = await mkdtemp(join(tmpdir(), "spexr-store-")); });
-afterEach(async () => { await rm(root, { recursive: true, force: true }); });
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), "spexr-store-"));
+});
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+});
 
 describe("DescriptionsStore", () => {
   it("merges incrementally and persists JSON", async () => {
@@ -36,10 +40,12 @@ describe("DescriptionsStore", () => {
   it("removeMany removes entries and persists; no-op when none match", async () => {
     const s = new DescriptionsStore(root);
     await s.load();
-    await s.merge(new Map([
-      ["a.ts", { description: "A", category: "backend" }],
-      ["b.ts", { description: "B", category: "frontend" }],
-    ]));
+    await s.merge(
+      new Map([
+        ["a.ts", { description: "A", category: "backend" }],
+        ["b.ts", { description: "B", category: "frontend" }],
+      ]),
+    );
     await s.removeMany(["a.ts", "unknown.ts"]);
     expect(s.get("a.ts")).toBeUndefined();
     expect(s.get("b.ts")).toBe("B");

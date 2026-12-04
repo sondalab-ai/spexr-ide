@@ -93,6 +93,7 @@ export function unforceStep(
 ```
 
 `forceCompleteStep`:
+
 1. Computes the **natural** current step via the existing `resolveCurrentStep`
    (unchanged), and the **effective** current step via `effectiveCurrentStep`
    below.
@@ -104,6 +105,7 @@ export function unforceStep(
 3. On success, appends `step` to `forcedSteps` and returns the new array.
 
 `unforceStep`:
+
 1. Rejects unless `step` is the **last** (highest-index) entry in
    `forcedSteps` — matches "undo the step you just forced," a stack, not
    arbitrary removal.
@@ -120,7 +122,8 @@ export function effectiveCurrentStep(
   const forced = frontmatter.forcedSteps ?? [];
   if (forced.length === 0) return natural;
   const forcedIdx = WORKFLOW_STEP_ORDER.indexOf(forced[forced.length - 1]);
-  const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+  const naturalIdx =
+    natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
   const idx = Math.max(naturalIdx, forcedIdx + 1);
   return idx >= WORKFLOW_STEP_ORDER.length ? "done" : WORKFLOW_STEP_ORDER[idx];
 }
@@ -139,7 +142,8 @@ icon):** derived at the call site, not stored — compare `natural` (from
 `resolveCurrentStep`, ignoring force) against each forced step's index:
 
 ```ts
-const naturalIdx = natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
+const naturalIdx =
+  natural === "done" ? WORKFLOW_STEP_ORDER.length : WORKFLOW_STEP_ORDER.indexOf(natural);
 const signalVerified = (step: WorkflowStep) => naturalIdx > WORKFLOW_STEP_ORDER.indexOf(step);
 ```
 

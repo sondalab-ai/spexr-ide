@@ -29,7 +29,12 @@ export function defaultLeftIsland(viewId: string): number {
 /** The island width for a view: its remembered one, or its default; the agent terminal never below its 432px floor. */
 export function leftIslandFor(viewId: string, widths: LeftWidths): number {
   const remembered = widths[viewId];
-  const width = typeof remembered === "number" && Number.isFinite(remembered) && remembered >= MIN_REMEMBERED_ISLAND ? remembered : defaultLeftIsland(viewId);
+  const width =
+    typeof remembered === "number" &&
+    Number.isFinite(remembered) &&
+    remembered >= MIN_REMEMBERED_ISLAND
+      ? remembered
+      : defaultLeftIsland(viewId);
   return viewId === CLAUDE_TERMINAL_ID ? Math.max(width, AGENT_ISLAND) : width;
 }
 
@@ -43,7 +48,11 @@ export function leftPanelSizeFor(viewId: string, widths: LeftWidths): number {
  * the island and the activity column. A size that is missing, or too narrow
  * to be a choice, leaves the widths as they were.
  */
-export function rememberLeftWidth(widths: LeftWidths, viewId: string, panelSize: number | undefined): LeftWidths {
+export function rememberLeftWidth(
+  widths: LeftWidths,
+  viewId: string,
+  panelSize: number | undefined,
+): LeftWidths {
   if (panelSize === undefined || !Number.isFinite(panelSize)) return widths;
   const island = Math.round(panelSize - ACTIVITY_COLUMN);
   if (island < MIN_REMEMBERED_ISLAND || widths[viewId] === island) return widths;
@@ -55,7 +64,8 @@ export function parseLeftWidths(raw: unknown): LeftWidths {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return {};
   const widths: Record<string, number> = {};
   for (const [id, value] of Object.entries(raw)) {
-    if (typeof value === "number" && Number.isFinite(value) && value >= MIN_REMEMBERED_ISLAND) widths[id] = Math.round(value);
+    if (typeof value === "number" && Number.isFinite(value) && value >= MIN_REMEMBERED_ISLAND)
+      widths[id] = Math.round(value);
   }
   return widths;
 }
@@ -70,11 +80,25 @@ export interface LeftPanelLike {
   readonly tabBar: {
     readonly currentTitle: LeftTitleLike | null;
     readonly currentChanged: {
-      connect(slot: (sender: unknown, args: { previousTitle: LeftTitleLike | null; currentTitle: LeftTitleLike | null }) => void): boolean;
-      disconnect(slot: (sender: unknown, args: { previousTitle: LeftTitleLike | null; currentTitle: LeftTitleLike | null }) => void): boolean;
+      connect(
+        slot: (
+          sender: unknown,
+          args: { previousTitle: LeftTitleLike | null; currentTitle: LeftTitleLike | null },
+        ) => void,
+      ): boolean;
+      disconnect(
+        slot: (
+          sender: unknown,
+          args: { previousTitle: LeftTitleLike | null; currentTitle: LeftTitleLike | null },
+        ) => void,
+      ): boolean;
     };
   };
-  readonly state: { readonly expansion: string; readonly lastPanelSize?: number; readonly pendingUpdate?: Promise<unknown> };
+  readonly state: {
+    readonly expansion: string;
+    readonly lastPanelSize?: number;
+    readonly pendingUpdate?: Promise<unknown>;
+  };
   getPanelSize(): number | undefined;
   resize(size: number): void;
 }
@@ -134,7 +158,10 @@ export class LeftIslandWidth {
     private readonly panel: LeftPanelLike,
     private readonly store: LeftWidthStore,
     private readonly warn: (message: string, ...detail: unknown[]) => void = () => undefined,
-    private readonly timers: WidthTimers = { set: (run, ms) => setTimeout(run, ms), clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>) },
+    private readonly timers: WidthTimers = {
+      set: (run, ms) => setTimeout(run, ms),
+      clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
+    },
   ) {}
 
   private resizeTimer: unknown;
@@ -178,7 +205,13 @@ export class LeftIslandWidth {
   private async alignSeeded(): Promise<boolean> {
     const current = this.panel.tabBar.currentTitle?.owner.id;
     const size = this.panel.getPanelSize();
-    if (!current || current === CLAUDE_TERMINAL_ID || this.widths[current] !== undefined || size === undefined) return false;
+    if (
+      !current ||
+      current === CLAUDE_TERMINAL_ID ||
+      this.widths[current] !== undefined ||
+      size === undefined
+    )
+      return false;
     if (Math.abs(size - areaSize("left", AGENT_ISLAND)) > 1) return false;
     try {
       await this.panel.state.pendingUpdate;
@@ -238,11 +271,20 @@ export class LeftIslandWidth {
     // A change still being applied leaves the panel at another view's width.
     if (this.pending > 0) return;
     const { expansion, lastPanelSize } = this.panel.state;
-    const size = expansion === "expanded" ? this.panel.getPanelSize() : expansion === "collapsed" ? lastPanelSize : undefined;
+    const size =
+      expansion === "expanded"
+        ? this.panel.getPanelSize()
+        : expansion === "collapsed"
+          ? lastPanelSize
+          : undefined;
     const next = rememberLeftWidth(this.widths, viewId, size);
     if (next === this.widths) return;
     this.widths = next;
-    void this.store.save(next).catch((err: unknown) => this.warn("[spexr] the left island's widths could not be saved", err));
+    void this.store
+      .save(next)
+      .catch((err: unknown) =>
+        this.warn("[spexr] the left island's widths could not be saved", err),
+      );
   }
 
   private async size(viewId: string): Promise<void> {

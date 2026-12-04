@@ -17,7 +17,11 @@ const pr = (n: number): SessionLink => ({
   url: `https://github.com/o/r/pull/${n}`,
   label: `PR #${n} · r`,
 });
-const local: SessionLink = { kind: "local", url: "http://localhost:5173/", label: "localhost:5173" };
+const local: SessionLink = {
+  kind: "local",
+  url: "http://localhost:5173/",
+  label: "localhost:5173",
+};
 
 describe("card browser state", () => {
   it("opens on the newest link the session produced", () => {
@@ -33,7 +37,11 @@ describe("card browser state", () => {
   });
 
   it("reopens on the page it was showing, not the newest link", () => {
-    const shown = navigateBrowser(openBrowser(CLOSED_BROWSER, [pr(1)]), "https://example.com/", "typed");
+    const shown = navigateBrowser(
+      openBrowser(CLOSED_BROWSER, [pr(1)]),
+      "https://example.com/",
+      "typed",
+    );
     const reopened = openBrowser(closeBrowser(shown), [pr(2)]);
     expect(reopened.request?.url).toBe("https://example.com/");
   });
@@ -49,12 +57,20 @@ describe("card browser state", () => {
   });
 
   it("stops following once the user types an address", () => {
-    const typed = navigateBrowser(openBrowser(CLOSED_BROWSER, [pr(1)]), "https://example.com/", "typed");
+    const typed = navigateBrowser(
+      openBrowser(CLOSED_BROWSER, [pr(1)]),
+      "https://example.com/",
+      "typed",
+    );
     expect(applyLinks(typed, [pr(2), pr(1)])).toBe(typed);
   });
 
   it("resumes following when the user picks one of the session's links", () => {
-    const typed = navigateBrowser(openBrowser(CLOSED_BROWSER, [pr(1)]), "https://example.com/", "typed");
+    const typed = navigateBrowser(
+      openBrowser(CLOSED_BROWSER, [pr(1)]),
+      "https://example.com/",
+      "typed",
+    );
     const picked = navigateBrowser(typed, pr(1).url, "picked");
     expect(applyLinks(picked, [pr(2), pr(1)]).request?.url).toBe(pr(2).url);
   });

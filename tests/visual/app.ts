@@ -13,7 +13,10 @@ const FIXTURE_PLUGINS = path.join(__dirname, "fixtures", "plugins");
 export const CONTENT = { width: 1440, height: 900 } as const;
 
 export interface LaunchOptions {
-  readonly run: Pick<PreparedRun, "workspace" | "home" | "bin" | "configDir" | "userData" | "ackDir">;
+  readonly run: Pick<
+    PreparedRun,
+    "workspace" | "home" | "bin" | "configDir" | "userData" | "ackDir"
+  >;
   /** Add `--use-angle=swiftshader --enable-unsafe-swiftshader`, for a host with no GL. */
   readonly swiftshader: boolean;
   /** The backend's stdout and stderr are appended here, for the plugin deployer's lines. */
@@ -37,7 +40,13 @@ export interface Launched {
  * first on PATH and loads the fixture extension, none of which the e2e suite
  * wants.
  */
-export async function launch({ run, swiftshader, logFile, dpr = 1, env: extraEnv = {} }: LaunchOptions): Promise<Launched> {
+export async function launch({
+  run,
+  swiftshader,
+  logFile,
+  dpr = 1,
+  env: extraEnv = {},
+}: LaunchOptions): Promise<Launched> {
   // Second layer behind playwright.config.ts: nothing starts spexr off a runner.
   if (process.env.GITHUB_ACTIONS !== "true") {
     throw new Error("tests/visual launches spexr and runs only on a GitHub Actions runner.");
@@ -141,7 +150,9 @@ export async function waitForReady(page: Page): Promise<Readiness> {
 
   let fontsMs: number | null = null;
   try {
-    await page.waitForFunction(() => document.fonts.check('13px "Geist Mono"'), undefined, { timeout: 30_000 });
+    await page.waitForFunction(() => document.fonts.check('13px "Geist Mono"'), undefined, {
+      timeout: 30_000,
+    });
     fontsMs = Date.now() - t0;
   } catch {
     fontsMs = null;
@@ -167,7 +178,8 @@ export interface ThemeState {
 export async function readTheme(page: Page, expected: Theme): Promise<ThemeState> {
   const { slTheme, theiaBodyClass } = await page.evaluate(() => ({
     slTheme: document.documentElement.getAttribute("data-sl-theme"),
-    theiaBodyClass: [...document.body.classList].find((c) => /^theia-(dark|light|hc)/.test(c)) ?? null,
+    theiaBodyClass:
+      [...document.body.classList].find((c) => /^theia-(dark|light|hc)/.test(c)) ?? null,
   }));
   return {
     expected,
@@ -181,7 +193,10 @@ export async function readTheme(page: Page, expected: Theme): Promise<ThemeState
  * Close the app, and kill it if closing takes longer than `ms`: a save prompt
  * or a stuck backend must not hold the job until its timeout.
  */
-export async function closeApp(app: ElectronApplication, ms = 20_000): Promise<"closed" | "killed"> {
+export async function closeApp(
+  app: ElectronApplication,
+  ms = 20_000,
+): Promise<"closed" | "killed"> {
   const proc = app.process();
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<"killed">((resolve) => {
@@ -190,7 +205,10 @@ export async function closeApp(app: ElectronApplication, ms = 20_000): Promise<"
       resolve("killed");
     }, ms);
   });
-  const closed = app.close().then(() => "closed" as const, () => "killed" as const);
+  const closed = app.close().then(
+    () => "closed" as const,
+    () => "killed" as const,
+  );
   const result = await Promise.race([closed, timeout]);
   if (timer) clearTimeout(timer);
   return result;
@@ -205,7 +223,11 @@ export interface WindowSizeOutcome {
   readonly afterSetContentSize: string;
   /** After a second try with `setBounds` (the content plus the frame's difference), at y 0; equal to the first when none was needed. */
   readonly afterSetBounds: string;
-  readonly display: { readonly bounds: string; readonly workArea: string; readonly scaleFactor: number };
+  readonly display: {
+    readonly bounds: string;
+    readonly workArea: string;
+    readonly scaleFactor: number;
+  };
   readonly innerSize: string;
   /** True when the page itself is 1440×900. */
   readonly reached: boolean;
@@ -220,7 +242,10 @@ export interface WindowSizeOutcome {
  * tried: it may move the window (to 0,0) and change its size, so it runs only
  * then. Nothing here changes how the window is created.
  */
-export async function probeWindowSize(app: ElectronApplication, page: Page): Promise<WindowSizeOutcome> {
+export async function probeWindowSize(
+  app: ElectronApplication,
+  page: Page,
+): Promise<WindowSizeOutcome> {
   const raw = await app.evaluate(({ BrowserWindow, screen }, size) => {
     const win = BrowserWindow.getAllWindows()[0];
     if (!win) throw new Error("no window");
@@ -232,10 +257,20 @@ export async function probeWindowSize(app: ElectronApplication, page: Page): Pro
     }
     const afterSetBounds = read();
     const d = screen.getPrimaryDisplay();
-    const rect = (r: { x: number; y: number; width: number; height: number }): string => `${r.x},${r.y} ${r.width}x${r.height}`;
-    return { afterSetContentSize, afterSetBounds, display: { bounds: rect(d.bounds), workArea: rect(d.workArea), scaleFactor: d.scaleFactor } };
+    const rect = (r: { x: number; y: number; width: number; height: number }): string =>
+      `${r.x},${r.y} ${r.width}x${r.height}`;
+    return {
+      afterSetContentSize,
+      afterSetBounds,
+      display: { bounds: rect(d.bounds), workArea: rect(d.workArea), scaleFactor: d.scaleFactor },
+    };
   }, CONTENT);
   await page.waitForTimeout(500);
   const innerSize = await page.evaluate(() => `${window.innerWidth}x${window.innerHeight}`);
-  return { requested: CONTENT, ...raw, innerSize, reached: innerSize === `${CONTENT.width}x${CONTENT.height}` };
+  return {
+    requested: CONTENT,
+    ...raw,
+    innerSize,
+    reached: innerSize === `${CONTENT.width}x${CONTENT.height}`,
+  };
 }

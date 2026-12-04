@@ -50,10 +50,7 @@ test.describe("Workflow edge cases", () => {
     await expect(empty).toBeVisible({ timeout: 5_000 });
   });
 
-  test("shipped spec shows Retrospective button instead of Chat", async ({
-    page,
-    workspace,
-  }) => {
+  test("shipped spec shows Retrospective button instead of Chat", async ({ page, workspace }) => {
     seedSpec(workspace, "0001-shipped-spec", { status: "shipped" });
     await openSpecView(page);
     await waitForSpecList(page);
@@ -106,10 +103,7 @@ test.describe("Workflow edge cases", () => {
     await openSpecView(page);
     await waitForSpecList(page);
 
-    const deleteBtn = page
-      .locator(sel.specItem)
-      .first()
-      .locator("button[aria-label*='Delete']");
+    const deleteBtn = page.locator(sel.specItem).first().locator("button[aria-label*='Delete']");
     await deleteBtn.click();
 
     // deleteSpec shows a ConfirmDialog — click the OK button to confirm.

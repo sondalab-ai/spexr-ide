@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
-const code = (rel: string): string => read(rel).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const code = (rel: string): string =>
+  read(rel)
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
 
 // Workspace content (a spec, a TODO, a check's output) reaches the agent's TUI through these flows, and a cloned repository controls it.
 describe("what the commands type into the agent", () => {
@@ -33,7 +37,9 @@ describe("what the commands type into the agent", () => {
     const screen = read("../../node/schedule/pty-screen.ts");
     expect(screen).toMatch(/from "\.\.\/\.\.\/common\/terminal-paste\.js"/);
     expect(screen).toMatch(/unattended/);
-    expect(code("../../node/schedule/pty-screen.ts")).toMatch(/if \(!\(await idle\(\)\)\) return "not-idle";[\s\S]*?if \(!\(await idle\(\)\)\) return "left-in-input";[\s\S]*?write\("\\r"\)/);
+    expect(code("../../node/schedule/pty-screen.ts")).toMatch(
+      /if \(!\(await idle\(\)\)\) return "not-idle";[\s\S]*?if \(!\(await idle\(\)\)\) return "left-in-input";[\s\S]*?write\("\\r"\)/,
+    );
     expect(read("../../node/schedule/schedule-pty.ts")).toMatch(/from "\.\/pty-screen\.js"/);
   });
 });
@@ -50,12 +56,18 @@ describe("workspace trust", () => {
 
   it("warns, and stops nothing, when trust is withdrawn while the agent or a scheduled task runs", () => {
     const watcher = code("../darkfactory/trust-revocation-contribution.ts");
-    expect(watcher).toMatch(/onDidChangeTrust\(\(trusted\) => \{\s*if \(!trusted\) void this\.warn\(\)/);
+    expect(watcher).toMatch(
+      /onDidChangeTrust\(\(trusted\) => \{\s*if \(!trusted\) void this\.warn\(\)/,
+    );
     expect(watcher).not.toMatch(/\.kill\(|\.close\(|dispose\(/);
-    expect(code("../spexr-frontend-module.ts")).toMatch(/toService\(SpexrTrustRevocationContribution\)/);
+    expect(code("../spexr-frontend-module.ts")).toMatch(
+      /toService\(SpexrTrustRevocationContribution\)/,
+    );
   });
 
   it("is asked before the agent terminal adopts a terminal restored from the layout", () => {
-    expect(code("../agent/claude-terminal-manager.ts")).toMatch(/\(await this\.isTrusted\(\)\) && \(await isTerminalLive\(existing\)\)/);
+    expect(code("../agent/claude-terminal-manager.ts")).toMatch(
+      /\(await this\.isTrusted\(\)\) && \(await isTerminalLive\(existing\)\)/,
+    );
   });
 });

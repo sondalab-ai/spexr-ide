@@ -28,7 +28,11 @@ export function dayKey(ms: number): string {
 
 /** The separator the agent log draws when the day changes: `Fri 9 Oct`. */
 export function formatDay(ms: number): string {
-  return new Date(ms).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return new Date(ms).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 /** Human label for a session state. */
@@ -40,7 +44,10 @@ export function stateLabel(state: AgentState): string {
  * The kit's live light for a tile: "run" while the agent is working, and nothing
  * once it waits, fails or stops, so the light means work is happening now.
  */
-export function liveOf(status: { kind: string }): { "data-sl-fx-live"?: "run"; "aria-busy"?: true } {
+export function liveOf(status: { kind: string }): {
+  "data-sl-fx-live"?: "run";
+  "aria-busy"?: true;
+} {
   return status.kind === "working" ? { "data-sl-fx-live": "run", "aria-busy": true } : {};
 }
 
@@ -204,7 +211,8 @@ export function groupTiles(tiles: AgentTile[], currentProjectPath?: string): Til
       Number(b.isCurrent) - Number(a.isCurrent) ||
       attentionRank(a.tiles[0]!.state, a.tiles[0]!.needsYou) -
         attentionRank(b.tiles[0]!.state, b.tiles[0]!.needsYou) ||
-      Math.max(...b.tiles.map((t) => t.lastActivityMs)) - Math.max(...a.tiles.map((t) => t.lastActivityMs)),
+      Math.max(...b.tiles.map((t) => t.lastActivityMs)) -
+        Math.max(...a.tiles.map((t) => t.lastActivityMs)),
   );
 }
 
@@ -309,7 +317,9 @@ export function launchTargets(
     recents.push({ path, name: projectDisplayName(path), kind: "recent" });
   }
 
-  const head: LaunchTarget[] = current ? [{ path: current, name: currentName, kind: "current" }] : [];
+  const head: LaunchTarget[] = current
+    ? [{ path: current, name: currentName, kind: "current" }]
+    : [];
   return [...head, ...sessions, ...recents];
 }
 

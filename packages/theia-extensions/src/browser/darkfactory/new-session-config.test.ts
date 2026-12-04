@@ -9,7 +9,11 @@ import {
 } from "./new-session-config.js";
 
 const DEFAULT: ClaudeConfigDir = { path: "/home/u/.claude", label: ".claude", isDefault: true };
-const PERSO: ClaudeConfigDir = { path: "/home/u/.claude-perso", label: ".claude-perso", isDefault: false };
+const PERSO: ClaudeConfigDir = {
+  path: "/home/u/.claude-perso",
+  label: ".claude-perso",
+  isDefault: false,
+};
 const AVAILABLE = [DEFAULT, PERSO];
 
 function fakeStorage(initial?: string): ChoiceStorage & { value: string | null } {

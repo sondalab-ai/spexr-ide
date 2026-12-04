@@ -105,7 +105,9 @@ export class SpexrTodoWidget extends ReactWidget {
         await this.fileService.write(file.uri, next);
       }
     } catch (err) {
-      this.messages.error(`Could not update ${TODO_FILE}: ${err instanceof Error ? err.message : String(err)}`);
+      this.messages.error(
+        `Could not update ${TODO_FILE}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
     await this.refresh();
   }
@@ -124,7 +126,9 @@ export class SpexrTodoWidget extends ReactWidget {
       else await this.fileService.create(file.uri, next);
       added = true;
     } catch (err) {
-      this.messages.error(`Could not update ${TODO_FILE}: ${err instanceof Error ? err.message : String(err)}`);
+      this.messages.error(
+        `Could not update ${TODO_FILE}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
     await this.refresh();
     return added;
@@ -263,11 +267,21 @@ export class SpexrTodoWidget extends ReactWidget {
           />
           <div className="spexr-todo__actions">
             {foldable && (
-              <button type="button" className="sl-disclosure spexr-todo__more" aria-expanded={open} onClick={() => this.toggleDetails(key)}>
+              <button
+                type="button"
+                className="sl-disclosure spexr-todo__more"
+                aria-expanded={open}
+                onClick={() => this.toggleDetails(key)}
+              >
                 {open ? "Less" : "More"}
               </button>
             )}
-            <button type="button" className="sl-btn sl-btn--ghost sl-btn--sm spexr-todo__open" title="Open TODO.md at this item" onClick={() => this.open(file, item)}>
+            <button
+              type="button"
+              className="sl-btn sl-btn--ghost sl-btn--sm spexr-todo__open"
+              title="Open TODO.md at this item"
+              onClick={() => this.open(file, item)}
+            >
               Open
             </button>
           </div>
@@ -279,7 +293,9 @@ export class SpexrTodoWidget extends ReactWidget {
             title="Hand this item to the agent; the local model picks the expert best suited to it"
             onClick={() => void this.workOn(file, item)}
           >
-            <i className={`codicon ${sending ? "codicon-loading codicon-modifier-spin" : "codicon-sparkle"}`} />
+            <i
+              className={`codicon ${sending ? "codicon-loading codicon-modifier-spin" : "codicon-sparkle"}`}
+            />
             {sending ? "Sending…" : "Work on this"}
           </button>
         )}

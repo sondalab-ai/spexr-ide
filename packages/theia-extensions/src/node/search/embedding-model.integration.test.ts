@@ -18,8 +18,7 @@ describe("TransformersEmbedder (integration)", () => {
       "renew the JWT before it expires",
       "render a pie chart of sales",
     ]);
-    const dot = (x: Float32Array, y: Float32Array) =>
-      x.reduce((sum, v, i) => sum + v * y[i]!, 0);
+    const dot = (x: Float32Array, y: Float32Array) => x.reduce((sum, v, i) => sum + v * y[i]!, 0);
     expect(dot(q!, near!)).toBeGreaterThan(dot(q!, far!));
   }, 60_000);
 });

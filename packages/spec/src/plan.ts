@@ -69,8 +69,6 @@ export function serializeSpecPlan(doc: SpecPlanDocument): string {
 export function togglePlanTask(doc: SpecPlanDocument, taskId: string): SpecPlanDocument {
   return {
     ...doc,
-    tasks: doc.tasks.map((t) =>
-      t.id === taskId ? { ...t, done: !t.done } : t,
-    ),
+    tasks: doc.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)),
   };
 }

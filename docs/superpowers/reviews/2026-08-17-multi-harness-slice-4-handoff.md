@@ -29,15 +29,15 @@ for opencode (Slices 2–3), live-follow streaming + AI summary for opencode
 
 ## Commits under review (Slice 4 only; Slice 1 commits are in its own handoff)
 
-| Commit | Content |
-|--------|---------|
-| `3df892d` | Docs — contract 0013 + plan (not part of the code diff) |
-| `ca00d67` | Task 1 — `ParsedTranscript` moved to `common/harness/harness-types.ts`; `transcript-parser.ts` re-export shim |
+| Commit    | Content                                                                                                                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `3df892d` | Docs — contract 0013 + plan (not part of the code diff)                                                                                                                                                                                                   |
+| `ca00d67` | Task 1 — `ParsedTranscript` moved to `common/harness/harness-types.ts`; `transcript-parser.ts` re-export shim                                                                                                                                             |
 | `a3e9860` | Task 2 — `HarnessSessionRef`/`FollowHandle` types; `listSessions`/`parseTranscript`/`followSession` added to the interface; `ClaudeHarness` implements them (`scanClaudeTranscripts` extracted, bounded-read moved to `node/darkfactory/bounded-read.ts`) |
-| `8b48a8b` | Task 3 — `OpencodeHarness`: `opencode db` enumeration, `opencode export` parsing, `ses_…` id whitelist, `--session`/`--fork` resume args |
-| `b86f92b` | Task 4 — opencode export → Claude entry-shape normalization (tool names bash→Bash, inputs filePath→file_path) so the shared distiller/follow consumers work unmodified |
-| `b7bf6c9` | Task 5 — backend routes through `installedHarnesses`; merged multi-harness tile pipeline; opencode sessions always resumable in `planFocus` |
-| `6f3c3fe` | Task 6 — resume terminal manager selects harness by id shape (UUID → claude, `ses_…` → opencode); new unit tests |
+| `8b48a8b` | Task 3 — `OpencodeHarness`: `opencode db` enumeration, `opencode export` parsing, `ses_…` id whitelist, `--session`/`--fork` resume args                                                                                                                  |
+| `b86f92b` | Task 4 — opencode export → Claude entry-shape normalization (tool names bash→Bash, inputs filePath→file_path) so the shared distiller/follow consumers work unmodified                                                                                    |
+| `b7bf6c9` | Task 5 — backend routes through `installedHarnesses`; merged multi-harness tile pipeline; opencode sessions always resumable in `planFocus`                                                                                                               |
+| `6f3c3fe` | Task 6 — resume terminal manager selects harness by id shape (UUID → claude, `ses_…` → opencode); new unit tests                                                                                                                                          |
 
 ## Verification evidence (run 2026-08-18, post-Task 6)
 

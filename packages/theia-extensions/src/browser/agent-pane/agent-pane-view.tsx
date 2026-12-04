@@ -1,7 +1,16 @@
 import * as React from "react";
 import { nls } from "@theia/core/lib/common/nls";
 import { PanelHead } from "../views/panel-head.js";
-import { TOOL_ROWS_SHOWN, formatDuration, inlineCode, modelFamily, plainTarget, shortId, toolIcon, visibleTools } from "./agent-pane-format.js";
+import {
+  TOOL_ROWS_SHOWN,
+  formatDuration,
+  inlineCode,
+  modelFamily,
+  plainTarget,
+  shortId,
+  toolIcon,
+  visibleTools,
+} from "./agent-pane-format.js";
 import type { AgentPaneSnapshot, PaneTool } from "../../common/agent-pane-protocol.js";
 
 export interface AgentPaneViewProps {
@@ -19,10 +28,17 @@ export interface AgentPaneViewProps {
 const noop = (): void => undefined;
 
 /** +n in the success ink and −m in the danger ink: an edit's size. */
-const DiffStat: React.FC<{ readonly added: number | undefined; readonly removed: number | undefined }> = ({ added, removed }) =>
+const DiffStat: React.FC<{
+  readonly added: number | undefined;
+  readonly removed: number | undefined;
+}> = ({ added, removed }) =>
   added === undefined && removed === undefined ? null : (
     <span className="spexr-agent-stat">
-      <i>+{added ?? 0}</i> <s>{"−"}{removed ?? 0}</s>
+      <i>+{added ?? 0}</i>{" "}
+      <s>
+        {"−"}
+        {removed ?? 0}
+      </s>
     </span>
   );
 
@@ -42,7 +58,9 @@ const ToolRow: React.FC<{ readonly tool: PaneTool }> = ({ tool }) => {
         {tool.verb ?? tool.name}
         {target ? <b className="spexr-agent-tool__target"> {target}</b> : null}
       </span>
-      {tool.added !== undefined || tool.removed !== undefined ? <DiffStat added={tool.added} removed={tool.removed} /> : null}
+      {tool.added !== undefined || tool.removed !== undefined ? (
+        <DiffStat added={tool.added} removed={tool.removed} />
+      ) : null}
       <span className="spexr-agent-tool__meta">{meta(tool)}</span>
     </li>
   );
@@ -64,24 +82,36 @@ const Prose: React.FC<{ readonly text: string }> = ({ text }) => (
 );
 
 /** The head's title: the session's name, or a placeholder until it has one. */
-const titleOf = (s: AgentPaneSnapshot): string => s.title ?? nls.localize("spexr/agentPane/untitled", "New session");
-
+const titleOf = (s: AgentPaneSnapshot): string =>
+  s.title ?? nls.localize("spexr/agentPane/untitled", "New session");
 
 /**
  * Nothing to read: no session is selected. It points at the Sessions list
  * rather than at the agent terminal (the left panel already is that), and has
  * no footer, since there is no session to open.
  */
-export const AgentPaneEmpty: React.FC<{ readonly loading?: boolean | undefined }> = ({ loading }) => (
-  <section className="spexr-agent-pane spexr-agent-pane--empty" aria-label={nls.localize("spexr/agentPane/title", "Agent")}>
+export const AgentPaneEmpty: React.FC<{ readonly loading?: boolean | undefined }> = ({
+  loading,
+}) => (
+  <section
+    className="spexr-agent-pane spexr-agent-pane--empty"
+    aria-label={nls.localize("spexr/agentPane/title", "Agent")}
+  >
     <PanelHead
       eyebrow={nls.localize("spexr/agentPane/eyebrow", "Agent")}
-      title={loading ? nls.localize("spexr/agentPane/loadingTitle", "Loading session…") : nls.localize("spexr/agentPane/emptyTitle", "No session selected")}
+      title={
+        loading
+          ? nls.localize("spexr/agentPane/loadingTitle", "Loading session…")
+          : nls.localize("spexr/agentPane/emptyTitle", "No session selected")
+      }
       mark="agent"
     />
     <div className="spexr-panel-body spexr-agent-pane__empty sl-empty--void">
       <p className="spexr-agent-pane__hint">
-        {nls.localize("spexr/agentPane/emptyHint", "Select a session in the Sessions list to read its conversation: what was asked, the tools it ran, the edits it made and its plan.")}
+        {nls.localize(
+          "spexr/agentPane/emptyHint",
+          "Select a session in the Sessions list to read its conversation: what was asked, the tools it ran, the edits it made and its plan.",
+        )}
       </p>
     </div>
   </section>
@@ -94,7 +124,13 @@ export const AgentPaneEmpty: React.FC<{ readonly loading?: boolean | undefined }
  * latest diff and the plan; a row asking the user to come to the terminal when
  * the agent waits for them. Nothing here animates in.
  */
-export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading, expanded, onToggleExpanded, onReveal }) => {
+export const AgentPaneView: React.FC<AgentPaneViewProps> = ({
+  snapshot,
+  loading,
+  expanded,
+  onToggleExpanded,
+  onReveal,
+}) => {
   const uid = React.useId();
   if (!snapshot) return <AgentPaneEmpty loading={loading} />;
   const turn = snapshot.turn;
@@ -108,18 +144,25 @@ export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading,
   const toolsListId = `${uid}-tools`;
   const planTitleId = `${uid}-plan`;
   return (
-    <section className="spexr-agent-pane" aria-label={nls.localize("spexr/agentPane/title", "Agent")}>
+    <section
+      className="spexr-agent-pane"
+      aria-label={nls.localize("spexr/agentPane/title", "Agent")}
+    >
       <PanelHead
         eyebrow={`${nls.localize("spexr/agentPane/eyebrow", "Agent")} · ${shortId(snapshot.sessionId)}`}
         title={titleOf(snapshot)}
         mark="agent"
-        aside={family ? <span className="sl-tag spexr-agent-pane__model">{family}</span> : undefined}
+        aside={
+          family ? <span className="sl-tag spexr-agent-pane__model">{family}</span> : undefined
+        }
       />
       <div className="spexr-agent-pane__log">
         {snapshot.needsYou ? (
           <div className="spexr-agent-needs" role="status">
             <span className="codicon codicon-bell-dot spexr-agent-needs__icon" aria-hidden="true" />
-            <span className="spexr-agent-needs__text">{nls.localize("spexr/agentPane/needsYou", "Waiting for you in the terminal")}</span>
+            <span className="spexr-agent-needs__text">
+              {nls.localize("spexr/agentPane/needsYou", "Waiting for you in the terminal")}
+            </span>
             <button type="button" className="sl-btn sl-btn--sm" onClick={onReveal}>
               {nls.localize("spexr/agentPane/reveal", "Reveal")}
             </button>
@@ -138,11 +181,22 @@ export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading,
         {shown.length > 0 ? (
           <div className="spexr-agent-tools">
             {foldable > 0 ? (
-              <button type="button" className="spexr-agent-tools__fold" aria-expanded={expanded} aria-controls={toolsListId} onClick={onToggleExpanded}>
+              <button
+                type="button"
+                className="spexr-agent-tools__fold"
+                aria-expanded={expanded}
+                aria-controls={toolsListId}
+                onClick={onToggleExpanded}
+              >
                 {nls.localize("spexr/agentPane/earlier", "{0} earlier", foldable)}
               </button>
             ) : null}
-            <ol id={toolsListId} className="spexr-agent-tools__list" tabIndex={0} aria-label={nls.localize("spexr/agentPane/tools", "Tool calls")}>
+            <ol
+              id={toolsListId}
+              className="spexr-agent-tools__list"
+              tabIndex={0}
+              aria-label={nls.localize("spexr/agentPane/tools", "Tool calls")}
+            >
               {shown.map((tool) => (
                 <ToolRow key={tool.id} tool={tool} />
               ))}
@@ -160,7 +214,11 @@ export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading,
             </figcaption>
             <pre className="spexr-agent-diff__body">
               {diff.lines.map((line, i) => (
-                <span key={i} className={`spexr-agent-diff__row spexr-agent-diff__row--${line.startsWith("+") ? "add" : "del"}`} title={line}>
+                <span
+                  key={i}
+                  className={`spexr-agent-diff__row spexr-agent-diff__row--${line.startsWith("+") ? "add" : "del"}`}
+                  title={line}
+                >
                   {line}
                 </span>
               ))}
@@ -176,7 +234,15 @@ export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading,
               {snapshot.plan.map((item, i) => (
                 <li key={i} className="spexr-agent-plan__item">
                   <label className="sl-check" onClick={(e) => e.preventDefault()}>
-                    <input className="sl-check__input" type="checkbox" checked={item.done} readOnly aria-readonly="true" tabIndex={-1} onChange={noop} />
+                    <input
+                      className="sl-check__input"
+                      type="checkbox"
+                      checked={item.done}
+                      readOnly
+                      aria-readonly="true"
+                      tabIndex={-1}
+                      onChange={noop}
+                    />
                     <span className="sl-check__box" />
                     <span className="sl-check__label">{item.text}</span>
                   </label>

@@ -13,8 +13,8 @@ let tmpDir: string;
 let savedXdg: string | undefined;
 
 beforeEach(async () => {
-  tmpDir = await mkdir(join(tmpdir(), "spexr-gitignore-"), { recursive: true }).then(
-    () => join(tmpdir(), "spexr-gitignore-" + Date.now()),
+  tmpDir = await mkdir(join(tmpdir(), "spexr-gitignore-"), { recursive: true }).then(() =>
+    join(tmpdir(), "spexr-gitignore-" + Date.now()),
   );
   tmpDir = await import("node:fs/promises").then((fs) =>
     fs.mkdtemp(join(tmpdir(), "spexr-gitignore-")),

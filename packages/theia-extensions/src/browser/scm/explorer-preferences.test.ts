@@ -3,7 +3,12 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const desktop = JSON.parse(readFileSync(fileURLToPath(new URL("../../../../../apps/desktop/package.json", import.meta.url)), "utf8")) as {
+const desktop = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../../../../../apps/desktop/package.json", import.meta.url)),
+    "utf8",
+  ),
+) as {
   theia: { frontend: { config: { preferences: Record<string, unknown> } } };
 };
 const preferences = desktop.theia.frontend.config.preferences;
@@ -19,15 +24,28 @@ describe("the Explorer's default preferences (S6b, L7)", () => {
 });
 
 describe("the problem marks' source (S6b, L7)", () => {
-  const read = (file: string): string => readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
+  const read = (file: string): string =>
+    readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8");
 
   it("is a decorations-service provider that Theia checks no preference for, so spexr's subclass does", () => {
     const resolve = createRequire(import.meta.url).resolve;
-    const theia = readFileSync(resolve("@theia/markers/lib/browser/problem/problem-decorations-provider.js"), "utf8");
+    const theia = readFileSync(
+      resolve("@theia/markers/lib/browser/problem/problem-decorations-provider.js"),
+      "utf8",
+    );
     expect(theia).toContain("bubble: true,");
-    expect(theia.slice(theia.indexOf("provideDecorations(uri, token)"), theia.indexOf("exports.ProblemDecorationsProvider"))).not.toContain("problems.decorations.enabled");
+    expect(
+      theia.slice(
+        theia.indexOf("provideDecorations(uri, token)"),
+        theia.indexOf("exports.ProblemDecorationsProvider"),
+      ),
+    ).not.toContain("problems.decorations.enabled");
     const own = read("./spexr-problem-decorations-provider.ts");
-    expect(own).toContain('gateProblemDecoration(this.problemPreferences["problems.decorations.enabled"], () => super.provideDecorations(uri, token))');
-    expect(read("../spexr-frontend-module.ts")).toContain("rebind(ProblemDecorationsProvider).to(SpexrProblemDecorationsProvider)");
+    expect(own).toContain(
+      'gateProblemDecoration(this.problemPreferences["problems.decorations.enabled"], () => super.provideDecorations(uri, token))',
+    );
+    expect(read("../spexr-frontend-module.ts")).toContain(
+      "rebind(ProblemDecorationsProvider).to(SpexrProblemDecorationsProvider)",
+    );
   });
 });

@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { EventEmitter } from "node:events";
-import { FULL_SCREEN_EVENTS, LIGHTS_BEFORE_TAHOE, LIGHTS_ROOM_PROPERTY, LIGHTS_TAHOE, type LightsGeometry } from "../common/mac-title-bar.js";
-import { followZoom, MacLights, reportFullScreen, type LightsWebContents, type LightsWindow } from "./mac-lights.js";
+import {
+  FULL_SCREEN_EVENTS,
+  LIGHTS_BEFORE_TAHOE,
+  LIGHTS_ROOM_PROPERTY,
+  LIGHTS_TAHOE,
+  type LightsGeometry,
+} from "../common/mac-title-bar.js";
+import {
+  followZoom,
+  MacLights,
+  reportFullScreen,
+  type LightsWebContents,
+  type LightsWindow,
+} from "./mac-lights.js";
 
 /**
  * A BrowserWindow stand-in: events through EventEmitter, every call recorded.
@@ -172,7 +184,11 @@ describe("MacLights", () => {
   it("does not insert the same room twice when the zoom lands", async () => {
     const { lights, window } = await setup();
     await zoomTo(lights, window, -1);
-    expect(window.log).toEqual(["insert k0 52px at zoom 0", "insert k1 65.6px at zoom 0", "remove k0"]);
+    expect(window.log).toEqual([
+      "insert k0 52px at zoom 0",
+      "insert k1 65.6px at zoom 0",
+      "remove k0",
+    ]);
   });
 
   it("takes the old sheet out only once the new one is in", async () => {
@@ -310,14 +326,24 @@ describe("followZoom", () => {
     const later: Array<() => void> = [];
     const reported: unknown[] = [];
     const applied: unknown[] = [];
-    ipc.on("SetZoomLevel", followZoom(lights, (run) => later.push(run), (error) => reported.push(error)));
+    ipc.on(
+      "SetZoomLevel",
+      followZoom(
+        lights,
+        (run) => later.push(run),
+        (error) => reported.push(error),
+      ),
+    );
     ipc.on("SetZoomLevel", (_event: unknown, level: unknown) => applied.push(level));
     return { ipc, later, reported, applied };
   }
 
   it("gives the early room for the requested level, then syncs a turn later", () => {
     const calls: string[] = [];
-    const { ipc, later, applied } = channel({ prepareZoom: (level) => calls.push(`prepare ${level}`), syncAll: () => calls.push("sync") });
+    const { ipc, later, applied } = channel({
+      prepareZoom: (level) => calls.push(`prepare ${level}`),
+      syncAll: () => calls.push("sync"),
+    });
     ipc.emit("SetZoomLevel", {}, -1);
     expect(calls).toEqual(["prepare -1"]);
     expect(applied).toEqual([-1]);
@@ -345,7 +371,10 @@ describe("followZoom", () => {
 
   it("skips the early room for a level that is not a number, and still syncs", () => {
     const calls: string[] = [];
-    const { ipc, later } = channel({ prepareZoom: () => calls.push("prepare"), syncAll: () => calls.push("sync") });
+    const { ipc, later } = channel({
+      prepareZoom: () => calls.push("prepare"),
+      syncAll: () => calls.push("sync"),
+    });
     ipc.emit("SetZoomLevel", {}, "x");
     later.forEach((run) => run());
     expect(calls).toEqual(["sync"]);

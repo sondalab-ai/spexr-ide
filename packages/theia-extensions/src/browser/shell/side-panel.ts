@@ -66,7 +66,10 @@ export async function expandSidePanelWithMinWidth(
  * the expansion has settled, with the side's handler (undefined when the
  * shell has none to expand).
  */
-export async function expandSidePanel(shell: SidePanelShell, side: PanelSide): Promise<SidePanelHandlerLike | undefined> {
+export async function expandSidePanel(
+  shell: SidePanelShell,
+  side: PanelSide,
+): Promise<SidePanelHandlerLike | undefined> {
   const raw = side === "left" ? shell.leftPanelHandler : shell.rightPanelHandler;
   const handler = raw as unknown as SidePanelHandlerLike | undefined;
   if (typeof handler?.expand !== "function") return undefined;

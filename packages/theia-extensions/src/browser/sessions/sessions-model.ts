@@ -94,11 +94,21 @@ export function sessionRows(
   if (roots.length === 0) return { rows: [], more: 0 };
   const sorted = sortTiles(tiles.filter((t) => inWorkspace(t.projectPath, roots)));
   const shown = sorted.slice(0, SESSION_ROWS_MAX);
-  const followed = followedId && !shown.some((t) => t.sessionId === followedId) ? sorted.find((t) => t.sessionId === followedId) : undefined;
+  const followed =
+    followedId && !shown.some((t) => t.sessionId === followedId)
+      ? sorted.find((t) => t.sessionId === followedId)
+      : undefined;
   if (followed) shown.push(followed);
   const rows = shown.map((t) => ({
     sessionId: t.sessionId,
-    name: (t.customName?.trim() ? undefined : followedTitle?.sessionId === t.sessionId ? followedTitle.title : undefined) || defaultSessionName(t) || t.sessionId.slice(0, 8),
+    name:
+      (t.customName?.trim()
+        ? undefined
+        : followedTitle?.sessionId === t.sessionId
+          ? followedTitle.title
+          : undefined) ||
+      defaultSessionName(t) ||
+      t.sessionId.slice(0, 8),
     state: rowState(t),
     meta: rowMeta(t, now),
     harness: t.harness,
@@ -108,13 +118,22 @@ export function sessionRows(
 }
 
 /** The row an arrow key, Home or End moves focus to from `current`; the ends stay put. Nothing is followed by moving. */
-export function focusTarget(rows: readonly SessionRow[], current: string | undefined, key: "ArrowDown" | "ArrowUp" | "Home" | "End"): string | undefined {
+export function focusTarget(
+  rows: readonly SessionRow[],
+  current: string | undefined,
+  key: "ArrowDown" | "ArrowUp" | "Home" | "End",
+): string | undefined {
   if (rows.length === 0) return undefined;
   if (key === "Home") return rows[0]!.sessionId;
   if (key === "End") return rows[rows.length - 1]!.sessionId;
   const delta = key === "ArrowDown" ? 1 : -1;
   const at = rows.findIndex((r) => r.sessionId === current);
-  const next = at === -1 ? (delta > 0 ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, at + delta));
+  const next =
+    at === -1
+      ? delta > 0
+        ? 0
+        : rows.length - 1
+      : Math.min(rows.length - 1, Math.max(0, at + delta));
   return rows[next]!.sessionId;
 }
 
@@ -123,8 +142,13 @@ export function focusTarget(rows: readonly SessionRow[], current: string | undef
  * terminal's own session means "back to my agent" (undefined, no override);
  * any other is a read-only follow of it.
  */
-export function viewTarget(clicked: SessionRow, ownSessionId: string | undefined): ViewRequest | undefined {
-  return clicked.sessionId === ownSessionId ? undefined : { sessionId: clicked.sessionId, projectPath: clicked.projectPath };
+export function viewTarget(
+  clicked: SessionRow,
+  ownSessionId: string | undefined,
+): ViewRequest | undefined {
+  return clicked.sessionId === ownSessionId
+    ? undefined
+    : { sessionId: clicked.sessionId, projectPath: clicked.projectPath };
 }
 
 export interface AgentsPill {
@@ -144,7 +168,11 @@ export function agentsPill(live: readonly Pick<AgentTile, "toolCount">[]): Agent
   if (live.length === 0) return undefined;
   const tools = live.reduce((sum, t) => sum + (t.toolCount ?? 0), 0);
   const agents = `${live.length} ${live.length === 1 ? "agent" : "agents"}`;
-  return { agents: live.length, tools, text: tools > 0 ? `${agents} · ${toolsLabel(tools)}` : agents };
+  return {
+    agents: live.length,
+    tools,
+    text: tools > 0 ? `${agents} · ${toolsLabel(tools)}` : agents,
+  };
 }
 
 /** The tok/s a model streams, as the status bar writes it: `86`, `1.2k`. */
@@ -161,7 +189,10 @@ export function formatTokPerSec(value: number): string {
  * transcript file's age) and its last entry is older than {@link STALE_MS}. A
  * rate read from an hour-old reply is not what the agent does now.
  */
-export function modelItem(snapshot: Pick<AgentPaneSnapshot, "model" | "tokPerSec" | "updatedAtMs" | "state"> | undefined, now: number): { readonly family: string; readonly text: string } | undefined {
+export function modelItem(
+  snapshot: Pick<AgentPaneSnapshot, "model" | "tokPerSec" | "updatedAtMs" | "state"> | undefined,
+  now: number,
+): { readonly family: string; readonly text: string } | undefined {
   if (!snapshot?.model || !snapshot.tokPerSec || snapshot.tokPerSec <= 0) return undefined;
   const recent = snapshot.updatedAtMs !== undefined && now - snapshot.updatedAtMs <= STALE_MS;
   if (snapshot.state !== "working" && !recent) return undefined;
@@ -176,6 +207,10 @@ export function modelItem(snapshot: Pick<AgentPaneSnapshot, "model" | "tokPerSec
  * Layout and a restored layout both build a fresh container, and the part
  * would otherwise be lost with the old one.
  */
-export function shouldAddSessionsPart(factoryId: string, explorerFactoryId: string, hasPart: boolean): boolean {
+export function shouldAddSessionsPart(
+  factoryId: string,
+  explorerFactoryId: string,
+  hasPart: boolean,
+): boolean {
   return factoryId === explorerFactoryId && !hasPart;
 }

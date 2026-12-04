@@ -3,7 +3,11 @@ import { MonacoEditorProvider } from "@theia/monaco/lib/browser/monaco-editor-pr
 import type { MonacoEditorModel } from "@theia/monaco/lib/browser/monaco-editor-model";
 import type { MonacoEditor } from "@theia/monaco/lib/browser/monaco-editor";
 import type { MonacoDiffEditor } from "@theia/monaco/lib/browser/monaco-diff-editor";
-import { withSpexrGutter, withoutDiffOverviewRuler, withoutOverviewRuler } from "./spexr-editor-gutter.js";
+import {
+  withSpexrGutter,
+  withoutDiffOverviewRuler,
+  withoutOverviewRuler,
+} from "./spexr-editor-gutter.js";
 import { SpexrGlyphLane } from "./spexr-glyph-lane-service.js";
 
 /**
@@ -20,10 +24,18 @@ export class SpexrMonacoEditorProvider extends MonacoEditorProvider {
 
   /** The gutter, no overview ruler lanes, and the glyph lane where debugging needs it (spexr-glyph-lane.ts); Theia's own options are rebuilt through here on every update without an event. */
   protected override createMonacoEditorOptions(model: MonacoEditorModel): MonacoEditor.IOptions {
-    return { ...withoutOverviewRuler(withSpexrGutter(super.createMonacoEditorOptions(model))), ...this.glyphLane.optionFor(model.uri) };
+    return {
+      ...withoutOverviewRuler(withSpexrGutter(super.createMonacoEditorOptions(model))),
+      ...this.glyphLane.optionFor(model.uri),
+    };
   }
 
-  protected override createMonacoDiffEditorOptions(original: MonacoEditorModel, modified: MonacoEditorModel): MonacoDiffEditor.IOptions {
-    return withoutDiffOverviewRuler(withSpexrGutter(super.createMonacoDiffEditorOptions(original, modified)));
+  protected override createMonacoDiffEditorOptions(
+    original: MonacoEditorModel,
+    modified: MonacoEditorModel,
+  ): MonacoDiffEditor.IOptions {
+    return withoutDiffOverviewRuler(
+      withSpexrGutter(super.createMonacoDiffEditorOptions(original, modified)),
+    );
   }
 }

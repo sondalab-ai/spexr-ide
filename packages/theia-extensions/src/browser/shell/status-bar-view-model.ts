@@ -18,7 +18,9 @@ export class SpexrStatusBarViewModel extends StatusBarViewModel {
   @inject(PreferenceService) private readonly preferences!: PreferenceService;
 
   override set(id: string, entry: StatusBarEntry): void {
-    const shaped = shapeStatusEntry(id, entry, { resources: this.preferences.get<boolean>(SPEXR_STATUS_RESOURCES_PREFERENCE, false) });
+    const shaped = shapeStatusEntry(id, entry, {
+      resources: this.preferences.get<boolean>(SPEXR_STATUS_RESOURCES_PREFERENCE, false),
+    });
     if (shaped) super.set(id, shaped);
     else super.remove(id);
   }

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { enableUnicode11, type XtermUnicodeLike } from "./terminal-unicode.js";
 
 /** An xterm stand-in that, like the real one, refuses `unicode` unless proposed APIs are allowed. */
-function fakeXterm(allowProposedApi?: boolean): XtermUnicodeLike & { addons: unknown[]; version: string } {
+function fakeXterm(
+  allowProposedApi?: boolean,
+): XtermUnicodeLike & { addons: unknown[]; version: string } {
   const term = {
     options: { allowProposedApi },
     addons: [] as unknown[],

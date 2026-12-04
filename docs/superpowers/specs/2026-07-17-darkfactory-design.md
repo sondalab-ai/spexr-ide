@@ -71,6 +71,7 @@ bound in `spexr-backend-module.ts` → `browser/views/*` React widget registered
   `lsof` is bounded by a timeout; if `lsof` is unavailable or times out, the service degrades to
   modified-time recency alone (live state unavailable, idle/archived still computed). This mirrors
   the graceful-degradation pattern already used across SPEXR (missing model, missing executable).
+
 - **Push updates.** `fs.watch` on the projects directory emits `onAgentsChanged` on transcript
   writes. A separate liveness poll (~4s) refreshes process state, because starting or stopping a
   process does not touch the transcript.

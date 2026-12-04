@@ -23,7 +23,9 @@ describe("sameStatus", () => {
     expect(sameStatus(base, { ...base, files: [{ path: "a.ts", stagedState: "M" }] })).toBe(false);
   });
   it("is false when a file appears", () => {
-    expect(sameStatus(base, { ...base, files: [...base.files, { path: "b.ts", unstagedState: "?" }] })).toBe(false);
+    expect(
+      sameStatus(base, { ...base, files: [...base.files, { path: "b.ts", unstagedState: "?" }] }),
+    ).toBe(false);
   });
   it("is false when only ahead/behind moves", () => {
     expect(sameStatus(base, { ...base, behind: 2 })).toBe(false);
@@ -37,15 +39,28 @@ describe("sameStatus", () => {
 });
 
 describe("sameIgnoreListings", () => {
-  const listing = [{ root: "/w/a", paths: ["dist/"] }, { root: "/w/b", paths: [] }];
+  const listing = [
+    { root: "/w/a", paths: ["dist/"] },
+    { root: "/w/b", paths: [] },
+  ];
   it("is false when there is no previous listing", () => {
     expect(sameIgnoreListings(undefined, listing)).toBe(false);
   });
   it("is true for the same listings from fresh objects", () => {
-    expect(sameIgnoreListings(listing, [{ root: "/w/a", paths: ["dist/"] }, { root: "/w/b", paths: [] }])).toBe(true);
+    expect(
+      sameIgnoreListings(listing, [
+        { root: "/w/a", paths: ["dist/"] },
+        { root: "/w/b", paths: [] },
+      ]),
+    ).toBe(true);
   });
   it("is false when a folder gains an ignored path", () => {
-    expect(sameIgnoreListings(listing, [{ root: "/w/a", paths: ["dist/", "out/"] }, { root: "/w/b", paths: [] }])).toBe(false);
+    expect(
+      sameIgnoreListings(listing, [
+        { root: "/w/a", paths: ["dist/", "out/"] },
+        { root: "/w/b", paths: [] },
+      ]),
+    ).toBe(false);
   });
   it("is false when a folder is added to the workspace", () => {
     expect(sameIgnoreListings(listing, [...listing, { root: "/w/c", paths: [] }])).toBe(false);

@@ -10,7 +10,6 @@ export function touchesRepository(root: string, changedPaths: readonly string[])
   const base = `${normalized}/`;
   const gitDir = `${base}.git`;
   return changedPaths.some(
-    (p) =>
-      (p === normalized || p.startsWith(base)) && p !== gitDir && !p.startsWith(`${gitDir}/`),
+    (p) => (p === normalized || p.startsWith(base)) && p !== gitDir && !p.startsWith(`${gitDir}/`),
   );
 }

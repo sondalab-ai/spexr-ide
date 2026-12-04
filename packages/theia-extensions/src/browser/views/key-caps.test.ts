@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Key, KeyCode } from "@theia/core/lib/browser/keyboard/keys";
 import type { Keybinding } from "@theia/core/lib/common/keybinding";
-import { ariaKey, boundKeyCaps, keyCaps, keyPlatform, type KeyBindings, type KeyChord } from "./key-caps.js";
+import {
+  ariaKey,
+  boundKeyCaps,
+  keyCaps,
+  keyPlatform,
+  type KeyBindings,
+  type KeyChord,
+} from "./key-caps.js";
 
 const chord = (key: Partial<KeyChord> & Pick<KeyChord, "label" | "code">): KeyChord => ({
   ctrl: false,
@@ -20,7 +27,9 @@ describe("keyCaps", () => {
       chords: [["⇧", "⌘", "A"]],
       aria: "Shift+Meta+A",
     });
-    expect(keyCaps([chord({ ctrl: true, shift: true, label: "A", code: "KeyA" })], "windows")).toEqual({
+    expect(
+      keyCaps([chord({ ctrl: true, shift: true, label: "A", code: "KeyA" })], "windows"),
+    ).toEqual({
       chords: [["Ctrl", "Shift", "A"]],
       aria: "Control+Shift+A",
     });
@@ -33,8 +42,19 @@ describe("keyCaps", () => {
   });
 
   it("names no ARIA shortcut for a sequence of chords, which ARIA cannot express", () => {
-    const caps = keyCaps([chord({ ctrl: true, label: "K", code: "KeyK" }), chord({ ctrl: true, label: "S", code: "KeyS" })], "linux");
-    expect(caps).toEqual({ chords: [["Ctrl", "K"], ["Ctrl", "S"]] });
+    const caps = keyCaps(
+      [
+        chord({ ctrl: true, label: "K", code: "KeyK" }),
+        chord({ ctrl: true, label: "S", code: "KeyS" }),
+      ],
+      "linux",
+    );
+    expect(caps).toEqual({
+      chords: [
+        ["Ctrl", "K"],
+        ["Ctrl", "S"],
+      ],
+    });
     expect(caps && "aria" in caps).toBe(false);
   });
 
@@ -75,22 +95,33 @@ describe("keyPlatform", () => {
 describe("boundKeyCaps", () => {
   const key = (code: string): Key => ({ code, keyCode: 0, easyString: code }) as unknown as Key;
   const AZERTY: Record<string, string> = { KeyQ: "A", KeyA: "Q", KeyS: "S" };
-  const chord = (code: string): KeyCode => ({ ctrl: false, shift: true, alt: false, meta: true, key: key(code) }) as unknown as KeyCode;
+  const chord = (code: string): KeyCode =>
+    ({ ctrl: false, shift: true, alt: false, meta: true, key: key(code) }) as unknown as KeyCode;
   const registry = (bindings: Keybinding[], resolved: Record<string, KeyCode[]>): KeyBindings => ({
     getKeybindingsForCommand: () => bindings,
     resolveKeybinding: (binding) => resolved[binding.keybinding] ?? [],
     acceleratorForKey: (k) => AZERTY[k.code] ?? k.code,
   });
-  const binding = (keybinding: string): Keybinding => ({ command: "spexr.claude.focus", keybinding });
+  const binding = (keybinding: string): Keybinding => ({
+    command: "spexr.claude.focus",
+    keybinding,
+  });
 
   it("shows the key the layout resolves, and names it the same way", () => {
-    const caps = boundKeyCaps(registry([binding("ctrlcmd+shift+a")], { "ctrlcmd+shift+a": [chord("KeyQ")] }), "spexr.claude.focus", "mac");
+    const caps = boundKeyCaps(
+      registry([binding("ctrlcmd+shift+a")], { "ctrlcmd+shift+a": [chord("KeyQ")] }),
+      "spexr.claude.focus",
+      "mac",
+    );
     expect(caps).toEqual({ chords: [["⇧", "⌘", "A"]], aria: "Shift+Meta+A" });
   });
 
   it("takes the first binding, as a menu shows it", () => {
     const caps = boundKeyCaps(
-      registry([binding("ctrlcmd+shift+a"), binding("ctrlcmd+shift+s")], { "ctrlcmd+shift+a": [chord("KeyQ")], "ctrlcmd+shift+s": [chord("KeyS")] }),
+      registry([binding("ctrlcmd+shift+a"), binding("ctrlcmd+shift+s")], {
+        "ctrlcmd+shift+a": [chord("KeyQ")],
+        "ctrlcmd+shift+s": [chord("KeyS")],
+      }),
       "spexr.claude.focus",
       "windows",
     );
@@ -104,14 +135,21 @@ describe("boundKeyCaps", () => {
 
 // The welcome widget wires the registry in: no DOM here, so its source is read.
 describe("the welcome widget", () => {
-  const widget = readFileSync(fileURLToPath(new URL("./welcome-widget.tsx", import.meta.url)), "utf8");
+  const widget = readFileSync(
+    fileURLToPath(new URL("./welcome-widget.tsx", import.meta.url)),
+    "utf8",
+  );
 
   it("shows the agent command's keys for this platform", () => {
-    expect(widget).toContain("agentShortcut={boundKeyCaps(this.keybindings, AGENT_FOCUS_COMMAND, keyPlatform(isOSX, isWindows))}");
+    expect(widget).toContain(
+      "agentShortcut={boundKeyCaps(this.keybindings, AGENT_FOCUS_COMMAND, keyPlatform(isOSX, isWindows))}",
+    );
     expect(widget).toContain('const AGENT_FOCUS_COMMAND = "spexr.claude.focus";');
   });
 
   it("renders again when the bindings change", () => {
-    expect(widget).toContain("this.toDispose.push(this.keybindings.onKeybindingsChanged(() => this.update()));");
+    expect(widget).toContain(
+      "this.toDispose.push(this.keybindings.onKeybindingsChanged(() => this.update()));",
+    );
   });
 });

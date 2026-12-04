@@ -11,7 +11,11 @@ import type { MemoryListFilter, MemoryRecord, MemoryWriteInput } from "./types.j
 export interface MemoryScopeManager {
   list(filter?: MemoryListFilter): Promise<readonly MemoryRecord[]>;
   effective(): Promise<readonly MemoryRecord[]>;
-  promote(filename: string, from: "user" | "baseline", to: "user" | "project"): Promise<MemoryRecord>;
+  promote(
+    filename: string,
+    from: "user" | "baseline",
+    to: "user" | "project",
+  ): Promise<MemoryRecord>;
   demote(filename: string, from: "project", to: "user"): Promise<MemoryRecord>;
   write(input: MemoryWriteInput): Promise<MemoryRecord>;
   remove(scope: "user" | "project", filename: string): Promise<void>;

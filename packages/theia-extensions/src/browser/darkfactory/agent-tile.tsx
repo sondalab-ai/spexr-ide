@@ -93,7 +93,10 @@ const FOLLOW_PREFIX: Record<FollowEvent["kind"], string> = {
 };
 
 /** Render the read-only follow as distinct, terminal-styled lines (prompts, replies, commands, output). */
-export function FollowTranscript(props: { events: FollowEvent[]; /** The agent log's clock: a time before each line, and a date line where the day changes. */ showTime?: boolean }): React.ReactElement {
+export function FollowTranscript(props: {
+  events: FollowEvent[];
+  /** The agent log's clock: a time before each line, and a date line where the day changes. */ showTime?: boolean;
+}): React.ReactElement {
   const { events, showTime } = props;
   if (events.length === 0) {
     return <div className="spexr-df-term spexr-df-term--empty">Waiting for activity…</div>;
@@ -127,7 +130,9 @@ export function FollowTranscript(props: { events: FollowEvent[]; /** The agent l
                   // A line with no stamp keeps the column, so the lines stay aligned.
                   <span className="spexr-df-term__time" aria-hidden="true" />
                 ))}
-              {FOLLOW_PREFIX[e.kind] && <span className="spexr-df-term__glyph">{FOLLOW_PREFIX[e.kind]}</span>}
+              {FOLLOW_PREFIX[e.kind] && (
+                <span className="spexr-df-term__glyph">{FOLLOW_PREFIX[e.kind]}</span>
+              )}
               <span className="spexr-df-term__text">{e.text}</span>
             </div>
           </React.Fragment>
@@ -155,7 +160,9 @@ function summaryLines(s: AgentSummary): { headline: string; sub: string } {
 
 /** How much conversation resuming this session would re-send; empty when unknown. */
 function contextNote(tile: AgentTile): string {
-  return tile.contextTokens === undefined ? "" : `${formatTokens(tile.contextTokens)} tokens of context`;
+  return tile.contextTokens === undefined
+    ? ""
+    : `${formatTokens(tile.contextTokens)} tokens of context`;
 }
 
 /**
@@ -338,7 +345,11 @@ export function AgentGroupHeader(props: {
         {group.label}
       </span>
       <RenameProjectAction group={group} onRename={onRename} />
-      {group.isCurrent ? <CurrentProjectChip /> : <OpenProjectAction tile={head} onOpenProject={onOpenProject} />}
+      {group.isCurrent ? (
+        <CurrentProjectChip />
+      ) : (
+        <OpenProjectAction tile={head} onOpenProject={onOpenProject} />
+      )}
       <span className="spexr-df-group__count">
         {group.tiles.length} {group.tiles.length === 1 ? "session" : "sessions"}
       </span>
@@ -507,7 +518,11 @@ export function AgentTileCard(props: {
           </>
         )}
         {showProject &&
-          (isCurrent ? <CurrentProjectChip /> : <OpenProjectAction tile={tile} onOpenProject={onOpenProject} />)}
+          (isCurrent ? (
+            <CurrentProjectChip />
+          ) : (
+            <OpenProjectAction tile={tile} onOpenProject={onOpenProject} />
+          ))}
         <span className="spexr-df-card__harness">{tile.harness}</span>
         {archived && (
           <span className="spexr-df-card__archived" title="Found by search, outside the wall">
@@ -608,7 +623,11 @@ function usePinnedHeight(layout: WallLayout): {
     const handle = event.currentTarget;
     // The card is border-box (see .spexr-df-pinned), so its rendered height is
     // the same quantity the inline height sets.
-    const drag = startHeightDrag(el.getBoundingClientRect().height, event.clientY, window.innerHeight);
+    const drag = startHeightDrag(
+      el.getBoundingClientRect().height,
+      event.clientY,
+      window.innerHeight,
+    );
     const onMove = (e: PointerEvent): void => {
       setHeight(drag.move(e.clientY));
     };
@@ -659,7 +678,10 @@ function heightStyle(height: number | undefined): React.CSSProperties {
  * wrapper and the body's position inside it never change, whether the browser
  * is open or not, so toggling it never remounts the terminal above.
  */
-function CardSplit(props: { browser?: CardBrowserProps | undefined; children: React.ReactNode }): React.ReactElement {
+function CardSplit(props: {
+  browser?: CardBrowserProps | undefined;
+  children: React.ReactNode;
+}): React.ReactElement {
   const { browser, children } = props;
   const split = React.useRef<HTMLDivElement | null>(null);
   const [ratio, setRatio] = React.useState(() => readSplitRatio(window.localStorage));
@@ -718,7 +740,9 @@ function CardSplit(props: { browser?: CardBrowserProps | undefined; children: Re
 }
 
 /** The card action that opens and closes its browser. */
-function BrowserToggle(props: { browser: CardBrowserProps | undefined }): React.ReactElement | null {
+function BrowserToggle(props: {
+  browser: CardBrowserProps | undefined;
+}): React.ReactElement | null {
   const { browser } = props;
   if (!browser) return null;
   return (
@@ -837,7 +861,11 @@ export function AgentPinnedCard(props: {
           >
             <i className="codicon codicon-trash" />
           </button>
-          <button className="sl-icon-btn spexr-df-pinned__close sl-fx-glass sl-fx-glass--pane sl-fx-press" title="Close" onClick={onClose}>
+          <button
+            className="sl-icon-btn spexr-df-pinned__close sl-fx-glass sl-fx-glass--pane sl-fx-press"
+            title="Close"
+            onClick={onClose}
+          >
             <i className="codicon codicon-close" />
           </button>
         </div>
@@ -858,7 +886,11 @@ export function AgentPinnedCard(props: {
             )}
           </span>
           {!isCurrent && (
-            <button className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={() => onOpenProject(tile)} title={tile.projectPath}>
+            <button
+              className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={() => onOpenProject(tile)}
+              title={tile.projectPath}
+            >
               <i className="codicon codicon-folder-opened" />
               Open project
             </button>
@@ -873,7 +905,10 @@ export function AgentPinnedCard(props: {
           </button>
           <BrowserToggle browser={browser} />
           {!terminal && (
-            <button className="sl-btn sl-btn--primary sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={() => onFork(tile)}>
+            <button
+              className="sl-btn sl-btn--primary sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={() => onFork(tile)}
+            >
               Fork &amp; continue
             </button>
           )}
@@ -895,8 +930,8 @@ export function AgentPinnedCard(props: {
           <TerminalMount term={terminal} />
         ) : tile.harness === "opencode" ? (
           <div className="spexr-df-pinned__nofollow">
-            This session is live elsewhere — a read-only transcript view for opencode isn&apos;t available yet.
-            Fork it to continue the work in this card.
+            This session is live elsewhere — a read-only transcript view for opencode isn&apos;t
+            available yet. Fork it to continue the work in this card.
           </div>
         ) : (
           <div className="spexr-df-pinned__scroll" ref={scroller} onScroll={onScroll}>
@@ -922,7 +957,11 @@ function WallLayoutToggle(props: {
 }): React.ReactElement {
   const { layout, onChange } = props;
   return (
-    <div className="sl-segmented spexr-df-layout" role="group" aria-label="Arrangement of running terminals">
+    <div
+      className="sl-segmented spexr-df-layout"
+      role="group"
+      aria-label="Arrangement of running terminals"
+    >
       {LAYOUTS.map((l) => (
         <button
           key={l.id}
@@ -1110,7 +1149,11 @@ export function NewSessionLauncher(props: {
                 >
                   {configs.map((c) => (
                     <option key={c.path} value={c.path}>
-                      {launchOptionLabel(c.label, c.isDefault, profileForConfigDir(profiles, c.path))}
+                      {launchOptionLabel(
+                        c.label,
+                        c.isDefault,
+                        profileForConfigDir(profiles, c.path),
+                      )}
                     </option>
                   ))}
                 </select>
@@ -1128,8 +1171,8 @@ export function NewSessionLauncher(props: {
       </div>
       {all.length === 0 && (
         <p className="spexr-df-launcher__empty">
-          No project to start in yet — browse to a folder, open a workspace, or wait for the
-          scan to find one.
+          No project to start in yet — browse to a folder, open a workspace, or wait for the scan to
+          find one.
         </p>
       )}
     </section>
@@ -1174,7 +1217,12 @@ export function LaunchedSessionCard(props: {
   } = props;
   const { ref: card, height, onResizeStart } = usePinnedHeight(layout);
   return (
-    <section className="spexr-df-pinned" ref={card} data-state="working" style={heightStyle(height)}>
+    <section
+      className="spexr-df-pinned"
+      ref={card}
+      data-state="working"
+      style={heightStyle(height)}
+    >
       <header className="spexr-df-pinned__bar">
         <div className="spexr-df-pinned__head">
           <span className="spexr-df-card__led" />
@@ -1183,7 +1231,11 @@ export function LaunchedSessionCard(props: {
           <span className="spexr-df-card__status" data-kind="working">
             new session
           </span>
-          <button className="sl-icon-btn spexr-df-pinned__close sl-fx-glass sl-fx-glass--pane sl-fx-press" title="Close" onClick={onClose}>
+          <button
+            className="sl-icon-btn spexr-df-pinned__close sl-fx-glass sl-fx-glass--pane sl-fx-press"
+            title="Close"
+            onClick={onClose}
+          >
             <i className="codicon codicon-close" />
           </button>
         </div>
@@ -1197,7 +1249,11 @@ export function LaunchedSessionCard(props: {
           {isCurrent ? (
             <CurrentProjectChip />
           ) : (
-            <button className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={onOpenProject} title={projectPath}>
+            <button
+              className="sl-btn sl-btn--ghost sl-fx-glass sl-fx-glass--pane sl-fx-press"
+              onClick={onOpenProject}
+              title={projectPath}
+            >
               Open project
             </button>
           )}
@@ -1247,7 +1303,9 @@ export function AgentCondensedRow(props: {
       data-status={status.kind}
       style={{ ["--tile-accent" as string]: `var(--sl-df-accent-${tile.accentId})` }}
       onClick={() => onOpen(tile)}
-      title={[`${tile.projectPath} · ${status.label}`, contextNote(tile)].filter(Boolean).join("\n")}
+      title={[`${tile.projectPath} · ${status.label}`, contextNote(tile)]
+        .filter(Boolean)
+        .join("\n")}
     >
       <span className="spexr-df-row__led" />
       {(showProject || tile.customName) && (

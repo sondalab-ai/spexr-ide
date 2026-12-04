@@ -90,10 +90,9 @@ test.describe("Plan checklist", () => {
 
     // Wait for file to be written
     await expect
-      .poll(
-        () => readWorkspaceFile(workspace, "docs/specs/.context/0001-test-spec/_plan.md"),
-        { timeout: 5_000 },
-      )
+      .poll(() => readWorkspaceFile(workspace, "docs/specs/.context/0001-test-spec/_plan.md"), {
+        timeout: 5_000,
+      })
       .toMatch(/\[x\] T1/);
 
     // Counter updates

@@ -110,7 +110,10 @@ export class SpexrGitScmRegistry implements FrontendApplicationContribution {
    * one shown. A uri outside every repository leaves the selection alone.
    */
   selectRepositoryFor(uri: string): void {
-    const root = repositoryRootFor(this.all.map((p) => p.rootUri), uri);
+    const root = repositoryRootFor(
+      this.all.map((p) => p.rootUri),
+      uri,
+    );
     if (root === undefined || this.active?.rootUri === root) return;
     const repository = this.scmService.repositories.find((r) => r.provider.rootUri === root);
     if (repository) this.scmService.selectedRepository = repository;

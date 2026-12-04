@@ -44,7 +44,10 @@ function parseBlock(body: string): Record<string, unknown> {
 
 function parseValue(value: string): unknown {
   if (value.length === 0) return "";
-  if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
     return value.slice(1, -1);
   }
   if (value.startsWith("[") && value.endsWith("]")) {
@@ -56,7 +59,10 @@ function parseValue(value: string): unknown {
 }
 
 function unquote(value: string): string {
-  if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
     return value.slice(1, -1);
   }
   return value;

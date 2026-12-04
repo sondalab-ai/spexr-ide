@@ -51,7 +51,9 @@ export function toolIcon(tool: PaneTool): string {
 /** A tool's target as it should read: a search pattern's regex escapes taken out (`cache\\.write` reads `cache.write`). */
 export function plainTarget(tool: PaneTool): string | undefined {
   if (!tool.target) return undefined;
-  return tool.verb === "Search" || tool.verb === "Find" ? tool.target.replace(/\\(.)/g, "$1") : tool.target;
+  return tool.verb === "Search" || tool.verb === "Find"
+    ? tool.target.replace(/\\(.)/g, "$1")
+    : tool.target;
 }
 
 /** Text split at its backtick spans, so the view can set the spans as inline code; an unmatched backtick stays text. */
@@ -69,7 +71,10 @@ export function inlineCode(text: string): Array<{ readonly code: boolean; readon
 }
 
 /** The rows the card shows and how many it folded: the last few, or all when expanded. */
-export function visibleTools(tools: readonly PaneTool[], expanded: boolean): { shown: readonly PaneTool[]; hidden: number } {
+export function visibleTools(
+  tools: readonly PaneTool[],
+  expanded: boolean,
+): { shown: readonly PaneTool[]; hidden: number } {
   if (expanded || tools.length <= TOOL_ROWS_SHOWN) return { shown: tools, hidden: 0 };
   return { shown: tools.slice(-TOOL_ROWS_SHOWN), hidden: tools.length - TOOL_ROWS_SHOWN };
 }

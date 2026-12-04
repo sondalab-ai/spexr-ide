@@ -22,7 +22,9 @@ export function reconcile(rows: readonly Row[], ledger: readonly Entry[]): Match
   const matches: Match[] = [];
   for (const row of rows) {
     const entry = [...free].find(
-      (e) => Math.abs(e.amount - row.amount) <= TOLERANCE_CENTS && daysApart(e.date, row.date) <= WINDOW_DAYS,
+      (e) =>
+        Math.abs(e.amount - row.amount) <= TOLERANCE_CENTS &&
+        daysApart(e.date, row.date) <= WINDOW_DAYS,
     );
     if (!entry) continue;
     free.delete(entry);

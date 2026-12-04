@@ -90,9 +90,16 @@ export async function lateFontScene(
   await page.addInitScript(holdCodeFace, RELEASE_EVENT);
   await page.reload();
   await page.waitForSelector("body[data-spexr-layout-ready]", { timeout: 120_000 });
-  await page.waitForFunction(() => !!document.body.dataset.spexrCodeFont, undefined, { timeout: 30_000 });
-  const heldLoads = await page.evaluate(() => (window as unknown as { __spexrVisualHeldLoads?: number }).__spexrVisualHeldLoads ?? null);
-  if (!heldLoads) problems.push(`the init script held ${heldLoads} Geist Mono loads after the reload: it did not run, or spexr asked for none`);
+  await page.waitForFunction(() => !!document.body.dataset.spexrCodeFont, undefined, {
+    timeout: 30_000,
+  });
+  const heldLoads = await page.evaluate(
+    () => (window as unknown as { __spexrVisualHeldLoads?: number }).__spexrVisualHeldLoads ?? null,
+  );
+  if (!heldLoads)
+    problems.push(
+      `the init script held ${heldLoads} Geist Mono loads after the reload: it did not run, or spexr asked for none`,
+    );
   const heldMark = await mark(page);
   if (heldMark !== "timeout") problems.push(`held reload marked ${heldMark}, not timeout`);
   // The commands are declared `onCommand:`, so each one activates the
@@ -103,7 +110,13 @@ export async function lateFontScene(
   await runCommand(page, "Parity: Late font: open terminal A");
   await waitForAck(ackDir, "lateOpenA");
   await page
-    .waitForFunction((n) => [...document.querySelectorAll(".xterm")].filter((x) => x.querySelector(".xterm-screen")).length > n, openedBefore, { timeout: 30_000 })
+    .waitForFunction(
+      (n) =>
+        [...document.querySelectorAll(".xterm")].filter((x) => x.querySelector(".xterm-screen"))
+          .length > n,
+      openedBefore,
+      { timeout: 30_000 },
+    )
     .catch(() => undefined);
   const afterA = await xterms(page);
   if (afterA.length <= openedBefore) problems.push("late-a never opened before late-b covered it");
@@ -113,51 +126,93 @@ export async function lateFontScene(
   await waitForAck(ackDir, "lateOpenB");
   await page
     .waitForFunction(
-      (n) => [...document.querySelectorAll(".xterm")].filter((x) => x.querySelector(".xterm-screen") && x.getBoundingClientRect().width === 0).length > n,
+      (n) =>
+        [...document.querySelectorAll(".xterm")].filter(
+          (x) => x.querySelector(".xterm-screen") && x.getBoundingClientRect().width === 0,
+        ).length > n,
       hiddenAfterA,
       { timeout: 30_000 },
     )
     .catch(() => undefined);
   const beforeRelease = await xterms(page);
-  if (beforeRelease.filter((x) => !x.visible).length <= hiddenAfterA) problems.push("late-b did not hide the opened late-a");
-  const faceLoadedBeforeRelease = await page.evaluate(() => document.fonts.check('12.5px "Geist Mono"'));
+  if (beforeRelease.filter((x) => !x.visible).length <= hiddenAfterA)
+    problems.push("late-b did not hide the opened late-a");
+  const faceLoadedBeforeRelease = await page.evaluate(() =>
+    document.fonts.check('12.5px "Geist Mono"'),
+  );
 
   await page.evaluate((event) => window.dispatchEvent(new Event(event)), RELEASE_EVENT);
-  await page.waitForFunction(() => document.body.dataset.spexrCodeFont === "late", undefined, { timeout: 30_000 }).catch(() => undefined);
+  await page
+    .waitForFunction(() => document.body.dataset.spexrCodeFont === "late", undefined, {
+      timeout: 30_000,
+    })
+    .catch(() => undefined);
   const lateMark = await mark(page);
   if (lateMark !== "late") problems.push(`released faces marked ${lateMark}, not late`);
   const remeasuredAtRelease = await count(page);
-  if (!(remeasuredAtRelease !== null && remeasuredAtRelease >= 1)) problems.push(`re-measured ${remeasuredAtRelease} terminals at the release, not at least 1`);
+  if (!(remeasuredAtRelease !== null && remeasuredAtRelease >= 1))
+    problems.push(`re-measured ${remeasuredAtRelease} terminals at the release, not at least 1`);
 
   await runCommand(page, "Parity: Late font: show terminal A");
   await waitForAck(ackDir, "lateShowA");
   await page
-    .waitForFunction((before) => Number(document.body.dataset.spexrCodeFontTerminals) > before, remeasuredAtRelease ?? 0, { timeout: 15_000 })
+    .waitForFunction(
+      (before) => Number(document.body.dataset.spexrCodeFontTerminals) > before,
+      remeasuredAtRelease ?? 0,
+      { timeout: 15_000 },
+    )
     .catch(() => undefined);
   const remeasuredAfterShow = await count(page);
   if (remeasuredAfterShow === null || remeasuredAfterShow <= (remeasuredAtRelease ?? 0)) {
-    problems.push(`showing hidden late-a left the count at ${remeasuredAfterShow} (was ${remeasuredAtRelease})`);
+    problems.push(
+      `showing hidden late-a left the count at ${remeasuredAfterShow} (was ${remeasuredAtRelease})`,
+    );
   }
   // `true` ran in late-a: its new prompt moves the cursor a row down, which
   // is when xterm sizes the helper textarea to the cell it now draws.
   await page
-    .waitForFunction(() => {
-      const t = [...document.querySelectorAll<HTMLElement>("#theia-bottom-content-panel .xterm")].find((x) => x.getBoundingClientRect().width > 0)?.querySelector<HTMLElement>(".xterm-helper-textarea");
-      return !!t && parseFloat(t.style.top) > 0;
-    }, undefined, { timeout: 15_000 })
+    .waitForFunction(
+      () => {
+        const t = [...document.querySelectorAll<HTMLElement>("#theia-bottom-content-panel .xterm")]
+          .find((x) => x.getBoundingClientRect().width > 0)
+          ?.querySelector<HTMLElement>(".xterm-helper-textarea");
+        return !!t && parseFloat(t.style.top) > 0;
+      },
+      undefined,
+      { timeout: 15_000 },
+    )
     .catch(() => undefined);
   const shown = await shownCell(page);
-  if (!shown?.cell || !expectedCell || shown.cell.width !== expectedCell.width || shown.cell.height !== expectedCell.height) {
-    problems.push(`late-a's cell is ${cellText(shown?.cell)}, not the base scene's ${cellText(expectedCell)}`);
+  if (
+    !shown?.cell ||
+    !expectedCell ||
+    shown.cell.width !== expectedCell.width ||
+    shown.cell.height !== expectedCell.height
+  ) {
+    problems.push(
+      `late-a's cell is ${cellText(shown?.cell)}, not the base scene's ${cellText(expectedCell)}`,
+    );
   }
   if (shown?.rows !== null && shown?.rows !== undefined && !Number.isInteger(shown.rows)) {
     problems.push(`late-a's screen is ${shown.rows} cells tall, not a whole number`);
   }
 
-  return { heldLoads, heldMark, faceLoadedBeforeRelease, beforeRelease, lateMark, remeasuredAtRelease, remeasuredAfterShow, shown, problems };
+  return {
+    heldLoads,
+    heldMark,
+    faceLoadedBeforeRelease,
+    beforeRelease,
+    lateMark,
+    remeasuredAtRelease,
+    remeasuredAfterShow,
+    shown,
+    problems,
+  };
 }
 
-function cellText(cell: { readonly width: number; readonly height: number } | null | undefined): string {
+function cellText(
+  cell: { readonly width: number; readonly height: number } | null | undefined,
+): string {
   return cell ? `${cell.width}×${cell.height}` : "unreadable";
 }
 
@@ -178,28 +233,42 @@ async function xterms(page: Page): Promise<XtermState[]> {
       .filter((x) => x.querySelector(".xterm-screen"))
       .map((x) => ({
         visible: x.getBoundingClientRect().width > 0,
-        where: x.closest("#theia-bottom-content-panel") ? "bottom" : x.closest("#theia-left-content-panel") ? "left" : "main",
+        where: x.closest("#theia-bottom-content-panel")
+          ? "bottom"
+          : x.closest("#theia-left-content-panel")
+            ? "left"
+            : "main",
       })),
   );
 }
 
 async function shownCell(page: Page): Promise<TerminalCell | null> {
   return page.evaluate(() => {
-    const term = [...document.querySelectorAll<HTMLElement>("#theia-bottom-content-panel .xterm")].find((x) => x.getBoundingClientRect().width > 0);
+    const term = [
+      ...document.querySelectorAll<HTMLElement>("#theia-bottom-content-panel .xterm"),
+    ].find((x) => x.getBoundingClientRect().width > 0);
     if (!term) return null;
     const measure = term.querySelector<HTMLElement>(".xterm-char-measure-element");
     const textarea = term.querySelector<HTMLElement>(".xterm-helper-textarea");
     const screen = term.querySelector<HTMLElement>(".xterm-screen");
     const len = measure?.textContent?.length ?? 0;
-    const px = (v: string | undefined): number | null => (v && Number.isFinite(parseFloat(v)) ? parseFloat(v) : null);
+    const px = (v: string | undefined): number | null =>
+      v && Number.isFinite(parseFloat(v)) ? parseFloat(v) : null;
     const cellW = px(textarea?.style.width);
     const cellH = px(textarea?.style.height);
     const screenHeight = px(screen?.style.height);
     return {
-      box: measure && len ? { width: Math.round((measure.offsetWidth / len) * 1000) / 1000, height: measure.offsetHeight } : null,
+      box:
+        measure && len
+          ? {
+              width: Math.round((measure.offsetWidth / len) * 1000) / 1000,
+              height: measure.offsetHeight,
+            }
+          : null,
       cell: cellW !== null && cellH !== null ? { width: cellW, height: cellH } : null,
       screenHeight,
-      rows: screenHeight !== null && cellH ? Math.round((screenHeight / cellH) * 1000) / 1000 : null,
+      rows:
+        screenHeight !== null && cellH ? Math.round((screenHeight / cellH) * 1000) / 1000 : null,
     };
   });
 }

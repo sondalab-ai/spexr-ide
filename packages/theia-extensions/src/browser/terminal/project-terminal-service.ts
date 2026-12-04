@@ -1,7 +1,11 @@
 import { injectable, inject } from "@theia/core/shared/inversify";
 import { ApplicationShell } from "@theia/core/lib/browser";
 import { TerminalService } from "@theia/terminal/lib/browser/base/terminal-service";
-import { openTerminalAt, type DockShellLike, type TerminalOpenerLike } from "./project-terminal-open.js";
+import {
+  openTerminalAt,
+  type DockShellLike,
+  type TerminalOpenerLike,
+} from "./project-terminal-open.js";
 
 /**
  * Opens an ordinary shell terminal in the bottom panel, rooted at a directory.

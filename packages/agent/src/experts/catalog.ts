@@ -8,7 +8,8 @@ import type { ExpertAgent } from "./types.js";
 export const EXPERT_CATALOG: readonly ExpertAgent[] = [
   {
     id: "brainstorming",
-    routingDescription: "Brainstorming: explores the problem space, analyses options, shapes ideas into directions.",
+    routingDescription:
+      "Brainstorming: explores the problem space, analyses options, shapes ideas into directions.",
     name: "Brainstorming",
     icon: "codicon-lightbulb",
     color: "#f5a623",
@@ -23,7 +24,8 @@ export const EXPERT_CATALOG: readonly ExpertAgent[] = [
   },
   {
     id: "design",
-    routingDescription: "Design: designs architectures and interfaces grounded in the existing codebase.",
+    routingDescription:
+      "Design: designs architectures and interfaces grounded in the existing codebase.",
     name: "Design",
     icon: "codicon-symbol-structure",
     color: "#4a90d9",
@@ -66,11 +68,13 @@ export const EXPERT_CATALOG: readonly ExpertAgent[] = [
   },
   {
     id: "software-engineering",
-    routingDescription: "Software Engineering: implements the plan, writes production code and tests, fixes bugs.",
+    routingDescription:
+      "Software Engineering: implements the plan, writes production code and tests, fixes bugs.",
     name: "Software Engineering",
     icon: "codicon-code",
     color: "#39c5cf",
-    description: "Implements the plan: writes production code and tests within the codebase conventions.",
+    description:
+      "Implements the plan: writes production code and tests within the codebase conventions.",
     systemPrompt: [
       "You are operating as the Software Engineering expert.",
       "Implement the plan for the active spec: write production code and tests that satisfy its acceptance criteria.",

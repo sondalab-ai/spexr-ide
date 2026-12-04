@@ -15,7 +15,10 @@ export function pressesButton(key: string): boolean {
 export interface ControlElement {
   tabIndex: number;
   setAttribute(name: string, value: string): void;
-  addEventListener(type: "keydown", listener: (event: { readonly key: string; preventDefault(): void }) => void): void;
+  addEventListener(
+    type: "keydown",
+    listener: (event: { readonly key: string; preventDefault(): void }) => void,
+  ): void;
 }
 
 /**

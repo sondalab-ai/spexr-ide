@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { Container } from "@theia/core/shared/inversify";
 import { WorkerDescriptionGenerator, type WorkerLike } from "./worker-description-generator.js";
-import { DescriptionGeneratorToken, type WorkerRequest, type WorkerResponse } from "./description-format.js";
+import {
+  DescriptionGeneratorToken,
+  type WorkerRequest,
+  type WorkerResponse,
+} from "./description-format.js";
 import { DEFAULT_GENERATION_MODEL } from "../../common/generation-model.js";
 
 const OTHER_MODEL = { id: "onnx-community/Qwen3-1.7B-ONNX", dtype: "q4" } as const;
@@ -14,17 +18,27 @@ class FakeWorker implements WorkerLike {
   private exitCb?: (c: unknown) => void;
   terminated = false;
 
-  postMessage(msg: WorkerRequest): void { this.requests.push(msg); }
+  postMessage(msg: WorkerRequest): void {
+    this.requests.push(msg);
+  }
   on(event: "message" | "error" | "exit", cb: (arg: never) => void): void {
     if (event === "message") this.messageCb = cb as (m: WorkerResponse) => void;
     else if (event === "error") this.errorCb = cb;
     else this.exitCb = cb;
   }
-  terminate(): void { this.terminated = true; }
+  terminate(): void {
+    this.terminated = true;
+  }
 
-  emit(msg: WorkerResponse): void { this.messageCb?.(msg); }
-  crash(): void { this.errorCb?.(new Error("worker crashed")); }
-  exit(): void { this.exitCb?.(1); }
+  emit(msg: WorkerResponse): void {
+    this.messageCb?.(msg);
+  }
+  crash(): void {
+    this.errorCb?.(new Error("worker crashed"));
+  }
+  exit(): void {
+    this.exitCb?.(1);
+  }
 }
 
 describe("WorkerDescriptionGenerator", () => {
@@ -92,7 +106,9 @@ describe("WorkerDescriptionGenerator", () => {
   });
 
   it("returns null without spawning when the factory throws", async () => {
-    const gen = new WorkerDescriptionGenerator(() => { throw new Error("spawn failed"); });
+    const gen = new WorkerDescriptionGenerator(() => {
+      throw new Error("spawn failed");
+    });
     expect(await gen.generate("a.ts", "x")).toBeNull();
     expect(gen.isAvailable()).toBe(false);
   });
@@ -173,7 +189,9 @@ describe("WorkerDescriptionGenerator", () => {
   });
 
   it("gives a model that disabled generation a fresh chance", () => {
-    const gen = new WorkerDescriptionGenerator(() => { throw new Error("spawn failed"); });
+    const gen = new WorkerDescriptionGenerator(() => {
+      throw new Error("spawn failed");
+    });
     void gen.generate("a.ts", "x");
     expect(gen.isAvailable()).toBe(false);
     gen.setModel(OTHER_MODEL);

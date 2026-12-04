@@ -105,7 +105,9 @@ async function buildPipe(): Promise<TextGenPipeline> {
     }
   }
   const t1 = Date.now();
-  console.error(`[darkfactory worker] loading model (device=cpu, intraOpThreads=${INTRA_OP_THREADS})…`);
+  console.error(
+    `[darkfactory worker] loading model (device=cpu, intraOpThreads=${INTRA_OP_THREADS})…`,
+  );
   const p = await loadPipe("cpu");
   console.error(`[darkfactory worker] model loaded on cpu in ${Date.now() - t1}ms`);
   return p;

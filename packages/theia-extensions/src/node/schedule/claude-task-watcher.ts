@@ -59,7 +59,13 @@ export async function findClaudeTranscript(
   }
   for (const d of dirs) {
     const candidate = join(projects, d, `${sessionId}.jsonl`);
-    if (await stat(candidate).then((s) => s.isFile(), () => false)) return candidate;
+    if (
+      await stat(candidate).then(
+        (s) => s.isFile(),
+        () => false,
+      )
+    )
+      return candidate;
   }
   return undefined;
 }
@@ -69,7 +75,11 @@ export interface ClaudeWatchDeps {
   /** Run `fn` every tick; returns a stop function. Ticks never overlap (the watcher awaits). */
   every(fn: () => Promise<void>): () => void;
   find(configDir: string, sessionId: string): Promise<string | undefined>;
-  read(path: string, cursor: FollowCursor | undefined, tailBytes: number): ReturnType<typeof readFollowChunk>;
+  read(
+    path: string,
+    cursor: FollowCursor | undefined,
+    tailBytes: number,
+  ): ReturnType<typeof readFollowChunk>;
 }
 
 /** A ticker that runs `fn` every `ms`, skipping a tick while the previous one is still running; a failed tick is logged. */
@@ -154,7 +164,9 @@ export function watchClaudeTask(
       armAfter = undefined;
     }
     for (const signal of tracker.update(lastTurn(entries), deps.now())) {
-      listener(signal.type === "turn-ended" ? { type: "turn-ended", reply: finalReply(entries) } : signal);
+      listener(
+        signal.type === "turn-ended" ? { type: "turn-ended", reply: finalReply(entries) } : signal,
+      );
     }
   });
   return {

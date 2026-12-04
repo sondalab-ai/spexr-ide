@@ -12,7 +12,7 @@ describe("buildIgnoreMatcher", () => {
 
   it("matches an ignored directory and everything under it", () => {
     const m = buildIgnoreMatcher(["node_modules/", "dist/"]);
-    expect(m("node_modules")).toBe(true);          // the folder node itself
+    expect(m("node_modules")).toBe(true); // the folder node itself
     expect(m("node_modules/react/index.js")).toBe(true); // a child, deep
     expect(m("dist")).toBe(true);
     expect(m("dist/bundle.js")).toBe(true);

@@ -26,11 +26,17 @@ export class SpexrProblemDecorationsProvider extends ProblemDecorationsProvider 
   @postConstruct()
   protected initPreference(): void {
     this.problemPreferences.onPreferenceChanged((event) => {
-      if (event.preferenceName === "problems.decorations.enabled") this.doFireDidDecorationsChanged();
+      if (event.preferenceName === "problems.decorations.enabled")
+        this.doFireDidDecorationsChanged();
     });
   }
 
-  override provideDecorations(uri: URI, token: CancellationToken): Decoration | Promise<Decoration | undefined> | undefined {
-    return gateProblemDecoration(this.problemPreferences["problems.decorations.enabled"], () => super.provideDecorations(uri, token));
+  override provideDecorations(
+    uri: URI,
+    token: CancellationToken,
+  ): Decoration | Promise<Decoration | undefined> | undefined {
+    return gateProblemDecoration(this.problemPreferences["problems.decorations.enabled"], () =>
+      super.provideDecorations(uri, token),
+    );
   }
 }

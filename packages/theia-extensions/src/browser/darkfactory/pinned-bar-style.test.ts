@@ -45,7 +45,9 @@ describe("a card leaving working", () => {
   const css = readFileSync(fileURLToPath(new URL("../style/spexr.css", import.meta.url)), "utf8");
 
   it("fades the live light in instead of switching it on", () => {
-    const rule = css.match(/:is\(\.spexr-df-card, \.spexr-df-pinned\)\.sl-fx-aurora > \.sl-fx-live__canvas \{([^}]*)\}/);
+    const rule = css.match(
+      /:is\(\.spexr-df-card, \.spexr-df-pinned\)\.sl-fx-aurora > \.sl-fx-live__canvas \{([^}]*)\}/,
+    );
     expect(rule, "a rule animates the light's canvas").not.toBeNull();
     const name = rule![1]!.match(/animation:\s*([\w-]+)/)![1]!;
     expect(css).toMatch(new RegExp(`@keyframes ${name} \\{\\s*from \\{ opacity: 0; \\}`));

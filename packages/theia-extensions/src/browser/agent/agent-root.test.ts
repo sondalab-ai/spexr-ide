@@ -19,7 +19,10 @@ describe("chooseAgentRoot", () => {
   });
 
   it("ignores a known folder that is no longer in the workspace", () => {
-    expect(chooseAgentRoot({ roots: [A, B], known: C })).toEqual({ kind: "ask", candidates: [A, B] });
+    expect(chooseAgentRoot({ roots: [A, B], known: C })).toEqual({
+      kind: "ask",
+      candidates: [A, B],
+    });
   });
 
   it("asks between several folders, pre-selecting the one being edited", () => {
@@ -42,7 +45,10 @@ describe("chooseAgentRoot", () => {
   });
 
   it("falls back to every folder when the expert is installed nowhere", () => {
-    expect(chooseAgentRoot({ roots: [A, B], among: [] })).toEqual({ kind: "ask", candidates: [A, B] });
+    expect(chooseAgentRoot({ roots: [A, B], among: [] })).toEqual({
+      kind: "ask",
+      candidates: [A, B],
+    });
   });
 });
 

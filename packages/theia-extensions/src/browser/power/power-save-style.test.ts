@@ -11,7 +11,10 @@ const OFF_SCREEN = ":not([data-sl-fx-near])";
  * elements included, so power saving must pause the same things everywhere.
  */
 function kitOffScreenGate(): string[] {
-  const css = readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"), "utf8");
+  const css = readFileSync(
+    createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"),
+    "utf8",
+  );
   const block = [...css.matchAll(/([^{}]+)\{\s*animation-play-state:\s*paused !important;\s*\}/g)]
     .map((m) => m[1]!)
     .find((selectors) => selectors.includes(OFF_SCREEN));
@@ -48,17 +51,18 @@ describe("paused motion CSS", () => {
   const paused = (): string[] => pausedUnder(':root[data-spexr-motion="paused"]');
 
   it("leaves the kit's loops to the kit's still flag", () => {
-    const css = readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"), "utf8");
-    expect(css).toMatch(/:root\[data-sl-fx-still\] :is\(\.sl-fx-aurora, \.sl-fx-aurora__glow, \.sl-fx-glass\)::before/);
+    const css = readFileSync(
+      createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"),
+      "utf8",
+    );
+    expect(css).toMatch(
+      /:root\[data-sl-fx-still\] :is\(\.sl-fx-aurora, \.sl-fx-aurora__glow, \.sl-fx-glass\)::before/,
+    );
     expect(paused().filter((s) => s.includes(".sl-fx-"))).toEqual([]);
   });
 
   it("freezes SPEXR's own decorative loops", () => {
-    expect(paused()).toEqual(
-      expect.arrayContaining([
-        ".spexr-welcome-bg__blob::before",
-      ]),
-    );
+    expect(paused()).toEqual(expect.arrayContaining([".spexr-welcome-bg__blob::before"]));
   });
 });
 
@@ -66,7 +70,12 @@ describe("paused motion CSS", () => {
 function declarationsFor(selector: string): string {
   const css = readFileSync(fileURLToPath(new URL("../style/spexr.css", import.meta.url)), "utf8");
   return [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
-    .filter((m) => m[1]!.replace(/\/\*[\s\S]*?\*\//g, "").split(",").some((s) => s.trim() === selector))
+    .filter((m) =>
+      m[1]!
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .split(",")
+        .some((s) => s.trim() === selector),
+    )
     .map((m) => m[2]!)
     .join("\n");
 }
@@ -75,7 +84,9 @@ function declarationsFor(selector: string): string {
 // backdrop blur: stilling the drift left both filters repainting.
 describe("power saving the welcome background", () => {
   it("drops the blurred blobs", () => {
-    expect(declarationsFor(":root[data-spexr-power-save] .spexr-welcome-bg__blob")).toMatch(/display:\s*none/);
+    expect(declarationsFor(":root[data-spexr-power-save] .spexr-welcome-bg__blob")).toMatch(
+      /display:\s*none/,
+    );
   });
 
   it("keeps the veil's tint but not its backdrop blur", () => {
@@ -93,10 +104,15 @@ describe("power saving the welcome background", () => {
 // carries a toast's and a palette's ring, since 0.34); saving mirrors every
 // restore, list for list, under spexr's flag.
 describe("power saving keeps the selection, a control's depth and focus halo, and a surface's recipe", () => {
-  const kit = readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"), "utf8");
+  const kit = readFileSync(
+    createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"),
+    "utf8",
+  );
   const css = readFileSync(fileURLToPath(new URL("../style/spexr.css", import.meta.url)), "utf8");
   const restores = [
-    ...kit.matchAll(/:is\(\[data-sl-fx="off"\], \[data-sl-fx="off"\] \*\)(:is\([^{]*?)\s*\{\s*box-shadow:\s*(var\(--(?:_sl-depth|slc-depth-)[^;]*);/g),
+    ...kit.matchAll(
+      /:is\(\[data-sl-fx="off"\], \[data-sl-fx="off"\] \*\)(:is\([^{]*?)\s*\{\s*box-shadow:\s*(var\(--(?:_sl-depth|slc-depth-)[^;]*);/g,
+    ),
   ];
 
   it("finds the kit's selection, depth, halo, island and cast restores", () => {
@@ -123,8 +139,15 @@ describe("power saving keeps the selection, a control's depth and focus halo, an
 // the kit's kept breathing while saving.
 describe("power saving the status bar's live dot", () => {
   it("stops it as the kit stops it in an opt-out region", () => {
-    const kit = readFileSync(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"), "utf8");
-    expect(kit).toMatch(/\[data-sl-fx="off"\] \.sl-statusbar__dot,[^{]*\{\s*animation:\s*none !important;\s*\}/);
-    expect(declarationsFor(":root[data-spexr-power-save] .sl-statusbar__dot")).toMatch(/animation:\s*none !important;/);
+    const kit = readFileSync(
+      createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.css"),
+      "utf8",
+    );
+    expect(kit).toMatch(
+      /\[data-sl-fx="off"\] \.sl-statusbar__dot,[^{]*\{\s*animation:\s*none !important;\s*\}/,
+    );
+    expect(declarationsFor(":root[data-spexr-power-save] .sl-statusbar__dot")).toMatch(
+      /animation:\s*none !important;/,
+    );
   });
 });

@@ -1,6 +1,10 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core/lib/common/event";
-import type { SpexrDarkfactoryClient, AgentTile, FollowEvent } from "../../common/darkfactory-protocol.js";
+import type {
+  SpexrDarkfactoryClient,
+  AgentTile,
+  FollowEvent,
+} from "../../common/darkfactory-protocol.js";
 
 export const SpexrDarkfactoryClientToken = Symbol("SpexrDarkfactoryClientDispatcher");
 
@@ -17,7 +21,8 @@ export class SpexrDarkfactoryClientDispatcher implements SpexrDarkfactoryClient 
   readonly onFollowChunk$: Event<{ sessionId: string; events: FollowEvent[] }> = this.follow.event;
 
   private readonly indexProgress = new Emitter<{ done: number; total: number }>();
-  readonly onSessionIndexProgress$: Event<{ done: number; total: number }> = this.indexProgress.event;
+  readonly onSessionIndexProgress$: Event<{ done: number; total: number }> =
+    this.indexProgress.event;
 
   onTilesChanged(tiles: AgentTile[]): void {
     this.tiles.fire(tiles);

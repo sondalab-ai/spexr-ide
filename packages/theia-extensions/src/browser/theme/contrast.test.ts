@@ -5,7 +5,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import kitNeutrals from "@sondalab/ui-kit/neutrals.json";
 import kitAccents from "@sondalab/ui-kit/agent/accent-registry.json";
-import { ACCENT_FILL, KIT_ACCENT_TEXT_LMAX, KIT_FILL_STEP, KIT_LABEL, KIT_SHADE_STEP, KIT_STATUS_FILL, accentText as registryAccentText, accentTextActive, fillStep, labelOn } from "./spexr-accent.js";
+import {
+  ACCENT_FILL,
+  KIT_ACCENT_TEXT_LMAX,
+  KIT_FILL_STEP,
+  KIT_LABEL,
+  KIT_SHADE_STEP,
+  KIT_STATUS_FILL,
+  accentText as registryAccentText,
+  accentTextActive,
+  fillStep,
+  labelOn,
+} from "./spexr-accent.js";
 import { theiaChromeCss } from "./theia-chrome-css.js";
 import { labelledFillColors } from "./spexr-color-contribution.js";
 
@@ -16,7 +27,8 @@ const linear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) /
 const gamma = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 /** WCAG relative luminance of an sRGB colour (0-1 channels). */
-const lum = (c: Rgb): number => 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
+const lum = (c: Rgb): number =>
+  0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]);
 
 /** WCAG 2 contrast ratio of two sRGB colours (0-1 channels). */
 function contrast(a: Rgb, b: Rgb): number {
@@ -74,7 +86,10 @@ function kitStep(fill: Rgb, step: number): Rgb {
   const [L, C, h] = oklch(fill);
   const pressedDark = (lum(fill) * ((L - 0.1) / L) ** 3 + 0.05) / (POLE_DARK ** 3 + 0.05);
   const lighter = L > POLE_L && pressedDark < HOLD ? 1 : 0;
-  const C2 = C * (lighter * Math.max(0, 1 - step / Math.max(1 - L, 0.001)) ** 1.5 + (1 - lighter) * Math.max(0, 1 - step / Math.max(L, 0.001)));
+  const C2 =
+    C *
+    (lighter * Math.max(0, 1 - step / Math.max(1 - L, 0.001)) ** 1.5 +
+      (1 - lighter) * Math.max(0, 1 - step / Math.max(L, 0.001)));
   return srgb([Math.min(1, Math.max(0, L + step * (2 * lighter - 1))), C2, h]);
 }
 
@@ -98,8 +113,12 @@ function expectLabelled(fill: string): void {
   const label = kitLabel(hex(fill));
   expect(toBytes(hex(labelOn(fill))), `labelOn(${fill})`).toEqual(toBytes(label));
   expect(contrast(label, hex(fill)), fill).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(label, hex(fillStep(fill, "hover"))), `${fill} hovered`).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(label, hex(fillStep(fill, "press"))), `${fill} pressed`).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(label, hex(fillStep(fill, "hover"))), `${fill} hovered`).toBeGreaterThanOrEqual(
+    4.5,
+  );
+  expect(contrast(label, hex(fillStep(fill, "press"))), `${fill} pressed`).toBeGreaterThanOrEqual(
+    4.5,
+  );
 }
 
 // The owner's rules: text at least 4.5:1, a state indicator at least 3:1.
@@ -117,7 +136,9 @@ describe.each(["light", "dark"] as const)("spexr's registered fill on %s", (them
 
   it("hovers and presses by the kit's step rule, as the kit's primaries do", () => {
     for (const state of ["hover", "press"] as const) {
-      expect(toBytes(hex(fillStep(ACCENT_FILL[theme], state))), state).toEqual(toBytes(kitStep(hex(ACCENT_FILL[theme]), STEP[state])));
+      expect(toBytes(hex(fillStep(ACCENT_FILL[theme], state))), state).toEqual(
+        toBytes(kitStep(hex(ACCENT_FILL[theme]), STEP[state])),
+      );
     }
   });
 });
@@ -129,17 +150,27 @@ describe.each(["light", "dark"] as const)("spexr's registered fill on %s", (them
 describe("a light fill handed to Theia's chrome and the colour registry", () => {
   const fills = { light: ACCENT_FILL.light, dark: "#8b96ff" };
   const css = theiaChromeCss("dark", fills);
-  const chrome = (name: string): string => new RegExp(`--theia-${name}:\\s*([^;]+?)\\s*!important;`).exec(css)![1]!;
+  const chrome = (name: string): string =>
+    new RegExp(`--theia-${name}:\\s*([^;]+?)\\s*!important;`).exec(css)![1]!;
   const rest = hex(fills.dark);
   const pressed = kitStep(rest, STEP.press);
 
   it("labels the button, the badges and the menu selection in the dark pole, at 4.5:1 at rest, hovered and pressed", () => {
     expect(chrome("button-background")).toBe(fills.dark);
     const hovered = hex(chrome("button-hoverBackground"));
-    for (const name of ["button-foreground", "badge-foreground", "activityBarBadge-foreground", "menu-selectionForeground"]) {
+    for (const name of [
+      "button-foreground",
+      "badge-foreground",
+      "activityBarBadge-foreground",
+      "menu-selectionForeground",
+    ]) {
       const label = chrome(name);
       expect(label, name).toBe("#0d0d0d");
-      for (const [state, ground] of [["rest", rest], ["hovered", hovered], ["pressed", pressed]] as const) {
+      for (const [state, ground] of [
+        ["rest", rest],
+        ["hovered", hovered],
+        ["pressed", pressed],
+      ] as const) {
         expect(contrast(hex(label), ground), `${name} ${state}`).toBeGreaterThanOrEqual(4.5);
       }
     }
@@ -149,14 +180,20 @@ describe("a light fill handed to Theia's chrome and the colour registry", () => 
     const colors = labelledFillColors(fills);
     expect(colors.background.dark).toBe(fills.dark);
     expect(colors.foreground.dark).toBe("#0d0d0d");
-    for (const [state, ground] of [["rest", rest], ["hovered", hex(colors.hoverBackground.dark)], ["pressed", pressed]] as const) {
+    for (const [state, ground] of [
+      ["rest", rest],
+      ["hovered", hex(colors.hoverBackground.dark)],
+      ["pressed", pressed],
+    ] as const) {
       expect(contrast(hex(colors.foreground.dark), ground), state).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("is hard-coded white in neither source", () => {
     for (const file of ["./theia-chrome-css.ts", "./spexr-color-contribution.ts"]) {
-      expect(readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8"), file).not.toMatch(/#fff(fff)?\b/i);
+      expect(readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8"), file).not.toMatch(
+        /#fff(fff)?\b/i,
+      );
     }
   });
 });
@@ -204,22 +241,31 @@ describe("the derived colours, pinned to the kit's own output", () => {
 describe("the registry's accent as text", () => {
   it("uses the installed kit's cap and shade step", () => {
     expect(KIT_ACCENT_TEXT_LMAX.light).toBe(textLmax());
-    expect(KIT_SHADE_STEP).toBe(Number(/--slc-shade-step:\s*([\d.]+)/.exec(kitFile("components.css"))![1]));
+    expect(KIT_SHADE_STEP).toBe(
+      Number(/--slc-shade-step:\s*([\d.]+)/.exec(kitFile("components.css"))![1]),
+    );
   });
 
   it.each(["light", "dark"] as const)("is the kit's --slc-accent-text on %s", (theme) => {
-    expect(hex(registryAccentText(theme)).map((c) => Math.round(c * 255))).toEqual(accentText[theme].map((c) => Math.round(c * 255)));
+    expect(hex(registryAccentText(theme)).map((c) => Math.round(c * 255))).toEqual(
+      accentText[theme].map((c) => Math.round(c * 255)),
+    );
   });
 
-  it.each(["light", "dark"] as const)("reads at 4.5:1 at rest and hovered on %s, and hovering changes its lightness", (theme) => {
-    const rest = hex(registryAccentText(theme));
-    const hovered = hex(accentTextActive(theme));
-    for (const ground of ["bg-canvas", "bg-surface", "bg-surface-raised", "bg-tile"] as const) {
-      expect(contrast(rest, hex(neutrals[theme][ground])), ground).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(hovered, hex(neutrals[theme][ground])), ground).toBeGreaterThan(contrast(rest, hex(neutrals[theme][ground])));
-    }
-    expect(contrast(rest, hovered)).toBeGreaterThanOrEqual(1.2);
-  });
+  it.each(["light", "dark"] as const)(
+    "reads at 4.5:1 at rest and hovered on %s, and hovering changes its lightness",
+    (theme) => {
+      const rest = hex(registryAccentText(theme));
+      const hovered = hex(accentTextActive(theme));
+      for (const ground of ["bg-canvas", "bg-surface", "bg-surface-raised", "bg-tile"] as const) {
+        expect(contrast(rest, hex(neutrals[theme][ground])), ground).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(hovered, hex(neutrals[theme][ground])), ground).toBeGreaterThan(
+          contrast(rest, hex(neutrals[theme][ground])),
+        );
+      }
+      expect(contrast(rest, hovered)).toBeGreaterThanOrEqual(1.2);
+    },
+  );
 });
 
 describe.each(["light", "dark"] as const)("the selection tile on %s", (theme) => {
@@ -236,7 +282,10 @@ describe.each(["light", "dark"] as const)("the selection tile on %s", (theme) =>
 
   it("puts the accent as text at 4.5:1 on the canvas and the surface", () => {
     for (const ground of ["bg-canvas", "bg-surface", "bg-surface-raised"] as const) {
-      expect(contrast(accentText[theme], hex(neutrals[theme][ground])), ground).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(accentText[theme], hex(neutrals[theme][ground])),
+        ground,
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
@@ -249,7 +298,10 @@ describe.each(["light", "dark"] as const)("the lit pane's inward glow on %s", (t
   const components = kitFile("components.css");
   // The kit's strength: 0.5 on :root (dark), 0.35 on the light theme.
   const glow = Number(
-    (theme === "light" ? /:root\[data-sl-theme="light"\]\s*\{[^}]*?--slc-glow:\s*([\d.]+)/ : /--slc-glow:\s*([\d.]+)/).exec(components)![1],
+    (theme === "light"
+      ? /:root\[data-sl-theme="light"\]\s*\{[^}]*?--slc-glow:\s*([\d.]+)/
+      : /--slc-glow:\s*([\d.]+)/
+    ).exec(components)![1],
   );
   const raised = hex(neutrals[theme]["bg-surface-raised"]);
   // color-mix(in srgb, seam N%, transparent) over the raised rung.
@@ -257,7 +309,10 @@ describe.each(["light", "dark"] as const)("the lit pane's inward glow on %s", (t
   const ground = raised.map((c, i) => c * (1 - alpha) + accentText[theme][i]! * alpha) as Rgb;
 
   it("is no longer drawn: S5f replaced the inward glow with the kit's lit wash, tint and drop", () => {
-    const spexr = readFileSync(fileURLToPath(new URL("../style/spexr.css", import.meta.url)), "utf8");
+    const spexr = readFileSync(
+      fileURLToPath(new URL("../style/spexr.css", import.meta.url)),
+      "utf8",
+    );
     expect(spexr).not.toContain("inset 0 0 24px -6px color-mix(in srgb, var(--slc-seam)");
     expect(glow).toBe(theme === "light" ? 0.35 : 0.5);
   });
@@ -277,7 +332,8 @@ describe.each(["light", "dark"] as const)("the status dock on %s", (theme) => {
   const canvas = hex(neutrals[theme]["bg-canvas"]);
   const surface = hex(neutrals[theme]["bg-surface"]);
   const muted = hex(neutrals[theme]["text-muted"]);
-  const tone = (name: string): string => new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
+  const tone = (name: string): string =>
+    new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
 
   it("registers the installed kit's danger and warning tones, with the kit's label", () => {
     expect(KIT_STATUS_FILL[theme]).toEqual({ danger: tone("danger"), warning: tone("warning") });
@@ -287,7 +343,11 @@ describe.each(["light", "dark"] as const)("the status dock on %s", (theme) => {
   });
 
   it("bounds an error, a warning and a prominent item at 3:1 on the canvas, and labels each at 4.5:1", () => {
-    for (const fill of [hex(KIT_STATUS_FILL[theme].danger), hex(KIT_STATUS_FILL[theme].warning), muted]) {
+    for (const fill of [
+      hex(KIT_STATUS_FILL[theme].danger),
+      hex(KIT_STATUS_FILL[theme].warning),
+      muted,
+    ]) {
       expect(contrast(fill, canvas)).toBeGreaterThanOrEqual(3);
       expect(contrast(kitLabel(fill), fill)).toBeGreaterThanOrEqual(4.5);
     }
@@ -308,7 +368,8 @@ describe.each(["light", "dark"] as const)("the status dock on %s", (theme) => {
   });
 
   it("marks a live state with a dot at 3:1 on the canvas and on a hovered item", () => {
-    for (const ground of [canvas, surface]) expect(contrast(accentText[theme], ground)).toBeGreaterThanOrEqual(3);
+    for (const ground of [canvas, surface])
+      expect(contrast(accentText[theme], ground)).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -317,8 +378,14 @@ describe.each(["light", "dark"] as const)("the status dock on %s", (theme) => {
 // tone against the raised rung.
 describe.each(["light", "dark"] as const)("a toast on %s", (theme) => {
   const raised = hex(neutrals[theme]["bg-surface-raised"]);
-  const tone = (name: string): Rgb => hex(new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!);
-  const over = (ink: Rgb, alpha: number, ground: Rgb): Rgb => ground.map((c, i) => c * (1 - alpha) + ink[i]! * alpha) as Rgb;
+  const tone = (name: string): Rgb =>
+    hex(
+      new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(
+        kitFile(`themes/${theme}.css`),
+      )![1]!,
+    );
+  const over = (ink: Rgb, alpha: number, ground: Rgb): Rgb =>
+    ground.map((c, i) => c * (1 - alpha) + ink[i]! * alpha) as Rgb;
 
   it("reads its words, its source and its buttons' glyphs at 4.5:1", () => {
     for (const ink of ["text-primary", "text-secondary", "text-muted"] as const) {
@@ -326,13 +393,18 @@ describe.each(["light", "dark"] as const)("a toast on %s", (theme) => {
     }
   });
 
-  it.each(["info", "warning", "danger"])("draws the %s glyph at 4.5:1 on its wash, and its tick at 3:1", (name) => {
-    const ink = tone(name);
-    expect(contrast(ink, over(ink, 0.12, raised))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(ink, raised)).toBeGreaterThanOrEqual(3);
-  });
+  it.each(["info", "warning", "danger"])(
+    "draws the %s glyph at 4.5:1 on its wash, and its tick at 3:1",
+    (name) => {
+      const ink = tone(name);
+      expect(contrast(ink, over(ink, 0.12, raised))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink, raised)).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it("lifts the focused row in the center as a tile that carries the primary ink", () => {
-    expect(contrast(hex(neutrals[theme]["text-primary"]), hex(neutrals[theme]["bg-tile"]))).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(hex(neutrals[theme]["text-primary"]), hex(neutrals[theme]["bg-tile"])),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -22,7 +22,7 @@ Everything in this document is **Planned** unless stated otherwise.
 Smart-search stores a short `description` per indexed file, shown in results.
 Today it is heuristic: it prefers a genuine file-header comment, else a
 structural summary (`Defines X.` / `Exports A, b.`). For many files this is not
-informative — a class name or export list does not explain what the file *does*.
+informative — a class name or export list does not explain what the file _does_.
 The earlier comment-scraping approach was worse: it captured comments attached to
 an import or the first declaration, producing misleading descriptions.
 
@@ -63,13 +63,13 @@ externalized in the desktop webpack config alongside `onnxruntime-node`.
 
 ## Decisions (resolved during brainstorming)
 
-| Decision | Choice |
-|---|---|
-| Model | `onnx-community/Qwen2.5-Coder-0.5B-Instruct` (ONNX, q4). Code-aware; ~0.83 GB installer add (measured). |
-| When to generate | Lazy, on-demand for files shown in results; cached. Never at index time. |
-| Cache key | File content hash (already stored per index record). |
-| Fallback while generating / on failure | Show the heuristic description immediately; swap in the AI text when ready. |
-| Feature toggle | Preference `spexr.search.aiDescriptions.enabled`, boolean, default `true`. |
+| Decision                               | Choice                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Model                                  | `onnx-community/Qwen2.5-Coder-0.5B-Instruct` (ONNX, q4). Code-aware; ~0.83 GB installer add (measured). |
+| When to generate                       | Lazy, on-demand for files shown in results; cached. Never at index time.                                |
+| Cache key                              | File content hash (already stored per index record).                                                    |
+| Fallback while generating / on failure | Show the heuristic description immediately; swap in the AI text when ready.                             |
+| Feature toggle                         | Preference `spexr.search.aiDescriptions.enabled`, boolean, default `true`.                              |
 
 ## Architecture
 
@@ -103,6 +103,7 @@ externalized in the desktop webpack config alongside `onnxruntime-node`.
   pending and future requests to `null`. No infinite retry.
 
 **Prompt / decoding:**
+
 - Input: `relPath` + the first ~1500 characters of content.
 - Instruction: produce a single sentence (≤ ~120 chars) describing what the file
   does, no preamble.
@@ -110,6 +111,7 @@ externalized in the desktop webpack config alongside `onnxruntime-node`.
   and cap at the existing `MAX_DESC_CHARS` (120).
 
 **`SpexrSearchBackendService`** — new RPC method:
+
 - `describeFile(root: string, path: string): Promise<string | null>`
   1. Resolve the workspace + index record for `path`.
   2. If the record already has `aiDescription` for the current hash → return it.
@@ -121,12 +123,14 @@ externalized in the desktop webpack config alongside `onnxruntime-node`.
 ### Protocol
 
 `search-protocol.ts` (the remote procedure call (RPC) contract between frontend and backend):
+
 - Add `describeFile(root, path): Promise<string | null>` to `SpexrSearchService`.
 - `SearchHit` is unchanged — the heuristic `description` keeps flowing as today.
 
 ### Index
 
 `vector-index.ts`:
+
 - `IndexRecord` gains `aiDescription?: string`, persisted in the serialized index.
 - Invalidation is implicit: a content change produces a new record (new hash)
   without `aiDescription`, so the next `describeFile` regenerates.
@@ -148,11 +152,11 @@ externalized in the desktop webpack config alongside `onnxruntime-node`.
 
 ### Icon states (UX)
 
-| State | Icon | Tooltip (hover) |
-|---|---|---|
-| Generating | AI icon, pulsing | "L'AI sta generando una descrizione del file…" |
-| Ready (AI text shown) | AI icon, solid | "Descrizione generata dall'AI" |
-| Unavailable / failed / disabled | none | — |
+| State                           | Icon             | Tooltip (hover)                                |
+| ------------------------------- | ---------------- | ---------------------------------------------- |
+| Generating                      | AI icon, pulsing | "L'AI sta generando una descrizione del file…" |
+| Ready (AI text shown)           | AI icon, solid   | "Descrizione generata dall'AI"                 |
+| Unavailable / failed / disabled | none             | —                                              |
 
 (Output language of the tooltip follows the product UI locale via the existing
 native language support (nls) mechanism; the strings above are the source
@@ -161,10 +165,11 @@ English/Italian intent.)
 ### Preference
 
 `spexr-preferences.ts`:
+
 - Add `SPEXR_SEARCH_AI_DESCRIPTIONS_PREFERENCE = "spexr.search.aiDescriptions.enabled"`.
 - Schema: `{ type: "boolean", default: true, description: "Generate AI file
-  descriptions locally for search results. Turn off to skip the local model and
-  show heuristic descriptions only." }`.
+descriptions locally for search results. Turn off to skip the local model and
+show heuristic descriptions only." }`.
 
 ### Packaging
 

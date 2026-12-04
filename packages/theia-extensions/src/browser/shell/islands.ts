@@ -60,7 +60,9 @@ export interface IslandShell {
  * gap as the spacing. Lumino sizes each split handle to the spacing, so the
  * sash fills the gap, and a hidden area takes its gap with it.
  */
-export function islandSplitOptions<T extends { spacing?: number }>(options: T | undefined): T & { spacing: number } {
+export function islandSplitOptions<T extends { spacing?: number }>(
+  options: T | undefined,
+): T & { spacing: number } {
   return { ...(options as T), spacing: ISLAND_GAP };
 }
 
@@ -97,7 +99,10 @@ export function toIslandArea(area: string | undefined): IslandArea | undefined {
 }
 
 /** Light the island for `lit` and unlight the others; `undefined` unlights all. */
-export function markLit(islands: ReadonlyMap<IslandArea, IslandNode>, lit: IslandArea | undefined): void {
+export function markLit(
+  islands: ReadonlyMap<IslandArea, IslandNode>,
+  lit: IslandArea | undefined,
+): void {
   for (const [area, node] of islands) {
     node.toggleAttribute(LIT_ATTR, area === lit);
   }
@@ -127,7 +132,10 @@ export function litArea<W>(shell: LitShell<W>): IslandArea | undefined {
 }
 
 /** Light the island {@link litArea} names now, and again whenever the shell's active or current widget changes. */
-export function trackLitIsland<W>(shell: LitShell<W>, islands: ReadonlyMap<IslandArea, IslandNode>): void {
+export function trackLitIsland<W>(
+  shell: LitShell<W>,
+  islands: ReadonlyMap<IslandArea, IslandNode>,
+): void {
   const update = (): void => markLit(islands, litArea(shell));
   shell.onDidChangeActiveWidget(update);
   shell.onDidChangeCurrentWidget(update);

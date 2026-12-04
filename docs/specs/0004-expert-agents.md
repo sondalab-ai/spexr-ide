@@ -3,11 +3,12 @@ slug: 0004-expert-agents
 title: Expert agents — persona presets selectable per project
 status: validated
 createdAt: 2026-05-23
-relatedSpecs: 
+relatedSpecs:
 workflowStep: ship
 updatedAt: 2026-10-01
 forcedSteps: [ship]
 ---
+
 ## Goal
 
 Turn the right-panel Memory view into a tabbed surface (tab 1 **Memory**, tab 2 **Esperti**) and add a marketplace of built-in "expert agents". Each expert is a persona — a curated system-prompt preset with its own name, icon, and accent color. The user adds experts from the built-in marketplace to the project, then launches a Claude session as a chosen expert. Exactly one expert is active at a time, and the active expert is recognizable everywhere it appears (panel chip + terminal title/icon).
@@ -28,13 +29,13 @@ An expert is a `--append-system-prompt` persona layered on top of SPEXR's base p
 
 ```ts
 interface ExpertAgent {
-  readonly id: string;          // stable kebab-case, e.g. "review"
-  readonly name: string;        // display, e.g. "Revisione"
-  readonly icon: string;        // codicon class, e.g. "codicon-search"
-  readonly color: string;       // accent (hex or theme color id)
+  readonly id: string; // stable kebab-case, e.g. "review"
+  readonly name: string; // display, e.g. "Revisione"
+  readonly icon: string; // codicon class, e.g. "codicon-search"
+  readonly color: string; // accent (hex or theme color id)
   readonly description: string; // one line for the catalog card
-  readonly systemPrompt: string;// persona instructions appended to base prompt
-  readonly model?: string;      // optional; omitted in v1 catalog
+  readonly systemPrompt: string; // persona instructions appended to base prompt
+  readonly model?: string; // optional; omitted in v1 catalog
 }
 ```
 
@@ -86,14 +87,15 @@ A v1 expert is a thin, additive persona layer — nothing more. It is injected v
 4. Expert persona (the `# Expert Persona` section — last, weakest).
 
 Consequences:
+
 - **Skills / plugins / hooks** (e.g. installed skills, MCP servers, SessionStart hooks) keep working unchanged in an expert session; the persona is prose and cannot turn them on/off. Skills with strong activation rules may steer the flow regardless of the active expert.
-- **Account/profile (`CLAUDE_CONFIG_DIR`) is orthogonal**: the same expert launched under a different account inherits *that* account's skills/plugins/memory/CLAUDE.md. An expert carries only persona text + optional `model`, never capabilities.
+- **Account/profile (`CLAUDE_CONFIG_DIR`) is orthogonal**: the same expert launched under a different account inherits _that_ account's skills/plugins/memory/CLAUDE.md. An expert carries only persona text + optional `model`, never capabilities.
 - **Claude Code native subagents** (`.claude/agents/*.md`) are a different mechanism (delegated sub-tasks via the Task tool) and do not collide; an expert session can still spawn them.
 - **Design guidance:** keep preset `systemPrompt`s narrow (role/focus/output), and leave general working rules to house-rules + `CLAUDE.md`, so the layers do not duplicate or contradict each other.
 
 ## Future direction — capability-carrying experts (out of scope, later)
 
-v1 experts shape *behaviour* (persona) only. A natural next step is experts that also carry *capabilities*, so picking an expert reconfigures what the session can do, not just how it talks. Options, roughly increasing in cost:
+v1 experts shape _behaviour_ (persona) only. A natural next step is experts that also carry _capabilities_, so picking an expert reconfigures what the session can do, not just how it talks. Options, roughly increasing in cost:
 
 - **Per-expert model**: already modelled (`ExpertAgent.model`); v1 leaves it unset. Wiring `--model` per expert is the cheapest capability hook.
 - **Per-expert skills / tool allow-list**: an expert declares which skills or tools are in/out of scope for its session. Requires a mechanism beyond a system-prompt string — e.g. generating a scoped settings file or a Claude Code subagent definition at launch.

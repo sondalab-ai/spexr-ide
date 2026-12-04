@@ -48,7 +48,10 @@ describe("the Explorer's default-hidden sections", () => {
   });
 
   it("are named as the installed Theia names them: Open Editors' widget id", () => {
-    const openEditors = readFileSync(resolve("@theia/navigator/lib/browser/open-editors-widget/navigator-open-editors-widget.js"), "utf8");
+    const openEditors = readFileSync(
+      resolve("@theia/navigator/lib/browser/open-editors-widget/navigator-open-editors-widget.js"),
+      "utf8",
+    );
     expect(openEditors).toContain("this.ID = 'theia-open-editors-widget'");
   });
 
@@ -115,16 +118,30 @@ describe("the layout migrations' one done-list", () => {
 
   it("never lets two migrations read and write the list at once: both ids survive", async () => {
     const store = memoryStore();
-    await Promise.all([runMigrationOnce(store, SMART_SEARCH_EVICTION_ID, () => undefined), hideSectionsOnce(store, explorer([OPEN_EDITORS_WIDGET_ID]))]);
-    expect((store.value as string[]).sort()).toEqual([OPEN_EDITORS_WIDGET_ID, SMART_SEARCH_EVICTION_ID].sort());
+    await Promise.all([
+      runMigrationOnce(store, SMART_SEARCH_EVICTION_ID, () => undefined),
+      hideSectionsOnce(store, explorer([OPEN_EDITORS_WIDGET_ID])),
+    ]);
+    expect((store.value as string[]).sort()).toEqual(
+      [OPEN_EDITORS_WIDGET_ID, SMART_SEARCH_EVICTION_ID].sort(),
+    );
   });
 
   it("is cleared by Reset Layout before the default layout is rebuilt, and the Explorer's hooks follow each container Theia creates", () => {
-    const own = (f: string): string => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
+    const own = (f: string): string =>
+      readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
     const layout = own("./spexr-shell-layout-contribution.ts");
-    expect(layout.indexOf("await clearMigrations(")).toBeGreaterThan(layout.indexOf("await this.detachManagedViews();"));
-    expect(layout.indexOf("await clearMigrations(")).toBeLessThan(layout.indexOf("await this.applyDefaultLayout();\n    await this.removeActivityViews();\n    await this.attachOutput();\n    await this.defaultLayout.resetSizes();"));
+    expect(layout.indexOf("await clearMigrations(")).toBeGreaterThan(
+      layout.indexOf("await this.detachManagedViews();"),
+    );
+    expect(layout.indexOf("await clearMigrations(")).toBeLessThan(
+      layout.indexOf(
+        "await this.applyDefaultLayout();\n    await this.removeActivityViews();\n    await this.attachOutput();\n    await this.defaultLayout.resetSizes();",
+      ),
+    );
     const chrome = own("./explorer-chrome-contribution.ts");
-    expect(chrome).toMatch(/onDidCreateWidget\(\(\{ factoryId, widget \}\) => \{\s*if \(factoryId === EXPLORER_VIEW_CONTAINER_ID\) this\.attach\(widget as ViewContainer\);/);
+    expect(chrome).toMatch(
+      /onDidCreateWidget\(\(\{ factoryId, widget \}\) => \{\s*if \(factoryId === EXPLORER_VIEW_CONTAINER_ID\) this\.attach\(widget as ViewContainer\);/,
+    );
   });
 });

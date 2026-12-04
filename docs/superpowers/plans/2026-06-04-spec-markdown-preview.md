@@ -12,20 +12,21 @@
 
 ## File Map
 
-| Action | Path | Responsibility |
-|--------|------|----------------|
-| Add dep | `packages/theia-extensions/package.json` | `marked` direct dep |
-| Create | `packages/theia-extensions/src/browser/views/spec-preview-widget.tsx` | Singleton ReactWidget that renders markdown HTML from the active spec editor |
-| Modify | `packages/theia-extensions/src/browser/style/spexr.css` | CSS for `.spexr-spec-preview*` classes |
-| Create | `packages/theia-extensions/src/browser/views/spec-preview-contribution.ts` | Auto-open split-right + `spexr.view.spec-preview.toggle` command |
-| Modify | `packages/theia-extensions/src/browser/views/spec-editor-toolbar-contribution.ts` | Add "Toggle preview" toolbar item |
-| Modify | `packages/theia-extensions/src/browser/spexr-frontend-module.ts` | Bind widget + contribution + WidgetFactory |
+| Action  | Path                                                                              | Responsibility                                                               |
+| ------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Add dep | `packages/theia-extensions/package.json`                                          | `marked` direct dep                                                          |
+| Create  | `packages/theia-extensions/src/browser/views/spec-preview-widget.tsx`             | Singleton ReactWidget that renders markdown HTML from the active spec editor |
+| Modify  | `packages/theia-extensions/src/browser/style/spexr.css`                           | CSS for `.spexr-spec-preview*` classes                                       |
+| Create  | `packages/theia-extensions/src/browser/views/spec-preview-contribution.ts`        | Auto-open split-right + `spexr.view.spec-preview.toggle` command             |
+| Modify  | `packages/theia-extensions/src/browser/views/spec-editor-toolbar-contribution.ts` | Add "Toggle preview" toolbar item                                            |
+| Modify  | `packages/theia-extensions/src/browser/spexr-frontend-module.ts`                  | Bind widget + contribution + WidgetFactory                                   |
 
 ---
 
 ## Task 1: Add `marked` dependency
 
 **Files:**
+
 - Modify: `packages/theia-extensions/package.json`
 
 - [ ] **Step 1: Add dependency**
@@ -65,6 +66,7 @@ git commit -m "chore(theia-extensions): add marked as direct dep for spec previe
 ## Task 2: Create `spec-preview-widget.tsx`
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/views/spec-preview-widget.tsx`
 
 - [ ] **Step 1: Create the widget file**
@@ -214,6 +216,7 @@ git commit -m "feat(theia-extensions): add SpexrSpecPreviewWidget for live markd
 ## Task 3: Add CSS for the preview widget
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/style/spexr.css`
 
 - [ ] **Step 1: Append styles at the end of `spexr.css`**
@@ -255,9 +258,17 @@ git commit -m "feat(theia-extensions): add SpexrSpecPreviewWidget for live markd
   color: var(--spexr-text-primary);
 }
 
-.spexr-spec-preview__body h1 { font-size: 1.5em; }
-.spexr-spec-preview__body h2 { font-size: 1.25em; border-bottom: 1px solid var(--spexr-border-subtle); padding-bottom: 0.2em; }
-.spexr-spec-preview__body h3 { font-size: 1.1em; }
+.spexr-spec-preview__body h1 {
+  font-size: 1.5em;
+}
+.spexr-spec-preview__body h2 {
+  font-size: 1.25em;
+  border-bottom: 1px solid var(--spexr-border-subtle);
+  padding-bottom: 0.2em;
+}
+.spexr-spec-preview__body h3 {
+  font-size: 1.1em;
+}
 
 .spexr-spec-preview__body p {
   margin: 0.6em 0;
@@ -355,6 +366,7 @@ git commit -m "feat(theia-extensions): add CSS for spec-preview widget"
 ## Task 4: Create `spec-preview-contribution.ts`
 
 **Files:**
+
 - Create: `packages/theia-extensions/src/browser/views/spec-preview-contribution.ts`
 
 - [ ] **Step 1: Create the contribution file**
@@ -429,7 +441,9 @@ export class SpexrSpecPreviewContribution
   /** Called by the toolbar item to force-open or close the preview (AC-6). */
   async togglePreview(): Promise<void> {
     if (this.preview.isAttached) {
-      await this.run(() => { this.preview.close(); });
+      await this.run(() => {
+        this.preview.close();
+      });
       return;
     }
     const current = this.editorManager.currentEditor;
@@ -467,9 +481,7 @@ export class SpexrSpecPreviewContribution
     this.wantOpen = opened;
     if (!opened) {
       // Remember which spec URI the preview was closed for.
-      this.closedForUri = this.editorManager.currentEditor
-        ?.getResourceUri()
-        ?.toString();
+      this.closedForUri = this.editorManager.currentEditor?.getResourceUri()?.toString();
     }
   }
 
@@ -513,6 +525,7 @@ git commit -m "feat(theia-extensions): add SpexrSpecPreviewContribution for auto
 ## Task 5: Add "Toggle preview" toolbar item
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/views/spec-editor-toolbar-contribution.ts`
 
 Current file registers two toolbar items. Add a third at priority 2.
@@ -530,14 +543,14 @@ import { SPEC_PREVIEW_TOGGLE_COMMAND } from "./spec-preview-contribution.js";
 Inside `registerToolbarItems`, after the `spexr.spec.editor.resources` item registration, add:
 
 ```typescript
-    registry.registerItem({
-      id: "spexr.spec.editor.preview",
-      command: SPEC_PREVIEW_TOGGLE_COMMAND.id,
-      icon: "codicon codicon-open-preview",
-      tooltip: "Toggle markdown preview",
-      priority: 2,
-      isVisible: (widget?: Widget) => this.isSpecEditor(widget),
-    });
+registry.registerItem({
+  id: "spexr.spec.editor.preview",
+  command: SPEC_PREVIEW_TOGGLE_COMMAND.id,
+  icon: "codicon codicon-open-preview",
+  tooltip: "Toggle markdown preview",
+  priority: 2,
+  isVisible: (widget?: Widget) => this.isSpecEditor(widget),
+});
 ```
 
 - [ ] **Step 3: Typecheck**
@@ -560,6 +573,7 @@ git commit -m "feat(theia-extensions): add preview toggle toolbar item for spec 
 ## Task 6: Register contributions in `spexr-frontend-module.ts`
 
 **Files:**
+
 - Modify: `packages/theia-extensions/src/browser/spexr-frontend-module.ts`
 
 - [ ] **Step 1: Add imports**
@@ -576,16 +590,16 @@ import { SpexrSpecPreviewContribution } from "./views/spec-preview-contribution.
 After the `SpexrSpecLintVisibilityContribution` block (around line 108), add:
 
 ```typescript
-  bind(SpexrSpecPreviewWidget).toSelf();
-  bind(WidgetFactory)
-    .toDynamicValue((ctx) => ({
-      id: SPEC_PREVIEW_VIEW_ID,
-      createWidget: () => ctx.container.get(SpexrSpecPreviewWidget),
-    }))
-    .inSingletonScope();
-  bind(SpexrSpecPreviewContribution).toSelf().inSingletonScope();
-  bind(FrontendApplicationContribution).toService(SpexrSpecPreviewContribution);
-  bind(CommandContribution).toService(SpexrSpecPreviewContribution);
+bind(SpexrSpecPreviewWidget).toSelf();
+bind(WidgetFactory)
+  .toDynamicValue((ctx) => ({
+    id: SPEC_PREVIEW_VIEW_ID,
+    createWidget: () => ctx.container.get(SpexrSpecPreviewWidget),
+  }))
+  .inSingletonScope();
+bind(SpexrSpecPreviewContribution).toSelf().inSingletonScope();
+bind(FrontendApplicationContribution).toService(SpexrSpecPreviewContribution);
+bind(CommandContribution).toService(SpexrSpecPreviewContribution);
 ```
 
 - [ ] **Step 3: Verify `CommandContribution` is imported**

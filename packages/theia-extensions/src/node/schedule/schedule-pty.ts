@@ -20,7 +20,8 @@ const LAUNCH_ROWS = 40;
  */
 export function withoutClaudeSessionMarkers(env: NodeJS.ProcessEnv): Record<string, null> {
   const cleared: Record<string, null> = {};
-  for (const key of Object.keys(env)) if (key === "CLAUDECODE" || key.startsWith("CLAUDE_CODE_")) cleared[key] = null;
+  for (const key of Object.keys(env))
+    if (key === "CLAUDECODE" || key.startsWith("CLAUDE_CODE_")) cleared[key] = null;
   return cleared;
 }
 

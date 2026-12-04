@@ -218,21 +218,20 @@ describe("WORKFLOW_STEP_EXPERT", () => {
 });
 
 describe("effectiveCurrentStep", () => {
-  const SIGNALS_NONE = { hasAcceptanceCriteria: false, hasContext: false, hasClarifications: false };
+  const SIGNALS_NONE = {
+    hasAcceptanceCriteria: false,
+    hasContext: false,
+    hasClarifications: false,
+  };
 
   it("matches resolveCurrentStep when nothing is forced", () => {
-    expect(
-      effectiveCurrentStep({ status: "draft" }, SIGNALS_NONE),
-    ).toBe("specify");
+    expect(effectiveCurrentStep({ status: "draft" }, SIGNALS_NONE)).toBe("specify");
   });
 
   it("advances past a forced step", () => {
-    expect(
-      effectiveCurrentStep(
-        { status: "draft", forcedSteps: ["specify"] },
-        SIGNALS_NONE,
-      ),
-    ).toBe("context");
+    expect(effectiveCurrentStep({ status: "draft", forcedSteps: ["specify"] }, SIGNALS_NONE)).toBe(
+      "context",
+    );
   });
 
   it("does not regress when natural signals are already ahead of the forced step", () => {
@@ -247,7 +246,10 @@ describe("effectiveCurrentStep", () => {
   it("returns done when forcing the last step", () => {
     expect(
       effectiveCurrentStep(
-        { status: "validated", forcedSteps: ["specify", "context", "clarify", "plan", "implement", "validate", "ship"] },
+        {
+          status: "validated",
+          forcedSteps: ["specify", "context", "clarify", "plan", "implement", "validate", "ship"],
+        },
         { hasAcceptanceCriteria: true, hasContext: true, hasClarifications: true },
       ),
     ).toBe("done");
@@ -255,7 +257,11 @@ describe("effectiveCurrentStep", () => {
 });
 
 describe("forceCompleteStep", () => {
-  const SIGNALS_NONE = { hasAcceptanceCriteria: false, hasContext: false, hasClarifications: false };
+  const SIGNALS_NONE = {
+    hasAcceptanceCriteria: false,
+    hasContext: false,
+    hasClarifications: false,
+  };
 
   it("forces the current step", () => {
     const result = forceCompleteStep({ status: "draft" }, SIGNALS_NONE, "specify");
@@ -344,19 +350,33 @@ describe("computeEffectiveProgress", () => {
 });
 
 describe("forceCompleteStep + unforceStep sequences (built via the real API, not hand-constructed frontmatter)", () => {
-  const SIGNALS_NONE = { hasAcceptanceCriteria: false, hasContext: false, hasClarifications: false };
+  const SIGNALS_NONE = {
+    hasAcceptanceCriteria: false,
+    hasContext: false,
+    hasClarifications: false,
+  };
 
   it("builds forcedSteps as a chain by repeated forceCompleteStep calls", () => {
     const r1 = forceCompleteStep({ status: "draft" }, SIGNALS_NONE, "specify");
     expect(r1).toEqual({ ok: true, forcedSteps: ["specify"] });
 
-    const r2 = forceCompleteStep({ status: "draft", forcedSteps: r1.forcedSteps }, SIGNALS_NONE, "context");
+    const r2 = forceCompleteStep(
+      { status: "draft", forcedSteps: r1.forcedSteps },
+      SIGNALS_NONE,
+      "context",
+    );
     expect(r2).toEqual({ ok: true, forcedSteps: ["specify", "context"] });
 
-    const r3 = forceCompleteStep({ status: "draft", forcedSteps: r2.forcedSteps }, SIGNALS_NONE, "clarify");
+    const r3 = forceCompleteStep(
+      { status: "draft", forcedSteps: r2.forcedSteps },
+      SIGNALS_NONE,
+      "clarify",
+    );
     expect(r3).toEqual({ ok: true, forcedSteps: ["specify", "context", "clarify"] });
 
-    expect(effectiveCurrentStep({ status: "draft", forcedSteps: r3.forcedSteps }, SIGNALS_NONE)).toBe("plan");
+    expect(
+      effectiveCurrentStep({ status: "draft", forcedSteps: r3.forcedSteps }, SIGNALS_NONE),
+    ).toBe("plan");
   });
 
   it("unwinds the chain in LIFO order via repeated unforceStep calls", () => {
@@ -374,11 +394,17 @@ describe("forceCompleteStep + unforceStep sequences (built via the real API, not
   });
 
   it("forces from wherever the natural signals already are, not necessarily from specify", () => {
-    const signalsAhead = { hasAcceptanceCriteria: true, hasContext: true, hasClarifications: false };
+    const signalsAhead = {
+      hasAcceptanceCriteria: true,
+      hasContext: true,
+      hasClarifications: false,
+    };
     expect(effectiveCurrentStep({ status: "draft" }, signalsAhead)).toBe("clarify");
 
     const result = forceCompleteStep({ status: "draft" }, signalsAhead, "clarify");
     expect(result).toEqual({ ok: true, forcedSteps: ["clarify"] });
-    expect(effectiveCurrentStep({ status: "draft", forcedSteps: result.forcedSteps }, signalsAhead)).toBe("plan");
+    expect(
+      effectiveCurrentStep({ status: "draft", forcedSteps: result.forcedSteps }, signalsAhead),
+    ).toBe("plan");
   });
 });

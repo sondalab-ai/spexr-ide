@@ -16,7 +16,6 @@ interface ParsedAlias {
   readonly configDir: string;
 }
 
-
 /**
  * The single command an alias body runs, after its variable assignments.
  *
@@ -52,8 +51,7 @@ function launchesClaude(body: string): boolean {
  */
 export function parsePosixProfiles(text: string): ParsedAlias[] {
   const results: ParsedAlias[] = [];
-  const aliasRe =
-    /^\s*alias\s+([\w-]+)\s*=\s*(?:'([^']*)'|"([^"]*)")/gm;
+  const aliasRe = /^\s*alias\s+([\w-]+)\s*=\s*(?:'([^']*)'|"([^"]*)")/gm;
 
   let match: RegExpExecArray | null;
   while ((match = aliasRe.exec(text)) !== null) {
@@ -203,14 +201,24 @@ export function resolveClaudeExecutableViaShell(): Promise<string | undefined> {
   if (shellProbe) return Promise.resolve(shellProbe.path);
   const shell = process.env["SHELL"] || "/bin/zsh";
   return new Promise((resolve) => {
-    execFile(shell, ["-l", "-i", "-c", "command -v claude"], { encoding: "utf8", timeout: 5000 }, (err, stdout) => {
-      if (err) return resolve(undefined);
-      // Take the last non-empty line — rc files may print banners before it.
-      const line = stdout.split("\n").map((l) => l.trim()).filter(Boolean).pop() ?? "";
-      const resolved = line && path.isAbsolute(line) && isFileExecutable(line) ? line : undefined;
-      shellProbe = { path: resolved };
-      resolve(resolved);
-    });
+    execFile(
+      shell,
+      ["-l", "-i", "-c", "command -v claude"],
+      { encoding: "utf8", timeout: 5000 },
+      (err, stdout) => {
+        if (err) return resolve(undefined);
+        // Take the last non-empty line — rc files may print banners before it.
+        const line =
+          stdout
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean)
+            .pop() ?? "";
+        const resolved = line && path.isAbsolute(line) && isFileExecutable(line) ? line : undefined;
+        shellProbe = { path: resolved };
+        resolve(resolved);
+      },
+    );
   });
 }
 

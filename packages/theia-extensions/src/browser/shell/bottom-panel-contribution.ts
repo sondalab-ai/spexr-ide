@@ -2,21 +2,38 @@ import { inject, injectable } from "@theia/core/shared/inversify";
 import type { Widget } from "@theia/core/shared/@lumino/widgets";
 import { ApplicationShell } from "@theia/core/lib/browser";
 import type { FrontendApplicationContribution } from "@theia/core/lib/browser";
-import { DisposableCollection, type Command, type CommandContribution, type CommandRegistry } from "@theia/core";
+import {
+  DisposableCollection,
+  type Command,
+  type CommandContribution,
+  type CommandRegistry,
+} from "@theia/core";
 import { nls } from "@theia/core/lib/common/nls";
-import type { TabBarToolbarContribution, TabBarToolbarRegistry } from "@theia/core/lib/browser/shell/tab-bar-toolbar";
+import type {
+  TabBarToolbarContribution,
+  TabBarToolbarRegistry,
+} from "@theia/core/lib/browser/shell/tab-bar-toolbar";
 import { TerminalService } from "@theia/terminal/lib/browser/base/terminal-service";
 import { TerminalWidget } from "@theia/terminal/lib/browser/base/terminal-widget";
 import { ProblemManager } from "@theia/markers/lib/browser/problem/problem-manager";
 import { OutputContribution } from "@theia/output/lib/browser/output-contribution";
-import { PROBLEMS_VIEW_ID, bottomOrder, moveForAdded, severityFromStat, titleFor } from "./bottom-panel.js";
+import {
+  PROBLEMS_VIEW_ID,
+  bottomOrder,
+  moveForAdded,
+  severityFromStat,
+  titleFor,
+} from "./bottom-panel.js";
 import { runMigrationOnce, type MigrationStore } from "./explorer-sections.js";
 
 /** The close-panel button's toolbar item id (S6e, B4). */
 export const CLOSE_PANEL_ITEM_ID = "spexr.bottom.close-panel";
 
 /** The command behind the button: collapse the bottom panel and hand the focus back to the editor. */
-export const CLOSE_PANEL_COMMAND: Command = { id: "spexr.bottom.close", label: nls.localize("spexr/bottom/closeCommand", "Close Panel") };
+export const CLOSE_PANEL_COMMAND: Command = {
+  id: "spexr.bottom.close",
+  label: nls.localize("spexr/bottom/closeCommand", "Close Panel"),
+};
 
 /** The id the one-time Output attach is recorded under, in the left island's migration list (explorer-sections.ts). */
 export const OUTPUT_ATTACH_MIGRATION_ID = "output-view-attached";
@@ -31,7 +48,9 @@ export const OUTPUT_ATTACH_MIGRATION_ID = "output-view-attached";
  * (so a saved layout is too). A tab the user drags stays where it is dropped.
  */
 @injectable()
-export class SpexrBottomPanelContribution implements FrontendApplicationContribution, TabBarToolbarContribution, CommandContribution {
+export class SpexrBottomPanelContribution
+  implements FrontendApplicationContribution, TabBarToolbarContribution, CommandContribution
+{
   @inject(ApplicationShell) private readonly shell!: ApplicationShell;
   @inject(TerminalService) private readonly terminals!: TerminalService;
   @inject(ProblemManager) private readonly problems!: ProblemManager;
@@ -41,7 +60,9 @@ export class SpexrBottomPanelContribution implements FrontendApplicationContribu
   private readonly toDispose = new DisposableCollection();
 
   onStart(): void {
-    this.toDispose.push(this.shell.onDidAddWidget((widget) => setTimeout(() => this.onAdded(widget), 0)));
+    this.toDispose.push(
+      this.shell.onDidAddWidget((widget) => setTimeout(() => this.onAdded(widget), 0)),
+    );
     this.toDispose.push(this.problems.onDidChangeMarkers(() => this.tintProblems()));
   }
 
@@ -51,7 +72,8 @@ export class SpexrBottomPanelContribution implements FrontendApplicationContribu
 
   /** After the layout is restored: the saved tabs are ordered and tinted, and the saved terminals numbered. */
   onDidInitializeLayout(): void {
-    for (const widget of this.shell.getWidgets("bottom")) if (widget instanceof TerminalWidget) this.titleTerminal(widget);
+    for (const widget of this.shell.getWidgets("bottom"))
+      if (widget instanceof TerminalWidget) this.titleTerminal(widget);
     this.enforceOrder();
     this.tintProblems();
   }
@@ -90,7 +112,10 @@ export class SpexrBottomPanelContribution implements FrontendApplicationContribu
   private placeAdded(widget: Widget): void {
     const bar = this.shell.bottomAreaTabBars.find((b) => b.titles.some((t) => t.owner === widget));
     if (!bar) return;
-    const move = moveForAdded(bar.titles.map((t) => t.owner.id), widget.id);
+    const move = moveForAdded(
+      bar.titles.map((t) => t.owner.id),
+      widget.id,
+    );
     const title = bar.titles.find((t) => t.owner === widget);
     if (move && title) bar.insertTab(move.to, title);
   }
@@ -103,9 +128,20 @@ export class SpexrBottomPanelContribution implements FrontendApplicationContribu
   private titleTerminal(term: TerminalWidget): void {
     if (this.titled.has(term)) return;
     this.titled.add(term);
-    const facts = term as unknown as { kind?: string; hasUserTitle?: boolean; options?: { useServerTitle?: boolean } };
+    const facts = term as unknown as {
+      kind?: string;
+      hasUserTitle?: boolean;
+      options?: { useServerTitle?: boolean };
+    };
     const taken = this.terminals.all.filter((t) => t !== term).map((t) => t.title.label);
-    const title = titleFor({ kind: facts.kind, useServerTitle: facts.options?.useServerTitle, hasUserTitle: facts.hasUserTitle }, taken);
+    const title = titleFor(
+      {
+        kind: facts.kind,
+        useServerTitle: facts.options?.useServerTitle,
+        hasUserTitle: facts.hasUserTitle,
+      },
+      taken,
+    );
     if (title) term.setTitle(title);
   }
 
@@ -126,7 +162,8 @@ export class SpexrBottomPanelContribution implements FrontendApplicationContribu
     const widget = this.shell.getWidgets("bottom").find((w) => w.id === PROBLEMS_VIEW_ID);
     if (!widget) return;
     const severity = severityFromStat(this.problems.getProblemStat());
-    if (widget.title.dataset["severity"] !== severity) widget.title.dataset = { ...widget.title.dataset, severity };
+    if (widget.title.dataset["severity"] !== severity)
+      widget.title.dataset = { ...widget.title.dataset, severity };
   }
 }
 

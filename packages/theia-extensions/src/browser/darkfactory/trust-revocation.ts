@@ -5,7 +5,8 @@ export function runningScheduledTasks(snapshot: ScheduleSnapshot): number {
   let n = 0;
   for (const run of Object.values(snapshot.runs)) {
     if (run.status !== "running") continue;
-    for (const t of Object.values(run.tasks)) if (["starting", "running", "waiting-on-you", "checking", "held"].includes(t.status)) n++;
+    for (const t of Object.values(run.tasks))
+      if (["starting", "running", "waiting-on-you", "checking", "held"].includes(t.status)) n++;
   }
   return n;
 }
@@ -18,10 +19,16 @@ export function runningScheduledTasks(snapshot: ScheduleSnapshot): number {
  * Factory gate asks about this window's workspace trust, not the trust of
  * the project a session belongs to.
  */
-export function trustRevokedMessage(running: { readonly agent: boolean; readonly scheduledTasks: number }): string | undefined {
+export function trustRevokedMessage(running: {
+  readonly agent: boolean;
+  readonly scheduledTasks: number;
+}): string | undefined {
   const parts: string[] = [];
   if (running.agent) parts.push("the agent");
-  if (running.scheduledTasks > 0) parts.push(`${running.scheduledTasks} scheduled ${running.scheduledTasks === 1 ? "task" : "tasks"}`);
+  if (running.scheduledTasks > 0)
+    parts.push(
+      `${running.scheduledTasks} scheduled ${running.scheduledTasks === 1 ? "task" : "tasks"}`,
+    );
   if (parts.length === 0) return undefined;
   return `This workspace is no longer trusted, but ${parts.join(" and ")} ${running.agent && running.scheduledTasks > 0 ? "are" : running.agent || running.scheduledTasks === 1 ? "is" : "are"} still running. Nothing was stopped; no new session will start.`;
 }

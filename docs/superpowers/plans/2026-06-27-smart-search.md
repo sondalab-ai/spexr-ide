@@ -14,7 +14,7 @@
 - **ESM module rules:** all relative imports end in `.js`; type-only imports use `import type`; new files follow the existing `src/{common,node,browser}` layout.
 - **Embedding model:** quantized `Xenova/all-MiniLM-L6-v2` via `@xenova/transformers`, run in-process in the backend, **offline** (`env.allowRemoteModels = false`). Output vector dimension is **384**.
 - **No network, no API key, no Claude CLI** anywhere in this feature.
-- **RPC pattern:** register with `RpcConnectionHandler(SEARCH_SERVICE_PATH, () => service)` in `spexr-backend-module.ts`; frontend proxy via `WebSocketConnectionProvider.createProxy(SEARCH_SERVICE_PATH)`. Service methods are **root-first** (e.g. `search(root, query)`), matching the existing `SpexrGitService`. *(Refinement over the spec's `search(query)`: the service is workspace-stateful, so the workspace root is passed explicitly like the git service does.)*
+- **RPC pattern:** register with `RpcConnectionHandler(SEARCH_SERVICE_PATH, () => service)` in `spexr-backend-module.ts`; frontend proxy via `WebSocketConnectionProvider.createProxy(SEARCH_SERVICE_PATH)`. Service methods are **root-first** (e.g. `search(root, query)`), matching the existing `SpexrGitService`. _(Refinement over the spec's `search(query)`: the service is workspace-stateful, so the workspace root is passed explicitly like the git service does.)_
 - **Index location:** `<workspace>/.spexr/search-index.json`, with an integer `version` header; on version mismatch or parse failure, discard and rebuild.
 - **Indexing limits:** skip `node_modules`, `.git`, `.spexr`, `dist`, `lib`, `build`, `out`, `.turbo`; honor `.gitignore`; skip files over **1,000,000 bytes**; skip files whose first 8000 bytes contain a NUL byte; skip known-binary extensions. Embedding input per file = workspace-relative path + first **2000** characters of content.
 - **Search defaults:** top-K = **30**, minimum cosine score = **0.2**.
@@ -28,9 +28,11 @@ All paths below are relative to `packages/theia-extensions/` unless absolute.
 ## File Structure
 
 **Common (shared frontend/backend):**
+
 - `src/common/search-protocol.ts` — RPC path, DTOs, `SpexrSearchService` interface.
 
 **Backend (`src/node/search/`):**
+
 - `vector-math.ts` — pure cosine similarity + top-K selection.
 - `vector-index.ts` — `VectorIndex`: upsert/remove/search/serialize/deserialize.
 - `file-filter.ts` — discovery filters: skip-dirs, binary sniff, extension skip, `.gitignore` matcher.
@@ -39,18 +41,22 @@ All paths below are relative to `packages/theia-extensions/` unless absolute.
 - `spexr-search-backend-service.ts` — `SpexrSearchBackendService` implementing the RPC interface; per-root indexer registry + status.
 
 **Backend wiring:**
+
 - `src/node/spexr-backend-module.ts` — bind service + `Embedder` + RPC handler (modify).
 
 **Frontend (`src/browser/search/`):**
+
 - `smart-search-service.ts` — proxy symbol re-export.
 - `smart-search-format.ts` — pure UI helpers (score %, status label, debounce).
 - `smart-search-widget.tsx` — React widget (input + results + status).
 - `smart-search-contribution.ts` — `FrontendApplicationContribution`: widget factory, placement above navigator, initial index + file-change forwarding.
 
 **Frontend wiring:**
+
 - `src/browser/spexr-frontend-module.ts` — bind widget/factory/proxy/contribution (modify).
 
 **Packaging:**
+
 - `apps/desktop/electron-builder.yml` — ship model files as resources (modify).
 
 ---
@@ -58,10 +64,12 @@ All paths below are relative to `packages/theia-extensions/` unless absolute.
 ### Task 1: Vector math (pure)
 
 **Files:**
+
 - Create: `src/node/search/vector-math.ts`
 - Test: `src/node/search/vector-math.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces:
   - `cosineSimilarity(a: Float32Array, b: Float32Array): number`
@@ -162,10 +170,12 @@ git commit -m "feat(search): add vector math primitives"
 ### Task 2: Vector index
 
 **Files:**
+
 - Create: `src/node/search/vector-index.ts`
 - Test: `src/node/search/vector-index.test.ts`
 
 **Interfaces:**
+
 - Consumes: `cosineSimilarity`, `topKIndices` from `vector-math.js`.
 - Produces:
   - `INDEX_VERSION = 1`
@@ -234,7 +244,10 @@ describe("VectorIndex", () => {
   });
 
   it("fromJSON returns an empty index on a version mismatch", () => {
-    const stale = { version: INDEX_VERSION + 1, records: [{ path: "a", vector: [1, 0], mtimeMs: 1, hash: "h", snippet: "a" }] };
+    const stale = {
+      version: INDEX_VERSION + 1,
+      records: [{ path: "a", vector: [1, 0], mtimeMs: 1, hash: "h", snippet: "a" }],
+    };
     expect(VectorIndex.fromJSON(stale).size).toBe(0);
   });
 
@@ -370,11 +383,13 @@ git commit -m "feat(search): add persistent vector index"
 ### Task 3: File-discovery filters
 
 **Files:**
+
 - Create: `src/node/search/file-filter.ts`
 - Test: `src/node/search/file-filter.test.ts`
 - Modify: `package.json` (add `ignore` dependency)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces:
   - `ALWAYS_SKIP_DIRS: ReadonlySet<string>`
@@ -386,9 +401,11 @@ git commit -m "feat(search): add persistent vector index"
 - [ ] **Step 1: Add the `ignore` dependency**
 
 Run from the repo root:
+
 ```bash
 pnpm --filter @spexr/theia-extensions add ignore@^7.0.0
 ```
+
 Expected: `ignore` appears under `dependencies` in `packages/theia-extensions/package.json`.
 
 - [ ] **Step 2: Write the failing test**
@@ -471,12 +488,44 @@ export const ALWAYS_SKIP_DIRS: ReadonlySet<string> = new Set([
 export const DEFAULT_MAX_BYTES = 1_000_000;
 
 const SKIPPED_EXTENSIONS: ReadonlySet<string> = new Set([
-  "png", "jpg", "jpeg", "gif", "bmp", "ico", "webp", "svg",
-  "woff", "woff2", "ttf", "otf", "eot",
-  "pdf", "zip", "gz", "tar", "rar", "7z",
-  "mp3", "mp4", "mov", "avi", "wav", "ogg", "webm",
-  "exe", "dll", "dylib", "so", "node", "wasm", "onnx", "bin",
-  "class", "jar", "lock", "map",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "bmp",
+  "ico",
+  "webp",
+  "svg",
+  "woff",
+  "woff2",
+  "ttf",
+  "otf",
+  "eot",
+  "pdf",
+  "zip",
+  "gz",
+  "tar",
+  "rar",
+  "7z",
+  "mp3",
+  "mp4",
+  "mov",
+  "avi",
+  "wav",
+  "ogg",
+  "webm",
+  "exe",
+  "dll",
+  "dylib",
+  "so",
+  "node",
+  "wasm",
+  "onnx",
+  "bin",
+  "class",
+  "jar",
+  "lock",
+  "map",
 ]);
 
 /** True when the file's extension is a known non-text/binary type. */
@@ -522,6 +571,7 @@ git commit -m "feat(search): add file-discovery filters"
 ### Task 4: Embedding model (ONNX, offline) + vendored weights
 
 **Files:**
+
 - Create: `src/node/search/embedding-model.ts`
 - Test: `src/node/search/embedding-model.integration.test.ts`
 - Create: `resources/models/.gitignore` (vendoring marker, see Step 2)
@@ -529,6 +579,7 @@ git commit -m "feat(search): add file-discovery filters"
 - Create: `scripts/fetch-search-model.mjs`
 
 **Interfaces:**
+
 - Consumes: nothing (uses `@xenova/transformers`).
 - Produces:
   - `EMBEDDING_DIM = 384`
@@ -539,14 +590,17 @@ git commit -m "feat(search): add file-discovery filters"
 - [ ] **Step 1: Add the dependency**
 
 Run from the repo root:
+
 ```bash
 pnpm --filter @spexr/theia-extensions add @xenova/transformers@^2.17.2
 ```
+
 Expected: `@xenova/transformers` under `dependencies`. (This transitively installs `onnxruntime-node`, whose native `.node` binaries are already covered by the existing `asarUnpack` glob `node_modules/**/*.{node,...}`.)
 
 - [ ] **Step 2: Add the model-fetch script and vendoring marker**
 
 Create `packages/theia-extensions/resources/models/.gitignore`:
+
 ```gitignore
 # Vendored ONNX model weights are fetched at build time, not committed.
 *
@@ -554,6 +608,7 @@ Create `packages/theia-extensions/resources/models/.gitignore`:
 ```
 
 Create `packages/theia-extensions/scripts/fetch-search-model.mjs`:
+
 ```js
 // Downloads the quantized all-MiniLM-L6-v2 model into resources/models so the
 // app can run feature-extraction fully offline. Run once before packaging:
@@ -575,14 +630,17 @@ console.log("Done.");
 ```
 
 Add to `packages/theia-extensions/package.json` `scripts`:
+
 ```json
 "fetch-model": "node scripts/fetch-search-model.mjs"
 ```
 
 Run from the repo root:
+
 ```bash
 pnpm --filter @spexr/theia-extensions fetch-model
 ```
+
 Expected: model files appear under `packages/theia-extensions/resources/models/Xenova/all-MiniLM-L6-v2/`.
 
 - [ ] **Step 3: Write the failing (opt-in) integration test**
@@ -609,8 +667,7 @@ describe("TransformersEmbedder (integration)", () => {
       "renew the JWT before it expires",
       "render a pie chart of sales",
     ]);
-    const dot = (x: Float32Array, y: Float32Array) =>
-      x.reduce((sum, v, i) => sum + v * y[i]!, 0);
+    const dot = (x: Float32Array, y: Float32Array) => x.reduce((sum, v, i) => sum + v * y[i]!, 0);
     expect(dot(q!, near!)).toBeGreaterThan(dot(q!, far!));
   }, 60_000);
 });
@@ -694,10 +751,12 @@ git commit -m "feat(search): add offline ONNX embedding model"
 ### Task 5: Workspace indexer
 
 **Files:**
+
 - Create: `src/node/search/workspace-indexer.ts`
 - Test: `src/node/search/workspace-indexer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Embedder` (`embedding-model.js`), `VectorIndex`/`IndexRecord` (`vector-index.js`), filters (`file-filter.js`).
 - Produces:
   - `buildEmbeddingInput(relPath: string, content: string): string` — exported pure helper (path + first 2000 chars).
@@ -835,7 +894,11 @@ export function buildEmbeddingInput(relPath: string, content: string): string {
 
 /** Display snippet: first non-empty line, trimmed and capped. */
 export function buildSnippet(content: string): string {
-  const line = content.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+  const line =
+    content
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l.length > 0) ?? "";
   return line.slice(0, MAX_SNIPPET_CHARS);
 }
 
@@ -848,7 +911,10 @@ export class WorkspaceIndexer {
   readonly index = new VectorIndex();
   private readonly embedder: Embedder;
 
-  constructor(private readonly root: string, embedder: Embedder) {
+  constructor(
+    private readonly root: string,
+    embedder: Embedder,
+  ) {
     this.embedder = embedder;
   }
 
@@ -971,12 +1037,14 @@ git commit -m "feat(search): add workspace indexer"
 ### Task 6: Protocol + backend RPC service + wiring
 
 **Files:**
+
 - Create: `src/common/search-protocol.ts`
 - Create: `src/node/search/spexr-search-backend-service.ts`
 - Test: `src/node/search/spexr-search-backend-service.test.ts`
 - Modify: `src/node/spexr-backend-module.ts`
 
 **Interfaces:**
+
 - Consumes: `WorkspaceIndexer` (`workspace-indexer.js`), `Embedder`/`TransformersEmbedder` (`embedding-model.js`).
 - Produces (`search-protocol.ts`):
   - `SEARCH_SERVICE_PATH = "/services/spexr-search"`
@@ -989,6 +1057,7 @@ git commit -m "feat(search): add workspace indexer"
 - [ ] **Step 1: Add the DI token to the embedding module**
 
 Append to `src/node/search/embedding-model.ts`:
+
 ```ts
 /** Inversify token for the {@link Embedder} implementation. */
 export const EmbedderToken = Symbol("Embedder");
@@ -1126,11 +1195,7 @@ Expected: FAIL — cannot resolve `./spexr-search-backend-service.js`.
 ```ts
 // src/node/search/spexr-search-backend-service.ts
 import { inject, injectable } from "@theia/core/shared/inversify";
-import type {
-  SpexrSearchService,
-  SearchHit,
-  IndexStatus,
-} from "../../common/search-protocol.js";
+import type { SpexrSearchService, SearchHit, IndexStatus } from "../../common/search-protocol.js";
 import { Embedder as EmbedderType } from "./embedding-model.js";
 import { EmbedderToken } from "./embedding-model.js";
 import { WorkspaceIndexer } from "./workspace-indexer.js";
@@ -1186,14 +1251,22 @@ export class SpexrSearchBackendService implements SpexrSearchService {
     ws.building = (async () => {
       try {
         if (await ws.indexer.load()) {
-          ws.status = { state: "ready", indexed: ws.indexer.index.size, total: ws.indexer.index.size };
+          ws.status = {
+            state: "ready",
+            indexed: ws.indexer.index.size,
+            total: ws.indexer.index.size,
+          };
           return;
         }
         await ws.indexer.buildAll((indexed, total) => {
           ws.status = { state: "indexing", indexed, total };
         });
         await ws.indexer.save();
-        ws.status = { state: "ready", indexed: ws.indexer.index.size, total: ws.indexer.index.size };
+        ws.status = {
+          state: "ready",
+          indexed: ws.indexer.index.size,
+          total: ws.indexer.index.size,
+        };
       } catch (err) {
         ws.status = {
           state: "error",
@@ -1257,21 +1330,24 @@ Expected: PASS (4 tests).
 - [ ] **Step 7: Wire the RPC handler + bind the embedder**
 
 Modify `src/node/spexr-backend-module.ts` — add imports and bindings:
+
 ```ts
 import { SEARCH_SERVICE_PATH } from "../common/search-protocol.js";
 import { EmbedderToken, TransformersEmbedder } from "./search/embedding-model.js";
 import { SpexrSearchBackendService } from "./search/spexr-search-backend-service.js";
 ```
+
 Inside the `ContainerModule` callback, after the git bindings:
+
 ```ts
-  bind(EmbedderToken).to(TransformersEmbedder).inSingletonScope();
-  bind(SpexrSearchBackendService).toSelf().inSingletonScope();
-  bind(ConnectionHandler)
-    .toDynamicValue((ctx) => {
-      const service = ctx.container.get(SpexrSearchBackendService);
-      return new RpcConnectionHandler(SEARCH_SERVICE_PATH, () => service);
-    })
-    .inSingletonScope();
+bind(EmbedderToken).to(TransformersEmbedder).inSingletonScope();
+bind(SpexrSearchBackendService).toSelf().inSingletonScope();
+bind(ConnectionHandler)
+  .toDynamicValue((ctx) => {
+    const service = ctx.container.get(SpexrSearchBackendService);
+    return new RpcConnectionHandler(SEARCH_SERVICE_PATH, () => service);
+  })
+  .inSingletonScope();
 ```
 
 - [ ] **Step 8: Typecheck the wiring**
@@ -1295,6 +1371,7 @@ git commit -m "feat(search): add backend search RPC service"
 ### Task 7: Frontend widget + contribution + wiring
 
 **Files:**
+
 - Create: `src/browser/search/smart-search-service.ts`
 - Create: `src/browser/search/smart-search-format.ts`
 - Test: `src/browser/search/smart-search-format.test.ts`
@@ -1304,6 +1381,7 @@ git commit -m "feat(search): add backend search RPC service"
 - Modify: `src/browser/style/spexr.css` (widget styles)
 
 **Interfaces:**
+
 - Consumes: `SpexrSearchService`, `SEARCH_SERVICE_PATH`, `SearchHit`, `IndexStatus` (`../../common/search-protocol.js`).
 - Produces:
   - `smart-search-format.ts`: `formatScore(score: number): string` (e.g. `0.9234` → `"92%"`), `statusLabel(s: IndexStatus): string`, `debounce<T extends (...a: never[]) => void>(fn: T, ms: number): T & { cancel(): void }`.
@@ -1330,7 +1408,9 @@ describe("statusLabel", () => {
   it("describes each index state", () => {
     expect(statusLabel({ state: "ready", indexed: 10, total: 10 })).toBe("Ready");
     expect(statusLabel({ state: "indexing", indexed: 3, total: 12 })).toBe("Indexing… 3/12");
-    expect(statusLabel({ state: "error", indexed: 0, total: 0, message: "x" })).toBe("Search unavailable");
+    expect(statusLabel({ state: "error", indexed: 0, total: 0, message: "x" })).toBe(
+      "Search unavailable",
+    );
     expect(statusLabel({ state: "idle", indexed: 0, total: 0 })).toBe("Idle");
   });
 });
@@ -1586,10 +1666,7 @@ function dirname(p: string): string {
 ```ts
 // src/browser/search/smart-search-contribution.ts
 import { inject, injectable, interfaces } from "@theia/core/shared/inversify";
-import {
-  type FrontendApplicationContribution,
-  WidgetManager,
-} from "@theia/core/lib/browser";
+import { type FrontendApplicationContribution, WidgetManager } from "@theia/core/lib/browser";
 import { ViewContainer } from "@theia/core/lib/browser/view-container";
 import { EXPLORER_VIEW_CONTAINER_ID } from "@theia/navigator/lib/browser/navigator-widget-factory";
 import { FileService } from "@theia/filesystem/lib/browser/file-service";
@@ -1624,7 +1701,9 @@ export class SpexrSmartSearchContribution implements FrontendApplicationContribu
     const container = (await this.widgetManager.getOrCreateWidget(
       EXPLORER_VIEW_CONTAINER_ID,
     )) as ViewContainer;
-    const widget = await this.widgetManager.getOrCreateWidget<SmartSearchWidget>(SmartSearchWidget.ID);
+    const widget = await this.widgetManager.getOrCreateWidget<SmartSearchWidget>(
+      SmartSearchWidget.ID,
+    );
     container.addWidget(widget, {
       order: -1,
       canHide: true,
@@ -1683,25 +1762,73 @@ export function bindSmartSearchWidgetFactory(bind: interfaces.Bind): void {
 - [ ] **Step 8: Add widget styles**
 
 Append to `src/browser/style/spexr.css`:
+
 ```css
 /* Smart Search (Explorer) */
-.spexr-smart-search__body { padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
-.spexr-smart-search__input { width: 100%; box-sizing: border-box; }
-.spexr-smart-search__status { font-size: 11px; opacity: 0.7; }
-.spexr-smart-search__results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.spexr-smart-search__hit { padding: 4px 6px; border-radius: 4px; cursor: pointer; }
-.spexr-smart-search__hit:hover { background: var(--theia-list-hoverBackground); }
-.spexr-smart-search__hit-head { display: flex; justify-content: space-between; gap: 8px; }
-.spexr-smart-search__hit-name { font-weight: 600; }
-.spexr-smart-search__hit-score { opacity: 0.6; font-variant-numeric: tabular-nums; }
-.spexr-smart-search__hit-path { font-size: 11px; opacity: 0.6; }
-.spexr-smart-search__hit-snippet { font-size: 11px; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spexr-smart-search__empty { padding: 4px 6px; opacity: 0.6; font-size: 12px; }
+.spexr-smart-search__body {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spexr-smart-search__input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.spexr-smart-search__status {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.spexr-smart-search__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spexr-smart-search__hit {
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.spexr-smart-search__hit:hover {
+  background: var(--theia-list-hoverBackground);
+}
+.spexr-smart-search__hit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.spexr-smart-search__hit-name {
+  font-weight: 600;
+}
+.spexr-smart-search__hit-score {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.spexr-smart-search__hit-path {
+  font-size: 11px;
+  opacity: 0.6;
+}
+.spexr-smart-search__hit-snippet {
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spexr-smart-search__empty {
+  padding: 4px 6px;
+  opacity: 0.6;
+  font-size: 12px;
+}
 ```
 
 - [ ] **Step 9: Wire the frontend module**
 
 Modify `src/browser/spexr-frontend-module.ts` — add imports:
+
 ```ts
 import { WebSocketConnectionProvider } from "@theia/core/lib/browser/messaging/ws-connection-provider";
 // (already imported above — reuse it)
@@ -1712,34 +1839,38 @@ import {
 import { SmartSearchWidget } from "./search/smart-search-widget.js";
 import { SpexrSearchServiceProxy, SEARCH_SERVICE_PATH } from "./search/smart-search-service.js";
 ```
+
 Inside the module callback (after the git bindings):
+
 ```ts
-  // --- Smart Search ---
-  bind(SpexrSearchServiceProxy)
-    .toDynamicValue((ctx) => {
-      const connection = ctx.container.get(WebSocketConnectionProvider);
-      return connection.createProxy(SEARCH_SERVICE_PATH);
-    })
-    .inSingletonScope();
-  bindSmartSearchWidgetFactory(bind);
-  bind(WidgetFactory)
-    .toDynamicValue((ctx) => ({
-      id: SmartSearchWidget.ID,
-      createWidget: () => ctx.container.get(SmartSearchWidget),
-    }))
-    .inSingletonScope();
-  bind(SpexrSmartSearchContribution).toSelf().inSingletonScope();
-  bind(FrontendApplicationContribution).toService(SpexrSmartSearchContribution);
+// --- Smart Search ---
+bind(SpexrSearchServiceProxy)
+  .toDynamicValue((ctx) => {
+    const connection = ctx.container.get(WebSocketConnectionProvider);
+    return connection.createProxy(SEARCH_SERVICE_PATH);
+  })
+  .inSingletonScope();
+bindSmartSearchWidgetFactory(bind);
+bind(WidgetFactory)
+  .toDynamicValue((ctx) => ({
+    id: SmartSearchWidget.ID,
+    createWidget: () => ctx.container.get(SmartSearchWidget),
+  }))
+  .inSingletonScope();
+bind(SpexrSmartSearchContribution).toSelf().inSingletonScope();
+bind(FrontendApplicationContribution).toService(SpexrSmartSearchContribution);
 ```
 
 - [ ] **Step 10: Typecheck, lint, and build**
 
 Run:
+
 ```bash
 pnpm --filter @spexr/theia-extensions typecheck
 pnpm --filter @spexr/theia-extensions lint
 pnpm --filter @spexr/theia-extensions build
 ```
+
 Expected: typecheck clean; lint reports no **new** errors in `src/browser/search/**` or `src/node/search/**` (pre-existing repo lint errors elsewhere are out of scope); build succeeds.
 
 - [ ] **Step 11: Commit**
@@ -1754,9 +1885,11 @@ git commit -m "feat(search): add Explorer smart-search widget"
 ### Task 8: Package the model for the desktop build
 
 **Files:**
+
 - Modify: `apps/desktop/electron-builder.yml`
 
 **Interfaces:**
+
 - Consumes: the vendored model at `packages/theia-extensions/resources/models/**` and `TransformersEmbedder`'s `SPEXR_MODELS_DIR` / package-relative fallback (Task 4).
 - Produces: a packaged app whose backend can load the model offline.
 
@@ -1765,20 +1898,25 @@ git commit -m "feat(search): add Explorer smart-search widget"
 The `TransformersEmbedder` fallback resolves the model relative to the compiled file at `node_modules/@spexr/theia-extensions/lib/node/search/embedding-model.js → ../../../resources/models`, i.e. `node_modules/@spexr/theia-extensions/resources/models`. Ensure those files are present in the packaged app and not pruned.
 
 Add to `apps/desktop/electron-builder.yml` under `files:` (so the workspace package's `resources/` is kept, since `!node_modules/@spexr/*/src/**` only excludes `src`):
+
 ```yaml
-  - "node_modules/@spexr/theia-extensions/resources/models/**"
+- "node_modules/@spexr/theia-extensions/resources/models/**"
 ```
+
 And add an `asarUnpack` entry so onnxruntime can read the weights from disk rather than inside the ASAR archive:
+
 ```yaml
-  - "node_modules/@spexr/theia-extensions/resources/models/**"
+- "node_modules/@spexr/theia-extensions/resources/models/**"
 ```
 
 - [ ] **Step 2: Verify the model is staged before packaging**
 
 Run from the repo root:
+
 ```bash
 ls packages/theia-extensions/resources/models/Xenova/all-MiniLM-L6-v2
 ```
+
 Expected: the ONNX weights and tokenizer/config JSON files are present (from Task 4's `fetch-model`). If empty, run `pnpm --filter @spexr/theia-extensions fetch-model` before building the desktop app.
 
 - [ ] **Step 3: Commit**
@@ -1802,6 +1940,7 @@ git commit -m "build(search): package offline embedding model"
 ## Self-Review
 
 **Spec coverage:**
+
 - Whole-workspace corpus → Task 5 `discover()` walks the workspace. ✅
 - Local embeddings, in-process ONNX MiniLM, offline, 384-dim → Task 4. ✅
 - Brute-force cosine top-K, no ANN → Tasks 1–2. ✅

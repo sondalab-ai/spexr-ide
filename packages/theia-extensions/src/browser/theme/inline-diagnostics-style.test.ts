@@ -7,13 +7,19 @@ import kitNeutrals from "@sondalab/ui-kit/neutrals.json";
 import { INLINE_DIAGNOSTIC } from "../shell/workbench-geometry.js";
 import { contrastRatio } from "./contrast-util.js";
 
-const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const kitDir = dirname(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js"));
 const kitFile = (name: string): string => readFileSync(join(kitDir, name), "utf8");
-const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim().replace(/\s+/g, " "), body: m[2]! }));
+const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selector: m[1]!.trim().replace(/\s+/g, " "),
+  body: m[2]!,
+}));
 const rules = (selector: string): string => {
-  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map((r) => r.body);
+  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map(
+    (r) => r.body,
+  );
   expect(found.length, `${selector} not found in spexr.css`).toBeGreaterThan(0);
   return found.join("\n");
 };
@@ -37,13 +43,23 @@ describe("the inline diagnostic chip in spexr.css", () => {
   });
 
   it("is the tone's text on a 12% wash of the tone, for a warning and for an error", () => {
-    expect(rules(".monaco-editor .spexr-inline-diag--warning")).toMatch(new RegExp(`color:\\s*var\\(--slc-warning-text, var\\(--slc-warning\\)\\);\\s*background:\\s*color-mix\\(in srgb, var\\(--slc-warning\\) ${INLINE_DIAGNOSTIC.washPercent}%, transparent\\)`));
-    expect(rules(".monaco-editor .spexr-inline-diag--error")).toMatch(new RegExp(`color:\\s*var\\(--slc-danger-text, var\\(--slc-danger\\)\\);\\s*background:\\s*color-mix\\(in srgb, var\\(--slc-danger\\) ${INLINE_DIAGNOSTIC.washPercent}%, transparent\\)`));
+    expect(rules(".monaco-editor .spexr-inline-diag--warning")).toMatch(
+      new RegExp(
+        `color:\\s*var\\(--slc-warning-text, var\\(--slc-warning\\)\\);\\s*background:\\s*color-mix\\(in srgb, var\\(--slc-warning\\) ${INLINE_DIAGNOSTIC.washPercent}%, transparent\\)`,
+      ),
+    );
+    expect(rules(".monaco-editor .spexr-inline-diag--error")).toMatch(
+      new RegExp(
+        `color:\\s*var\\(--slc-danger-text, var\\(--slc-danger\\)\\);\\s*background:\\s*color-mix\\(in srgb, var\\(--slc-danger\\) ${INLINE_DIAGNOSTIC.washPercent}%, transparent\\)`,
+      ),
+    );
   });
 
   it("writes no colour literal, and does not animate", () => {
     for (const r of RULES.filter((x) => /spexr-inline-diag/.test(x.selector))) {
-      expect(r.body, r.selector).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch)\(|\banimation\b|\btransition\b/);
+      expect(r.body, r.selector).not.toMatch(
+        /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch)\(|\banimation\b|\btransition\b/,
+      );
     }
   });
 });
@@ -59,22 +75,34 @@ describe("the inline diagnostics' sources", () => {
     expect(src).toMatch(/hoverMessage: \{ value: plainTextBlock\(d\.full\), isTrusted: false \}/);
     expect(src).toMatch(/widget\.onDidChangeVisibility/);
     expect(read("../editor/inline-diagnostics-refresher.ts")).toMatch(/REFRESH_MS = 200/);
-    expect(read("../preferences/spexr-preferences.ts")).toMatch(/\[SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE\]: \{\s*type: "boolean",\s*default: true/);
+    expect(read("../preferences/spexr-preferences.ts")).toMatch(
+      /\[SPEXR_EDITOR_INLINE_DIAGNOSTICS_PREFERENCE\]: \{\s*type: "boolean",\s*default: true/,
+    );
   });
 });
 
 type Theme = "dark" | "light";
 const neutrals = kitNeutrals.products.spexr as unknown as Record<Theme, Record<string, string>>;
-const status = (theme: Theme, name: "warning" | "danger"): string => new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
+const status = (theme: Theme, name: "warning" | "danger"): string =>
+  new RegExp(`--sl-status-${name}:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
 const mix = (fg: string, pct: number, bg: string): string => {
   const ch = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const [f, b] = [ch(fg), ch(bg)];
-  return `#${f.map((c, i) => Math.round(c * (pct / 100) + b[i]! * (1 - pct / 100)).toString(16).padStart(2, "0")).join("")}`;
+  return `#${f
+    .map((c, i) =>
+      Math.round(c * (pct / 100) + b[i]! * (1 - pct / 100))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 };
 
 // The owner's rule: text at least 4.5:1, on the editor's ground (the surface) and on the raised rung the lit island's ground steps to.
 describe.each(["dark", "light"] as const)("the inline diagnostic chip on %s", (theme) => {
-  for (const [name, key] of [["surface", "bg-surface"], ["raised", "bg-surface-raised"]] as const) {
+  for (const [name, key] of [
+    ["surface", "bg-surface"],
+    ["raised", "bg-surface-raised"],
+  ] as const) {
     const ground = neutrals[theme][key]!;
     for (const tone of ["warning", "danger"] as const) {
       it(`reads the ${tone} text at 4.5:1 on its 12% wash over the ${name} ground`, () => {

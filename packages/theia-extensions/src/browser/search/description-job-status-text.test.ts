@@ -5,7 +5,10 @@ describe("descriptionJobStatusText", () => {
   // A running job is live: the status dock's accent dot marks it, so it
   // carries no glyph of its own (one mark per state).
   it("shows a running job's progress as a live state, with no glyph", () => {
-    expect(descriptionJobStatusText({ state: "running", done: 12, total: 40 })).toEqual({ text: "Understanding 12/40", live: true });
+    expect(descriptionJobStatusText({ state: "running", done: 12, total: 40 })).toEqual({
+      text: "Understanding 12/40",
+      live: true,
+    });
   });
 
   it("keeps the glyph on a paused or failed job, which is not live", () => {

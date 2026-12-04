@@ -1,7 +1,13 @@
 import { injectable } from "@theia/core/shared/inversify";
 import { ApplicationShell } from "@theia/core/lib/browser/shell/application-shell";
 import type { SplitLayout, Widget } from "@theia/core/shared/@lumino/widgets";
-import { ISLAND_GAP, ISLANDS_CLASS, islandNodes, islandSplitOptions, tagIslands } from "./islands.js";
+import {
+  ISLAND_GAP,
+  ISLANDS_CLASS,
+  islandNodes,
+  islandSplitOptions,
+  tagIslands,
+} from "./islands.js";
 
 /**
  * Theia's application shell laid out as Lumen islands.
@@ -40,7 +46,10 @@ export class SpexrApplicationShell extends ApplicationShell {
   protected override initializeShell(): void {
     super.initializeShell();
     this.addClass(ISLANDS_CLASS);
-    this.node.ownerDocument.documentElement.style.setProperty("--spexr-island-gap", `${ISLAND_GAP}px`);
+    this.node.ownerDocument.documentElement.style.setProperty(
+      "--spexr-island-gap",
+      `${ISLAND_GAP}px`,
+    );
     tagIslands(islandNodes(this));
   }
 }

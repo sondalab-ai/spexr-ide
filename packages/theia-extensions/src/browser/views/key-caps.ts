@@ -23,7 +23,10 @@ export interface KeyCaps {
 export type KeyPlatform = "mac" | "windows" | "linux";
 
 /** Monaco's modifier labels (vs/base/common/keybindingLabels), as the palette's caps show them. */
-const MODIFIER_LABELS: Record<KeyPlatform, { ctrl: string; shift: string; alt: string; meta: string }> = {
+const MODIFIER_LABELS: Record<
+  KeyPlatform,
+  { ctrl: string; shift: string; alt: string; meta: string }
+> = {
   mac: { ctrl: "⌃", shift: "⇧", alt: "⌥", meta: "⌘" },
   windows: { ctrl: "Ctrl", shift: "Shift", alt: "Alt", meta: "Windows" },
   linux: { ctrl: "Ctrl", shift: "Shift", alt: "Alt", meta: "Super" },
@@ -43,7 +46,11 @@ const ARIA_MODIFIERS = { ctrl: "Control", shift: "Shift", alt: "Alt", meta: "Met
  * Never the code of a printing key: on AZERTY the "A" key is KeyQ.
  */
 export function ariaKey(code: string, label: string): string {
-  if (/^(?:F\d{1,2}|Enter|Escape|Tab|Space|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Arrow(?:Up|Down|Left|Right))$/.test(code)) {
+  if (
+    /^(?:F\d{1,2}|Enter|Escape|Tab|Space|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Arrow(?:Up|Down|Left|Right))$/.test(
+      code,
+    )
+  ) {
     return code;
   }
   return label.length === 1 ? label.toUpperCase() : label;
@@ -61,7 +68,12 @@ export function keyCaps(chords: readonly KeyChord[], platform: KeyPlatform): Key
   const caps = chords.map((chord) => [...modifiers(chord).map((m) => labels[m]), chord.label]);
   const only = chords.length === 1 ? chords[0]! : undefined;
   if (!only) return { chords: caps };
-  return { chords: caps, aria: [...modifiers(only).map((m) => ARIA_MODIFIERS[m]), ariaKey(only.code, only.label)].join("+") };
+  return {
+    chords: caps,
+    aria: [...modifiers(only).map((m) => ARIA_MODIFIERS[m]), ariaKey(only.code, only.label)].join(
+      "+",
+    ),
+  };
 }
 
 /** The platform's modifier labels: macOS, Windows, or anything else (Linux). */
@@ -82,7 +94,11 @@ export interface KeyBindings {
  * its menus do), so a non-US layout shows the letter it prints and the ARIA
  * name agrees with the caps. Undefined when nothing is bound.
  */
-export function boundKeyCaps(keybindings: KeyBindings, commandId: string, platform: KeyPlatform): KeyCaps | undefined {
+export function boundKeyCaps(
+  keybindings: KeyBindings,
+  commandId: string,
+  platform: KeyPlatform,
+): KeyCaps | undefined {
   const binding = keybindings.getKeybindingsForCommand(commandId)[0];
   if (!binding) return undefined;
   const chords = keybindings.resolveKeybinding(binding).map((code) => ({

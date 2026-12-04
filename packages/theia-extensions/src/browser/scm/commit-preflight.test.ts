@@ -25,9 +25,7 @@ describe("commitBlockReason", () => {
 
   it("never blocks an open merge, which is concluded by a commit with an empty index", () => {
     expect(commitBlockReason(status({ mergeInProgress: true }))).toBeUndefined();
-    expect(
-      commitBlockReason(status({ mergeInProgress: true, files: [unstaged] })),
-    ).toBeUndefined();
+    expect(commitBlockReason(status({ mergeInProgress: true, files: [unstaged] }))).toBeUndefined();
   });
 
   it("tells an unstaged working tree to stage first", () => {

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { SpexrDarkfactorySidebarPolicy, type RightPanelShell } from "./darkfactory-sidebar-policy.js";
+import {
+  SpexrDarkfactorySidebarPolicy,
+  type RightPanelShell,
+} from "./darkfactory-sidebar-policy.js";
 import { DARKFACTORY_VIEW_ID } from "./darkfactory-view-id.js";
 import { MIN_RIGHT_PANEL_SIZE } from "../shell/side-panel.js";
 
@@ -18,7 +21,11 @@ interface Harness {
   settleExpand: () => void;
 }
 
-function makeHarness(options: { current: string; expanded?: boolean; manualExpand?: boolean }): Harness {
+function makeHarness(options: {
+  current: string;
+  expanded?: boolean;
+  manualExpand?: boolean;
+}): Harness {
   const calls: string[] = [];
   let current = options.current;
   let expanded = options.expanded ?? true;

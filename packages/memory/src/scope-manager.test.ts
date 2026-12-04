@@ -4,12 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DefaultMemoryScopeManager } from "./scope-manager.js";
 import type { MemoryStore } from "./store.js";
-import type {
-  MemoryListFilter,
-  MemoryRecord,
-  MemoryScope,
-  MemoryWriteInput,
-} from "./types.js";
+import type { MemoryListFilter, MemoryRecord, MemoryScope, MemoryWriteInput } from "./types.js";
 
 /** In-memory MemoryStore so the manager's scope logic is tested without fs. */
 class FakeStore implements MemoryStore {

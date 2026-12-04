@@ -44,7 +44,12 @@ describe("the left island's width policy", () => {
     expect(leftIslandFor(EXPLORER, { [EXPLORER]: MIN_REMEMBERED_ISLAND - 1 })).toBe(264);
     expect(leftIslandFor(EXPLORER, { [EXPLORER]: Number.NaN })).toBe(264);
     expect(leftIslandFor(EXPLORER, { [EXPLORER]: Infinity })).toBe(264);
-    expect(leftIslandFor(EXPLORER, JSON.parse('{"explorer-view-container":"wide"}') as Record<string, number>)).toBe(264);
+    expect(
+      leftIslandFor(
+        EXPLORER,
+        JSON.parse('{"explorer-view-container":"wide"}') as Record<string, number>,
+      ),
+    ).toBe(264);
   });
 
   it("is Theia's size with the activity column added", () => {
@@ -55,7 +60,10 @@ describe("the left island's width policy", () => {
   it("remembers an island from Theia's size, less the activity column, rounded", () => {
     expect(rememberLeftWidth({}, EXPLORER, ACTIVITY_COLUMN + 300)).toEqual({ [EXPLORER]: 300 });
     expect(rememberLeftWidth({}, EXPLORER, ACTIVITY_COLUMN + 300.4)).toEqual({ [EXPLORER]: 300 });
-    expect(rememberLeftWidth({ [SEARCH]: 280 }, EXPLORER, ACTIVITY_COLUMN + 300)).toEqual({ [SEARCH]: 280, [EXPLORER]: 300 });
+    expect(rememberLeftWidth({ [SEARCH]: 280 }, EXPLORER, ACTIVITY_COLUMN + 300)).toEqual({
+      [SEARCH]: 280,
+      [EXPLORER]: 300,
+    });
   });
 
   it("keeps the same object when nothing changes, and for a size that is missing or too narrow", () => {
@@ -67,7 +75,10 @@ describe("the left island's width policy", () => {
   });
 
   it("reads widths back from storage, dropping what is not a width", () => {
-    expect(parseLeftWidths({ a: 300, b: "x", c: Number.NaN, d: 10, e: 280.6 })).toEqual({ a: 300, e: 281 });
+    expect(parseLeftWidths({ a: 300, b: "x", c: Number.NaN, d: 10, e: 280.6 })).toEqual({
+      a: 300,
+      e: 281,
+    });
     expect(parseLeftWidths(undefined)).toEqual({});
     expect(parseLeftWidths(null)).toEqual({});
     expect(parseLeftWidths([300])).toEqual({});
@@ -75,7 +86,13 @@ describe("the left island's width policy", () => {
   });
 });
 
-type Slot = (sender: unknown, args: { previousTitle: { owner: { id: string } } | null; currentTitle: { owner: { id: string } } | null }) => void;
+type Slot = (
+  sender: unknown,
+  args: {
+    previousTitle: { owner: { id: string } } | null;
+    currentTitle: { owner: { id: string } } | null;
+  },
+) => void;
 
 /** A left panel that is as wide as the last resize, with the view in front its tab bar's current title. */
 class FakePanel implements LeftPanelLike {
@@ -112,7 +129,11 @@ class FakePanel implements LeftPanelLike {
   }
 
   get state(): LeftPanelLike["state"] {
-    return { expansion: this.expansion, lastPanelSize: this.lastPanelSize, pendingUpdate: this.pendingUpdate };
+    return {
+      expansion: this.expansion,
+      lastPanelSize: this.lastPanelSize,
+      pendingUpdate: this.pendingUpdate,
+    };
   }
 
   getPanelSize(): number | undefined {
@@ -132,7 +153,11 @@ class FakePanel implements LeftPanelLike {
       this.expansion = "collapsed";
     } else this.expansion = "expanded";
     this.current = id;
-    for (const slot of [...this.slots]) slot(undefined, { previousTitle: previous ? { owner: { id: previous } } : null, currentTitle: id ? { owner: { id } } : null });
+    for (const slot of [...this.slots])
+      slot(undefined, {
+        previousTitle: previous ? { owner: { id: previous } } : null,
+        currentTitle: id ? { owner: { id } } : null,
+      });
   }
 }
 
@@ -191,7 +216,10 @@ describe("the left island's width controller", () => {
     let next = 1;
     return {
       pending,
-      timers: { set: (run: () => void) => (pending.set(next, run), next++), clear: (h: unknown) => void pending.delete(h as number) },
+      timers: {
+        set: (run: () => void) => (pending.set(next, run), next++),
+        clear: (h: unknown) => void pending.delete(h as number),
+      },
       fire: () => {
         for (const [id, run] of [...pending]) {
           pending.delete(id);
@@ -252,7 +280,11 @@ describe("the left island's width controller", () => {
   it("does nothing until the stored widths have been read: a flush before would overwrite them", async () => {
     const panel = new FakePanel(EXPLORER, ACTIVITY_COLUMN + 300);
     let release!: (value: unknown) => void;
-    const store: LeftWidthStore & { saved: unknown[] } = { saved: [], load: () => new Promise((resolve) => (release = resolve)), save: async (w) => void store.saved.push(w) };
+    const store: LeftWidthStore & { saved: unknown[] } = {
+      saved: [],
+      load: () => new Promise((resolve) => (release = resolve)),
+      save: async (w) => void store.saved.push(w),
+    };
     const widths = new LeftIslandWidth(panel, store);
     const attaching = widths.attach();
     widths.flush();
@@ -273,8 +305,13 @@ describe("the left island's width controller", () => {
   });
 
   it("is wired to the end of a drag and to the page being hidden, with the unload as a last resort", () => {
-    const source = readFileSync(fileURLToPath(new URL("./default-layout-contribution.ts", import.meta.url)), "utf8");
-    expect(source).toContain('window.addEventListener("pointerup", () => widths.noteResize(), true);');
+    const source = readFileSync(
+      fileURLToPath(new URL("./default-layout-contribution.ts", import.meta.url)),
+      "utf8",
+    );
+    expect(source).toContain(
+      'window.addEventListener("pointerup", () => widths.noteResize(), true);',
+    );
     expect(source).toContain('document.visibilityState === "hidden" && widths.flush()');
     expect(source).toContain('window.addEventListener("beforeunload", () => widths.flush());');
   });
@@ -370,7 +407,10 @@ describe("the left island's width controller", () => {
   it("costs only its memory when storage fails: the policy still sizes the views", async () => {
     const panel = new FakePanel(CLAUDE_TERMINAL_ID, ACTIVITY_COLUMN + 432);
     const warnings: string[] = [];
-    const store: LeftWidthStore = { load: () => Promise.reject(new Error("no storage")), save: () => Promise.reject(new Error("no storage")) };
+    const store: LeftWidthStore = {
+      load: () => Promise.reject(new Error("no storage")),
+      save: () => Promise.reject(new Error("no storage")),
+    };
     const widths = new LeftIslandWidth(panel, store, (message) => warnings.push(message));
     await widths.attach();
     panel.show(EXPLORER);

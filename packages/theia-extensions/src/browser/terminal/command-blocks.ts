@@ -33,7 +33,12 @@ const MAX_PAYLOAD = 96;
 export type SpexrMark =
   | { readonly kind: "prompt"; readonly nonce: string }
   | { readonly kind: "started"; readonly nonce: string; readonly epochMs: number }
-  | { readonly kind: "finished"; readonly nonce: string; readonly exit: number; readonly epochMs: number };
+  | {
+      readonly kind: "finished";
+      readonly nonce: string;
+      readonly exit: number;
+      readonly epochMs: number;
+    };
 
 /** Whether a payload is in spexr's namespace, believed or not: such a payload is never passed on to Theia's handler. */
 export const isSpexrPayload = (payload: string): boolean => payload.startsWith("spexr_");
@@ -135,7 +140,11 @@ export class BlockTracker<M extends LineMarker> {
    * column: output that did not end in a newline leaves the cursor on its last
    * line. Undefined when nothing was running.
    */
-  finish(mark: Extract<SpexrMark, { kind: "finished" }>, endLine: number, cursorX: number): FinishedBlock<M> | undefined {
+  finish(
+    mark: Extract<SpexrMark, { kind: "finished" }>,
+    endLine: number,
+    cursorX: number,
+  ): FinishedBlock<M> | undefined {
     const run = this.current;
     if (!run) return undefined;
     this.current = undefined;
@@ -143,7 +152,14 @@ export class BlockTracker<M extends LineMarker> {
     const lines = startLine >= 0 ? Math.max(1, endLine - startLine + (cursorX > 0 ? 1 : 0)) : 0;
     const raw = mark.epochMs - run.startMs;
     const durationMs = raw >= -1000 && raw <= MAX_DURATION_MS ? Math.max(0, raw) : undefined;
-    return { prompt: run.prompt, lines, startMs: run.startMs, endMs: mark.epochMs, durationMs, exit: mark.exit };
+    return {
+      prompt: run.prompt,
+      lines,
+      startMs: run.startMs,
+      endMs: mark.epochMs,
+      durationMs,
+      exit: mark.exit,
+    };
   }
 }
 
@@ -164,12 +180,24 @@ export interface BlockMeta {
 }
 
 /** What the block's chip says for a finished command: the time it started, how long it took, how it ended. */
-export function finishedMeta(b: Pick<FinishedBlock<LineMarker>, "startMs" | "durationMs" | "exit">): BlockMeta {
-  return { time: formatClock(b.startMs), duration: b.durationMs === undefined ? "" : formatDuration(b.durationMs), exit: `exit ${b.exit}`, exitAttr: exitAttr(b.exit) };
+export function finishedMeta(
+  b: Pick<FinishedBlock<LineMarker>, "startMs" | "durationMs" | "exit">,
+): BlockMeta {
+  return {
+    time: formatClock(b.startMs),
+    duration: b.durationMs === undefined ? "" : formatDuration(b.durationMs),
+    exit: `exit ${b.exit}`,
+    exitAttr: exitAttr(b.exit),
+  };
 }
 
 /** What it says while the command still runs. */
-export const RUNNING_META: BlockMeta = { time: "", duration: "", exit: "running", exitAttr: undefined };
+export const RUNNING_META: BlockMeta = {
+  time: "",
+  duration: "",
+  exit: "running",
+  exitAttr: undefined,
+};
 
 /** The slice of the DOM the chip is built with, so it is built (and tested) without a document. */
 export interface DomElement {

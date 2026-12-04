@@ -3,12 +3,7 @@ import { basename, join } from "node:path";
 import type { Logger } from "@spexr/core";
 import { MemoryError } from "@spexr/core";
 import { parseMemoryMarkdown, serializeMemoryMarkdown } from "./parser.js";
-import type {
-  MemoryListFilter,
-  MemoryRecord,
-  MemoryScope,
-  MemoryWriteInput,
-} from "./types.js";
+import type { MemoryListFilter, MemoryRecord, MemoryScope, MemoryWriteInput } from "./types.js";
 
 /**
  * Filesystem-backed memory store. One instance per scope keeps invariants local

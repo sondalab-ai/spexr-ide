@@ -50,7 +50,8 @@ export interface TitleBarDecision {
  */
 export function decideTitleBarStyle(inputs: TitleBarInputs): TitleBarDecision {
   const markMigrated = !inputs.migrated;
-  const dropStoredFrame = markMigrated && inputs.platform === "linux" && inputs.storedFrame === true;
+  const dropStoredFrame =
+    markMigrated && inputs.platform === "linux" && inputs.storedFrame === true;
   const storedFrame = dropStoredFrame ? undefined : inputs.storedFrame;
   return { style: styleFrom(inputs, storedFrame), dropStoredFrame, markMigrated };
 }
@@ -91,10 +92,16 @@ export type TitleBarEnvironment = Pick<TitleBarInputs, "platform" | "forceCustom
 export function applyTitleBarStyle(
   store: TitleBarStore,
   env: TitleBarEnvironment,
-  report: (message: string, error: unknown) => void = (message, error) => console.warn(message, error),
+  report: (message: string, error: unknown) => void = (message, error) =>
+    console.warn(message, error),
 ): TitleBarStyle {
-  const windowState = store.get("windowstate") as ({ frame?: boolean } & Record<string, unknown>) | undefined;
-  const inputs: TitleBarInputs = { ...env, storedFrame: windowState?.frame, migrated: store.get(TITLE_BAR_MIGRATION_KEY) === true };
+  const windowState = store.get("windowstate") as
+    ({ frame?: boolean } & Record<string, unknown>) | undefined;
+  const inputs: TitleBarInputs = {
+    ...env,
+    storedFrame: windowState?.frame,
+    migrated: store.get(TITLE_BAR_MIGRATION_KEY) === true,
+  };
   const decision = decideTitleBarStyle(inputs);
   const write = (what: string, key: string, value: unknown): boolean => {
     try {
@@ -107,7 +114,8 @@ export function applyTitleBarStyle(
   };
   if (decision.dropStoredFrame && windowState) {
     const { frame: _dropped, ...rest } = windowState;
-    if (!write("drop the stored window frame", "windowstate", rest)) return decideTitleBarStyle({ ...inputs, migrated: true }).style;
+    if (!write("drop the stored window frame", "windowstate", rest))
+      return decideTitleBarStyle({ ...inputs, migrated: true }).style;
   }
   if (decision.markMigrated) write("record the title bar migration", TITLE_BAR_MIGRATION_KEY, true);
   return decision.style;

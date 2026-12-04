@@ -86,10 +86,16 @@ export function buildNowPrompt(recentProse: string): string {
 export function cleanSummaryLine(raw: string): string {
   // Take the first non-empty line; a well-behaved reply is one line, but the
   // model occasionally prepends a blank or a stray "Now:"/"Overview:" label.
-  const first = raw
-    .split("\n")
-    .map((l) => l.replace(/^\*+\s*/, "").replace(/^(?:now|overview)\s*[:\-]\s*/i, "").trim())
-    .find((l) => l.length > 0) ?? "";
+  const first =
+    raw
+      .split("\n")
+      .map((l) =>
+        l
+          .replace(/^\*+\s*/, "")
+          .replace(/^(?:now|overview)\s*[:\-]\s*/i, "")
+          .trim(),
+      )
+      .find((l) => l.length > 0) ?? "";
   const cleaned = first
     .replace(/^["'`*\s]+|["'`*\s.]+$/g, "")
     .replace(/^(?:the|this)\s+/i, "")
@@ -131,24 +137,91 @@ export interface WorkerRequest {
 
 /** worker → host */
 export type WorkerResponse =
-  | { id: number; type: "done"; text: string | null }
-  | { id: number; type: "error" };
+  { id: number; type: "done"; text: string | null } | { id: number; type: "error" };
 
 const NOISE_RE = /copyright|license|eslint|prettier|@ts-|use strict/i;
 
 // Common keywords that are not meaningful symbol names across JS/TS/Python/Go/Rust/Java/C#/etc.
 const SKIP_NAMES = new Set([
-  "if", "for", "while", "switch", "return", "throw", "const", "let", "var",
-  "new", "typeof", "instanceof", "void", "await", "yield", "super",
-  "this", "true", "false", "null", "undefined", "nil", "none", "None", "True", "False",
-  "import", "export", "default", "package", "use", "from", "as",
-  "class", "struct", "interface", "enum", "trait", "impl", "type", "module",
-  "function", "fn", "func", "fun", "def", "sub", "async", "pub", "public",
-  "private", "protected", "static", "abstract", "sealed", "final", "override",
-  "readonly", "virtual", "extern", "inline", "unsafe", "open", "suspend",
-  "try", "catch", "finally", "else", "in", "of", "is",
-  "break", "continue", "do", "pass", "self", "cls",
-  "object", "namespace",
+  "if",
+  "for",
+  "while",
+  "switch",
+  "return",
+  "throw",
+  "const",
+  "let",
+  "var",
+  "new",
+  "typeof",
+  "instanceof",
+  "void",
+  "await",
+  "yield",
+  "super",
+  "this",
+  "true",
+  "false",
+  "null",
+  "undefined",
+  "nil",
+  "none",
+  "None",
+  "True",
+  "False",
+  "import",
+  "export",
+  "default",
+  "package",
+  "use",
+  "from",
+  "as",
+  "class",
+  "struct",
+  "interface",
+  "enum",
+  "trait",
+  "impl",
+  "type",
+  "module",
+  "function",
+  "fn",
+  "func",
+  "fun",
+  "def",
+  "sub",
+  "async",
+  "pub",
+  "public",
+  "private",
+  "protected",
+  "static",
+  "abstract",
+  "sealed",
+  "final",
+  "override",
+  "readonly",
+  "virtual",
+  "extern",
+  "inline",
+  "unsafe",
+  "open",
+  "suspend",
+  "try",
+  "catch",
+  "finally",
+  "else",
+  "in",
+  "of",
+  "is",
+  "break",
+  "continue",
+  "do",
+  "pass",
+  "self",
+  "cls",
+  "object",
+  "namespace",
 ]);
 
 function extractHeaderComment(content: string): string {
@@ -164,15 +237,23 @@ function extractHeaderComment(content: string): string {
       const block: string[] = [];
       while (i < lines.length) {
         block.push(lines[i]!);
-        if (lines[i]!.includes("*/")) { i++; break; }
+        if (lines[i]!.includes("*/")) {
+          i++;
+          break;
+        }
         i++;
       }
       if (NOISE_RE.test(block.join(" "))) continue;
-      const text = block.join("\n")
-        .replace(/^[ \t]*\/\*+/, "").replace(/\*+\/[ \t]*$/, "")
-        .split("\n").map((l) => l.replace(/^[ \t]*\*\s?/, "").trim())
+      const text = block
+        .join("\n")
+        .replace(/^[ \t]*\/\*+/, "")
+        .replace(/\*+\/[ \t]*$/, "")
+        .split("\n")
+        .map((l) => l.replace(/^[ \t]*\*\s?/, "").trim())
         .filter((l) => l && !l.startsWith("@") && !NOISE_RE.test(l))
-        .slice(0, 2).join(" ").trim();
+        .slice(0, 2)
+        .join(" ")
+        .trim();
       if (text.length > 10) return text;
       continue;
     }
@@ -181,8 +262,12 @@ function extractHeaderComment(content: string): string {
       const block: string[] = [];
       while (i < lines.length && lines[i]!.trim().startsWith("//")) block.push(lines[i++]!);
       if (NOISE_RE.test(block.join(" "))) continue;
-      const text = block.map((l) => l.replace(/^[ \t]*\/\/\s?/, "").trim())
-        .filter((l) => l && !NOISE_RE.test(l)).slice(0, 2).join(" ").trim();
+      const text = block
+        .map((l) => l.replace(/^[ \t]*\/\/\s?/, "").trim())
+        .filter((l) => l && !NOISE_RE.test(l))
+        .slice(0, 2)
+        .join(" ")
+        .trim();
       if (text.length > 10) return text;
       continue;
     }
@@ -194,13 +279,31 @@ function extractHeaderComment(content: string): string {
 
 // Markup/config/data formats where raw content is more descriptive than symbol extraction.
 export const PROSE_LIKE_EXTS = new Set([
-  "md", "mdx", "markdown", "rst", "adoc", "txt",
-  "html", "htm", "xhtml",
-  "css", "scss", "less", "sass",
-  "xml", "xsd", "xslt", "svg",
-  "json", "jsonc", "json5",
-  "yaml", "yml", "toml",
-  "graphql", "gql",
+  "md",
+  "mdx",
+  "markdown",
+  "rst",
+  "adoc",
+  "txt",
+  "html",
+  "htm",
+  "xhtml",
+  "css",
+  "scss",
+  "less",
+  "sass",
+  "xml",
+  "xsd",
+  "xslt",
+  "svg",
+  "json",
+  "jsonc",
+  "json5",
+  "yaml",
+  "yml",
+  "toml",
+  "graphql",
+  "gql",
   "sql",
 ]);
 
@@ -211,8 +314,7 @@ export const PROSE_LIKE_EXTS = new Set([
  */
 export function extractSymbolNames(content: string): string[] {
   const names: string[] = [];
-  const keep = (n: string | undefined): n is string =>
-    !!n && n.length >= 2 && !SKIP_NAMES.has(n);
+  const keep = (n: string | undefined): n is string => !!n && n.length >= 2 && !SKIP_NAMES.has(n);
 
   // Type-like declarations: class, struct, interface, enum, trait, impl, module, object
   // Covers: JS/TS, Python, Go, Rust, Java, Kotlin, Swift, C#, Ruby, PHP, Scala, Elixir…
@@ -297,7 +399,11 @@ export function buildPrompt(relPath: string, content: string): string {
  * already bounds the model output, and the UI shows descriptions in full.
  */
 export function cleanGenerated(raw: string): string {
-  const firstLine = raw.split("\n").map((l) => l.trim()).find((l) => l.length > 0) ?? "";
+  const firstLine =
+    raw
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l.length > 0) ?? "";
   const stripped = firstLine.replace(/^["'`]+|["'`]+$/g, "").trim();
   // Strip redundant "This file " / "This " prefix the model sometimes outputs despite the prompt.
   const withoutPrefix = stripped.replace(/^[Tt]his file\s+/i, "").replace(/^[Tt]his\s+/i, "");

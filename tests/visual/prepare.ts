@@ -42,8 +42,10 @@ interface Commit {
   readonly files: Record<string, (text: string) => string>;
 }
 
-const OLD_TIMEOUT = (text: string): string => replaceOnce(text, "timeout: 14_000", "timeout: 12_000");
-const OLD_TTL = (text: string): string => replaceOnce(text, '"probe-ttl-days": 14', '"probe-ttl-days": 7');
+const OLD_TIMEOUT = (text: string): string =>
+  replaceOnce(text, "timeout: 14_000", "timeout: 12_000");
+const OLD_TTL = (text: string): string =>
+  replaceOnce(text, '"probe-ttl-days": 14', '"probe-ttl-days": 7');
 
 const PUSHED: Commit = {
   message: "probe: first resolver, cache and audit",
@@ -51,8 +53,10 @@ const PUSHED: Commit = {
   files: {
     "src/probe/resolve.ts": OLD_TIMEOUT,
     "sondalab.tokens.json": OLD_TTL,
-    "src/probe/cache.ts": (text) => replaceOnce(text, "Writes are awaited by the caller.", "Writes are fire-and-forget."),
-    "src/probe/resolve.test.ts": (text) => replaceOnce(text, "re-runs a stale probe and keeps evidence", "re-runs a stale probe"),
+    "src/probe/cache.ts": (text) =>
+      replaceOnce(text, "Writes are awaited by the caller.", "Writes are fire-and-forget."),
+    "src/probe/resolve.test.ts": (text) =>
+      replaceOnce(text, "re-runs a stale probe and keeps evidence", "re-runs a stale probe"),
   },
 };
 
@@ -64,7 +68,8 @@ const LOCAL: readonly Commit[] = [
     files: {
       "src/probe/resolve.ts": OLD_TIMEOUT,
       "sondalab.tokens.json": OLD_TTL,
-      "src/probe/resolve.test.ts": (text) => replaceOnce(text, "re-runs a stale probe and keeps evidence", "re-runs a stale probe"),
+      "src/probe/resolve.test.ts": (text) =>
+        replaceOnce(text, "re-runs a stale probe and keeps evidence", "re-runs a stale probe"),
     },
   },
   {
@@ -100,7 +105,15 @@ export function prepareRun(root: string, theme: Theme): PreparedRun {
     ackDir: path.join(root, "ack"),
     site: path.join(root, "ws", "prism-site"),
   };
-  for (const dir of [run.workspace, run.site, run.home, run.bin, run.configDir, run.userData, run.ackDir]) {
+  for (const dir of [
+    run.workspace,
+    run.site,
+    run.home,
+    run.bin,
+    run.configDir,
+    run.userData,
+    run.ackDir,
+  ]) {
     fs.mkdirSync(dir, { recursive: true });
   }
   writeHome(run);
@@ -156,7 +169,12 @@ function trackedFiles(): string[] {
   return out.filter((rel) => rel !== "src/probe/evidence.ts").sort();
 }
 
-export function git(run: Pick<PreparedRun, "home">, cwd: string, date: string | null, args: string[]): void {
+export function git(
+  run: Pick<PreparedRun, "home">,
+  cwd: string,
+  date: string | null,
+  args: string[],
+): void {
   execFileSync("git", ["-c", "commit.gpgsign=false", ...args], {
     cwd,
     stdio: ["ignore", "ignore", "inherit"],
@@ -179,7 +197,10 @@ export function git(run: Pick<PreparedRun, "home">, cwd: string, date: string | 
  * the rc file each one reads last, because macOS's /etc/zprofile reorders PATH
  * (path_helper) after anything inherited. The prompt is the demo's.
  */
-export function writeHome(run: Pick<PreparedRun, "home" | "bin">, prompt = "~/probe-engine on main › "): void {
+export function writeHome(
+  run: Pick<PreparedRun, "home" | "bin">,
+  prompt = "~/probe-engine on main › ",
+): void {
   const posix = [
     `export PATH="${run.bin}:$PATH"`,
     "export HISTFILE=/dev/null",
@@ -188,10 +209,19 @@ export function writeHome(run: Pick<PreparedRun, "home" | "bin">, prompt = "~/pr
     "",
   ].join("\n");
   fs.writeFileSync(path.join(run.home, ".bashrc"), posix);
-  fs.writeFileSync(path.join(run.home, ".bash_profile"), '[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"\n');
+  fs.writeFileSync(
+    path.join(run.home, ".bash_profile"),
+    '[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"\n',
+  );
   fs.writeFileSync(
     path.join(run.home, ".zshrc"),
-    [`export PATH="${run.bin}:$PATH"`, "export HISTFILE=/dev/null", `PROMPT='${prompt}'`, "RPROMPT=''", ""].join("\n"),
+    [
+      `export PATH="${run.bin}:$PATH"`,
+      "export HISTFILE=/dev/null",
+      `PROMPT='${prompt}'`,
+      "RPROMPT=''",
+      "",
+    ].join("\n"),
   );
   fs.writeFileSync(
     path.join(run.home, ".gitconfig"),
@@ -237,7 +267,11 @@ export function writeClaudeStub(bin: string): void {
  *   unseeded, so a regression in those preferences shows in the capture;
  * - the folders spexr writes into a workspace at runtime stay out of the tree.
  */
-export function seedSettings(configDir: string, theme: Theme, overrides: Record<string, unknown> = {}): void {
+export function seedSettings(
+  configDir: string,
+  theme: Theme,
+  overrides: Record<string, unknown> = {},
+): void {
   const settings: Record<string, unknown> = {
     "workbench.colorTheme": theme,
     "security.workspace.trust.enabled": false,
@@ -296,13 +330,21 @@ export interface SeededSession {
 }
 
 export function seededSessions(): SeededSession[] {
-  return JSON.parse(fs.readFileSync(path.join(SESSIONS_DIR, "manifest.json"), "utf8")) as SeededSession[];
+  return JSON.parse(
+    fs.readFileSync(path.join(SESSIONS_DIR, "manifest.json"), "utf8"),
+  ) as SeededSession[];
 }
 
 /** Where Claude Code keeps a project's transcripts: the cwd with every non-alphanumeric turned into `-`. */
 export function transcriptPath(run: PreparedRun, s: SeededSession): string {
   const dir = fs.realpathSync(s.project === "ws" ? run.workspace : run.site);
-  return path.join(run.home, ".claude", "projects", dir.replace(/[^a-zA-Z0-9]/g, "-"), `${s.sessionId}.jsonl`);
+  return path.join(
+    run.home,
+    ".claude",
+    "projects",
+    dir.replace(/[^a-zA-Z0-9]/g, "-"),
+    `${s.sessionId}.jsonl`,
+  );
 }
 
 /**
@@ -316,17 +358,31 @@ export function transcriptPath(run: PreparedRun, s: SeededSession): string {
 function seedParityFixture(run: PreparedRun): void {
   const ws = fs.realpathSync(run.workspace);
   const site = fs.realpathSync(run.site);
-  fs.writeFileSync(path.join(run.site, "package.json"), JSON.stringify({ name: "prism-site", private: true, version: "0.1.0" }, null, 2) + "\n");
+  fs.writeFileSync(
+    path.join(run.site, "package.json"),
+    JSON.stringify({ name: "prism-site", private: true, version: "0.1.0" }, null, 2) + "\n",
+  );
 
   const names: Record<string, string> = {};
   fs.mkdirSync(path.join(run.root, "templates"), { recursive: true });
   for (const s of seededSessions()) {
     if (s.viaAgentTerminal) {
-      fs.copyFileSync(path.join(SESSIONS_DIR, s.file), path.join(run.root, "templates", "agent.jsonl"));
-      fs.writeFileSync(path.join(run.root, "templates", "agent.env"), `TEMPLATE_SESSION=${s.sessionId}\nAGENT_NAME="${s.name}"\n`);
+      fs.copyFileSync(
+        path.join(SESSIONS_DIR, s.file),
+        path.join(run.root, "templates", "agent.jsonl"),
+      );
+      fs.writeFileSync(
+        path.join(run.root, "templates", "agent.env"),
+        `TEMPLATE_SESSION=${s.sessionId}\nAGENT_NAME="${s.name}"\n`,
+      );
       continue;
     }
-    const text = fs.readFileSync(path.join(SESSIONS_DIR, s.file), "utf8").split("{{WS}}").join(ws).split("{{SITE}}").join(site);
+    const text = fs
+      .readFileSync(path.join(SESSIONS_DIR, s.file), "utf8")
+      .split("{{WS}}")
+      .join(ws)
+      .split("{{SITE}}")
+      .join(site);
     const target = transcriptPath(run, s);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, text);
@@ -335,7 +391,10 @@ function seedParityFixture(run: PreparedRun): void {
   touchTranscripts(run);
   fs.mkdirSync(path.join(run.home, ".spexr"), { recursive: true });
   // One line, which the claude stub extends with the agent terminal's own session.
-  fs.writeFileSync(path.join(run.home, ".spexr", "session-names.json"), JSON.stringify(names) + "\n");
+  fs.writeFileSync(
+    path.join(run.home, ".spexr", "session-names.json"),
+    JSON.stringify(names) + "\n",
+  );
 
   const pnpm = path.join(run.bin, "pnpm");
   fs.copyFileSync(path.join(__dirname, "fixtures", "bin", "pnpm"), pnpm);
@@ -361,7 +420,10 @@ export function touchTranscripts(run: PreparedRun, now: number = Date.now()): vo
  */
 export function agentSession(run: PreparedRun): { sessionId: string; path: string } | undefined {
   try {
-    return JSON.parse(fs.readFileSync(path.join(run.root, "agent-session.json"), "utf8")) as { sessionId: string; path: string };
+    return JSON.parse(fs.readFileSync(path.join(run.root, "agent-session.json"), "utf8")) as {
+      sessionId: string;
+      path: string;
+    };
   } catch {
     return undefined;
   }
@@ -374,6 +436,10 @@ function agentTranscript(run: PreparedRun): string | undefined {
 
 /** The directories the live agents work in, as realpaths (lsof reports the resolved one). */
 export function liveAgentDirs(run: PreparedRun): string[] {
-  const live = new Set(seededSessions().filter((s) => s.live).map((s) => s.project));
+  const live = new Set(
+    seededSessions()
+      .filter((s) => s.live)
+      .map((s) => s.project),
+  );
   return [...live].map((p) => fs.realpathSync(p === "ws" ? run.workspace : run.site));
 }

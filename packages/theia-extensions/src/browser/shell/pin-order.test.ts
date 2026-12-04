@@ -7,7 +7,13 @@ const TRAIL = ["darkfactory"];
 
 describe("the pinned tabs' order", () => {
   it("leads with Welcome, Specs and the agent, in that order, and trails with Darkfactory", () => {
-    expect(pinnedOrder(["darkfactory", "a.ts", "spec", "b.ts", "welcome"], LEAD, TRAIL)).toEqual(["welcome", "spec", "a.ts", "b.ts", "darkfactory"]);
+    expect(pinnedOrder(["darkfactory", "a.ts", "spec", "b.ts", "welcome"], LEAD, TRAIL)).toEqual([
+      "welcome",
+      "spec",
+      "a.ts",
+      "b.ts",
+      "darkfactory",
+    ]);
   });
 
   it("keeps the editors in the order they have", () => {
@@ -15,7 +21,11 @@ describe("the pinned tabs' order", () => {
   });
 
   it("keeps a new editor ahead of the trailing pin", () => {
-    expect(pinnedOrder(["spec", "darkfactory", "new.ts"], LEAD, TRAIL)).toEqual(["spec", "new.ts", "darkfactory"]);
+    expect(pinnedOrder(["spec", "darkfactory", "new.ts"], LEAD, TRAIL)).toEqual([
+      "spec",
+      "new.ts",
+      "darkfactory",
+    ]);
   });
 
   it("skips pins that are not in the bar", () => {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { attachWidget, detachWidget, fallBackOnContextLoss, redrawShownTerminal, type AttachOps } from "./terminal-attach.js";
+import {
+  attachWidget,
+  detachWidget,
+  fallBackOnContextLoss,
+  redrawShownTerminal,
+  type AttachOps,
+} from "./terminal-attach.js";
 
 interface FakeNode {
   isConnected: boolean;
@@ -107,7 +113,11 @@ describe("redrawShownTerminal", () => {
       cols: 80,
       rows: 24,
       clearTextureAtlas: () => calls.push("clearTextureAtlas"),
-      _core: { _renderService: { handleResize: (c: number, r: number) => calls.push(`handleResize ${c}x${r}`) } },
+      _core: {
+        _renderService: {
+          handleResize: (c: number, r: number) => calls.push(`handleResize ${c}x${r}`),
+        },
+      },
     };
     return { calls, term: { getTerminal: () => xterm } };
   }
@@ -135,7 +145,13 @@ describe("redrawShownTerminal", () => {
       getTerminal: () => ({
         cols: 1,
         rows: 1,
-        _core: { _renderService: { handleResize: () => { throw new Error("not open"); } } },
+        _core: {
+          _renderService: {
+            handleResize: () => {
+              throw new Error("not open");
+            },
+          },
+        },
       }),
     };
     expect(() => redrawShownTerminal(term)).not.toThrow();

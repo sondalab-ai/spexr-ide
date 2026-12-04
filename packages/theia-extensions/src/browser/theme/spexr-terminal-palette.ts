@@ -35,7 +35,11 @@ export const BRIGHT_MIX = 0.3;
 export function mixHex(from: string, toward: string, t: number): string {
   const channel = (hex: string, i: number): number => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
   return `#${[0, 1, 2]
-    .map((i) => Math.round(channel(from, i) + (channel(toward, i) - channel(from, i)) * t).toString(16).padStart(2, "0"))
+    .map((i) =>
+      Math.round(channel(from, i) + (channel(toward, i) - channel(from, i)) * t)
+        .toString(16)
+        .padStart(2, "0"),
+    )
     .join("")}`;
 }
 

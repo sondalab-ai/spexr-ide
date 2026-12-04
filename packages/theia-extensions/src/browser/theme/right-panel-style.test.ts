@@ -7,17 +7,23 @@ import kitNeutrals from "@sondalab/ui-kit/neutrals.json";
 import { RIGHT_PANEL } from "../shell/workbench-geometry.js";
 import { contrastRatio, fromOklch, toOklch } from "./contrast-util.js";
 
-const read = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 const css = read("../style/spexr.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const kitDir = dirname(createRequire(import.meta.url).resolve("@sondalab/ui-kit/effects.js"));
 const kitFile = (name: string): string => readFileSync(join(kitDir, name), "utf8");
 
 /** Every `selector { declarations }` pair of spexr.css, comments stripped, selectors whitespace-collapsed. */
-const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim().replace(/\s+/g, " "), body: m[2]! }));
+const RULES = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selector: m[1]!.trim().replace(/\s+/g, " "),
+  body: m[2]!,
+}));
 
 /** The declarations of every rule whose selector list holds exactly `selector`. */
 function rules(selector: string): string {
-  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map((r) => r.body);
+  const found = RULES.filter((r) => r.selector.split(/\s*,\s*/).includes(selector)).map(
+    (r) => r.body,
+  );
   expect(found.length, `${selector} not found in spexr.css`).toBeGreaterThan(0);
   return found.join("\n");
 }
@@ -29,7 +35,9 @@ function px(body: string, name: string): number {
   return Number(m![1]) * (m![2] === "rem" ? 16 : 1);
 }
 
-const PANEL_SELECTORS = RULES.filter((r) => /\.spexr-(panel-|memory-(list|panel)|experts-(list|panel)|todo)/.test(r.selector));
+const PANEL_SELECTORS = RULES.filter((r) =>
+  /\.spexr-(panel-|memory-(list|panel)|experts-(list|panel)|todo)/.test(r.selector),
+);
 
 // The numbers repeat shell/workbench-geometry.ts's RIGHT_PANEL: CSS cannot read it.
 describe("the right island's views in spexr.css", () => {
@@ -76,13 +84,20 @@ describe("the right island's views in spexr.css", () => {
       expect(px(body, "min-height"), row).toBe(RIGHT_PANEL.rowMinHeight);
       expect(px(body, "padding-block"), row).toBe(RIGHT_PANEL.rowPaddingBlock);
       expect(px(body, "padding-inline"), row).toBe(RIGHT_PANEL.rowPaddingInline);
-      expect(rules(`${row} + ${row}`), row).toMatch(/border-top:\s*1px solid var\(--sl-border-subtle\)/);
+      expect(rules(`${row} + ${row}`), row).toMatch(
+        /border-top:\s*1px solid var\(--sl-border-subtle\)/,
+      );
     }
-    for (const list of [".spexr-memory-list", ".spexr-experts-list"]) expect(rules(list), list).not.toMatch(/(^|[\s;])gap:/);
-    expect(rules(".spexr-todo__item")).toMatch(/border-bottom:\s*1px solid var\(--sl-border-subtle\)/);
+    for (const list of [".spexr-memory-list", ".spexr-experts-list"])
+      expect(rules(list), list).not.toMatch(/(^|[\s;])gap:/);
+    expect(rules(".spexr-todo__item")).toMatch(
+      /border-bottom:\s*1px solid var\(--sl-border-subtle\)/,
+    );
     expect(px(rules(".spexr-todo__item"), "padding-block")).toBe(RIGHT_PANEL.rowPaddingBlock);
     // The TODO rows run full-bleed in their card like the others: the inset is on the rows, not the card.
-    expect(px(rules(".spexr-todo__file .spexr-todo__item"), "padding-inline")).toBe(RIGHT_PANEL.rowPaddingInline);
+    expect(px(rules(".spexr-todo__file .spexr-todo__item"), "padding-inline")).toBe(
+      RIGHT_PANEL.rowPaddingInline,
+    );
     expect(rules(".spexr-todo__file")).not.toMatch(/padding/);
   });
 
@@ -112,8 +127,12 @@ describe("the right island's views in spexr.css", () => {
     expect(rules(".spexr-experts-list__item")).toMatch(/--sl-seam-focus:\s*1;/);
     // The kit's row is 100% wide: without border-box its padding pushes it out of the card, clipped.
     expect(rules(".spexr-experts-list__item")).toMatch(/box-sizing:\s*border-box;/);
-    expect(rules(".spexr-experts-list__item[aria-current] .spexr-experts-list__icon")).toMatch(/color:\s*var\(--slc-accent-text\)/);
-    expect(kitFile("components.css")).toMatch(/\.sl-list__row:is\(\[aria-selected="true"\], \[aria-current\]:not\(\[aria-current="false"\]\)\),/);
+    expect(rules(".spexr-experts-list__item[aria-current] .spexr-experts-list__icon")).toMatch(
+      /color:\s*var\(--slc-accent-text\)/,
+    );
+    expect(kitFile("components.css")).toMatch(
+      /\.sl-list__row:is\(\[aria-selected="true"\], \[aria-current\]:not\(\[aria-current="false"\]\)\),/,
+    );
   });
 
   it("leaves a small button's type to the kit", () => {
@@ -122,33 +141,55 @@ describe("the right island's views in spexr.css", () => {
   });
 
   it("gives the three views no glass ground, which only a glass button needed", () => {
-    const ground = RULES.find((r) => r.body.includes("var(--spexr-glass-ground)") && r.selector.includes(".spexr-spec-widget"));
+    const ground = RULES.find(
+      (r) =>
+        r.body.includes("var(--spexr-glass-ground)") && r.selector.includes(".spexr-spec-widget"),
+    );
     expect(ground).toBeDefined();
-    for (const widget of ["memory", "experts", "todo"]) expect(ground!.selector).not.toContain(`.spexr-${widget}-widget`);
+    for (const widget of ["memory", "experts", "todo"])
+      expect(ground!.selector).not.toContain(`.spexr-${widget}-widget`);
   });
 });
 
 describe("the right island's view sources", () => {
-  const sources = { memory: "../views/memory-widget.tsx", experts: "../views/experts-widget.tsx", todo: "../todo/todo-widget.tsx" };
+  const sources = {
+    memory: "../views/memory-widget.tsx",
+    experts: "../views/experts-widget.tsx",
+    todo: "../todo/todo-widget.tsx",
+  };
 
-  it.each(Object.entries(sources))("%s has a head, no glass on its buttons and no per-item colour", (name, file) => {
-    const src = read(file);
-    // TODO's eyebrow ("Project · TODO") already names it, so its head has no title line.
-    expect(src, name).toMatch(name === "todo" ? /<PanelHead eyebrow=\{\w+\} mark="todo" \/>/ : /<PanelHead eyebrow=\{\w+\} title=\{\w+\}/);
-    expect((src.match(/nls\.localize\("spexr\/\w+\/(eyebrow|title)"/g) ?? []).length, `${name} localises its head`).toBeGreaterThanOrEqual(2);
-    expect(src, name).not.toMatch(/aria-label="TODO"/);
-    expect(src, name).not.toMatch(/sl-fx-glass/);
-    expect(src, name).not.toMatch(/\be\.color\b|borderColor|style=\{\{\s*color/);
-  });
+  it.each(Object.entries(sources))(
+    "%s has a head, no glass on its buttons and no per-item colour",
+    (name, file) => {
+      const src = read(file);
+      // TODO's eyebrow ("Project · TODO") already names it, so its head has no title line.
+      expect(src, name).toMatch(
+        name === "todo"
+          ? /<PanelHead eyebrow=\{\w+\} mark="todo" \/>/
+          : /<PanelHead eyebrow=\{\w+\} title=\{\w+\}/,
+      );
+      expect(
+        (src.match(/nls\.localize\("spexr\/\w+\/(eyebrow|title)"/g) ?? []).length,
+        `${name} localises its head`,
+      ).toBeGreaterThanOrEqual(2);
+      expect(src, name).not.toMatch(/aria-label="TODO"/);
+      expect(src, name).not.toMatch(/sl-fx-glass/);
+      expect(src, name).not.toMatch(/\be\.color\b|borderColor|style=\{\{\s*color/);
+    },
+  );
 
   it("takes Theia's title row off the three views, which name themselves", () => {
     const src = read("../shell/panel-title-contribution.ts");
-    expect(src).toMatch(/new Set\(\[AGENT_PANE_VIEW_ID, MEMORY_VIEW_ID, EXPERTS_VIEW_ID, TODO_VIEW_ID\]\)/);
+    expect(src).toMatch(
+      /new Set\(\[AGENT_PANE_VIEW_ID, MEMORY_VIEW_ID, EXPERTS_VIEW_ID, TODO_VIEW_ID\]\)/,
+    );
   });
 
   it("marks the active expert as the current row, on the kit's row class", () => {
     const src = read("../views/experts-widget.tsx");
-    expect(src).toMatch(/className="sl-list__row spexr-experts-list__item"\s+aria-current=\{isActive \? "true" : undefined\}/);
+    expect(src).toMatch(
+      /className="sl-list__row spexr-experts-list__item"\s+aria-current=\{isActive \? "true" : undefined\}/,
+    );
   });
 });
 
@@ -160,12 +201,18 @@ const accentFill = kitNeutrals.products.spexr.fill as Record<Theme, string>;
 /** The kit's neutral a role var names (`--slc-text-muted`, `--sl-bg-surface-raised` ...), as neutrals.json keys it. */
 function neutral(theme: Theme, role: string): string {
   const key = {
-    "slc-text": "text-primary", "sl-text-primary": "text-primary",
-    "slc-text-secondary": "text-secondary", "sl-text-secondary": "text-secondary",
-    "slc-text-muted": "text-muted", "sl-text-muted": "text-muted",
-    "slc-surface": "bg-surface", "sl-bg-surface": "bg-surface",
-    "slc-raised": "bg-surface-raised", "sl-bg-surface-raised": "bg-surface-raised",
-    "slc-tile": "bg-tile", "sl-bg-tile": "bg-tile",
+    "slc-text": "text-primary",
+    "sl-text-primary": "text-primary",
+    "slc-text-secondary": "text-secondary",
+    "sl-text-secondary": "text-secondary",
+    "slc-text-muted": "text-muted",
+    "sl-text-muted": "text-muted",
+    "slc-surface": "bg-surface",
+    "sl-bg-surface": "bg-surface",
+    "slc-raised": "bg-surface-raised",
+    "sl-bg-surface-raised": "bg-surface-raised",
+    "slc-tile": "bg-tile",
+    "sl-bg-tile": "bg-tile",
   }[role];
   expect(key, `no neutral for --${role}`).toBeDefined();
   const hex = neutrals[theme][key!];
@@ -196,14 +243,31 @@ describe.each(THEMES)("the right island's views on %s", (theme) => {
 
   it.each(TEXT)("reads %s at 4.5:1 on its grounds", (selector, grounds) => {
     const ink = neutral(theme, inkRole(selector));
-    for (const ground of grounds) expect(contrastRatio(ink, neutral(theme, ground)), `${selector} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    for (const ground of grounds)
+      expect(
+        contrastRatio(ink, neutral(theme, ground)),
+        `${selector} on ${ground}`,
+      ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("reads the eyebrow, the hints, a description and a card's empty state at 4.5:1 on every ground", () => {
     // The kit's .sl-eyebrow is the muted ink; the hints and descriptions name theirs in spexr.css.
-    expect(kitFile("components.css")).toMatch(/\.sl-eyebrow \{[^}]*color:\s*var\(--slc-text-muted\)/);
-    const inks = ["slc-text-muted", inkRole(".spexr-memory-panel__hint"), inkRole(".spexr-memory-list__desc"), inkRole(".spexr-experts-list__desc"), inkRole(".spexr-todo__empty")];
-    for (const role of inks) for (const ground of GROUNDS) expect(contrastRatio(neutral(theme, role), neutral(theme, ground)), `--${role} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    expect(kitFile("components.css")).toMatch(
+      /\.sl-eyebrow \{[^}]*color:\s*var\(--slc-text-muted\)/,
+    );
+    const inks = [
+      "slc-text-muted",
+      inkRole(".spexr-memory-panel__hint"),
+      inkRole(".spexr-memory-list__desc"),
+      inkRole(".spexr-experts-list__desc"),
+      inkRole(".spexr-todo__empty"),
+    ];
+    for (const role of inks)
+      for (const ground of GROUNDS)
+        expect(
+          contrastRatio(neutral(theme, role), neutral(theme, ground)),
+          `--${role} on ${ground}`,
+        ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("reads the active expert's accent icon at 4.5:1 on its tile and on the raised ground", () => {
@@ -213,12 +277,16 @@ describe.each(THEMES)("the right island's views on %s", (theme) => {
     const cap = Number(/--sl-accent-text-lmax:\s*([\d.]+)/.exec(kitFile("themes/light.css"))![1]);
     const [L, C, h] = toOklch(accent);
     const ink = light ? fromOklch([Math.min(L, cap), C, h]) : accent;
-    for (const ground of ["slc-raised", "slc-tile"]) expect(contrastRatio(ink, neutral(theme, ground)), ground).toBeGreaterThanOrEqual(4.5);
+    for (const ground of ["slc-raised", "slc-tile"])
+      expect(contrastRatio(ink, neutral(theme, ground)), ground).toBeGreaterThanOrEqual(4.5);
   });
 
   it("draws the active expert's live dot at 3:1 on the raised ground and the tile", () => {
-    const status = new RegExp(`--sl-status-success:\\s*(#[0-9a-f]{6})`).exec(kitFile(`themes/${theme}.css`))![1]!;
-    for (const ground of ["slc-raised", "slc-tile"]) expect(contrastRatio(status, neutral(theme, ground)), ground).toBeGreaterThanOrEqual(3);
+    const status = new RegExp(`--sl-status-success:\\s*(#[0-9a-f]{6})`).exec(
+      kitFile(`themes/${theme}.css`),
+    )![1]!;
+    for (const ground of ["slc-raised", "slc-tile"])
+      expect(contrastRatio(status, neutral(theme, ground)), ground).toBeGreaterThanOrEqual(3);
   });
 
   /** --slc-edge-control (components.css): the surface's lightness stepped 5 shades away (and a half more on paper). */
@@ -232,12 +300,19 @@ describe.each(THEMES)("the right island's views on %s", (theme) => {
 
   it("outlines a card at 3:1 against the island outside it and the raised ground inside", () => {
     const edge = controlEdge();
-    for (const ground of ["slc-surface", "slc-raised"]) expect(contrastRatio(edge, neutral(theme, ground)), `card edge on ${ground}`).toBeGreaterThanOrEqual(3);
+    for (const ground of ["slc-surface", "slc-raised"])
+      expect(
+        contrastRatio(edge, neutral(theme, ground)),
+        `card edge on ${ground}`,
+      ).toBeGreaterThanOrEqual(3);
   });
 
   it("draws a check box on a card at 3:1: its edge, and its fill once checked", () => {
     const edge = controlEdge();
     expect(contrastRatio(edge, neutral(theme, "slc-raised")), "edge").toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(accentFill[theme], neutral(theme, "slc-raised")), "checked fill").toBeGreaterThanOrEqual(3);
+    expect(
+      contrastRatio(accentFill[theme], neutral(theme, "slc-raised")),
+      "checked fill",
+    ).toBeGreaterThanOrEqual(3);
   });
 });

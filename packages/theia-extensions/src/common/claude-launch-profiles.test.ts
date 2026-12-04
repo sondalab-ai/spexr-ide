@@ -257,7 +257,7 @@ describe("resolveAccount", () => {
     expect(resolveAccount(DEFAULT_ACCOUNT_ID, [PERSO, WORK])).toEqual(DEFAULT_ACCOUNT);
   });
 
-  it("lets a profile the user labelled \"default\" win over the built-in account", () => {
+  it('lets a profile the user labelled "default" win over the built-in account', () => {
     const named: ClaudeLaunchProfile = {
       label: "default",
       command: "cld",
@@ -398,15 +398,15 @@ describe("profilesFromScopes", () => {
   });
 
   it("falls through every empty scope in turn", () => {
-    expect(profilesFromScopes({ folder: [], workspace: [], user: [], fallback: [raw(PERSO)] })).toEqual([
-      PERSO,
-    ]);
+    expect(
+      profilesFromScopes({ folder: [], workspace: [], user: [], fallback: [raw(PERSO)] }),
+    ).toEqual([PERSO]);
   });
 
   it("reads a scope holding only malformed entries as configuring nothing", () => {
-    expect(profilesFromScopes({ workspace: [{ command: "cld --print" }], user: [raw(PERSO)] })).toEqual([
-      PERSO,
-    ]);
+    expect(
+      profilesFromScopes({ workspace: [{ command: "cld --print" }], user: [raw(PERSO)] }),
+    ).toEqual([PERSO]);
   });
 
   it("is empty when no scope holds a profile", () => {

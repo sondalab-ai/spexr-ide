@@ -13,7 +13,9 @@ describe("sanitizePaste", () => {
   });
 
   it("leaves ordinary and non-latin text alone", () => {
-    expect(sanitizePaste("Also fix the colour literal, è 日本 \u{1f600}")).toBe("Also fix the colour literal, è 日本 \u{1f600}");
+    expect(sanitizePaste("Also fix the colour literal, è 日本 \u{1f600}")).toBe(
+      "Also fix the colour literal, è 日本 \u{1f600}",
+    );
   });
 });
 

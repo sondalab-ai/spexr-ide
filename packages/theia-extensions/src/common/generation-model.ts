@@ -67,9 +67,6 @@ export function coerceDtype(raw: string | undefined): GenerationDtype {
 }
 
 /** Whether two model choices name the same weights. */
-export function sameGenerationModel(
-  a: GenerationModelConfig,
-  b: GenerationModelConfig,
-): boolean {
+export function sameGenerationModel(a: GenerationModelConfig, b: GenerationModelConfig): boolean {
   return a.id === b.id && a.dtype === b.dtype;
 }

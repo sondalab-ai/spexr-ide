@@ -5,7 +5,10 @@ import { AbstractViewContribution } from "@theia/core/lib/browser";
 import type { Command, CommandRegistry } from "@theia/core/lib/common/command";
 import type { SpexrDarkfactoryWidget } from "./darkfactory-wall-widget.js";
 import { DARKFACTORY_VIEW_ID } from "./darkfactory-view-id.js";
-import { DARKFACTORY_OPEN_COMMAND, DARKFACTORY_OPEN_SESSION_COMMAND } from "./darkfactory-open-session.js";
+import {
+  DARKFACTORY_OPEN_COMMAND,
+  DARKFACTORY_OPEN_SESSION_COMMAND,
+} from "./darkfactory-open-session.js";
 
 export { DARKFACTORY_VIEW_ID };
 

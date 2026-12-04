@@ -12,7 +12,12 @@ import { EXPERTS_VIEW_ID } from "./experts-view-contribution.js";
 import { SpexrCommands } from "../commands/spexr-commands-contribution.js";
 import { SpexrAgentServiceProxy } from "../agent/agent-service-proxy.js";
 import type { SpexrAgentService, ExpertAgentDto } from "../../common/agent-protocol.js";
-import { mergeInstalled, parseExpertFrontmatter, type InstalledExpert, type InstalledExpertMeta } from "./experts-format.js";
+import {
+  mergeInstalled,
+  parseExpertFrontmatter,
+  type InstalledExpert,
+  type InstalledExpertMeta,
+} from "./experts-format.js";
 import { SPEXR_EXPERTS_ACTIVE_ID_PREFERENCE } from "../preferences/spexr-preferences.js";
 import { agentsDir } from "../workspace-paths.js";
 import { ClaudeTerminalManager } from "../agent/claude-terminal-manager.js";
@@ -120,7 +125,10 @@ export class SpexrExpertsWidget extends ReactWidget {
   private async loadInstalled(): Promise<readonly InstalledExpert[]> {
     const roots = this.workspaceRoots();
     const perFolder = await Promise.all(
-      roots.map(async (root) => ({ folder: root.path.base, experts: await this.loadInstalledIn(root) })),
+      roots.map(async (root) => ({
+        folder: root.path.base,
+        experts: await this.loadInstalledIn(root),
+      })),
     );
     return mergeInstalled(perFolder);
   }
@@ -167,7 +175,9 @@ export class SpexrExpertsWidget extends ReactWidget {
   };
 
   private readonly handleStart = (expert: ExpertAgentDto): void => {
-    void this.commands.executeCommand(SpexrCommands.EXPERT_START.id, expert).then(() => this.update());
+    void this.commands
+      .executeCommand(SpexrCommands.EXPERT_START.id, expert)
+      .then(() => this.update());
   };
 
   private readonly handleKickoff = (expert: ExpertAgentDto): void => {
@@ -238,8 +248,8 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
       <PanelHead eyebrow={eyebrow} title={title} mark="experts" />
       <div className="spexr-panel-body">
         <p className="spexr-experts-panel__hint">
-          Add an expert persona to the project, then start a Claude session as that expert.
-          One expert is active at a time.
+          Add an expert persona to the project, then start a Claude session as that expert. One
+          expert is active at a time.
         </p>
 
         <div className="spexr-experts-panel__actions">
@@ -249,12 +259,12 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
         </div>
 
         <div className="spexr-experts-panel__section">
-          <h3 className="spexr-experts-panel__subtitle">{nls.localize("spexr/experts/inProject", "In project")}</h3>
+          <h3 className="spexr-experts-panel__subtitle">
+            {nls.localize("spexr/experts/inProject", "In project")}
+          </h3>
           {installed.length === 0 ? (
             <div className="sl-empty spexr-experts-panel__empty">
-              <p className="sl-empty__body">
-                No experts yet. Add one from the marketplace below.
-              </p>
+              <p className="sl-empty__body">No experts yet. Add one from the marketplace below.</p>
             </div>
           ) : (
             <ul className="spexr-experts-list" role="list">
@@ -275,8 +285,14 @@ const ExpertsPanel: React.FC<ExpertsPanelProps> = ({
                           <span
                             className="spexr-experts-list__status"
                             role="img"
-                            aria-label={nls.localize("spexr/experts/activeStatus", "Active: the agent runs as this expert")}
-                            title={nls.localize("spexr/experts/activeStatus", "Active: the agent runs as this expert")}
+                            aria-label={nls.localize(
+                              "spexr/experts/activeStatus",
+                              "Active: the agent runs as this expert",
+                            )}
+                            title={nls.localize(
+                              "spexr/experts/activeStatus",
+                              "Active: the agent runs as this expert",
+                            )}
                           />
                         ) : null}
                       </span>

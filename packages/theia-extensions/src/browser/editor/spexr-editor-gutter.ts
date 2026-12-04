@@ -48,7 +48,9 @@ export function withoutOverviewRuler<T extends object>(options: T): T & typeof S
  * A diff editor's overview ruler off (D27): its `overviewRulerLanes` has no
  * say over the ruler of the changes, `renderOverviewRuler` does.
  */
-export function withoutDiffOverviewRuler<T extends object>(options: T): T & { renderOverviewRuler: false } {
+export function withoutDiffOverviewRuler<T extends object>(
+  options: T,
+): T & { renderOverviewRuler: false } {
   return { ...withoutOverviewRuler(options), renderOverviewRuler: false };
 }
 
@@ -69,7 +71,9 @@ export interface GutterInput {
 
 /** Where the line numbers end and the text starts. A port of Monaco's layout, `EditorLayoutInfoComputer`. */
 export function gutterLayout(input: GutterInput): { numbersRight: number; contentLeft: number } {
-  const numbersWidth = Math.round(Math.max(input.digits, input.lineNumbersMinChars) * input.digitWidth);
+  const numbersWidth = Math.round(
+    Math.max(input.digits, input.lineNumbersMinChars) * input.digitWidth,
+  );
   const decorations = input.lineDecorationsWidth + (input.folding ? MONACO_FOLDING_WIDTH : 0);
   const numbersRight = input.glyphMarginWidth + numbersWidth;
   return { numbersRight, contentLeft: numbersRight + decorations };

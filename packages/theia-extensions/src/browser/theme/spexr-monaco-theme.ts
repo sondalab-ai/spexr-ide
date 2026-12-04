@@ -43,9 +43,21 @@ export function codeRoles(theme: SpexrThemeKind): CodeRoles {
 }
 
 /** The surfaces and inks the editor sits on and draws with, from the same table. */
-export function editorInks(theme: SpexrThemeKind): { surface: string; raised: string; primary: string; muted: string; accent: string } {
+export function editorInks(theme: SpexrThemeKind): {
+  surface: string;
+  raised: string;
+  primary: string;
+  muted: string;
+  accent: string;
+} {
   const r = roles(theme);
-  return { surface: r["bg-surface"], raised: r["bg-surface-raised"], primary: r["text-primary"], muted: r["text-muted"], accent: ACCENT[theme] };
+  return {
+    surface: r["bg-surface"],
+    raised: r["bg-surface-raised"],
+    primary: r["text-primary"],
+    muted: r["text-muted"],
+    accent: ACCENT[theme],
+  };
 }
 
 /**
@@ -78,13 +90,16 @@ export function paintedAlpha(byte: number): number {
 /** `#rrggbb` plus an alpha in 0-1, as `#rrggbbaa`. */
 export function withAlpha(hex: string, alpha: number): string {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`not a #rrggbb colour: ${hex}`);
-  return `${hex.toLowerCase()}${Math.round(alpha * 255).toString(16).padStart(2, "0")}`;
+  return `${hex.toLowerCase()}${Math.round(alpha * 255)
+    .toString(16)
+    .padStart(2, "0")}`;
 }
 
 /** The kit's translucent borders are `rgba(r,g,b,a)`; Monaco wants `#rrggbbaa`. */
 export function rgbaToHex8(rgba: string): string {
   const [r, g, b, a] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
-  if (r === undefined || g === undefined || b === undefined || a === undefined) throw new Error(`not an rgba colour: ${rgba}`);
+  if (r === undefined || g === undefined || b === undefined || a === undefined)
+    throw new Error(`not an rgba colour: ${rgba}`);
   return `#${[r, g, b, Math.round(a * 255)].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 }
 
@@ -105,7 +120,12 @@ export interface TokenRule {
  */
 export function tokenColors(theme: SpexrThemeKind): TokenRule[] {
   const c = codeRoles(theme);
-  const rule = (name: string, foreground: string, scope: string[], fontStyle?: string): TokenRule => ({
+  const rule = (
+    name: string,
+    foreground: string,
+    scope: string[],
+    fontStyle?: string,
+  ): TokenRule => ({
     name,
     scope,
     settings: fontStyle === undefined ? { foreground } : { foreground, fontStyle },
@@ -125,10 +145,21 @@ export function tokenColors(theme: SpexrThemeKind): TokenRule[] {
     ]),
     rule("Operator and arrow", c.fg, ["keyword.operator", "storage.type.function.arrow"]),
     rule("String", c.string, ["string", "punctuation.definition.string", "string.regexp"]),
-    rule("Template expression", c.fg, ["meta.template.expression", "punctuation.definition.template-expression"]),
-    rule("Number", c.number, ["constant.numeric", "keyword.other.unit", "constant.character.escape"]),
+    rule("Template expression", c.fg, [
+      "meta.template.expression",
+      "punctuation.definition.template-expression",
+    ]),
+    rule("Number", c.number, [
+      "constant.numeric",
+      "keyword.other.unit",
+      "constant.character.escape",
+    ]),
     rule("Constant", c.boolean, ["constant.language"]),
-    rule("Function", c.function, ["entity.name.function", "support.function", "support.type.property-name"]),
+    rule("Function", c.function, [
+      "entity.name.function",
+      "support.function",
+      "support.type.property-name",
+    ]),
     rule("Type", c.builtin, [
       "entity.name.type",
       "entity.name.class",
@@ -161,7 +192,9 @@ function bracketColors(theme: SpexrThemeKind): Record<string, string> {
   const c = codeRoles(theme);
   const levels = [c.builtin, c.keyword, c.function, c.builtin, c.keyword, c.function];
   return {
-    ...Object.fromEntries(levels.map((hue, i) => [`editorBracketHighlight.foreground${i + 1}`, hue])),
+    ...Object.fromEntries(
+      levels.map((hue, i) => [`editorBracketHighlight.foreground${i + 1}`, hue]),
+    ),
     "editorBracketHighlight.unexpectedBracket.foreground": c.number,
   };
 }
@@ -308,7 +341,9 @@ export function editorColors(theme: SpexrThemeKind): Record<string, string> {
  */
 export function workbenchColors(base: Readonly<Record<string, string>>): Record<string, string> {
   const status = new Set<string>(STATUS_GROUND_COLORS);
-  return Object.fromEntries(Object.entries(base).filter(([id]) => !status.has(id) && !id.startsWith("terminal.")));
+  return Object.fromEntries(
+    Object.entries(base).filter(([id]) => !status.has(id) && !id.startsWith("terminal.")),
+  );
 }
 
 /** A VS Code colour theme, as the Monaco theme registry takes it. */
@@ -323,6 +358,14 @@ export interface SpexrMonacoThemeJson {
  * kit's editor colours, with the kit's token colours and no others (the
  * built-in theme's own token rules are not included, so none of its blues is).
  */
-export function monacoThemeJson(theme: SpexrThemeKind, name: string, base: Readonly<Record<string, string>> = {}): SpexrMonacoThemeJson {
-  return { name, tokenColors: tokenColors(theme), colors: { ...workbenchColors(base), ...editorColors(theme) } };
+export function monacoThemeJson(
+  theme: SpexrThemeKind,
+  name: string,
+  base: Readonly<Record<string, string>> = {},
+): SpexrMonacoThemeJson {
+  return {
+    name,
+    tokenColors: tokenColors(theme),
+    colors: { ...workbenchColors(base), ...editorColors(theme) },
+  };
 }

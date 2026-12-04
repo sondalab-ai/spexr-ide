@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { SpexrDarkfactoryTerminalManager } from "./darkfactory-terminal-manager.js";
 
 // The manager's inject token comes from a module that loads Lumino, which reads `document` at import; the tests set `trust` by hand.
-vi.mock("@theia/workspace/lib/browser/workspace-trust-service", () => ({ WorkspaceTrustService: class WorkspaceTrustService {} }));
+vi.mock("@theia/workspace/lib/browser/workspace-trust-service", () => ({
+  WorkspaceTrustService: class WorkspaceTrustService {},
+}));
 
 const UUID = "0f8f1a2b-3c4d-5e6f-9a0b-1c2d3e4f5a6b";
 const SES = "ses_abc123XYZ";
@@ -74,7 +76,10 @@ function fakeTerminal(onClose: (id: number) => void = () => {}): FakeTerminal {
   return term;
 }
 
-function makeManager(prefs: Record<string, unknown> = {}, trusted = true): {
+function makeManager(
+  prefs: Record<string, unknown> = {},
+  trusted = true,
+): {
   manager: SpexrDarkfactoryTerminalManager;
   calls: NewTerminalCall[];
   terms: FakeTerminal[];
@@ -141,14 +146,18 @@ describe("SpexrDarkfactoryTerminalManager harness selection", () => {
     const { manager, calls } = makeManager();
     await manager.openEmbedded(SES, "/Users/x/proj", "", false);
     expect(calls).toHaveLength(1);
-    expect(shellLine(calls)).toBe(`cd '/Users/x/proj'; opencode '--session' '${SES}'; exec "$SHELL" -i`);
+    expect(shellLine(calls)).toBe(
+      `cd '/Users/x/proj'; opencode '--session' '${SES}'; exec "$SHELL" -i`,
+    );
     expect(calls[0]!.options.env).toEqual({});
   });
 
   it("adds --fork for a forked opencode resume", async () => {
     const { manager, calls } = makeManager();
     await manager.openEmbedded(SES, "/Users/x/proj", "", true);
-    expect(shellLine(calls)).toBe(`cd '/Users/x/proj'; opencode '--session' '${SES}' '--fork'; exec "$SHELL" -i`);
+    expect(shellLine(calls)).toBe(
+      `cd '/Users/x/proj'; opencode '--session' '${SES}' '--fork'; exec "$SHELL" -i`,
+    );
   });
 
   it("launches the profile command that owns the session's config dir", async () => {
@@ -249,7 +258,9 @@ describe("SpexrDarkfactoryTerminalManager harness selection", () => {
 
   it("returns undefined for an id no harness recognizes", async () => {
     const { manager, calls } = makeManager();
-    await expect(manager.openEmbedded("not-an-id", "/Users/x/proj", "", false)).resolves.toBeUndefined();
+    await expect(
+      manager.openEmbedded("not-an-id", "/Users/x/proj", "", false),
+    ).resolves.toBeUndefined();
     expect(calls).toHaveLength(0);
   });
 
@@ -353,7 +364,9 @@ describe("SpexrDarkfactoryTerminalManager across a window reload", () => {
   it("disposes the widget without closing the backend when the attach itself fails (id -1)", async () => {
     const { manager, terms, closes } = withServer({ 7: 4242 });
     const service = (
-      manager as unknown as { terminalService: { newTerminal: (o: Record<string, unknown>) => FakeTerminal } }
+      manager as unknown as {
+        terminalService: { newTerminal: (o: Record<string, unknown>) => FakeTerminal };
+      }
     ).terminalService;
     const make = service.newTerminal;
     service.newTerminal = (o) => {
@@ -365,7 +378,9 @@ describe("SpexrDarkfactoryTerminalManager across a window reload", () => {
       return t;
     };
 
-    expect(await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj")).toBeUndefined();
+    expect(
+      await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj"),
+    ).toBeUndefined();
 
     expect(terms[0]!.isDisposed).toBe(true);
     expect(closes).toEqual([]);
@@ -379,7 +394,9 @@ describe("SpexrDarkfactoryTerminalManager across a window reload", () => {
     // id (the one the scheduler owns) when a later RPC round trip rejects.
     const { manager, terms, closes } = withServer({ 7: 4242 });
     const service = (
-      manager as unknown as { terminalService: { newTerminal: (o: Record<string, unknown>) => FakeTerminal } }
+      manager as unknown as {
+        terminalService: { newTerminal: (o: Record<string, unknown>) => FakeTerminal };
+      }
     ).terminalService;
     const make = service.newTerminal;
     service.newTerminal = (o) => {
@@ -391,7 +408,9 @@ describe("SpexrDarkfactoryTerminalManager across a window reload", () => {
       return t;
     };
 
-    expect(await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj")).toBeUndefined();
+    expect(
+      await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj"),
+    ).toBeUndefined();
 
     expect(terms[0]!.isDisposed).toBe(true);
     expect(closes).toEqual([]); // must never reach the backend: this id is real
@@ -409,7 +428,9 @@ describe("SpexrDarkfactoryTerminalManager across a window reload", () => {
 
   it("gives up on a terminal whose process is gone", async () => {
     const { manager, calls } = withServer({});
-    expect(await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj")).toBeUndefined();
+    expect(
+      await manager.reattach(UUID, { terminalId: 7, processId: 4242 }, "/Users/x/proj"),
+    ).toBeUndefined();
     expect(calls).toHaveLength(0);
   });
 
@@ -435,8 +456,12 @@ describe("SpexrDarkfactoryTerminalManager workspace trust", () => {
   it("re-attaches no terminal in a workspace that is not trusted, and does not even look for the process", async () => {
     const { manager, calls } = makeManager({}, false);
     let looked = false;
-    (manager as unknown as { shellServer: unknown }).shellServer = { getProcessId: async () => ((looked = true), 4242) };
-    expect(await manager.reattach("k", { terminalId: 7, processId: 4242 }, "/Users/x/proj")).toBeUndefined();
+    (manager as unknown as { shellServer: unknown }).shellServer = {
+      getProcessId: async () => ((looked = true), 4242),
+    };
+    expect(
+      await manager.reattach("k", { terminalId: 7, processId: 4242 }, "/Users/x/proj"),
+    ).toBeUndefined();
     expect(looked).toBe(false);
     expect(calls).toHaveLength(0);
   });

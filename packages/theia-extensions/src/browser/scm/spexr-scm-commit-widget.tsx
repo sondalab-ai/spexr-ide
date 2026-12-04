@@ -38,7 +38,9 @@ export class SpexrScmCommitWidget extends ScmCommitWidget {
         >
           <i
             className={
-              this.generating ? "codicon codicon-loading codicon-modifier-spin" : "codicon codicon-sparkle"
+              this.generating
+                ? "codicon codicon-loading codicon-modifier-spin"
+                : "codicon codicon-sparkle"
             }
           />
         </button>

@@ -3,7 +3,14 @@ import type { AgentTile } from "../../common/darkfactory-protocol.js";
 import { WORKING_HOLD_MS, WorkingHold } from "./working-hold.js";
 
 const tile = (sessionId: string, over: Partial<AgentTile> = {}): AgentTile =>
-  ({ sessionId, state: "working", needsYou: false, needsYouCertain: false, lastFailed: false, ...over }) as AgentTile;
+  ({
+    sessionId,
+    state: "working",
+    needsYou: false,
+    needsYouCertain: false,
+    lastFailed: false,
+    ...over,
+  }) as AgentTile;
 const waiting = (id: string): AgentTile => tile(id, { state: "idle", needsYou: true });
 
 describe("WorkingHold", () => {

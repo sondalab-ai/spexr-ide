@@ -3,12 +3,14 @@ import { nextSaving, parsePmset, parseSysfs } from "./battery.js";
 
 describe("parsePmset", () => {
   it("reads a charging laptop on mains", () => {
-    const out = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35127395)\t16%; charging; 2:08 remaining present: true\n";
+    const out =
+      "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35127395)\t16%; charging; 2:08 remaining present: true\n";
     expect(parsePmset(out)).toEqual({ level: 16, onBattery: false });
   });
 
   it("reads a laptop on battery", () => {
-    const out = "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t19%; discharging; 1:02 remaining present: true\n";
+    const out =
+      "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t19%; discharging; 1:02 remaining present: true\n";
     expect(parsePmset(out)).toEqual({ level: 19, onBattery: true });
   });
 

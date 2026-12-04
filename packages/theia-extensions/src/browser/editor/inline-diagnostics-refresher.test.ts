@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MAX_WAIT_MS, REFRESH_MS, InlineDiagnosticsRefresher, type InlineEditorPort, type Timers } from "./inline-diagnostics-refresher.js";
+import {
+  MAX_WAIT_MS,
+  REFRESH_MS,
+  InlineDiagnosticsRefresher,
+  type InlineEditorPort,
+  type Timers,
+} from "./inline-diagnostics-refresher.js";
 import type { InlineDiagnostic } from "./inline-diagnostics.js";
 
 /** Fake timers: time moves only when told, and what is due runs in order. */
@@ -21,7 +27,9 @@ class Clock implements Timers {
   advance(ms: number): void {
     const end = this.t + ms;
     for (;;) {
-      const due = [...this.pending.entries()].filter(([, p]) => p.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+      const due = [...this.pending.entries()]
+        .filter(([, p]) => p.at <= end)
+        .sort((a, b) => a[1].at - b[1].at)[0];
       if (!due) break;
       this.pending.delete(due[0]);
       this.t = due[1].at;
@@ -62,10 +70,16 @@ function editor(key: string, uri: string, messages: string[] = ["a warning"]): F
   return e;
 }
 
-function setup(editors: FakeEditor[], enabled = { on: true }): { r: InlineDiagnosticsRefresher; clock: Clock; warnings: string[]; enabled: { on: boolean } } {
+function setup(
+  editors: FakeEditor[],
+  enabled = { on: true },
+): { r: InlineDiagnosticsRefresher; clock: Clock; warnings: string[]; enabled: { on: boolean } } {
   const clock = new Clock();
   const warnings: string[] = [];
-  const r = new InlineDiagnosticsRefresher({ editors: () => editors, enabled: () => enabled.on, warn: (m) => void warnings.push(m) }, clock);
+  const r = new InlineDiagnosticsRefresher(
+    { editors: () => editors, enabled: () => enabled.on, warn: (m) => void warnings.push(m) },
+    clock,
+  );
   return { r, clock, warnings, enabled };
 }
 
@@ -97,7 +111,8 @@ describe("InlineDiagnosticsRefresher", () => {
     }
     expect(appliedAt[0]).toBeLessThanOrEqual(MAX_WAIT_MS);
     expect(appliedAt.length).toBeGreaterThanOrEqual(5);
-    for (let i = 1; i < appliedAt.length; i++) expect(appliedAt[i]! - appliedAt[i - 1]!).toBeLessThanOrEqual(MAX_WAIT_MS + 150);
+    for (let i = 1; i < appliedAt.length; i++)
+      expect(appliedAt[i]! - appliedAt[i - 1]!).toBeLessThanOrEqual(MAX_WAIT_MS + 150);
   });
 
   it("decorates only the editors showing, and skips a marker change for a file no editor shows", () => {
@@ -126,7 +141,9 @@ describe("InlineDiagnosticsRefresher", () => {
   });
 
   it("draws again when only the part of a message past the chip's cut changed: the hover has the whole of it", () => {
-    const e = editor("a", "file:///a", ["Promise returned from cache.write is not awaited here, at all: first version"]);
+    const e = editor("a", "file:///a", [
+      "Promise returned from cache.write is not awaited here, at all: first version",
+    ]);
     e.layout = () => ({ columns: 40, lineCount: 50, lineLength: () => 5 });
     const { r } = setup([e]);
     r.refresh();
@@ -182,7 +199,10 @@ describe("InlineDiagnosticsRefresher", () => {
     const first = editor("a", "file:///a");
     const list = [first];
     const clock = new Clock();
-    const r = new InlineDiagnosticsRefresher({ editors: () => list, enabled: () => true, warn: () => undefined }, clock);
+    const r = new InlineDiagnosticsRefresher(
+      { editors: () => list, enabled: () => true, warn: () => undefined },
+      clock,
+    );
     r.refresh();
     list.length = 0;
     r.refresh();

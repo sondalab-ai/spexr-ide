@@ -26,20 +26,39 @@ function toolTarget(name: string, input: Record<string, unknown> | undefined): s
   if (!input) return undefined;
   if (name === "Bash") return typeof input.command === "string" ? input.command : undefined;
   const p = input.file_path ?? input.path ?? input.pattern ?? input.url ?? input.description;
-  if (typeof p === "string") return name === "Edit" || name === "Write" || name === "Read" ? basename(p) : p;
+  if (typeof p === "string")
+    return name === "Edit" || name === "Write" || name === "Read" ? basename(p) : p;
   return undefined;
 }
 
 /** Compact "Verb target" for a tool call, e.g. "Editing auth.ts", "Running: pnpm test". */
-function formatToolLine(name: string, input: Record<string, unknown> | undefined): { line: string; target?: string } {
+function formatToolLine(
+  name: string,
+  input: Record<string, unknown> | undefined,
+): { line: string; target?: string } {
   const target = toolTarget(name, input);
   const verb = VERB[name] ?? name;
-  const line = name === "Bash" && target ? `Running: ${target}` : target ? `${verb} ${target}` : verb;
+  const line =
+    name === "Bash" && target ? `Running: ${target}` : target ? `${verb} ${target}` : verb;
   return target !== undefined ? { line: line.slice(0, 80), target } : { line: line.slice(0, 80) };
 }
 
 /** Trivial shell programs that carry no signal in a trail. */
-const TRIVIAL_BASH = new Set(["cd", "ls", "pwd", "echo", "export", "cat", "which", "clear", "true", ":", "set", "env", "source"]);
+const TRIVIAL_BASH = new Set([
+  "cd",
+  "ls",
+  "pwd",
+  "echo",
+  "export",
+  "cat",
+  "which",
+  "clear",
+  "true",
+  ":",
+  "set",
+  "env",
+  "source",
+]);
 
 /** Strip leading `VAR=value` env assignments from a shell command. */
 function stripEnv(cmd: string): string {
@@ -51,7 +70,10 @@ function bashLabel(cmd: string): { program: string; label: string } {
   const c = stripEnv(cmd);
   const toks = c.split(/\s+/).filter(Boolean);
   const program = toks[0] ?? "";
-  const meaningful = toks.slice(0, 3).filter((t) => !t.startsWith("-")).slice(0, 2);
+  const meaningful = toks
+    .slice(0, 3)
+    .filter((t) => !t.startsWith("-"))
+    .slice(0, 2);
   return { program, label: meaningful.join(" ") || program };
 }
 
@@ -98,7 +120,12 @@ export function distillAction(entries: DistillEntry[]): DistilledAction {
       continue;
     }
     for (let j = content.length - 1; j >= 0; j--) {
-      const b = content[j] as { type?: string; name?: string; text?: string; input?: Record<string, unknown> };
+      const b = content[j] as {
+        type?: string;
+        name?: string;
+        text?: string;
+        input?: Record<string, unknown>;
+      };
       if (b.type === "tool_use" && b.name) {
         const { line, target } = formatToolLine(b.name, b.input);
         const out: DistilledAction = { line, tool: b.name };

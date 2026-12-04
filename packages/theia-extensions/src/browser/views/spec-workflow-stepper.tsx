@@ -42,7 +42,17 @@ const StepButton: React.FC<{
   readonly isUnverified: boolean;
   readonly onForceStep?: (step: WorkflowStep) => void;
   readonly onUnforceStep?: (step: WorkflowStep) => void;
-}> = ({ step, index, state, busy, onStepClick, isLastForced, isUnverified, onForceStep, onUnforceStep }) => {
+}> = ({
+  step,
+  index,
+  state,
+  busy,
+  onStepClick,
+  isLastForced,
+  isUnverified,
+  onForceStep,
+  onUnforceStep,
+}) => {
   const label = WORKFLOW_STEP_LABEL[step];
   const hint = WORKFLOW_STEP_HINT[step];
   const preview = WORKFLOW_STEP_PROMPT_PREVIEW[step];
@@ -200,7 +210,10 @@ const PlanChecklist: React.FC<{
 }> = ({ tasks, onToggle }) => {
   const doneCount = tasks.filter((t) => t.done).length;
   return (
-    <div className="spexr-plan-checklist sl-fx-glass sl-fx-glass--pane" aria-label="Implementation tasks">
+    <div
+      className="spexr-plan-checklist sl-fx-glass sl-fx-glass--pane"
+      aria-label="Implementation tasks"
+    >
       <div className="spexr-plan-checklist__header">
         Tasks — {doneCount}/{tasks.length}
       </div>
@@ -216,7 +229,9 @@ const PlanChecklist: React.FC<{
                 aria-label={`${task.id} (${task.acRef}): ${task.description}`}
               />
               <span className="sl-check__box" aria-hidden="true" />
-              <span className={`spexr-plan-checklist__text${task.done ? " spexr-plan-checklist__text--done" : ""}`}>
+              <span
+                className={`spexr-plan-checklist__text${task.done ? " spexr-plan-checklist__text--done" : ""}`}
+              >
                 <span className="spexr-plan-checklist__ac-ref">{task.acRef}</span>
                 {task.description}
               </span>

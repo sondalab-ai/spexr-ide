@@ -76,9 +76,10 @@ export class StructuredLogger implements Logger {
 
   private emit(level: LogLevel, message: string, data?: Record<string, unknown>): void {
     if (LEVEL_RANK[level] < LEVEL_RANK[this.minLevel]) return;
-    const record: LogRecord = data === undefined
-      ? { level, scope: this.scope, message, timestamp: Date.now() }
-      : { level, scope: this.scope, message, data, timestamp: Date.now() };
+    const record: LogRecord =
+      data === undefined
+        ? { level, scope: this.scope, message, timestamp: Date.now() }
+        : { level, scope: this.scope, message, data, timestamp: Date.now() };
     this.sink.write(record);
   }
 }

@@ -53,12 +53,18 @@ export class SpexrFileTreeDecoratorAdapter extends FileTreeDecoratorAdapter {
   }
 
   /** A change from the service: the nodes found plain may be decorated now. */
-  protected override updateDecorations(oldKeys: IterableIterator<string>, newKeys: IterableIterator<string>): void {
+  protected override updateDecorations(
+    oldKeys: IterableIterator<string>,
+    newKeys: IterableIterator<string>,
+  ): void {
     if (!this.learning) this.missing.forget();
     super.updateDecorations(oldKeys, newKeys);
   }
 
-  protected override toTheiaDecoration(decorations: Decoration[], bubble?: boolean): TreeDecoration.Data {
+  protected override toTheiaDecoration(
+    decorations: Decoration[],
+    bubble?: boolean,
+  ): TreeDecoration.Data {
     const data = super.toTheiaDecoration(decorations, bubble);
     if (colorsName(decorations[0]?.colorId)) return data;
     const withoutName = { ...data };

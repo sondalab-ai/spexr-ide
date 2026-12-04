@@ -9,8 +9,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const rec = (path: string, category = "other"): IndexRecord => ({
-  path, category, description: "static",
-  vector: new Float32Array([1]), mtimeMs: 0, hash: "h", snippet: "",
+  path,
+  category,
+  description: "static",
+  vector: new Float32Array([1]),
+  mtimeMs: 0,
+  hash: "h",
+  snippet: "",
 });
 
 /** Fake local model: records calls, returns `desc:<path>`; can trip a hook mid-call. */
@@ -19,7 +24,9 @@ class FakeGenerator implements DescriptionGenerator {
   calls: string[] = [];
   beforeResolve?: () => void;
 
-  isAvailable(): boolean { return this.available; }
+  isAvailable(): boolean {
+    return this.available;
+  }
 
   async generate(relPath: string, _content: string): Promise<string | null> {
     this.calls.push(relPath);
@@ -27,7 +34,9 @@ class FakeGenerator implements DescriptionGenerator {
     return `desc:${relPath}`;
   }
 
-  async summarize(): Promise<string | null> { return null; }
+  async summarize(): Promise<string | null> {
+    return null;
+  }
 }
 
 interface JobEnv {
@@ -52,7 +61,9 @@ async function makeEnv(
     readContent: async (rel) => `content of ${rel}`,
     generator,
     store,
-    writeMarkdown: async () => { state.markdowns++; },
+    writeMarkdown: async () => {
+      state.markdowns++;
+    },
     emit: (s) => statuses.push({ ...s }),
     ...over,
   };
@@ -175,7 +186,10 @@ describe("DescriptionJob", () => {
 
     const job = new DescriptionJob(env.d);
     // Pause during the first file's generation; it takes effect before the next file.
-    generator.beforeResolve = () => { generator.beforeResolve = undefined; job.pause(); };
+    generator.beforeResolve = () => {
+      generator.beforeResolve = undefined;
+      job.pause();
+    };
     await job.start({ regenerate: false });
 
     expect(job.status.state).toBe("paused");

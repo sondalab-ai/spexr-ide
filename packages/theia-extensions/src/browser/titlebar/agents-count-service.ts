@@ -1,7 +1,10 @@
 import { inject, injectable } from "@theia/core/shared/inversify";
 import { Emitter, type Event } from "@theia/core";
 import type { FrontendApplicationContribution } from "@theia/core/lib/browser";
-import { SpexrDarkfactoryServiceProxy, type SpexrDarkfactoryService } from "../darkfactory/darkfactory-service-proxy.js";
+import {
+  SpexrDarkfactoryServiceProxy,
+  type SpexrDarkfactoryService,
+} from "../darkfactory/darkfactory-service-proxy.js";
 import { SpexrDarkfactoryClientDispatcher } from "../darkfactory/darkfactory-client.js";
 import type { AgentTile } from "../../common/darkfactory-protocol.js";
 import { AgentsCount, type AgentsView } from "./agents-count.js";
@@ -18,7 +21,8 @@ import { AgentsCount, type AgentsView } from "./agents-count.js";
 @injectable()
 export class SpexrAgentsCountService implements FrontendApplicationContribution {
   @inject(SpexrDarkfactoryServiceProxy) private readonly darkfactory!: SpexrDarkfactoryService;
-  @inject(SpexrDarkfactoryClientDispatcher) private readonly client!: SpexrDarkfactoryClientDispatcher;
+  @inject(SpexrDarkfactoryClientDispatcher)
+  private readonly client!: SpexrDarkfactoryClientDispatcher;
 
   private readonly counter = new AgentsCount();
   private running = 0;
@@ -55,7 +59,9 @@ export class SpexrAgentsCountService implements FrontendApplicationContribution 
   }
 
   onStart(): void {
-    this.subscription = this.client.onTilesChanged$((tiles) => this.accept(tiles, this.counter.push(tiles, Date.now())));
+    this.subscription = this.client.onTilesChanged$((tiles) =>
+      this.accept(tiles, this.counter.push(tiles, Date.now())),
+    );
     void this.read();
     window.addEventListener("focus", this.onFocus);
   }
@@ -95,7 +101,10 @@ export class SpexrAgentsCountService implements FrontendApplicationContribution 
     clearTimeout(this.holdTimer);
     this.holdTimer = undefined;
     if (view.nextExpiry !== undefined) {
-      this.holdTimer = setTimeout(() => this.accept(this.all, this.counter.expire(Date.now())), Math.max(0, view.nextExpiry - Date.now()));
+      this.holdTimer = setTimeout(
+        () => this.accept(this.all, this.counter.expire(Date.now())),
+        Math.max(0, view.nextExpiry - Date.now()),
+      );
     }
     if (this.running === view.count) return;
     this.running = view.count;

@@ -97,8 +97,16 @@ describe("darkfactory-format", () => {
     const hub = "/src/hub";
     const out = groupTiles(
       [
-        tile("a", "idle", false, 10, { projectPath: "/src/hub/.claude/worktrees/ds-729", projectName: "ds-729", groupPath: hub }),
-        tile("b", "idle", false, 20, { projectPath: "/src/hub/e2e", projectName: "e2e", groupPath: hub }),
+        tile("a", "idle", false, 10, {
+          projectPath: "/src/hub/.claude/worktrees/ds-729",
+          projectName: "ds-729",
+          groupPath: hub,
+        }),
+        tile("b", "idle", false, 20, {
+          projectPath: "/src/hub/e2e",
+          projectName: "e2e",
+          groupPath: hub,
+        }),
         tile("c", "idle", false, 30, { projectPath: "/src/other", projectName: "other" }),
       ],
       "/src/hub/.claude/worktrees/ds-729",
@@ -111,7 +119,12 @@ describe("darkfactory-format", () => {
 
   test("groupTiles names temp-directory sessions Scratch and sorts them last", () => {
     const out = groupTiles([
-      tile("probe", "working", true, 99, { projectPath: "/tmp/spexr-probe-x", projectName: "spexr-probe-x", groupPath: "/tmp", scratch: true }),
+      tile("probe", "working", true, 99, {
+        projectPath: "/tmp/spexr-probe-x",
+        projectName: "spexr-probe-x",
+        groupPath: "/tmp",
+        scratch: true,
+      }),
       tile("real", "done", false, 1, { projectPath: "/src/app", projectName: "app" }),
     ]);
     expect(out.map((g) => [g.label, !!g.scratch])).toEqual([
@@ -121,7 +134,8 @@ describe("darkfactory-format", () => {
   });
 
   test("placeInGroup names a worktree, a subfolder or a sibling checkout, and nothing at the root", () => {
-    const at = (projectPath: string) => placeInGroup(tile("t", "idle", false, 0, { projectPath, groupPath: "/src/hub" }));
+    const at = (projectPath: string) =>
+      placeInGroup(tile("t", "idle", false, 0, { projectPath, groupPath: "/src/hub" }));
     expect(at("/src/hub")).toBe("");
     expect(at("/src/hub/.claude/worktrees/ds-729/e2e")).toBe("ds-729");
     expect(at("/src/hub/packages/ui")).toBe("packages/ui");
@@ -160,7 +174,10 @@ describe("darkfactory-format", () => {
   });
 
   test("groupTiles matches the current project despite a trailing slash", () => {
-    const out = groupTiles([tile("a", "idle", false, 0, { projectPath: "/x", projectName: "x" })], "/x/");
+    const out = groupTiles(
+      [tile("a", "idle", false, 0, { projectPath: "/x", projectName: "x" })],
+      "/x/",
+    );
     expect(out[0]!.isCurrent).toBe(true);
   });
 
@@ -222,7 +239,9 @@ describe("darkfactory-format", () => {
   });
 
   test("groupTiles carries the shared accent of its members", () => {
-    const out = groupTiles([tile("a", "idle", false, 0, { projectPath: "/x", projectName: "x", accentId: 3 })]);
+    const out = groupTiles([
+      tile("a", "idle", false, 0, { projectPath: "/x", projectName: "x", accentId: 3 }),
+    ]);
     expect(out[0]!.accentId).toBe(3);
   });
 
@@ -422,7 +441,9 @@ describe("defaultSessionName", () => {
   });
 
   test("falls back to the first sentence of the goal when there is no headline", () => {
-    expect(defaultSessionName(goal("Fix the login form. Then ship it."))).toBe("Fix the login form");
+    expect(defaultSessionName(goal("Fix the login form. Then ship it."))).toBe(
+      "Fix the login form",
+    );
   });
 
   test("does not break a sentence on the dots inside a URL", () => {
@@ -444,7 +465,8 @@ describe("defaultSessionName", () => {
 
   test("keeps a whole model headline, which is what the field opens with", () => {
     // 16 words, the model's own cap for an overview line.
-    const headline = "Session pushes the branch and opens a pull request describing the rename work it just finished";
+    const headline =
+      "Session pushes the branch and opens a pull request describing the rename work it just finished";
     expect(headline.length).toBeGreaterThan(60);
     expect(defaultSessionName(goal("irrelevant"), headline)).toBe(headline);
   });
@@ -487,7 +509,13 @@ describe("matchShares", () => {
 
 describe("liveOf", () => {
   const tile = (over: Partial<AgentTile>): AgentTile =>
-    ({ state: "working", needsYou: false, needsYouCertain: false, lastFailed: false, ...over }) as AgentTile;
+    ({
+      state: "working",
+      needsYou: false,
+      needsYouCertain: false,
+      lastFailed: false,
+      ...over,
+    }) as AgentTile;
 
   test("lights a tile only while its agent is working", () => {
     expect(liveOf(statusOf(tile({})))).toEqual({ "data-sl-fx-live": "run", "aria-busy": true });

@@ -30,7 +30,11 @@ export function resourceRows(u: ResourceUsage): { groups: ResourceRow[]; total: 
     share: u.total.rssBytes > 0 ? Math.min(1, g.rssBytes / u.total.rssBytes) : 0,
   });
   return {
-    groups: [row("SPEXR", u.app), row("Model workers", u.models), row("Terminals & agents", u.terminals)],
+    groups: [
+      row("SPEXR", u.app),
+      row("Model workers", u.models),
+      row("Terminals & agents", u.terminals),
+    ],
     total: row("Total", u.total),
   };
 }
@@ -56,7 +60,11 @@ export function renderResourceTooltip(u: ResourceUsage, intervalMs: number): HTM
   const line = (modifier: string, texts: readonly string[], bar: HTMLElement): HTMLElement => {
     const row = el("div", `spexr-telemetry__row spexr-telemetry__row--${modifier}`);
     const [label, ...nums] = texts;
-    row.append(el("span", "spexr-telemetry__label", label), ...nums.map((t) => el("span", "spexr-telemetry__num", t)), bar);
+    row.append(
+      el("span", "spexr-telemetry__label", label),
+      ...nums.map((t) => el("span", "spexr-telemetry__num", t)),
+      bar,
+    );
     return row;
   };
   const shareBar = (share: number): HTMLElement => {
@@ -85,7 +93,11 @@ export function renderResourceTooltip(u: ResourceUsage, intervalMs: number): HTM
     header,
     table,
     el("p", "spexr-telemetry__note", "CPU is per core: 100% is one core fully busy."),
-    el("p", "spexr-telemetry__note", "Memory is summed per process, so memory that processes share counts more than once."),
+    el(
+      "p",
+      "spexr-telemetry__note",
+      "Memory is summed per process, so memory that processes share counts more than once.",
+    ),
   );
   return root;
 }

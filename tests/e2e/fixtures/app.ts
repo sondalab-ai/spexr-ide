@@ -1,4 +1,9 @@
-import { test as base, _electron as electron, type ElectronApplication, type Page } from "@playwright/test";
+import {
+  test as base,
+  _electron as electron,
+  type ElectronApplication,
+  type Page,
+} from "@playwright/test";
 import path from "path";
 import fs from "fs";
 const REPO_ROOT = path.resolve(__dirname, "../../..");
@@ -43,7 +48,8 @@ export const test = base.extend<AppFixtures>({
   app: async ({ workspace }, use) => {
     // Second layer behind playwright.config.ts, which a run from another
     // directory or with `-c` never loads: nothing starts spexr off a runner.
-    if (process.env.GITHUB_ACTIONS !== "true") throw new Error("tests/e2e launches spexr and runs only on a GitHub Actions runner.");
+    if (process.env.GITHUB_ACTIONS !== "true")
+      throw new Error("tests/e2e launches spexr and runs only on a GitHub Actions runner.");
     // The deployer only logs a missing plugin directory and starts anyway,
     // and an empty one deploys nothing; fail here instead, before a whole run
     // goes by without the extensions. tests/plugins.spec.ts checks they are live.
@@ -104,10 +110,8 @@ export const sel = {
 
   // Workflow stepper
   stepper: ".spexr-stepper",
-  stepItem: (state: "current" | "done" | "pending") =>
-    `.spexr-stepper__item--${state}`,
-  stepBtn: (label: string) =>
-    `.spexr-stepper__btn:has(.spexr-stepper__label:text("${label}"))`,
+  stepItem: (state: "current" | "done" | "pending") => `.spexr-stepper__item--${state}`,
+  stepBtn: (label: string) => `.spexr-stepper__btn:has(.spexr-stepper__label:text("${label}"))`,
 
   // Plan checklist
   planChecklist: ".spexr-plan-checklist",
@@ -118,7 +122,7 @@ export const sel = {
 
   // Spec lint (bottom panel)
   lintWidget: ".spexr-spec-lint-widget",
-  lintOk: ".spexr-spec-lint__ok",       // rendered when report.total === 0
+  lintOk: ".spexr-spec-lint__ok", // rendered when report.total === 0
   lintSummary: ".spexr-spec-lint__summary", // rendered when report.total > 0
   lintFinding: ".spexr-spec-lint__finding",
 
@@ -248,10 +252,7 @@ export async function openFileInEditor(page: Page, _filename: string): Promise<v
   await openSpecView(page);
   await waitForSpecList(page);
   // Click the "Open" button of the first spec item to open it in the editor.
-  const openBtn = page
-    .locator(sel.specItem)
-    .first()
-    .locator('button[aria-label^="Open"]');
+  const openBtn = page.locator(sel.specItem).first().locator('button[aria-label^="Open"]');
   await openBtn.click();
   // Settle for editor to open and emit onCurrentEditorChanged.
   await page.waitForTimeout(1_000);

@@ -20,7 +20,8 @@ function px(block: string, name: string): number {
   return Number(m![1]);
 }
 
-const CHIP = ':root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab .theia-badge-decorator-horizontal';
+const CHIP =
+  ':root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab .theia-badge-decorator-horizontal';
 
 describe("the bottom panel in spexr.css (S6e)", () => {
   it("is the table's chip: 16px high and at least, r6, 4px in, the mono at 10px", () => {
@@ -33,28 +34,44 @@ describe("the bottom panel in spexr.css (S6e)", () => {
   });
 
   it("tints the chip with the tone on its 18% wash: warning for warnings, danger for errors", () => {
-    const warning = rule(`:root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab[data-severity="warning"] .theia-badge-decorator-horizontal`);
+    const warning = rule(
+      `:root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab[data-severity="warning"] .theia-badge-decorator-horizontal`,
+    );
     expect(warning).toContain("color: var(--sl-status-warning)");
     expect(warning).toContain("color-mix(in srgb, var(--sl-status-warning) 18%, transparent)");
-    const danger = rule(`:root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab[data-severity="error"] .theia-badge-decorator-horizontal`);
+    const danger = rule(
+      `:root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab[data-severity="error"] .theia-badge-decorator-horizontal`,
+    );
     expect(danger).toContain("color: var(--sl-status-danger)");
     expect(danger).toContain("color-mix(in srgb, var(--sl-status-danger) 18%, transparent)");
   });
 
   it("fills the 24px button with its glyph's box, so the whole button is the hit area, and gives it hover and focus states in the muted ink", () => {
     const button = ":has(> :is(.codicon-add, .codicon-close))";
-    expect(rule(`#theia-bottom-content-panel .lm-TabBar-toolbar .item${button} > div`)).toMatch(/display:\s*grid;[\s\S]*width:\s*100%;[\s\S]*height:\s*100%/);
-    expect(rule(`#theia-bottom-content-panel .lm-TabBar-toolbar .item${button}`)).toContain("color: var(--slc-text-muted)");
-    expect(css).toContain(`#theia-bottom-content-panel .lm-TabBar-toolbar .item.enabled${button}:hover {`);
+    expect(rule(`#theia-bottom-content-panel .lm-TabBar-toolbar .item${button} > div`)).toMatch(
+      /display:\s*grid;[\s\S]*width:\s*100%;[\s\S]*height:\s*100%/,
+    );
+    expect(rule(`#theia-bottom-content-panel .lm-TabBar-toolbar .item${button}`)).toContain(
+      "color: var(--slc-text-muted)",
+    );
+    expect(css).toContain(
+      `#theia-bottom-content-panel .lm-TabBar-toolbar .item.enabled${button}:hover {`,
+    );
     expect(css).toContain(`.item${button}:focus-within:has(:focus-visible) {`);
   });
 
   it("shows a bottom tab's own × only on hover or focus, as an editor tab's", () => {
-    expect(rule(':root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab:not(:hover, :focus-within) > .lm-TabBar-tabCloseIcon')).toContain("visibility: hidden");
+    expect(
+      rule(
+        ':root:not([data-sl-theme="high-contrast"]) #theia-bottom-content-panel .lm-TabBar .lm-TabBar-tab:not(:hover, :focus-within) > .lm-TabBar-tabCloseIcon',
+      ),
+    ).toContain("visibility: hidden");
   });
 
   it("is the table's 24px panel buttons", () => {
-    const button = rule("#theia-bottom-content-panel .lm-TabBar-toolbar .item:has(> :is(.codicon-add, .codicon-close))");
+    const button = rule(
+      "#theia-bottom-content-panel .lm-TabBar-toolbar .item:has(> :is(.codicon-add, .codicon-close))",
+    );
     expect(px(button, "width")).toBe(WORKBENCH.panelButton);
     expect(px(button, "height")).toBe(WORKBENCH.panelButton);
   });
@@ -66,7 +83,13 @@ const neutrals = kitNeutrals.products.spexr as unknown as Record<Theme, Record<s
 /** `top` at `pct`% over `ground`, as color-mix(in srgb, top pct%, transparent) over it. */
 function wash(top: string, ground: string, pct: number): string {
   const c = (hex: string, i: number): number => parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
-  return `#${[0, 1, 2].map((i) => Math.round(c(ground, i) + (c(top, i) - c(ground, i)) * (pct / 100)).toString(16).padStart(2, "0")).join("")}`;
+  return `#${[0, 1, 2]
+    .map((i) =>
+      Math.round(c(ground, i) + (c(top, i) - c(ground, i)) * (pct / 100))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 // The owner's rule: text at least 4.5:1. The chip's number is the tone on its own wash, over each ground a bottom tab can have.
@@ -81,7 +104,10 @@ describe.each(["dark", "light"] as const)("the chip's number on %s", (theme) => 
   ];
 
   it.each(tones)("reads %s at 4.5:1 on its wash", (_name, ink, washed, pct) => {
-    for (const ground of grounds) expect(contrastRatio(ink, wash(washed, ground, pct)), `on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    for (const ground of grounds)
+      expect(contrastRatio(ink, wash(washed, ground, pct)), `on ${ground}`).toBeGreaterThanOrEqual(
+        4.5,
+      );
   });
 
   it("shows why the accent chip is not 18%: it would fall under the floor on the dark current tile", () => {

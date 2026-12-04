@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { keyboardButton, pressesButton, WINDOW_CONTROL_LABELS, type ControlElement } from "./window-controls.js";
+import {
+  keyboardButton,
+  pressesButton,
+  WINDOW_CONTROL_LABELS,
+  type ControlElement,
+} from "./window-controls.js";
 
 /** A stand-in for Theia's control `<div>`: records attributes and its one keydown listener. */
-function fakeControl(): ControlElement & { attrs: Record<string, string>; press(key: string): boolean } {
+function fakeControl(): ControlElement & {
+  attrs: Record<string, string>;
+  press(key: string): boolean;
+} {
   const attrs: Record<string, string> = {};
   let onKey: ((event: { key: string; preventDefault(): void }) => void) | undefined;
   return {
@@ -20,7 +28,12 @@ function fakeControl(): ControlElement & { attrs: Record<string, string>; press(
 
 describe("Theia's window controls, made keyboard buttons", () => {
   it("names each control Theia builds", () => {
-    expect(WINDOW_CONTROL_LABELS).toEqual({ minimize: "Minimize", maximize: "Maximize", restore: "Restore", close: "Close" });
+    expect(WINDOW_CONTROL_LABELS).toEqual({
+      minimize: "Minimize",
+      maximize: "Maximize",
+      restore: "Restore",
+      close: "Close",
+    });
   });
 
   it("gives the control a role, its name and a tab stop", () => {

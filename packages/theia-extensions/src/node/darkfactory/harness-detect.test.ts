@@ -14,8 +14,7 @@ function mockCommandV(found: (bin: string) => boolean): void {
   execFileMock.mockImplementation((...all: unknown[]) => {
     const argv = (all.find((a) => Array.isArray(a)) ?? []) as string[];
     const cb = all.find((a) => typeof a === "function") as
-      | ((e: Error | null, out: string) => void)
-      | undefined;
+      ((e: Error | null, out: string) => void) | undefined;
     if (!cb) return;
     const bin = (argv[argv.length - 1] ?? "").replace("command -v ", "");
     if (found(bin)) cb(null, `/opt/homebrew/bin/${bin}\n`);

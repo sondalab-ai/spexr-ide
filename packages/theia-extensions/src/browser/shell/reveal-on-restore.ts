@@ -34,6 +34,9 @@ export interface RevealOnRestoreView {
 }
 
 /** The options a restore opens a registered view with. */
-export function restoreOptions(view: Pick<RevealOnRestoreView, "attachBehind">): { activate: false; reveal: boolean } {
+export function restoreOptions(view: Pick<RevealOnRestoreView, "attachBehind">): {
+  activate: false;
+  reveal: boolean;
+} {
   return { activate: false, reveal: !view.attachBehind };
 }
