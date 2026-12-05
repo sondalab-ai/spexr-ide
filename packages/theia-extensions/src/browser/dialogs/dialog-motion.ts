@@ -4,7 +4,7 @@ import { type AbstractDialog, DialogError } from "@theia/core/lib/browser/dialog
 import { dissolveIn, dissolveOut } from "@spexr/ui-kit/motion";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type DialogCtor = new (...args: any[]) => AbstractDialog<any>;
+type DialogCtor = abstract new (...args: any[]) => AbstractDialog<any>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 function prefersReducedMotion(): boolean {
@@ -21,7 +21,7 @@ function prefersReducedMotion(): boolean {
  */
 export function withDialogMotion<B extends DialogCtor>(Base: B): B {
   @injectable()
-  class DialogMotion extends Base {
+  abstract class DialogMotion extends Base {
     protected motionClosing = false;
 
     protected motionBlock(): HTMLElement | null {
@@ -68,5 +68,5 @@ export function withDialogMotion<B extends DialogCtor>(Base: B): B {
       return super.accept();
     }
   }
-  return DialogMotion as B;
+  return DialogMotion as unknown as B;
 }
