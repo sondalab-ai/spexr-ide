@@ -7,7 +7,8 @@ import {
   type MenuModelRegistry,
   MessageService,
 } from "@theia/core";
-import { ConfirmDialog, QuickInputService } from "@theia/core/lib/browser";
+import { QuickInputService } from "@theia/core/lib/browser";
+import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
 import { ProgressService } from "@theia/core/lib/common/progress-service";
 import { ScmTreeWidget } from "@theia/scm/lib/browser/scm-tree-widget";
 import type { SpexrGitScmProvider } from "./git-scm-provider.js";
@@ -499,7 +500,7 @@ export class SpexrGitCommandsContribution implements CommandContribution, MenuCo
   ): Promise<boolean> {
     const status = provider.lastStatus;
     if (!status?.upstream || status.ahead > 0) return true;
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title,
       msg: `${what}\n\nThat commit is already on ${status.upstream}. Rewriting it means the branch can only be pushed by force, and anyone who has pulled it will diverge.`,
       ok: "Rewrite",
@@ -623,7 +624,7 @@ export class SpexrGitCommandsContribution implements CommandContribution, MenuCo
       paths.length <= 5
         ? paths.join("\n")
         : `${paths.slice(0, 5).join("\n")}\n…and ${paths.length - 5} more`;
-    const ok = await new ConfirmDialog({
+    const ok = await new SpexrConfirmDialog({
       title: paths.length === 1 ? "Discard changes" : `Discard changes in ${paths.length} files`,
       msg: `${listed}\n\nUntracked files will be deleted. Other changes will revert to their staged content. This cannot be undone.`,
       ok: "Discard",
@@ -649,7 +650,7 @@ export class SpexrGitCommandsContribution implements CommandContribution, MenuCo
       paths.length <= 5
         ? paths.join("\n")
         : `${paths.slice(0, 5).join("\n")}\n…and ${paths.length - 5} more`;
-    const ok = await new ConfirmDialog({
+    const ok = await new SpexrConfirmDialog({
       title: paths.length === 1 ? "Accept deletion" : `Accept deletion of ${paths.length} files`,
       msg: `${listed}\n\nThe file will be deleted from the working tree and the deletion staged. Its content stays reachable in the merge until you commit.`,
       ok: "Accept Deletion",

@@ -1,7 +1,7 @@
 import * as React from "@theia/core/shared/react";
 import { inject, injectable, postConstruct } from "@theia/core/shared/inversify";
 import { ReactWidget } from "@theia/core/lib/browser/widgets/react-widget";
-import { ConfirmDialog } from "@theia/core/lib/browser/dialogs";
+import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
 import { CommandService } from "@theia/core/lib/common/command";
 import { OpenerService, open } from "@theia/core/lib/browser/opener-service";
 import { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
@@ -179,7 +179,7 @@ export class SmartSearchWidget extends ReactWidget {
       await this.preferences.set(SPEXR_SEARCH_GLOBAL_IGNORE_PROMPTED, true, PreferenceScope.User);
       return;
     }
-    const ok = await new ConfirmDialog({
+    const ok = await new SpexrConfirmDialog({
       title: "Ignore .spexr in git",
       msg: "Add `.spexr/` to your global git ignore so SPEXR's generated maps aren't tracked in any repository?",
       ok: "Add",
