@@ -17,6 +17,7 @@ import { SpexrSearchClientDispatcher } from "./smart-search-client.js";
 import { formatScore, scoreColor, statusLabel, debounce, CATEGORY_LABELS } from "./smart-search-format.js";
 import { isPowerSaving } from "../power/power-save-dom.js";
 import { mountThinking, revealBlocks } from "@spexr/ui-kit/motion";
+import { SwapText } from "../motion/swap-content.js";
 
 const INDEXING_MESSAGES = [
   "Scanning your workspace…",
@@ -274,9 +275,10 @@ export class SmartSearchWidget extends ReactWidget {
           <span className="sl-progress__bar" />
         </div>
         <div className="spexr-smart-search__progress-meta">
-          <span className="spexr-smart-search__progress-count">
-            {total > 0 ? `${indexed} / ${total}` : "Indexing…"}
-          </span>
+          <SwapText
+            className="spexr-smart-search__progress-count"
+            value={total > 0 ? `${indexed} / ${total}` : "Indexing…"}
+          />
           <span className="spexr-smart-search__progress-msg">{msg}</span>
         </div>
       </div>
@@ -324,7 +326,7 @@ export class SmartSearchWidget extends ReactWidget {
               onClick={() => this.toggleFilter(cat)}
             >
               {CATEGORY_LABELS[cat] ?? cat}
-              <span className="sl-chip__count">{count}</span>
+              <SwapText className="sl-chip__count" value={count} />
             </button>
           );
         })}
@@ -420,7 +422,7 @@ export class SmartSearchWidget extends ReactWidget {
             >
               <span className="sl-progress__bar" />
             </span>
-            <span className="spexr-smart-search__map-count">{done}/{total}</span>
+            <SwapText className="spexr-smart-search__map-count" value={`${done}/${total}`} />
           </div>
         )}
         {state === "error" && (

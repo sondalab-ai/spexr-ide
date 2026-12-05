@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createPortal } from "@theia/core/shared/react-dom";
 import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
+import { useSwapContent } from "../motion/swap-content.js";
 import {
   WORKFLOW_STEP_HINT,
   WORKFLOW_STEP_LABEL,
@@ -31,6 +32,25 @@ interface TooltipPos {
   readonly left: number;
   readonly placement: "above" | "below";
 }
+
+/** The value a step mark shows: its check once done, else its 1-based number. */
+const DONE_MARK = "done";
+
+const writeStepMark = (el: HTMLElement, mark: string): void => {
+  if (mark === DONE_MARK) {
+    const check = el.ownerDocument.createElement("span");
+    check.className = "codicon codicon-check";
+    el.replaceChildren(check);
+  } else {
+    el.textContent = mark;
+  }
+};
+
+/** A step's number, which swaps to a check with the kit motion when the step is done. */
+const StepMark: React.FC<{ readonly done: boolean; readonly index: number }> = ({ done, index }) => {
+  const ref = useSwapContent<HTMLSpanElement>(done ? DONE_MARK : String(index + 1), writeStepMark);
+  return <span ref={ref} className="spexr-stepper__num" aria-hidden />;
+};
 
 const StepButton: React.FC<{
   readonly step: WorkflowStep;
@@ -79,9 +99,7 @@ const StepButton: React.FC<{
           aria-current={state === "current" ? "step" : undefined}
           aria-label={`${label} — ${hint}`}
         >
-          <span className="spexr-stepper__num" aria-hidden>
-            {state === "done" ? <span className="codicon codicon-check" /> : String(index + 1)}
-          </span>
+          <StepMark done={state === "done"} index={index} />
           <span className="spexr-stepper__label">{label}</span>
         </button>
         <div className="spexr-stepper__actions">

@@ -86,6 +86,7 @@ import { DARKFACTORY_VIEW_ID } from "./darkfactory-view-id.js";
 import { AGENTS_TAB_ICON, agentsTabLabel } from "./agents-tab-title.js";
 import { Backdrop } from "../backdrop/backdrop.js";
 import { WorkingHold } from "./working-hold.js";
+import { SwapText } from "../motion/swap-content.js";
 
 /** The kit's thinking matrix while the wall scans or searches; its cells go when the wait ends. */
 const WallThinking: React.FC = () => {
@@ -1351,7 +1352,9 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
         <div className="spexr-df-grid">{tiles.slice(0, CARD_LIMIT).map((t) => this.renderCard(t, now, true))}</div>
         {condensed.length > 0 && (
           <div className="sl-list spexr-df-condensed">
-            <div className="spexr-df-condensed__label">{condensed.length} more</div>
+            <div className="spexr-df-condensed__label">
+              <SwapText value={condensed.length} /> more
+            </div>
             {condensed.map((t) => this.renderRow(t, now, true))}
           </div>
         )}
@@ -1529,11 +1532,13 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
                 )}
               </div>
               {this.search.active && !this.search.pending && (
-                <span className="spexr-df-search__count">{visibleHits.length} found</span>
+                <span className="spexr-df-search__count">
+                  <SwapText value={visibleHits.length} /> found
+                </span>
               )}
               {this.indexProgress && (
                 <span className="spexr-df-search__progress">
-                  indexing {this.indexProgress.done}/{this.indexProgress.total}
+                  indexing <SwapText value={`${this.indexProgress.done}/${this.indexProgress.total}`} />
                 </span>
               )}
             </div>

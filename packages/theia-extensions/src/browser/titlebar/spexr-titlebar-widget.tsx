@@ -33,6 +33,41 @@ import {
   type FieldKeys,
 } from "./titlebar-model.js";
 import { SpexrAgentsCountService } from "./agents-count-service.js";
+import { SwapText, useSwapContent } from "../motion/swap-content.js";
+
+/** The kit's unread dot on a title bar button. */
+const BELL_DOT = "sl-titlebar__btn--dot";
+
+const writeBellDot = (el: HTMLElement, dot: string): void => {
+  el.classList.toggle(BELL_DOT, dot === "dot");
+};
+
+/**
+ * The notification centre's bell. Its unread dot swaps with the kit motion,
+ * so the dot class is written by the swap helper, never by React's className.
+ */
+function BellButton(props: {
+  dot: boolean;
+  label: string;
+  expanded: boolean;
+  onPress: () => void;
+}): React.ReactElement {
+  const ref = useSwapContent<HTMLButtonElement>(props.dot ? "dot" : "", writeBellDot);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="sl-icon-btn sl-titlebar__btn"
+      aria-label={props.label}
+      aria-expanded={props.expanded}
+      title={props.label}
+      onClick={props.onPress}
+      data-parity="title.bell"
+    >
+      <span className="codicon codicon-bell" aria-hidden="true" />
+    </button>
+  );
+}
 
 /**
  * spexr's title bar: the kit's `.sl-titlebar` (workbench.css, 0.34) in
@@ -303,7 +338,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
         <div className="sl-titlebar__r" data-parity="title.right">
           {agents && (
             <span className="sl-badge sl-badge--info sl-badge--live" data-parity="title.agents">
-              {agents}
+              <SwapText value={agents} />
             </span>
           )}
           <button
@@ -318,17 +353,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
           >
             <span className="codicon codicon-layout-sidebar-right" aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            className={`sl-icon-btn sl-titlebar__btn${this.notificationCount > 0 ? " sl-titlebar__btn--dot" : ""}`}
-            aria-label={bell}
-            aria-expanded={this.centerOpen}
-            title={bell}
-            onClick={this.onBell}
-            data-parity="title.bell"
-          >
-            <span className="codicon codicon-bell" aria-hidden="true" />
-          </button>
+          <BellButton dot={this.notificationCount > 0} label={bell} expanded={this.centerOpen} onPress={this.onBell} />
           <button
             type="button"
             className="sl-icon-btn sl-avatar sl-avatar--sm spexr-titlebar__avatar"
