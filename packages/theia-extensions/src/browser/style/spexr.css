@@ -4990,30 +4990,19 @@ code {
 }
 /* No clamp/ellipsis: descriptions are short (model-capped) — show them in full. */
 .spexr-smart-search__desc-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.spexr-smart-search__desc-skeleton {
+/* The kit's .sl-skeleton draws and animates the blocks; this only lays them out
+   where the description will land. */
+.spexr-smart-search__desc-blocks {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 2px 0;
 }
-.spexr-smart-search__skeleton-line {
-  height: 8px;
-  border-radius: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--sl-accent-subtle) 25%,
-    color-mix(in srgb, var(--sl-accent-default) 30%, transparent) 37%,
-    var(--sl-accent-subtle) 63%
-  );
-  background-size: 400% 100%;
-  animation: spexr-skeleton-shimmer 1.4s ease infinite;
-}
-.spexr-smart-search__skeleton-line--short { width: 55%; }
-@keyframes spexr-skeleton-shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0 0; }
-}
+.spexr-smart-search__desc-blocks[hidden],
+.spexr-smart-search__desc-text[hidden] { display: none; }
+.spexr-smart-search__desc-block { height: 8px; }
+.spexr-smart-search__desc-block--short { width: 55%; }
 .spexr-smart-search__hit-path { font-size: 10px; opacity: 0.4; margin-top: 1px; }
 .spexr-smart-search__empty { padding: 4px 6px; opacity: 0.6; font-size: 12px; }
 .spexr-smart-search__ai-icon {
@@ -5022,13 +5011,6 @@ code {
   font-size: 11px;
   opacity: 0.85;
 }
-.spexr-smart-search__ai-icon--pulsing {
-  animation: spexr-ai-pulse 1.1s ease-in-out infinite;
-}
-@keyframes spexr-ai-pulse {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
-}
 .spexr-smart-search__ai-progress {
   display: flex;
   align-items: center;
@@ -5036,25 +5018,6 @@ code {
   padding: 4px 6px;
   font-size: 11px;
   opacity: 0.85;
-}
-.spexr-smart-search__ai-progress-track {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--sl-accent-default) 18%, transparent);
-  overflow: hidden;
-}
-.spexr-smart-search__ai-progress-fill {
-  display: block;
-  height: 100%;
-  width: 40%;
-  border-radius: 2px;
-  background: var(--theia-textLink-foreground, var(--sl-accent-default));
-  animation: spexr-ai-indeterminate 1.1s ease-in-out infinite;
-}
-@keyframes spexr-ai-indeterminate {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(250%); }
 }
 .spexr-smart-search__map {
   padding: var(--sl-space-1) var(--sl-space-2) var(--sl-space-2);
@@ -5140,7 +5103,7 @@ code {
   height: 100%;
 }
 .spexr-df-empty { padding: var(--sl-space-5); color: var(--sl-text-muted); font-size: var(--sl-text-sm); }
-/* codicon-loading + codicon-modifier-spin provide the spinner animation. */
+/* The kit's thinking matrix (mountThinking) is the busy mark; nothing animates here. */
 .spexr-df-loading {
   display: flex; align-items: center; gap: var(--sl-space-2);
   padding: var(--sl-space-5); color: var(--sl-text-muted); font-size: var(--sl-text-sm);
@@ -5885,8 +5848,8 @@ code {
 }
 .spexr-df-card__ai .codicon { color: var(--tile-accent); font-size: 0.9em; flex: none; margin-top: 0.22em; }
 .spexr-df-card__ai-text { min-width: 0; overflow-wrap: anywhere; }
-.spexr-df-card__ai.is-loading { opacity: 0.7; animation: spexr-df-aipulse 1.3s ease-in-out infinite; }
-@keyframes spexr-df-aipulse { 0%,100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+/* Still while summarizing: the kit's thinking matrix beside the word is the motion. */
+.spexr-df-card__ai.is-loading { align-items: center; color: var(--sl-text-muted); }
 .spexr-df-card__overview {
   margin-top: -2px; padding-left: calc(0.9em + 5px);
   font-size: var(--sl-text-xs); line-height: 1.35; font-style: italic;

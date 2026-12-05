@@ -42,6 +42,7 @@ import { SpexrProjectSwitchService } from "../project/spexr-project-switch-servi
 import { parseLaunchProfiles } from "../../common/claude-launch-profiles.js";
 import { SPEXR_CLAUDE_LAUNCH_PROFILES_PREFERENCE } from "../preferences/spexr-preferences.js";
 import { normalizeProjectPath } from "../project/project-switch-targets.js";
+import { mountThinking } from "@spexr/ui-kit/motion";
 import {
   sortTiles,
   groupTiles,
@@ -85,6 +86,18 @@ import { DARKFACTORY_VIEW_ID } from "./darkfactory-view-id.js";
 import { AGENTS_TAB_ICON, agentsTabLabel } from "./agents-tab-title.js";
 import { Backdrop } from "../backdrop/backdrop.js";
 import { WorkingHold } from "./working-hold.js";
+
+/** The kit's thinking matrix while the wall scans or searches; its cells go when the wait ends. */
+const WallThinking: React.FC = () => {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const stop = mountThinking(el);
+    return stop;
+  }, []);
+  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
+};
 
 /** Why a scheduled run is refused in Restricted Mode. */
 const SCHEDULE_UNTRUSTED = "Trust this workspace to run scheduled tasks.";
@@ -1399,8 +1412,8 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
   protected render(): React.ReactNode {
     if (!this.loaded) {
       return (
-        <div className="spexr-df-loading">
-          <i className="codicon codicon-loading codicon-modifier-spin" />
+        <div className="spexr-df-loading" aria-busy="true">
+          <WallThinking />
           Scanning agent sessions…
         </div>
       );
@@ -1491,14 +1504,14 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
                   onKeyDown={this.onSearchKeyDown}
                 />
                 {/*
-                  One slot for two states: a query in flight shows the spinner, a
+                  One slot for two states: a query in flight shows the thinking matrix, a
                   settled one the clear button. Sharing the slot keeps the field's
                   right edge still while typing.
                 */}
                 {this.search.active && (
-                  <span className="spexr-df-search__slot">
+                  <span className="spexr-df-search__slot" aria-busy={this.search.pending ? true : undefined}>
                     {this.search.pending ? (
-                      <i className="codicon codicon-loading codicon-modifier-spin" />
+                      <WallThinking />
                     ) : (
                       <button
                         className="sl-icon-btn spexr-df-search__clear sl-fx-glass sl-fx-glass--pane sl-fx-press"
@@ -1581,7 +1594,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
             */}
             {this.search.active ? (
               visibleHits.length === 0 ? (
-                <div className="spexr-df-empty">
+                <div className="spexr-df-empty" aria-busy={this.search.pending ? true : undefined}>
                   {this.search.pending
                     ? "Searching…"
                     : this.indexProgress
