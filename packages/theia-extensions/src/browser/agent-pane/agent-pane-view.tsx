@@ -1,5 +1,6 @@
 import * as React from "react";
 import { nls } from "@theia/core/lib/common/nls";
+import { mountThinking } from "@spexr/ui-kit/motion";
 import { PanelHead } from "../views/panel-head.js";
 import { TOOL_ROWS_SHOWN, formatDuration, inlineCode, modelFamily, plainTarget, shortId, toolIcon, visibleTools } from "./agent-pane-format.js";
 import type { AgentPaneSnapshot, PaneTool } from "../../common/agent-pane-protocol.js";
@@ -66,6 +67,17 @@ const Prose: React.FC<{ readonly text: string }> = ({ text }) => (
 /** The head's title: the session's name, or a placeholder until it has one. */
 const titleOf = (s: AgentPaneSnapshot): string => s.title ?? nls.localize("spexr/agentPane/untitled", "New session");
 
+/** The kit's thinking matrix, mounted while a session loads; its cells go with the component. */
+const Thinking: React.FC = () => {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const stop = mountThinking(el);
+    return stop;
+  }, []);
+  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
+};
 
 /**
  * Nothing to read: no session is selected. It points at the Sessions list
@@ -73,11 +85,16 @@ const titleOf = (s: AgentPaneSnapshot): string => s.title ?? nls.localize("spexr
  * no footer, since there is no session to open.
  */
 export const AgentPaneEmpty: React.FC<{ readonly loading?: boolean | undefined }> = ({ loading }) => (
-  <section className="spexr-agent-pane spexr-agent-pane--empty" aria-label={nls.localize("spexr/agentPane/title", "Agent")}>
+  <section
+    className="spexr-agent-pane spexr-agent-pane--empty"
+    aria-label={nls.localize("spexr/agentPane/title", "Agent")}
+    aria-busy={loading ? true : undefined}
+  >
     <PanelHead
       eyebrow={nls.localize("spexr/agentPane/eyebrow", "Agent")}
       title={loading ? nls.localize("spexr/agentPane/loadingTitle", "Loading session…") : nls.localize("spexr/agentPane/emptyTitle", "No session selected")}
       mark="agent"
+      aside={loading ? <Thinking /> : undefined}
     />
     <div className="spexr-panel-body spexr-agent-pane__empty sl-empty--void">
       <p className="spexr-agent-pane__hint">
@@ -92,7 +109,8 @@ export const AgentPaneEmpty: React.FC<{ readonly loading?: boolean | undefined }
  * session's snapshot. A head (the session's id, its name and its model), the
  * prompt, the agent's latest words, a card of the turn's tool calls, the
  * latest diff and the plan; a row asking the user to come to the terminal when
- * the agent waits for them. Nothing here animates in.
+ * the agent waits for them. Only the loading state moves: the kit's thinking
+ * matrix, which keeps still under reduced motion.
  */
 export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading, expanded, onToggleExpanded, onReveal }) => {
   const uid = React.useId();

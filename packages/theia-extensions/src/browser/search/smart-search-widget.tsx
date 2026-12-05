@@ -16,6 +16,7 @@ import { SpexrSearchServiceProxy } from "./smart-search-service.js";
 import { SpexrSearchClientDispatcher } from "./smart-search-client.js";
 import { formatScore, scoreColor, statusLabel, debounce, CATEGORY_LABELS } from "./smart-search-format.js";
 import { isPowerSaving } from "../power/power-save-dom.js";
+import { mountThinking, revealBlocks } from "@spexr/ui-kit/motion";
 
 const INDEXING_MESSAGES = [
   "Scanning your workspace…",
@@ -67,7 +68,7 @@ export class SmartSearchWidget extends ReactWidget {
   private hits: SearchHit[] = [];
   /** path → AI description text (final when done). */
   private aiText = new Map<string, string>();
-  /** paths still generating (pulsing icon). */
+  /** paths still generating (skeleton blocks). */
   private aiPending = new Set<string>();
   /** progress counters for the current search's AI descriptions. */
   private aiTotal = 0;
@@ -300,29 +301,10 @@ export class SmartSearchWidget extends ReactWidget {
 
   private renderDesc(hit: SearchHit): React.ReactNode {
     const ai = this.aiText.get(hit.path);
-    const pending = this.aiPending.has(hit.path);
-    // While the AI description is generating, show a skeleton where it will land
-    // instead of a placeholder or the weaker static text.
-    if (pending && this.aiEnabled()) {
-      return (
-        <div className="spexr-smart-search__hit-desc">
-          <span className="spexr-smart-search__ai-icon spexr-smart-search__ai-icon--pulsing" title="L'AI sta generando una descrizione del file…">✦</span>
-          <span className="spexr-smart-search__desc-skeleton" aria-hidden="true">
-            <span className="spexr-smart-search__skeleton-line" />
-            <span className="spexr-smart-search__skeleton-line spexr-smart-search__skeleton-line--short" />
-          </span>
-        </div>
-      );
-    }
+    const pending = this.aiPending.has(hit.path) && this.aiEnabled();
     const text = (ai && ai.length > 0 ? ai : undefined) ?? hit.description;
-    if (!text) return null;
     const showIcon = this.aiEnabled() && ai !== undefined;
-    return (
-      <div className="spexr-smart-search__hit-desc">
-        {showIcon && <span className="spexr-smart-search__ai-icon" title="Descrizione generata dall'AI">✦</span>}
-        <span className="spexr-smart-search__desc-text">{text}</span>
-      </div>
-    );
+    return <HitDescription key={hit.path} pending={pending} text={text} aiMark={pending || showIcon} />;
   }
 
   private renderFilters(): React.ReactNode {
@@ -450,19 +432,87 @@ export class SmartSearchWidget extends ReactWidget {
 
   private renderAiProgress(): React.ReactNode {
     // Indeterminate: a batch runs as a single inference, so per-file percentage
-    // is meaningless — show motion until everything resolves, not a fill level.
+    // is meaningless — show the thinking matrix until everything resolves, not a fill level.
     if (!this.aiEnabled() || this.aiTotal === 0 || this.aiDone >= this.aiTotal) return null;
     return (
-      <div className="spexr-smart-search__ai-progress">
-        <span className="spexr-smart-search__ai-icon spexr-smart-search__ai-icon--pulsing">✦</span>
+      <div className="spexr-smart-search__ai-progress" aria-busy="true">
+        <AiThinking />
         <span>Generating AI descriptions…</span>
-        <span className="spexr-smart-search__ai-progress-track">
-          <span className="spexr-smart-search__ai-progress-fill" />
-        </span>
       </div>
     );
   }
 }
+
+/** The kit's thinking matrix while descriptions generate; its cells go when the batch resolves. */
+const AiThinking: React.FC = () => {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const stop = mountThinking(el);
+    return stop;
+  }, []);
+  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
+};
+
+/**
+ * A hit's description. While the AI description is generating, kit skeleton
+ * blocks stand where it will land, with the content rendered hidden beside
+ * them; when it lands, revealBlocks hands over from the blocks to the content,
+ * and the blocks are hidden once it has.
+ *
+ * The blocks stay in React's tree after the reveal (hidden, never unmounted on
+ * their own): the kit's helper works on the DOM, and React removing nodes it
+ * may have moved would throw.
+ */
+const HitDescription: React.FC<{ readonly pending: boolean; readonly text: string | undefined; readonly aiMark: boolean }> = ({
+  pending,
+  text,
+  aiMark,
+}) => {
+  const container = React.useRef<HTMLDivElement>(null);
+  const wasPending = React.useRef(pending);
+  const [settled, setSettled] = React.useState(!pending);
+  React.useEffect(() => {
+    if (pending) {
+      wasPending.current = true;
+      setSettled(false);
+      return undefined;
+    }
+    const el = container.current;
+    if (!wasPending.current || !el) return undefined;
+    wasPending.current = false;
+    let alive = true;
+    const blocks = Array.from(el.querySelectorAll<HTMLElement>(".sl-skeleton"));
+    void Promise.resolve(revealBlocks(el, blocks)).then(() => {
+      if (alive) setSettled(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [pending]);
+  // Nothing to say and no skeleton to hand over from.
+  if (!text && !pending && settled) return null;
+  return (
+    <div className="spexr-smart-search__hit-desc" ref={container} aria-busy={pending ? true : undefined}>
+      {aiMark && (
+        <span
+          className="spexr-smart-search__ai-icon"
+          title={pending ? "L'AI sta generando una descrizione del file…" : "Descrizione generata dall'AI"}
+        >
+          ✦
+        </span>
+      )}
+      <span className="spexr-smart-search__desc-blocks" aria-hidden="true" hidden={settled}>
+        <span className="sl-skeleton spexr-smart-search__desc-block" />
+        <span className="sl-skeleton spexr-smart-search__desc-block spexr-smart-search__desc-block--short" />
+      </span>
+      <span className="spexr-smart-search__desc-text" hidden={pending}>
+        {text}
+      </span>
+    </div>
+  );
+};
 
 function basename(p: string): string {
   const i = p.lastIndexOf("/");
