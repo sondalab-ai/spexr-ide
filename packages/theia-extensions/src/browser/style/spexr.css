@@ -4320,7 +4320,11 @@ code {
   background: var(--sl-bg-surface-raised);
   box-shadow: var(--sl-shadow-lg);
   pointer-events: none;
-  animation: spexr-tooltip-in var(--sl-motion-fast) var(--sl-motion-ease);
+}
+
+/* Stays mounted while hidden; the kit tooltip motion shows and hides it. */
+.spexr-stepper__tooltip[hidden] {
+  display: none;
 }
 
 .spexr-stepper__tooltip-title {
@@ -4356,21 +4360,6 @@ code {
   top: -5px;
   border-bottom: none;
   border-right: none;
-}
-
-@keyframes spexr-tooltip-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spexr-stepper__tooltip {
-    animation: none;
-  }
 }
 
 /* Keep modal dialogs (e.g. confirm) from stretching full-width on long messages.
@@ -5174,9 +5163,9 @@ code {
   display: flex; flex-direction: column; gap: var(--sl-space-3);
   margin: 0; padding: 0 0 0 var(--sl-space-3);
   border: 0; border-left: 2px solid var(--sl-border-subtle);
-  animation: spexr-sched-unfold var(--sl-motion-fast, 120ms) var(--sl-motion-ease);
 }
-@keyframes spexr-sched-unfold { from { opacity: 0; transform: translateY(calc(var(--sl-space-1) * -1)); } }
+/* The editor and the loop settings stay mounted while folded (the kit disclosure motion); their display must not beat hidden. */
+.spexr-sched__editor[hidden], .spexr-sched__loop[hidden] { display: none; }
 .spexr-sched__hint { margin: 0; font-size: var(--sl-text-xs); color: var(--sl-text-muted); }
 .spexr-sched__mono { font-family: var(--sl-font-mono); }
 /* "Waits for": one check per task; a choice that would close a cycle stays visible, disabled, with why. */
@@ -5208,7 +5197,6 @@ code {
 .spexr-sched__advanced > :not(summary) + :not(summary) { margin-top: var(--sl-space-3); }
 .spexr-sched__advanced-badge { display: inline-flex; margin-left: var(--sl-space-2); }
 .spexr-sched__perm-warning { display: flex; align-items: center; gap: var(--sl-space-2); padding: var(--sl-space-2) var(--sl-space-3); font-size: var(--sl-text-xs); }
-@media (prefers-reduced-motion: reduce) { .spexr-sched__loop { animation: none; } }
 
 /*
  * Head of the stack: a card that starts work rather than showing it. Dashed and
