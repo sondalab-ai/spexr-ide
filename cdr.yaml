@@ -1,0 +1,36 @@
+id: CDR-0004
+type: feature
+title: Use kit thinking matrix and skeleton for busy indicators
+intent: 'Replace the codicon spins, opacity pulses and shimmer with the kit''s motion. In `packages/theia-extensions/src/browser/`: mount `mountThinking(el)` from `@spexr/ui-kit/motion` in a `useEffect` on a ref (stop function in cleanup, `aria-busy="true"` while busy) for "Scanning…" and "Searching…" in `darkfactory/darkfactory-wall-widget.tsx`, "Summarizing…" in `darkfactory/agent-tile.tsx`, "Generating AI descriptions…" in `search/smart-search-widget.tsx`, and "Loading session…" in `agent-pane/agent-pane-view.tsx` (update the ''nothing animates'' comment near line 95). In `search/smart-search-widget.tsx` (~lines 304-316) replace the `spexr-smart-search__desc-skeleton`/`skeleton-line` shimmer with kit `.sl-skeleton` blocks, render the description content hidden beside it, and call `revealBlocks(container, blocks)` when it lands. `packages/ui-kit/src/motion.ts` currently re-exports only `dissolveIn`, `dissolveOut`, `mountThinking`, so add `revealBlocks` to that re-export (and its test in `motion.test.ts`). Remove the spin/pulse/shimmer rules and the other AI pulses in `style/spexr.css` (~lines 5000-5053, 5888), leaving no literal animation duration in touched CSS (use `--sl-motion-*`).'
+rationale: The current busy indicators use hand-rolled animations with literal durations and no reduced-motion guard. The kit helpers respect reduced motion. The `@spexr/ui-kit/motion` wrapper does not yet export `revealBlocks`.
+scope:
+  - packages/theia-extensions/src/browser/darkfactory/darkfactory-wall-widget.tsx
+  - packages/theia-extensions/src/browser/darkfactory/agent-tile.tsx
+  - packages/theia-extensions/src/browser/search/smart-search-widget.tsx
+  - packages/theia-extensions/src/browser/agent-pane/agent-pane-view.tsx
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/theia-extensions/src/browser/**/*.test.ts
+  - packages/theia-extensions/src/browser/**/*.test.tsx
+  - packages/ui-kit/src/motion.ts
+  - packages/ui-kit/src/motion.test.ts
+constraints:
+  - Requires the installed @sondalab/ui-kit to provide revealBlocks (0.46.0); if it does not, stop and report.
+  - 'Out of scope: dialogs, counters, folding panels, cards, Theia-owned widgets and status-bar items.'
+  - Do not run pnpm format repo-wide; existing tests match source and CSS text, so update them with the change.
+acceptance_criteria:
+  - Each of the five listed indicators mounts the thinking matrix while busy and removes its cells when busy ends or the component unmounts.
+  - The busy element or its closest ancestor carries aria-busy="true" while busy.
+  - The smart-search skeleton uses .sl-skeleton blocks with the content rendered hidden beside them, and calls revealBlocks when the description lands.
+  - No .sl-skeleton is visible after the content lands.
+  - '`@spexr/ui-kit/motion` exports revealBlocks.'
+  - spexr.css no longer contains the shimmer, the codicon spin or pulse rules for these indicators, and the CSS touched has no literal animation duration (it reads --sl-motion-* tokens).
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#126
+side_effects:
+  - none
+rollback_plan: Revert the commit; the previous spinners, pulses and shimmer CSS return unchanged.
+author: assessor
+created_at: "2026-12-05T15:05:13.844Z"
