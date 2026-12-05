@@ -51,9 +51,8 @@ export class SpexrTodoWidget extends ReactWidget {
   private readonly expanded = new Set<string>();
   /** Item keys being handed to the agent (the local model may take a while). */
   private readonly sending = new Set<string>();
-  /** The Done toggle and its panel; the kit disclosure helper opens and closes the panel. */
+  /** The Done toggle; the kit disclosure helper opens and closes the panel its aria-controls names. */
   private doneToggle: HTMLButtonElement | null = null;
-  private donePanel: HTMLDivElement | null = null;
   /** Index in `files` of the folder new items go to. */
   private target = 0;
 
@@ -228,7 +227,8 @@ export class SpexrTodoWidget extends ReactWidget {
                 className="sl-disclosure spexr-todo__done-toggle"
                 aria-controls={doneId}
                 onClick={() => {
-                  if (this.doneToggle && this.donePanel) void toggleDisclosure(this.doneToggle, this.donePanel);
+                  // The kit finds the panel through the button's aria-controls.
+                  if (this.doneToggle) void toggleDisclosure(this.doneToggle);
                 }}
               >
                 Done (<SwapText value={done} />)
@@ -236,9 +236,6 @@ export class SpexrTodoWidget extends ReactWidget {
               {/* Mounted while folded; React sets hidden only on mount, the kit helper toggles it after. */}
               <div
                 id={doneId}
-                ref={(el) => {
-                  this.donePanel = el;
-                }}
                 className="spexr-todo__done-panel"
                 hidden
               >

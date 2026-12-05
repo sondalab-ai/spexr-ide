@@ -107,7 +107,7 @@ function fold(trigger: HTMLElement | null | undefined, panel: HTMLElement | null
     trigger.setAttribute("aria-expanded", String(open));
   };
   try {
-    void Promise.resolve(open ? openDisclosure(trigger, panel) : closeDisclosure(trigger, panel)).catch(settle);
+    void Promise.resolve(open ? openDisclosure(trigger) : closeDisclosure(trigger)).catch(settle);
   } catch {
     settle();
   }
