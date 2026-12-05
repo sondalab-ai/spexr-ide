@@ -50,7 +50,7 @@ function BellButton(props: {
   dot: boolean;
   label: string;
   expanded: boolean;
-  onClick: () => void;
+  onPress: () => void;
 }): React.ReactElement {
   const ref = useSwapContent<HTMLButtonElement>(props.dot ? "dot" : "", writeBellDot);
   return (
@@ -61,7 +61,7 @@ function BellButton(props: {
       aria-label={props.label}
       aria-expanded={props.expanded}
       title={props.label}
-      onClick={props.onClick}
+      onClick={props.onPress}
       data-parity="title.bell"
     >
       <span className="codicon codicon-bell" aria-hidden="true" />
@@ -353,7 +353,7 @@ export class SpexrTitleBarWidget extends ReactWidget {
           >
             <span className="codicon codicon-layout-sidebar-right" aria-hidden="true" />
           </button>
-          <BellButton dot={this.notificationCount > 0} label={bell} expanded={this.centerOpen} onClick={this.onBell} />
+          <BellButton dot={this.notificationCount > 0} label={bell} expanded={this.centerOpen} onPress={this.onBell} />
           <button
             type="button"
             className="sl-icon-btn sl-avatar sl-avatar--sm spexr-titlebar__avatar"
