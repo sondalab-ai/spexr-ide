@@ -3069,26 +3069,14 @@ body .theia-notifications-container.theia-notification-toasts {
   color: var(--slc-danger-text, var(--slc-danger));
 }
 
-/* The diff card: the latest edit's changed lines, each on its own wash. */
+/* The diff card: the latest edit's changed lines, each on its own wash. The kit bezel card (sl-card--bezel) draws the frame and the caption. */
 .spexr-agent-diff {
-  margin: 0;
-  border-radius: 8px;
-  box-shadow: 0 0 0 1px var(--slc-edge-control);
-  background: var(--slc-raised);
-  overflow: hidden;
   font-family: var(--sl-font-mono);
   font-size: 11.5px;
 }
 
 .spexr-agent-diff__caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 12px;
-  line-height: 16px;
   color: var(--slc-text-secondary);
-  background: color-mix(in srgb, var(--slc-text) 4%, transparent);
 }
 
 .spexr-agent-diff__file {

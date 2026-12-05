@@ -55,8 +55,8 @@ describe("the agent pane in spexr.css", () => {
     expect(px(prose, "line-height")).toBe(AGENT_PANE.proseLeading);
   });
 
-  it("is the right island's card: r8 on the control edge, on the raised ground, clipping its rows, for the tools and the diff", () => {
-    for (const card of [".spexr-agent-tools__list", ".spexr-agent-diff"]) {
+  it("is the right island's card: r8 on the control edge, on the raised ground, clipping its rows, for the tools (the diff is a kit bezel card)", () => {
+    for (const card of [".spexr-agent-tools__list"]) {
       const body = rules(card);
       expect(px(body, "border-radius"), card).toBe(RIGHT_PANEL.cardRadius);
       expect(body, card).toMatch(/box-shadow:\s*0 0 0 1px var\(--slc-edge-control\)/);
@@ -92,7 +92,6 @@ describe("the agent pane in spexr.css", () => {
     expect(px(rules(".spexr-agent-diff__row"), "padding-inline")).toBe(AGENT_PANE.diffInline);
     expect(rules(".spexr-agent-diff__row--add")).toMatch(/background:\s*color-mix\(in srgb, var\(--slc-success\) 10%, transparent\)/);
     expect(rules(".spexr-agent-diff__row--del")).toMatch(/background:\s*color-mix\(in srgb, var\(--slc-danger\) 10%, transparent\)/);
-    expect(rules(".spexr-agent-diff__caption")).toMatch(new RegExp(`padding:\\s*${AGENT_PANE.captionPaddingBlock}px ${AGENT_PANE.diffInline}px`));
   });
 
   it("is the table's plan: its checks 8px apart, its labels 13px; and the model tag r6 at 11.5px", () => {
@@ -229,11 +228,9 @@ describe.each(THEMES)("the agent pane on %s", (theme) => {
   const accentText = ink('.spexr-agent-tool[data-state="run"] .spexr-agent-tool__meta');
   const addInk = ink(".spexr-agent-diff__row--add");
   const delInk = ink(".spexr-agent-diff__row--del");
-  const captionInk = ink(".spexr-agent-diff__caption");
   const running = mix(accent, 7, raised);
   const addWash = mix(status(theme, "success"), 10, raised);
   const delWash = mix(status(theme, "danger"), 10, raised);
-  const captionWash = mix(text, 4, raised);
 
   const atLeast = (min: number, ink: string, ground: string, label: string): void => {
     expect(contrastRatio(ink, ground), label).toBeGreaterThanOrEqual(min);
@@ -265,12 +262,9 @@ describe.each(THEMES)("the agent pane on %s", (theme) => {
     atLeast(3, danger, raised, "failed glyph");
   });
 
-  it("reads the diff at 4.5:1: the added and removed lines on their washes, the caption on its own", () => {
+  it("reads the diff at 4.5:1: the added and removed lines on their washes", () => {
     atLeast(4.5, addInk, addWash, "added line");
     atLeast(4.5, delInk, delWash, "removed line");
-    atLeast(4.5, captionInk, captionWash, "caption");
-    atLeast(4.5, success, captionWash, "+n in the caption");
-    atLeast(4.5, danger, captionWash, "-m in the caption");
   });
 
   it("reads the needs-you row at 4.5:1, and its icon at 3:1", () => {

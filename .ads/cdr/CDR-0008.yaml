@@ -1,0 +1,30 @@
+id: CDR-0008
+type: feature
+title: The agent diff is a kit bezel card
+intent: 'In `packages/theia-extensions/src/browser/agent-pane/agent-pane-view.tsx` (the diff `figure`/`figcaption` around lines 171-181), mark the figure as `sl-card sl-card--bezel` (keeping `spexr-agent-diff` for the font and row styling), the diff body as `sl-card__stage` and the figcaption as `sl-card__caption`; keep the `figure` and `figcaption` elements. In `style/spexr.css` (around lines 3073-3099), remove the frame rules the bezel now replaces: the `.spexr-agent-diff` margin, radius, box-shadow, background and overflow, and the `.spexr-agent-diff__caption` flex, padding and background. Keep the mono font, the row washes and the body layout. Update `theme/agent-pane-style.test.ts`, which asserts the removed rules. Do not combine the bezel with `sl-fx-glass` or the aurora effect.'
+rationale: 'The diff card is currently styled by spexr CSS (box-shadow ring, raised background, caption tint). Kit 0.46.0 provides the bezel card for this frame. The bezel and the glass or aurora effects both draw with box-shadow, which the power-save rule (`box-shadow: none !important`) removes.'
+scope:
+  - packages/theia-extensions/src/browser/agent-pane/agent-pane-view.tsx
+  - packages/theia-extensions/src/browser/agent-pane/agent-pane-view.test.ts
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/theia-extensions/src/browser/theme/agent-pane-style.test.ts
+constraints:
+  - Other cards, the darkfactory cards and the What's New card stay unchanged.
+  - Kit disclosure functions take one argument; not relevant here, do not touch.
+acceptance_criteria:
+  - The rendered agent diff figure has the classes sl-card and sl-card--bezel, and is a figure element.
+  - The diff body is inside an element with class sl-card__stage.
+  - The figcaption is an element with class sl-card__caption.
+  - The agent diff figure carries neither sl-fx-glass nor an aurora class.
+  - No spexr.css rule still sets the removed frame styling (box-shadow, background, border-radius) on .spexr-agent-diff or the caption layout on .spexr-agent-diff__caption.
+  - The add/del row classes and their color washes are unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#130
+side_effects:
+  - none
+rollback_plan: Revert the commit; the figure markup and the CSS rules return to their previous state.
+author: assessor
+created_at: "2026-12-05T19:55:27.256Z"

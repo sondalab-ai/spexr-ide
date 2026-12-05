@@ -168,15 +168,15 @@ export const AgentPaneView: React.FC<AgentPaneViewProps> = ({ snapshot, loading,
           </div>
         ) : null}
         {diff?.lines && diff.lines.length > 0 ? (
-          <figure className="spexr-agent-diff">
-            <figcaption className="spexr-agent-diff__caption">
+          <figure className="sl-card sl-card--bezel spexr-agent-diff">
+            <figcaption className="sl-card__caption spexr-agent-diff__caption">
               <span className="spexr-agent-diff__file">
                 <span className="codicon codicon-file" aria-hidden="true" />
                 {diff.file}
               </span>
               <DiffStat added={diff.added} removed={diff.removed} />
             </figcaption>
-            <pre className="spexr-agent-diff__body">
+            <pre className="sl-card__stage spexr-agent-diff__body">
               {diff.lines.map((line, i) => (
                 <span key={i} className={`spexr-agent-diff__row spexr-agent-diff__row--${line.startsWith("+") ? "add" : "del"}`} title={line}>
                   {line}
