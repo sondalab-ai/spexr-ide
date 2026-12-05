@@ -1,6 +1,6 @@
 import * as React from "react";
 import { createPortal } from "@theia/core/shared/react-dom";
-import { ConfirmDialog } from "@theia/core/lib/browser/dialogs";
+import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
 import {
   WORKFLOW_STEP_HINT,
   WORKFLOW_STEP_LABEL,
@@ -119,7 +119,7 @@ const StepButton: React.FC<{
               className="sl-icon-btn sl-icon-btn--round sl-fx-glass sl-fx-glass--pane sl-fx-press spexr-stepper__action spexr-stepper__action--warning"
               onClick={(e) => {
                 e.stopPropagation();
-                void new ConfirmDialog({
+                void new SpexrConfirmDialog({
                   title: `${label} — marked complete manually`,
                   msg: "Its automatic check hasn't passed yet (e.g. an expected file is missing, or drift isn't clean). If the work is actually done, no action needed — the warning clears once the check catches up. Otherwise, use the rollback icon to undo.",
                   ok: "Got it",

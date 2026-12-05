@@ -9,12 +9,12 @@ import {
 } from "@theia/core";
 import {
   CommonMenus,
-  ConfirmDialog,
   QuickInputService,
   type QuickPickItem,
   type KeybindingContribution,
   type KeybindingRegistry,
 } from "@theia/core/lib/browser";
+import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
 import { nls } from "@theia/core/lib/common/nls";
 import { EditorManager } from "@theia/editor/lib/browser";
 import { FileService } from "@theia/filesystem/lib/browser/file-service";
@@ -939,7 +939,7 @@ export class SpexrCommandsContribution
     const detail = hasContext && contextDir
       ? `Also deletes context folder ${this.workspacePath(contextDir)}/. This cannot be undone.`
       : "This cannot be undone.";
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: `Delete ${filename}?`,
       msg: detail,
       ok: "Delete",
@@ -987,7 +987,7 @@ export class SpexrCommandsContribution
     const slug = workspaceRoot.replace(/[^a-zA-Z0-9]/g, "-");
     const configRoot = configDir ?? "~/.claude";
     const target = `${configRoot}/projects/${slug}/memory`;
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: "Unlink project memory?",
       msg: [
         `This removes the link at ${target} so the Claude session for this account`,
@@ -1015,7 +1015,7 @@ export class SpexrCommandsContribution
     const slug = workspaceRoot.replace(/[^a-zA-Z0-9]/g, "-");
     const configRoot = configDir ?? "~/.claude";
     const target = `${configRoot}/projects/${slug}/memory`;
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: "Resolve memory link conflict?",
       msg: [
         `Claude already keeps memory at ${target}.`,
@@ -1121,7 +1121,7 @@ export class SpexrCommandsContribution
     if (!movesAgent(running, target)) return { root: target };
     const from = new URI(running!).path.base;
     const to = new URI(target!).path.base;
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: "Restart the agent in another folder?",
       msg: `The agent is running in ${from}. Restart it in ${to} for ${what}?`,
       ok: `Restart in ${to}`,
@@ -1310,7 +1310,7 @@ export class SpexrCommandsContribution
     const root = await this.pickAgentFolder(`Workspace folder to remove "${id}" from`, await this.foldersWithExpert(id));
     if (!root) return;
     const fileUri = agentsDir(root).resolve(`${id}.md`);
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: `Remove expert "${id}"?`,
       msg: "This deletes the persona file from docs/agents/. You can add it again from the marketplace.",
       ok: "Remove",
@@ -1702,7 +1702,7 @@ export class SpexrCommandsContribution
       this.messages.warn("Open a workspace before removing a resource.");
       return;
     }
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: `Remove "${ref.label}"?`,
       msg:
         ref.kind === "file"
@@ -2193,7 +2193,7 @@ export class SpexrCommandsContribution
       return;
     }
     const filename = uri.path.base;
-    const confirmed = await new ConfirmDialog({
+    const confirmed = await new SpexrConfirmDialog({
       title: `Delete ${filename}?`,
       msg: "This removes the file and its MEMORY.md index entry. This cannot be undone.",
       ok: "Delete",
