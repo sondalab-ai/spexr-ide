@@ -1,0 +1,36 @@
+id: CDR-0006
+type: feature
+title: Counters, badges and in-place icon changes swap with the kit swapContent motion
+intent: 'Re-export `swapContent` from `@sondalab/ui-kit/motion.js` in `packages/ui-kit/src/motion.ts` (it now exports only dissolveIn, dissolveOut, mountThinking, revealBlocks). Add a small shared React hook/component (for example a `SwapText`/`useSwapContent` helper under `packages/theia-extensions/src/browser/`) that holds the value in a span React does not re-render: a ref whose text the `update` callback writes. It skips the first render, calls `swapContent` once per value change, and ends on the last value after quick consecutive changes. Use it for: the agents badge and the bell''s unread dot in `titlebar/spexr-titlebar-widget.tsx`; the counts in `darkfactory/darkfactory-wall-widget.tsx`; the counts in `search/smart-search-widget.tsx`; the `Done (n)` count and the spinner-to-sparkle change in `todo/todo-widget.tsx`; the step number to check change in `views/spec-workflow-stepper.tsx`; the spinner and icon changes in `scm/spexr-scm-commit-widget.tsx` and `darkfactory/card-browser-pane.tsx`.'
+rationale: swapContent calls update synchronously between its out and in phases, but React commits later, so the in phase would show the old value if React owned the text. A non-React-owned span fixes that. Currently these values change instantly.
+scope:
+  - packages/ui-kit/src/motion.ts
+  - packages/ui-kit/src/motion.test.ts
+  - packages/theia-extensions/src/browser/titlebar/**
+  - packages/theia-extensions/src/browser/darkfactory/darkfactory-wall-widget.tsx
+  - packages/theia-extensions/src/browser/darkfactory/card-browser-pane.tsx
+  - packages/theia-extensions/src/browser/search/smart-search-widget.tsx
+  - packages/theia-extensions/src/browser/todo/todo-widget.tsx
+  - packages/theia-extensions/src/browser/views/spec-workflow-stepper.tsx
+  - packages/theia-extensions/src/browser/scm/spexr-scm-commit-widget.tsx
+  - packages/theia-extensions/src/browser/motion/**
+constraints:
+  - 'Not verified in the repo: that the installed @sondalab/ui-kit version (0.46.0) ships `swapContent` in motion.js; if it does not, bump the dependency.'
+  - Do not touch dialogs, busy indicators, folding panels or cards.
+  - Do not run pnpm format repo-wide.
+acceptance_criteria:
+  - '`@spexr/ui-kit/motion` exports `swapContent`.'
+  - A value change runs `swapContent` once and the new value is in the DOM after the in phase.
+  - The first render does not call `swapContent`.
+  - Two quick value changes in a row end on the last value on screen.
+  - Each listed site (agents badge, unread dot, wall counts, search counts, Done (n), todo spinner/sparkle, stepper number/check, SCM commit and card-browser spinner/icon) renders its value through the swap helper.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#128
+side_effects:
+  - none
+rollback_plan: Revert the commit; the values go back to changing instantly.
+author: assessor
+created_at: "2026-12-05T15:56:48.749Z"
