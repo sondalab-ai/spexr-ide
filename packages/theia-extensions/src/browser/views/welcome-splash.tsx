@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Tip } from "@spexr/ui-kit";
+import { dissolveOut } from "@spexr/ui-kit/motion";
 import type { ReleaseNote } from "../../common/changelog.js";
 import { httpsHref } from "./external-link.js";
 import type { KeyCaps } from "./key-caps.js";
@@ -119,17 +120,31 @@ const WhatsNewPanel: React.FC<{ note: ReleaseNote }> = ({ note }) => {
     }
   });
 
-  const dismiss = React.useCallback(() => {
+  const cardRef = React.useRef<HTMLElement>(null);
+  const leaving = React.useRef(false);
+
+  // The card dissolves out with the kit disclosure motion, and only then leaves the DOM.
+  const dismiss = React.useCallback(async () => {
+    if (leaving.current) return;
+    leaving.current = true;
     try {
       localStorage.setItem(WHATS_NEW_STORAGE_KEY, note.version);
     } catch {}
+    const el = cardRef.current;
+    if (el) {
+      try {
+        await dissolveOut(el, "disclosure");
+      } catch {
+        // A failed motion must never keep the card on screen.
+      }
+    }
     setDismissed(true);
   }, [note.version]);
 
   if (dismissed) return null;
 
   return (
-    <section className={`spexr-whats-new ${CURTAIN_CARD}`} data-sl-fx-live="on" aria-labelledby="spexr-whats-new-title">
+    <section ref={cardRef} className={`spexr-whats-new ${CURTAIN_CARD}`} data-sl-fx-live="on" aria-labelledby="spexr-whats-new-title">
       <div className="spexr-whats-new__head">
         <div>
           <p className="sl-eyebrow sl-eyebrow--accent spexr-whats-new__eyebrow">What&rsquo;s new &mdash; v{note.version}</p>
@@ -142,7 +157,7 @@ const WhatsNewPanel: React.FC<{ note: ReleaseNote }> = ({ note }) => {
         <button
           type="button"
           className="sl-btn sl-btn--ghost sl-btn--sm spexr-whats-new__dismiss sl-fx-glass sl-fx-glass--pane sl-fx-press"
-          onClick={dismiss}
+          onClick={() => void dismiss()}
         >
           Dismiss
         </button>

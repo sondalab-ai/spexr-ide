@@ -1,0 +1,1 @@
+- Kit 0.46.0 openDisclosure, closeDisclosure and toggleDisclosure take one argument and fail with TS2554 if given (trigger, panel). [ads:CDR-0007 2026-12-05]

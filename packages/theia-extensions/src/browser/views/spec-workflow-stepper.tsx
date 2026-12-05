@@ -2,6 +2,7 @@ import * as React from "react";
 import { createPortal } from "@theia/core/shared/react-dom";
 import { SpexrConfirmDialog } from "../dialogs/spexr-confirm-dialog.js";
 import { useSwapContent } from "../motion/swap-content.js";
+import { closeTooltip, openTooltip } from "@spexr/ui-kit/motion";
 import {
   WORKFLOW_STEP_HINT,
   WORKFLOW_STEP_LABEL,
@@ -67,7 +68,11 @@ const StepButton: React.FC<{
   const hint = WORKFLOW_STEP_HINT[step];
   const preview = WORKFLOW_STEP_PROMPT_PREVIEW[step];
   const btnRef = React.useRef<HTMLButtonElement>(null);
-  const [pos, setPos] = React.useState<TooltipPos | undefined>(undefined);
+  const tipRef = React.useRef<HTMLDivElement>(null);
+  // Where the tooltip sits; kept after it hides, so it fades out in place.
+  const [pos, setPos] = React.useState<TooltipPos>({ top: 0, left: 0, placement: "below" });
+  const [open, setOpen] = React.useState(false);
+  const shownRef = React.useRef(false);
 
   const show = React.useCallback(() => {
     const el = btnRef.current;
@@ -79,9 +84,26 @@ const StepButton: React.FC<{
     left = Math.max(8, Math.min(left, window.innerWidth - TOOLTIP_WIDTH - 8));
     const top = placement === "above" ? rect.top - TOOLTIP_GAP : rect.bottom + TOOLTIP_GAP;
     setPos({ top, left, placement });
+    setOpen(true);
   }, []);
 
-  const hide = React.useCallback(() => setPos(undefined), []);
+  const hide = React.useCallback(() => setOpen(false), []);
+
+  // The tooltip stays mounted, hidden while not shown; the kit tooltip motion
+  // shows and hides it (and owns its hidden attribute after the first render).
+  React.useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!tip || shownRef.current === open) return;
+    shownRef.current = open;
+    const settle = (): void => {
+      tip.hidden = !open;
+    };
+    try {
+      void Promise.resolve(open ? openTooltip(tip) : closeTooltip(tip)).catch(settle);
+    } catch {
+      settle();
+    }
+  }, [open]);
 
   return (
     <li className={`spexr-stepper__item spexr-stepper__item--${state}`}>
@@ -152,24 +174,24 @@ const StepButton: React.FC<{
           ) : null}
         </div>
       </div>
-      {pos
-        ? createPortal(
-            <div
-              role="tooltip"
-              className={`spexr-stepper__tooltip spexr-stepper__tooltip--${pos.placement} sl-fx-glass sl-fx-glass--pane`}
-              style={{
-                top: pos.top,
-                left: pos.left,
-                width: TOOLTIP_WIDTH,
-                transform: pos.placement === "above" ? "translateY(-100%)" : undefined,
-              }}
-            >
-              <span className="spexr-stepper__tooltip-title">{label}</span>
-              <span className="spexr-stepper__tooltip-body">{preview}</span>
-            </div>,
-            document.body,
-          )
-        : null}
+      {createPortal(
+        <div
+          ref={tipRef}
+          role="tooltip"
+          hidden
+          className={`spexr-stepper__tooltip spexr-stepper__tooltip--${pos.placement} sl-fx-glass sl-fx-glass--pane`}
+          style={{
+            top: pos.top,
+            left: pos.left,
+            width: TOOLTIP_WIDTH,
+            transform: pos.placement === "above" ? "translateY(-100%)" : undefined,
+          }}
+        >
+          <span className="spexr-stepper__tooltip-title">{label}</span>
+          <span className="spexr-stepper__tooltip-body">{preview}</span>
+        </div>,
+        document.body,
+      )}
     </li>
   );
 };

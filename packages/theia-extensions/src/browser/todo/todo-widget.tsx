@@ -16,6 +16,7 @@ import type { TodoHandoff } from "./todo-handoff.js";
 import { TodoAddForm } from "./todo-add-form.js";
 import { PanelHead } from "../views/panel-head.js";
 import { SwapIcon, SwapText } from "../motion/swap-content.js";
+import { toggleDisclosure } from "@spexr/ui-kit/motion";
 
 /** The file the view reads, at the root of each workspace folder. */
 const TODO_FILE = "TODO.md";
@@ -50,7 +51,8 @@ export class SpexrTodoWidget extends ReactWidget {
   private readonly expanded = new Set<string>();
   /** Item keys being handed to the agent (the local model may take a while). */
   private readonly sending = new Set<string>();
-  private showDone = false;
+  /** The Done toggle; the kit disclosure helper opens and closes the panel its aria-controls names. */
+  private doneToggle: HTMLButtonElement | null = null;
   /** Index in `files` of the folder new items go to. */
   private target = 0;
 
@@ -185,6 +187,7 @@ export class SpexrTodoWidget extends ReactWidget {
     }
     const multiRoot = this.files.length > 1;
     const done = this.files.reduce((n, f) => n + (f.items?.filter((i) => i.done).length ?? 0), 0);
+    const doneId = `${this.id}-done`;
     return (
       <section className="spexr-todo" aria-label={title}>
         {head}
@@ -216,21 +219,32 @@ export class SpexrTodoWidget extends ReactWidget {
             <div className="spexr-todo__done">
               <button
                 type="button"
+                ref={(el) => {
+                  this.doneToggle = el;
+                  // The kit helper owns aria-expanded from here on; this only states the closed start.
+                  if (el && !el.hasAttribute("aria-expanded")) el.setAttribute("aria-expanded", "false");
+                }}
                 className="sl-disclosure spexr-todo__done-toggle"
-                aria-expanded={this.showDone}
+                aria-controls={doneId}
                 onClick={() => {
-                  this.showDone = !this.showDone;
-                  this.update();
+                  // The kit finds the panel through the button's aria-controls.
+                  if (this.doneToggle) void toggleDisclosure(this.doneToggle);
                 }}
               >
                 Done (<SwapText value={done} />)
               </button>
-              {this.showDone &&
-                this.files.map((file) => (
+              {/* Mounted while folded; React sets hidden only on mount, the kit helper toggles it after. */}
+              <div
+                id={doneId}
+                className="spexr-todo__done-panel"
+                hidden
+              >
+                {this.files.map((file) => (
                   <ul key={file.uri.toString()} className="spexr-todo__list" role="list">
                     {file.items?.filter((i) => i.done).map((item) => this.renderItem(file, item))}
                   </ul>
                 ))}
+              </div>
             </div>
           )}
         </div>
@@ -264,7 +278,8 @@ export class SpexrTodoWidget extends ReactWidget {
           />
           <div className="spexr-todo__actions">
             {foldable && (
-              <button type="button" className="sl-disclosure spexr-todo__more" aria-expanded={open} onClick={() => this.toggleDetails(key)}>
+              // The line-clamp "More" toggle is not a kit disclosure: React keeps writing its expanded state.
+              <button type="button" className="sl-disclosure spexr-todo__more" {...{ "aria-expanded": open }} onClick={() => this.toggleDetails(key)}>
                 {open ? "Less" : "More"}
               </button>
             )}

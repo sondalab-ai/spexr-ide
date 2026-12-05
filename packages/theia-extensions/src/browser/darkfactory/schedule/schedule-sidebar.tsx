@@ -14,7 +14,8 @@ import {
   type ValidationProblem,
 } from "../../../common/schedule/schedule-types.js";
 import { validateSchedule } from "../../../common/schedule/schedule-validate.js";
-import { patchLoop, withCheck, withCheckTimeout, withLoop, withMaxIterations } from "./loop-edit.js";
+import { closeDisclosure, openDisclosure } from "@spexr/ui-kit/motion";
+import { DEFAULT_LOOP, patchLoop, withCheck, withCheckTimeout, withLoop, withMaxIterations } from "./loop-edit.js";
 import {
   bandsOf,
   duplicateSchedule,
@@ -84,6 +85,34 @@ export interface ScheduleSidebarProps {
   onClose(): void;
 }
 
+/** The id of a task's editor panel, which its edit button controls. */
+function editorId(scheduleId: string, taskId: string): string {
+  return `spexr-sched-${scheduleId}-${taskId}-editor`;
+}
+
+/**
+ * Opens or closes a panel that stays mounted with the kit disclosure motion,
+ * which writes the trigger's aria-expanded and the panel's hidden. With no
+ * trigger on screen (the edit buttons are gone while a run is on) the panel
+ * is only hidden or shown; a failed motion still lands on the end state.
+ */
+function fold(trigger: HTMLElement | null | undefined, panel: HTMLElement | null | undefined, open: boolean): void {
+  if (!panel) return;
+  if (!trigger) {
+    panel.hidden = !open;
+    return;
+  }
+  const settle = (): void => {
+    panel.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  };
+  try {
+    void Promise.resolve(open ? openDisclosure(trigger) : closeDisclosure(trigger)).catch(settle);
+  } catch {
+    settle();
+  }
+}
+
 /** The plant schedule pane: pick a schedule, see its tasks by layer, run it. */
 export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   const [selectedId, setSelectedId] = React.useState<string | undefined>(
@@ -128,6 +157,10 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
   const rowBtnRefs = React.useRef(new Map<string, HTMLButtonElement>());
   // Whichever "Add a task" button is showing: where focus goes once a removed task's editor is gone.
   const addTaskBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  // Each row's edit button and task editor, and the task whose editor is open.
+  const editBtnRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const editorRefs = React.useRef(new Map<string, HTMLDivElement>());
+  const shownEditorRef = React.useRef<string | undefined>(undefined);
   // Only worth requesting a focus recovery while focus is still somewhere we
   // can reason about: inside the sidebar (about to unmount) or already
   // reverted to the body. If it's already elsewhere — a card the wall just
@@ -302,6 +335,18 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
     edit({ ...schedule, tasks: [...schedule.tasks, t] });
     setEditing(t.id);
   };
+  // Every task's editor stays mounted, hidden while folded; the kit disclosure
+  // motion opens the one being edited and closes the one left.
+  const openEditor = editing !== undefined && !running ? editing : undefined;
+  React.useLayoutEffect(() => {
+    const prev = shownEditorRef.current;
+    if (prev === openEditor) return;
+    if (prev !== undefined) fold(editBtnRefs.current.get(prev), editorRefs.current.get(prev), false);
+    const panel = openEditor !== undefined ? editorRefs.current.get(openEditor) : undefined;
+    // An editor not mounted yet is opened on a later render, once it is.
+    shownEditorRef.current = panel ? openEditor : undefined;
+    if (panel) fold(editBtnRefs.current.get(openEditor!), panel, true);
+  });
 
   return (
     <aside ref={sidebarRootRef} className="spexr-sched" style={{ width: p.width }} aria-label="Plant schedule">
@@ -371,7 +416,8 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                 requestAnimationFrame(() => deleteKeepBtnRef.current?.focus());
               }}
               disabled={running}
-              aria-expanded={confirmDelete && !running}
+              // The inline delete confirm is not a kit disclosure: React keeps writing its expanded state.
+              {...{ "aria-expanded": confirmDelete && !running }}
               aria-label="Delete this schedule"
               title="Delete this schedule"
             >
@@ -595,27 +641,37 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                           )}
                           {!running && (
                             <button
+                              ref={(el) => {
+                                if (el) {
+                                  editBtnRefs.current.set(row.id, el);
+                                  // The kit helper owns aria-expanded; a freshly mounted button only states where the editor is.
+                                  if (!el.hasAttribute("aria-expanded")) el.setAttribute("aria-expanded", String(shownEditorRef.current === row.id));
+                                } else editBtnRefs.current.delete(row.id);
+                              }}
                               className="sl-icon-btn sl-fx-glass sl-fx-glass--pane sl-fx-press"
                               onClick={() => setEditing(editing === row.id ? undefined : row.id)}
                               aria-label={`Edit ${row.name}`}
-                              aria-expanded={editing === row.id}
+                              aria-controls={editorId(schedule.id, row.id)}
                             >
                               <i className="codicon codicon-edit" />
                             </button>
                           )}
                         </span>
-                        {editing === row.id && !running && (
-                          <TaskEditor
-                            task={schedule.tasks.find((t) => t.id === row.id)!}
-                            schedule={schedule}
-                            projects={p.projects}
-                            configs={p.configs}
-                            problems={problems.filter((x) => x.task === row.id)}
-                            onChange={updateTask}
-                            onBlur={flush}
-                            onRemove={() => removeTask(row.id)}
-                          />
-                        )}
+                        <TaskEditor
+                          id={editorId(schedule.id, row.id)}
+                          panelRef={(el) => {
+                            if (el) editorRefs.current.set(row.id, el);
+                            else editorRefs.current.delete(row.id);
+                          }}
+                          task={schedule.tasks.find((t) => t.id === row.id)!}
+                          schedule={schedule}
+                          projects={p.projects}
+                          configs={p.configs}
+                          problems={problems.filter((x) => x.task === row.id)}
+                          onChange={updateTask}
+                          onBlur={flush}
+                          onRemove={() => removeTask(row.id)}
+                        />
                       </li>
                     ))}
                   </ol>
@@ -638,6 +694,9 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
 }
 
 function TaskEditor(p: {
+  /** The panel's id, which the row's edit button controls. */
+  id: string;
+  panelRef(el: HTMLDivElement | null): void;
   task: ScheduleTask;
   schedule: Schedule;
   projects: readonly { path: string; name: string }[];
@@ -657,6 +716,20 @@ function TaskEditor(p: {
   React.useEffect(() => {
     if (t.loop) lastLoopRef.current = t.loop;
   }, [t.loop]);
+  // The loop settings stay mounted, hidden while the loop is off; the kit
+  // disclosure motion follows the switch. While off they show what switching
+  // it back on restores.
+  const loop = t.loop ?? lastLoopRef.current ?? DEFAULT_LOOP;
+  const loopOn = !!t.loop;
+  const loopId = `${p.id}-loop`;
+  const loopSwitchRef = React.useRef<HTMLInputElement | null>(null);
+  const loopPanelRef = React.useRef<HTMLFieldSetElement | null>(null);
+  const loopShownRef = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (loopShownRef.current === loopOn) return;
+    loopShownRef.current = loopOn;
+    fold(loopSwitchRef.current, loopPanelRef.current, loopOn);
+  }, [loopOn]);
   const problem = (field: string): string | undefined =>
     p.problems.find((x) => x.field === field)?.message;
   const set = (patch: Partial<ScheduleTask>): void => p.onChange({ ...t, ...patch });
@@ -708,7 +781,8 @@ function TaskEditor(p: {
     </label>
   );
   return (
-    <div className="spexr-sched__editor" onBlur={p.onBlur}>
+    // Mounted while folded: React sets hidden only on mount, the kit helper toggles it after.
+    <div id={p.id} ref={p.panelRef} className="spexr-sched__editor" hidden onBlur={p.onBlur}>
       {field(
         "Name",
         "name",
@@ -827,17 +901,23 @@ function TaskEditor(p: {
       )}
       <label className="sl-switch spexr-sched__loop-switch">
         <input
+          ref={(el) => {
+            loopSwitchRef.current = el;
+            // The kit helper owns aria-expanded; this only states the closed start.
+            if (el && !el.hasAttribute("aria-expanded")) el.setAttribute("aria-expanded", String(loopShownRef.current));
+          }}
           type="checkbox"
           role="switch"
           className="sl-switch__input"
-          checked={!!t.loop}
+          checked={loopOn}
+          aria-controls={loopId}
           onChange={(e) => p.onChange(withLoop(t, e.target.checked, lastLoopRef.current))}
         />
         <span className="sl-switch__track" aria-hidden="true" />
         <span className="sl-switch__label">Loop until converged</span>
       </label>
-      {t.loop && (
-        <fieldset className="spexr-sched__loop">
+      {/* Mounted while the loop is off: React sets hidden only on mount, the kit helper toggles it after. */}
+      <fieldset id={loopId} ref={loopPanelRef} className="spexr-sched__loop" hidden>
           <legend className="spexr-sched__sr">Loop settings</legend>
           {field(
             "Stop criteria",
@@ -846,7 +926,7 @@ function TaskEditor(p: {
               className="sl-field__input"
               aria-invalid={invalid("loop.stopCriteria")}
               rows={3}
-              value={t.loop.stopCriteria}
+              value={loop.stopCriteria}
               placeholder="All tests pass and the linter is clean."
               onChange={(e) => p.onChange(patchLoop(t, { stopCriteria: e.target.value }))}
             />,
@@ -858,7 +938,7 @@ function TaskEditor(p: {
               className="sl-field__input"
               aria-invalid={invalid("loop.followUp")}
               rows={3}
-              value={t.loop.followUp}
+              value={loop.followUp}
               onChange={(e) => p.onChange(patchLoop(t, { followUp: e.target.value }))}
             />,
           )}
@@ -871,7 +951,7 @@ function TaskEditor(p: {
               type="number"
               min={1}
               max={MAX_ITERATIONS}
-              value={t.loop.maxIterations}
+              value={loop.maxIterations}
               onChange={(e) => p.onChange(withMaxIterations(t, e.target.value))}
             />,
           )}
@@ -881,7 +961,7 @@ function TaskEditor(p: {
             <input
               className="sl-field__input spexr-sched__mono"
               aria-invalid={invalid("loop.check")}
-              value={t.loop.check ?? ""}
+              value={loop.check ?? ""}
               placeholder="pnpm test"
               aria-describedby={`${t.id}-loop-check-hint`}
               onChange={(e) => p.onChange(withCheck(t, e.target.value))}
@@ -893,7 +973,7 @@ function TaskEditor(p: {
             give full paths, or start with <code className="spexr-sched__mono">source ~/.zshrc &amp;&amp;</code>.
             Placeholders are not filled in here.
           </p>
-          {t.loop.check !== undefined &&
+          {loop.check !== undefined &&
             field(
               "Check timeout (seconds)",
               "loop.checkTimeoutSec",
@@ -903,7 +983,7 @@ function TaskEditor(p: {
                 type="number"
                 min={1}
                 max={MAX_CHECK_TIMEOUT_SEC}
-                value={t.loop.checkTimeoutSec ?? ""}
+                value={loop.checkTimeoutSec ?? ""}
                 placeholder={String(DEFAULT_CHECK_TIMEOUT_SEC)}
                 onChange={(e) => p.onChange(withCheckTimeout(t, e.target.value))}
               />,
@@ -914,7 +994,6 @@ function TaskEditor(p: {
             </p>
           )}
         </fieldset>
-      )}
       <fieldset className="spexr-sched__needs">
         <legend className="sl-field__label">Waits for</legend>
         {needs.length === 0 ? (
