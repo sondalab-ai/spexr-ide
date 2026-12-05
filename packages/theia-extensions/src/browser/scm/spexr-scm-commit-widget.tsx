@@ -5,6 +5,7 @@ import { ContextMenuRenderer } from "@theia/core/lib/browser";
 import { ScmCommitWidget } from "@theia/scm/lib/browser/scm-commit-widget";
 import type { ScmInput } from "@theia/scm/lib/browser/scm-input";
 import { GitCommands } from "./git-commands-contribution.js";
+import { SwapIcon } from "../motion/swap-content.js";
 
 /**
  * Theia's commit widget with the "write this for me" action inside the message
@@ -36,10 +37,8 @@ export class SpexrScmCommitWidget extends ScmCommitWidget {
           disabled={this.generating}
           onClick={() => void this.generate()}
         >
-          <i
-            className={
-              this.generating ? "codicon codicon-loading codicon-modifier-spin" : "codicon codicon-sparkle"
-            }
+          <SwapIcon
+            icon={this.generating ? "codicon codicon-loading codicon-modifier-spin" : "codicon codicon-sparkle"}
           />
         </button>
       </div>

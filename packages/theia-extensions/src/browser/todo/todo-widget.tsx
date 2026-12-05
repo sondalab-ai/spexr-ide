@@ -15,6 +15,7 @@ import { isFoldable, renderBlock, renderInline, todoBody } from "./todo-markdown
 import type { TodoHandoff } from "./todo-handoff.js";
 import { TodoAddForm } from "./todo-add-form.js";
 import { PanelHead } from "../views/panel-head.js";
+import { SwapIcon, SwapText } from "../motion/swap-content.js";
 
 /** The file the view reads, at the root of each workspace folder. */
 const TODO_FILE = "TODO.md";
@@ -222,7 +223,7 @@ export class SpexrTodoWidget extends ReactWidget {
                   this.update();
                 }}
               >
-                Done ({done})
+                Done (<SwapText value={done} />)
               </button>
               {this.showDone &&
                 this.files.map((file) => (
@@ -279,7 +280,7 @@ export class SpexrTodoWidget extends ReactWidget {
             title="Hand this item to the agent; the local model picks the expert best suited to it"
             onClick={() => void this.workOn(file, item)}
           >
-            <i className={`codicon ${sending ? "codicon-loading codicon-modifier-spin" : "codicon-sparkle"}`} />
+            <SwapIcon icon={`codicon ${sending ? "codicon-loading codicon-modifier-spin" : "codicon-sparkle"}`} />
             {sending ? "Sending…" : "Work on this"}
           </button>
         )}
