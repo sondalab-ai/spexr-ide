@@ -1,0 +1,30 @@
+id: CDR-0005
+type: feature
+title: Dialogs dissolve in and out with the kit dialog motion
+intent: Add a shared dialog-motion helper (new file under `packages/theia-extensions/src/browser/dialogs/`) that calls `dissolveIn(block,'dialog')` on open and awaits `dissolveOut(block,'dialog')` on the `.dialogBlock` before `super.close()` disposes, importing from `@spexr/ui-kit/motion`. Apply it in `SpexrAboutDialog` (`about/spexr-about-dialog.tsx`) and in a new `SpexrConfirmDialog` extending Theia's `ConfirmDialog`. Replace `new ConfirmDialog` with `new SpexrConfirmDialog` at all call sites in `commands/spexr-commands-contribution.ts` (7), `scm/git-commands-contribution.ts` (3), `search/smart-search-widget.tsx` (1) and `views/spec-workflow-stepper.tsx` (1). The confirm result stays the same, resolved after the out phase.
+rationale: Requested in https://github.com/sondalab-ai/spexr-ide/issues/127
+scope:
+  - packages/theia-extensions/src/browser/dialogs/**
+  - packages/theia-extensions/src/browser/about/**
+  - packages/theia-extensions/src/browser/commands/spexr-commands-contribution.ts
+  - packages/theia-extensions/src/browser/scm/git-commands-contribution.ts
+  - packages/theia-extensions/src/browser/search/smart-search-widget.tsx
+  - packages/theia-extensions/src/browser/views/spec-workflow-stepper.tsx
+constraints: []
+acceptance_criteria:
+  - Opening a SpexrAboutDialog or SpexrConfirmDialog calls dissolveIn(block,'dialog') on the .dialogBlock.
+  - close() awaits dissolveOut(block,'dialog') and only then calls super.close() to dispose.
+  - Under reduced motion the dialog opens and closes at once, without waiting.
+  - SpexrConfirmDialog resolves with the same accept/cancel value as ConfirmDialog, after the out phase.
+  - Each listed call site constructs SpexrConfirmDialog and none of them constructs ConfirmDialog.
+  - The open/close logic is implemented once and shared by both dialogs.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#127
+side_effects:
+  - none
+rollback_plan: Revert the commit; call sites return to Theia's ConfirmDialog and the About dialog to its previous behavior.
+author: assessor
+created_at: "2026-12-05T15:37:17.802Z"
