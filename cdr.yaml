@@ -1,0 +1,36 @@
+id: CDR-0007
+type: feature
+title: Folding panels and stepper tooltip use the kit disclosure and tooltip motion
+intent: 'Make the Done list in `todo/todo-widget.tsx`, the task editor and loop section in `darkfactory/schedule/schedule-sidebar.tsx` open and close with the kit''s `openDisclosure`/`closeDisclosure`/`toggleDisclosure`: keep each panel mounted with `hidden`, link it to its button with `aria-controls`, and let the helper (not React) own `aria-expanded`. Make the tooltip in `views/spec-workflow-stepper.tsx` stay mounted with `hidden` and use `openTooltip`/`closeTooltip`. In `views/welcome-splash.tsx`, the What''s New dismiss awaits `dissolveOut(el, ''disclosure'')` before the card is removed. Remove the hand-rolled unfold and the tooltip keyframe fade from `style/spexr.css`. `packages/ui-kit/src/motion.ts` currently re-exports only dissolveIn, dissolveOut, mountThinking, revealBlocks and swapContent, so it must also re-export the disclosure and tooltip helpers from `@sondalab/ui-kit/motion.js` (kit 0.46.0). All paths are under `packages/theia-extensions/src/browser/` except `motion.ts`.'
+rationale: 'The current code unmounts these panels and fades the tooltip with CSS keyframes. The kit motion helpers need the elements to stay in the DOM with `hidden`. The issue''s dependency (exposing the motion module) is only partly in place: the disclosure and tooltip helpers are not yet re-exported.'
+scope:
+  - packages/ui-kit/src/motion.ts
+  - packages/theia-extensions/src/browser/todo/todo-widget.tsx
+  - packages/theia-extensions/src/browser/darkfactory/schedule/schedule-sidebar.tsx
+  - packages/theia-extensions/src/browser/views/spec-workflow-stepper.tsx
+  - packages/theia-extensions/src/browser/views/welcome-splash.tsx
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/theia-extensions/src/browser/**/*.test.ts
+  - packages/theia-extensions/src/browser/**/*.test.tsx
+constraints:
+  - Only one of React and the kit helper may write aria-expanded.
+  - Do not change the "More" line-clamp toggles in todo-widget.tsx and agent-tile.tsx, the darkfactory group toggles or the agent pane tools fold.
+  - Do not run pnpm format repo-wide.
+acceptance_criteria:
+  - Opening a folding panel (Done list, task editor, loop section) sets aria-expanded="true" on its button and shows the panel; closing sets "false" and the panel is hidden after the out phase.
+  - Each folding panel stays mounted when closed (has the hidden attribute) and its button's aria-controls matches the panel id.
+  - A panel's inner state (for example an input value) is kept across close and open.
+  - The stepper tooltip stays in the DOM with hidden when not shown, and its hidden state is correct after openTooltip and closeTooltip complete.
+  - Dismissing the What's New card calls dissolveOut(el, 'disclosure') and the card is removed from the DOM after the out phase.
+  - The ui-kit motion module exports openDisclosure, closeDisclosure, toggleDisclosure, openTooltip and closeTooltip.
+  - spexr.css no longer holds the schedule unfold rules or the stepper tooltip keyframe fade; the "More" line-clamp toggles, darkfactory group toggles and the agent pane tools fold behave as before.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#129
+side_effects:
+  - none
+rollback_plan: Revert the commit; panels return to unmounting and the CSS animations return.
+author: assessor
+created_at: "2026-12-05T17:45:20.146Z"
