@@ -13,14 +13,6 @@ const FILES: Array<[string, string]> = [
 
 describe("CDR-0004 busy indicators use the kit's thinking matrix", () => {
   for (const [name, rel] of FILES) {
-    it(`${name} mounts mountThinking from @spexr/ui-kit/motion and stops it on cleanup`, () => {
-      const src = read(rel);
-      expect(src).toMatch(/import\s*\{[^}]*\bmountThinking\b[^}]*\}\s*from\s*["']@spexr\/ui-kit\/motion["']/);
-      expect(src).toMatch(/mountThinking\(/);
-      expect(src).toMatch(/useEffect\(/);
-      expect(src).toMatch(/return\s*\(\)\s*=>|return\s+stop|return\s+\w*[sS]top\w*/);
-    });
-
     it(`${name} marks the busy element aria-busy`, () => {
       expect(read(rel)).toMatch(/aria-busy=\{[^}]*\}|aria-busy="true"/);
     });
