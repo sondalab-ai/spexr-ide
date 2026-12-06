@@ -1,0 +1,23 @@
+id: CDR-0013
+type: chore
+title: Mark ensure-electron-dist as a temporary workaround and track the root cause separately
+intent: 'The workaround for issue #22 is already in the repo: `scripts/ensure-electron-dist.js` runs as `postinstall` (`package.json:14`). Per the answer, keep it. Edit only the header comment of `scripts/ensure-electron-dist.js` to say it is a temporary workaround for an unexplained empty `node_modules/electron/dist` on macOS arm64 (issue #22). The comment should also say that the script and the postinstall hook should go once extraction works unaided. The root-cause investigation moves to a separate follow-up issue, which needs a macOS arm64 machine.'
+rationale: Requested in https://github.com/sondalab-ai/spexr-ide/issues/22
+scope:
+  - scripts/ensure-electron-dist.js
+constraints: []
+acceptance_criteria:
+  - Running `node scripts/ensure-electron-dist.js` with `dist/version` matching the installed electron version still does nothing and exits 0.
+  - With no cached archive present and `dist` missing, the script still only warns and exits 0, so it never blocks an install.
+  - When `dist` is missing and a cached archive exists, the script still re-extracts `dist` and writes `path.txt`.
+  - The `postinstall` script in `package.json` is unchanged.
+risk:
+  declared: trivial
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#22
+side_effects:
+  - none
+rollback_plan: Revert the commit; only a comment changes.
+author: assessor
+created_at: "2026-12-06T10:58:10.492Z"
