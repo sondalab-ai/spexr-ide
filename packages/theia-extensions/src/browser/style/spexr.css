@@ -3930,6 +3930,7 @@ code {
   display: flex;
   flex-direction: column;
   margin-top: var(--sl-space-3);
+  padding-bottom: 12.5rem;
 }
 
 .spexr-workflow {
