@@ -1,0 +1,25 @@
+id: CDR-0011
+type: chore
+title: Whitespace-independent CSS test helper; convert menu-keycaps and bottom-panel-style tests
+intent: 'Add a shared test helper (e.g. `packages/theia-extensions/src/browser/theme/css-test-util.ts`) that reads a CSS file, normalizes whitespace and comments, and returns a rule''s declarations by selector (selectors and declarations compared, not raw text; selectors that wrap across lines still match). Use it in `rule()` and the `css.toContain(...)` checks of `src/browser/theme/bottom-panel-style.test.ts`. Rewrite the ''the menu factory'' describe in `src/browser/shell/menu-keycaps.test.ts` so it checks behavior of `KeycapMenuRenderer` and `SpexrElectronMainMenuFactory` in `menu-keycaps-factory.ts` (the renderer''s `formatShortcut` returns keycaps; the factory''s `createMenuWidget` passes the keycap renderer unless the options carry their own) instead of matching source text. No production code or CSS changes. This is the first step of #133; the other tests go to follow-ups.'
+rationale: 86 test files read files from disk, too many to convert in one reviewable change. The helper and the two examples named in the issue set the pattern for the rest.
+scope:
+  - packages/theia-extensions/src/browser/theme/css-test-util.ts
+  - packages/theia-extensions/src/browser/theme/bottom-panel-style.test.ts
+  - packages/theia-extensions/src/browser/shell/menu-keycaps.test.ts
+constraints: []
+acceptance_criteria:
+  - Every bottom-panel-style.test.ts assertion still passes on the current spexr.css, and still passes when the same CSS is reformatted (selectors wrapped across lines, declarations split or joined).
+  - The CSS helper returns the same declarations for a rule written on one line and for the same rule reformatted over several lines.
+  - menu-keycaps.test.ts no longer reads menu-keycaps-factory.ts as text; it builds the factory with a fake parent and asserts the menu widget is created with the keycap renderer, and that an options.renderer given by the caller is kept.
+  - Production sources and spexr.css are unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#133
+side_effects:
+  - none
+rollback_plan: Revert the commit; only test files and a test helper change.
+author: assessor
+created_at: "2026-12-06T08:29:03.363Z"
