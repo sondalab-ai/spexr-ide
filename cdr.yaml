@@ -1,0 +1,26 @@
+id: CDR-0014
+type: feature
+title: Replace remaining codicon spinners with the kit's mountThinking
+intent: 'Four busy indicators still use `codicon-modifier-spin`: the rescan button in `agent-tile.tsx` (launcher refresh, ~line 1059), the nav loading icon in `CardBrowserPane` (`darkfactory/card-browser-pane.tsx`, ~line 133), the generate button in `spexr-scm-commit-widget.tsx` (~line 41), and the send button in `todo/todo-widget.tsx` (~line 298). Four files (`agent-tile.tsx`, `darkfactory-wall-widget.tsx`, `smart-search-widget.tsx`, `agent-pane/agent-pane-view.tsx`) each define their own copy of a `Thinking` component that runs `mountThinking` from `@spexr/ui-kit/motion` in an effect and stops it on cleanup. Move that component into one shared module, use it in the four copies and in the four spinner sites, and mark each busy control `aria-busy` while busy. The thinking indicator shows only while busy and is stopped when the busy state ends or the component unmounts.'
+rationale: CDR-0004 replaced five indicators; these four were left. The helper is copied in four files, so a shared component avoids adding four more copies.
+scope:
+  - packages/theia-extensions/src/browser/**
+constraints: []
+acceptance_criteria:
+  - Rendering the shared Thinking component yields a span with class spexr-thinking and aria-hidden=true.
+  - Rendering the agent-tile launcher with refreshing=true shows the thinking indicator and aria-busy=true on the rescan button; with refreshing=false it shows the refresh icon and no indicator.
+  - Rendering CardBrowserPane with nav.loading=true shows the thinking indicator and aria-busy=true; with loading=false it shows the refresh icon.
+  - Rendering the SCM commit widget while generating shows the thinking indicator and aria-busy=true on the generate button; when not generating it shows the sparkle icon.
+  - Rendering the todo send button while sending shows the thinking indicator and aria-busy=true; when idle it shows the sparkle icon.
+  - When mounted in a DOM, the shared component calls mountThinking once on its element and calls the returned stop function when it unmounts or when the busy state ends.
+  - No rendered output of these four components contains the class codicon-modifier-spin.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#136
+side_effects:
+  - none
+rollback_plan: Revert the commit; the codicon spinners and the per-file Thinking copies return.
+author: assessor
+created_at: "2026-12-06T18:52:06.503Z"
