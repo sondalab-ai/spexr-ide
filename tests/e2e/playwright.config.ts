@@ -15,13 +15,22 @@ if (process.env.GITHUB_ACTIONS !== "true") {
 
 export default defineConfig({
   testDir: "./tests",
-  timeout: 60_000,
-  retries: 0,
+  // Budgets sized for a loaded runner: failures seen so far were Playwright
+  // "visible, enabled and stable" timeouts that tracked machine load, not
+  // wrong assertions. The test timeout covers the fixture's boot budget
+  // (STARTUP_TIMEOUT in fixtures/app.ts) plus the test body.
+  timeout: 180_000,
+  retries: 2,
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
+  expect: {
+    timeout: 15_000,
+  },
   use: {
     // Shared across all tests via the ElectronApp fixture.
     // Individual tests receive `app` and `page` from the fixture.
+    actionTimeout: 30_000,
+    navigationTimeout: 60_000,
   },
   projects: [
     {

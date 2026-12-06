@@ -1,0 +1,25 @@
+id: CDR-0010
+type: chore
+title: 'Make the e2e suite tolerate machine load: longer budgets and retries'
+intent: 'Raise the load tolerance of the Playwright/Electron suite. In `tests/e2e/playwright.config.ts` (`defineConfig`), raise `timeout` from 60_000 and set `retries` above 0 (for example 2), and add an `expect.timeout` and `use.actionTimeout` / `navigationTimeout` large enough for a loaded machine. In `tests/e2e/fixtures/app.ts`, give the `app` and `page` fixtures a shared, larger startup budget: the 30_000 ms waits for `.theia-ApplicationShell`, `#theia-statusBar` and `body[data-spexr-layout-ready]`, and the `electron.launch` timeout. Also give `openPanelTab` and `waitForSpecList` more headroom. The readiness gate (`body[data-spexr-layout-ready]`) already exists, so the fixed waits left are the 1_000 ms `waitForTimeout` in `page` and the 2_000 ms one in `createSpecViaUI`. Replace those with waits on an observable condition where one is easy to find. Keep the GitHub Actions guard unchanged. No product code changes.'
+rationale: 'Every reported failure is a Playwright ''visible, enabled and stable'' timeout that tracks machine load, not a wrong assertion. The config has `retries: 0` and a 60 s timeout. The fixture boot waits are fixed at 30 s, and a loaded machine blows through them.'
+scope:
+  - tests/e2e/playwright.config.ts
+  - tests/e2e/fixtures/app.ts
+constraints: []
+acceptance_criteria:
+  - The e2e config still throws at load when GITHUB_ACTIONS is not 'true'.
+  - The `app` fixture still launches the same Electron main with the same args, cwd and env, and still refuses to run off a GitHub Actions runner.
+  - The `page` fixture still waits for `.theia-ApplicationShell`, `#theia-statusBar` and `body[data-spexr-layout-ready]` before it hands the page to a test.
+  - 'The test directory, `testMatch`, `workers: 1` and the reporters in the config are unchanged.'
+  - The selectors in `sel`, `activateTab` and `openSpecView` behave the same, and a visible panel is still returned immediately.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#14
+side_effects:
+  - config
+rollback_plan: Revert the commit; the config and fixture return to timeout 60_000, retries 0 and the 30 s fixture waits.
+author: assessor
+created_at: "2026-12-06T08:20:46.008Z"
