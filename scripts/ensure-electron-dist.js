@@ -1,8 +1,13 @@
 #!/usr/bin/env node
-// Repairs node_modules/electron/dist when Electron's own installer leaves it
-// empty. See https://github.com/sondalab-ai/spexr-ide/issues/22: the archive
-// downloads and verifies, but extraction silently produces a single licence
-// file, so `theia build` dies reading dist/version. Runs as postinstall.
+// TEMPORARY WORKAROUND for an unexplained empty node_modules/electron/dist on
+// macOS arm64 (https://github.com/sondalab-ai/spexr-ide/issues/22): the
+// archive downloads and verifies, but extraction silently produces a single
+// licence file, so `theia build` dies reading dist/version. The root cause is
+// not known yet; it is tracked in a separate follow-up issue.
+//
+// This script re-extracts dist from Electron's download cache. It runs as the
+// `postinstall` hook in package.json. Remove both this script and that
+// postinstall hook once Electron's own extraction works unaided.
 // Run by hand: node scripts/ensure-electron-dist.js
 
 const fs = require("fs");
