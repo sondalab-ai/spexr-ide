@@ -28,19 +28,7 @@ import { readConfigDirChoice, writeConfigDirChoice } from "./new-session-config.
 import type { WallLayout } from "./wall-layout.js";
 import { CardBrowserPane, type CardBrowserProps } from "./card-browser-pane.js";
 import { clampSplit, readSplitRatio, writeSplitRatio } from "./card-browser.js";
-import { mountThinking } from "@spexr/ui-kit/motion";
-
-/** The kit's thinking matrix while a summary is on its way; its cells go when the summary lands. */
-const Thinking: React.FC = () => {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const stop = mountThinking(el);
-    return stop;
-  }, []);
-  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
-};
+import { Thinking } from "../motion/thinking.js";
 import { CARD_KEY_ATTRIBUTE } from "./card-link-target.js";
 import { attachWidget, detachWidget, redrawShownTerminal } from "../terminal/terminal-attach.js";
 import { LUMINO_ATTACH_OPS } from "../terminal/lumino-attach-ops.js";
@@ -1055,8 +1043,9 @@ export function NewSessionLauncher(props: {
           disabled={refreshing}
           title="Rescan for agent sessions started outside SPEXR"
           aria-label="Rescan agent sessions"
+          aria-busy={refreshing ? true : undefined}
         >
-          <i className={`codicon codicon-refresh${refreshing ? " codicon-modifier-spin" : ""}`} />
+          {refreshing ? <Thinking /> : <i className="codicon codicon-refresh" />}
         </button>
       </div>
       <div className="spexr-df-launcher__controls">

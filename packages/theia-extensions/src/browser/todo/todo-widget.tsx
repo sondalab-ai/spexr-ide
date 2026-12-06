@@ -15,7 +15,8 @@ import { isFoldable, renderBlock, renderInline, todoBody } from "./todo-markdown
 import type { TodoHandoff } from "./todo-handoff.js";
 import { TodoAddForm } from "./todo-add-form.js";
 import { PanelHead } from "../views/panel-head.js";
-import { SwapIcon, SwapText } from "../motion/swap-content.js";
+import { SwapText } from "../motion/swap-content.js";
+import { Thinking } from "../motion/thinking.js";
 import { toggleDisclosure } from "@spexr/ui-kit/motion";
 
 /** The file the view reads, at the root of each workspace folder. */
@@ -292,10 +293,11 @@ export class SpexrTodoWidget extends ReactWidget {
           <button
             className="sl-btn sl-btn--ghost sl-btn--sm spexr-todo__work"
             disabled={sending}
+            aria-busy={sending ? true : undefined}
             title="Hand this item to the agent; the local model picks the expert best suited to it"
             onClick={() => void this.workOn(file, item)}
           >
-            <SwapIcon icon={`codicon ${sending ? "codicon-loading codicon-modifier-spin" : "codicon-sparkle"}`} />
+            {sending ? <Thinking /> : <i className="codicon codicon-sparkle" aria-hidden="true" />}
             {sending ? "Sending…" : "Work on this"}
           </button>
         )}

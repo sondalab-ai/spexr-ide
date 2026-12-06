@@ -42,7 +42,6 @@ import { SpexrProjectSwitchService } from "../project/spexr-project-switch-servi
 import { parseLaunchProfiles } from "../../common/claude-launch-profiles.js";
 import { SPEXR_CLAUDE_LAUNCH_PROFILES_PREFERENCE } from "../preferences/spexr-preferences.js";
 import { normalizeProjectPath } from "../project/project-switch-targets.js";
-import { mountThinking } from "@spexr/ui-kit/motion";
 import {
   sortTiles,
   groupTiles,
@@ -87,18 +86,7 @@ import { AGENTS_TAB_ICON, agentsTabLabel } from "./agents-tab-title.js";
 import { Backdrop } from "../backdrop/backdrop.js";
 import { WorkingHold } from "./working-hold.js";
 import { SwapText } from "../motion/swap-content.js";
-
-/** The kit's thinking matrix while the wall scans or searches; its cells go when the wait ends. */
-const WallThinking: React.FC = () => {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const stop = mountThinking(el);
-    return stop;
-  }, []);
-  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
-};
+import { Thinking } from "../motion/thinking.js";
 
 /** Why a scheduled run is refused in Restricted Mode. */
 const SCHEDULE_UNTRUSTED = "Trust this workspace to run scheduled tasks.";
@@ -1416,7 +1404,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     if (!this.loaded) {
       return (
         <div className="spexr-df-loading" aria-busy="true">
-          <WallThinking />
+          <Thinking />
           Scanning agent sessions…
         </div>
       );
@@ -1514,7 +1502,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
                 {this.search.active && (
                   <span className="spexr-df-search__slot" aria-busy={this.search.pending ? true : undefined}>
                     {this.search.pending ? (
-                      <WallThinking />
+                      <Thinking />
                     ) : (
                       <button
                         className="sl-icon-btn spexr-df-search__clear sl-fx-glass sl-fx-glass--pane sl-fx-press"

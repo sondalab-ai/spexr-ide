@@ -1,7 +1,7 @@
 import * as React from "@theia/core/shared/react";
 import type { SessionLink } from "../../common/darkfactory-protocol.js";
 import { normalizeAddress, type CardBrowserState } from "./card-browser.js";
-import { SwapIcon } from "../motion/swap-content.js";
+import { Thinking } from "../motion/thinking.js";
 
 /** What a card needs to host its browser (spec 0016). */
 export interface CardBrowserProps {
@@ -128,9 +128,10 @@ export function CardBrowserPane(props: CardBrowserProps): React.ReactElement {
           className="sl-icon-btn spexr-df-browser__icon sl-fx-glass sl-fx-glass--pane sl-fx-press"
           title="Reload"
           disabled={!state.request}
+          aria-busy={nav.loading ? true : undefined}
           onClick={() => view.current?.reload()}
         >
-          <SwapIcon icon={`codicon ${nav.loading ? "codicon-loading codicon-modifier-spin" : "codicon-refresh"}`} />
+          {nav.loading ? <Thinking /> : <i className="codicon codicon-refresh" />}
         </button>
         <form className="spexr-df-browser__address" onSubmit={submit}>
           <input

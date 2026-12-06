@@ -5,7 +5,7 @@ import { ContextMenuRenderer } from "@theia/core/lib/browser";
 import { ScmCommitWidget } from "@theia/scm/lib/browser/scm-commit-widget";
 import type { ScmInput } from "@theia/scm/lib/browser/scm-input";
 import { GitCommands } from "./git-commands-contribution.js";
-import { SwapIcon } from "../motion/swap-content.js";
+import { Thinking } from "../motion/thinking.js";
 
 /**
  * Theia's commit widget with the "write this for me" action inside the message
@@ -20,7 +20,7 @@ export class SpexrScmCommitWidget extends ScmCommitWidget {
   @inject(CommandRegistry)
   private readonly commands!: CommandRegistry;
 
-  /** True while the local model is writing: the action spins and refuses re-entry. */
+  /** True while the local model is writing: the action shows it is busy and refuses re-entry. */
   private generating = false;
 
   constructor(@inject(ContextMenuRenderer) contextMenuRenderer: ContextMenuRenderer) {
@@ -35,11 +35,10 @@ export class SpexrScmCommitWidget extends ScmCommitWidget {
           className="sl-icon-btn spexr-scm-input__generate"
           title="Write the commit message with the local model"
           disabled={this.generating}
+          aria-busy={this.generating ? true : undefined}
           onClick={() => void this.generate()}
         >
-          <SwapIcon
-            icon={this.generating ? "codicon codicon-loading codicon-modifier-spin" : "codicon codicon-sparkle"}
-          />
+          {this.generating ? <Thinking /> : <i className="codicon codicon-sparkle" />}
         </button>
       </div>
     );

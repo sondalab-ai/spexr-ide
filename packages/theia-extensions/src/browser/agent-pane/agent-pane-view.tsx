@@ -1,6 +1,6 @@
 import * as React from "react";
 import { nls } from "@theia/core/lib/common/nls";
-import { mountThinking } from "@spexr/ui-kit/motion";
+import { Thinking } from "../motion/thinking.js";
 import { PanelHead } from "../views/panel-head.js";
 import { TOOL_ROWS_SHOWN, formatDuration, inlineCode, modelFamily, plainTarget, shortId, toolIcon, visibleTools } from "./agent-pane-format.js";
 import type { AgentPaneSnapshot, PaneTool } from "../../common/agent-pane-protocol.js";
@@ -66,18 +66,6 @@ const Prose: React.FC<{ readonly text: string }> = ({ text }) => (
 
 /** The head's title: the session's name, or a placeholder until it has one. */
 const titleOf = (s: AgentPaneSnapshot): string => s.title ?? nls.localize("spexr/agentPane/untitled", "New session");
-
-/** The kit's thinking matrix, mounted while a session loads; its cells go with the component. */
-const Thinking: React.FC = () => {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const stop = mountThinking(el);
-    return stop;
-  }, []);
-  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
-};
 
 /**
  * Nothing to read: no session is selected. It points at the Sessions list

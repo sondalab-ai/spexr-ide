@@ -16,8 +16,9 @@ import { SpexrSearchServiceProxy } from "./smart-search-service.js";
 import { SpexrSearchClientDispatcher } from "./smart-search-client.js";
 import { formatScore, scoreColor, statusLabel, debounce, CATEGORY_LABELS } from "./smart-search-format.js";
 import { isPowerSaving } from "../power/power-save-dom.js";
-import { mountThinking, revealBlocks } from "@spexr/ui-kit/motion";
+import { revealBlocks } from "@spexr/ui-kit/motion";
 import { SwapText } from "../motion/swap-content.js";
+import { Thinking } from "../motion/thinking.js";
 
 const INDEXING_MESSAGES = [
   "Scanning your workspace…",
@@ -438,24 +439,12 @@ export class SmartSearchWidget extends ReactWidget {
     if (!this.aiEnabled() || this.aiTotal === 0 || this.aiDone >= this.aiTotal) return null;
     return (
       <div className="spexr-smart-search__ai-progress" aria-busy="true">
-        <AiThinking />
+        <Thinking />
         <span>Generating AI descriptions…</span>
       </div>
     );
   }
 }
-
-/** The kit's thinking matrix while descriptions generate; its cells go when the batch resolves. */
-const AiThinking: React.FC = () => {
-  const ref = React.useRef<HTMLSpanElement>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const stop = mountThinking(el);
-    return stop;
-  }, []);
-  return <span ref={ref} className="spexr-thinking" aria-hidden="true" />;
-};
 
 /**
  * A hit's description. While the AI description is generating, kit skeleton
