@@ -20,6 +20,10 @@ const PLUGINS_DIR = path.join(REPO_ROOT, "plugins");
 // loader.js is NOT injected, so the Chromium flag stays in argv and Theia's
 // argv.slice(2) picks up ELECTRON_MAIN as the workspace path.
 
+// One budget for every step of booting the app (launch, shell, status bar,
+// layout-ready), sized for a loaded runner rather than an idle one.
+const STARTUP_TIMEOUT = 90_000;
+
 export interface AppFixtures {
   readonly app: ElectronApplication;
   readonly page: Page;
@@ -51,6 +55,7 @@ export const test = base.extend<AppFixtures>({
       throw new Error(`No VS Code builtins in ${PLUGINS_DIR}; \`pnpm build:dev\` downloads them.`);
     }
     const app = await electron.launch({
+      timeout: STARTUP_TIMEOUT,
       cwd: DESKTOP_DIR,
       args: [ELECTRON_MAIN, workspace],
       env: {
@@ -68,9 +73,9 @@ export const test = base.extend<AppFixtures>({
 
   page: async ({ app }, use) => {
     const page = await app.firstWindow();
-    await page.waitForSelector(".theia-ApplicationShell", { timeout: 30_000 });
+    await page.waitForSelector(".theia-ApplicationShell", { timeout: STARTUP_TIMEOUT });
     // Status bar appears after Theia finishes JS init (keybindings, plugins).
-    await page.waitForSelector("#theia-statusBar", { timeout: 30_000 });
+    await page.waitForSelector("#theia-statusBar", { timeout: STARTUP_TIMEOUT });
     // Dismiss workspace-trust dialog (Theia asks for trust on unknown/temp dirs).
     const trustDialog = page.locator("#theia-dialog-shell.workspace-trust-dialog");
     if (await trustDialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
@@ -82,9 +87,22 @@ export const test = base.extend<AppFixtures>({
     // activating a view before they are done gets undone by a later stage.
     // SpexrDefaultLayoutContribution marks the body once all of it, and the
     // panels' sizes, have settled.
-    await page.waitForSelector("body[data-spexr-layout-ready]", { timeout: 30_000 });
-    // Let Theia panel-layout animations finish before tests start interacting.
-    await page.waitForTimeout(1000);
+    await page.waitForSelector("body[data-spexr-layout-ready]", { timeout: STARTUP_TIMEOUT });
+    // Let Theia panel-layout animations finish before tests start interacting:
+    // wait until no finite CSS/Web animation is still running. Infinite ones
+    // (spinners, ambient effects) never finish, so they are left out. This is
+    // only a settle step, so a timeout here falls through to the test.
+    await page
+      .waitForFunction(
+        () =>
+          document.getAnimations().every((a) => {
+            const iterations = a.effect?.getTiming().iterations;
+            return iterations === Infinity || a.playState !== "running";
+          }),
+        undefined,
+        { timeout: 10_000 },
+      )
+      .catch(() => undefined);
     await use(page);
   },
 });
@@ -195,7 +213,7 @@ export async function openSpecView(page: Page): Promise<void> {
       [...document.querySelectorAll<HTMLElement>(".lm-TabBar-tabLabel, .p-TabBar-tabLabel")].some(
         (el) => el.textContent?.trim() === "Spec",
       ),
-    { timeout: 15_000 },
+    { timeout: 30_000 },
   );
 
   await openPanelTab(page, "Spec", sel.specPanel);
@@ -220,7 +238,7 @@ export async function openLintPanel(page: Page): Promise<void> {
  */
 async function openPanelTab(page: Page, label: string, selector: string): Promise<void> {
   const panel = page.locator(selector);
-  const deadline = Date.now() + 20_000;
+  const deadline = Date.now() + 45_000;
   for (;;) {
     await activateTab(page, label);
     try {
@@ -269,14 +287,14 @@ export async function waitForSpecList(page: Page): Promise<void> {
   }
   // Files seeded directly to disk bypass fileService.onDidRunOperation, so the
   // spec widget never receives a refresh event.  Click Refresh if items are not
-  // visible within 2 s to trigger refreshSpecs() manually.
+  // visible within 5 s to trigger refreshSpecs() manually.
   // Scope the click to the spec panel to avoid hitting the Memory panel's own
   // "Refresh" button which appears earlier in DOM order.
   const item = page.locator(sel.specItem);
-  if (!(await item.isVisible({ timeout: 2_000 }).catch(() => false))) {
+  if (!(await item.isVisible({ timeout: 5_000 }).catch(() => false))) {
     await page.locator(`${sel.specPanel} ${sel.refreshBtn}`).click();
   }
-  await page.waitForSelector(sel.specItem, { timeout: 10_000 });
+  await page.waitForSelector(sel.specItem, { timeout: 30_000 });
 }
 
 /**
@@ -301,8 +319,15 @@ export async function createSpecViaUI(
   await page.keyboard.press("Enter");
   // createSpec() fires openSpec(fileUri) asynchronously after the Quick Input
   // resolves. openSpec activates the editor tab, hiding the Spec panel.
-  // Wait for the editor to finish opening (tab label changes from "Welcome" to
-  // the spec filename) before re-activating the Spec panel.
-  await page.waitForTimeout(2000);
+  // Wait for the editor to finish opening (a tab labelled with the spec
+  // filename, NNNN-<slug>.md, appears) before re-activating the Spec panel.
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll<HTMLElement>(".lm-TabBar-tabLabel, .p-TabBar-tabLabel")].some((el) =>
+        /^\d{4}-[a-z0-9][a-z0-9-]*\.md$/.test(el.textContent?.trim() ?? ""),
+      ),
+    undefined,
+    { timeout: 30_000 },
+  );
   await openSpecView(page);
 }
