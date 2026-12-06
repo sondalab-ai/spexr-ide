@@ -1,0 +1,29 @@
+id: CDR-0009
+type: feature
+title: Kit art on the schedule's empty task list and the welcome workflow section
+intent: 'In `packages/theia-extensions/src/browser/darkfactory/schedule/schedule-sidebar.tsx`, add `sl-art-field sl-art-field--fade-down` to the `sl-empty` div that holds "No tasks yet" (the schedule.tasks.length === 0 branch). In `packages/theia-extensions/src/browser/views/welcome-splash.tsx`, add `sl-art-horizon sl-art-horizon--dawn` to the `spexr-welcome__workflow` section, and in `packages/theia-extensions/src/browser/style/spexr.css` add `padding-bottom: 12.5rem` to the `.spexr-welcome__workflow` rule.'
+rationale: Requested in https://github.com/sondalab-ai/spexr-ide/issues/134
+scope:
+  - packages/theia-extensions/src/browser/darkfactory/schedule/schedule-sidebar.tsx
+  - packages/theia-extensions/src/browser/views/welcome-splash.tsx
+  - packages/theia-extensions/src/browser/style/spexr.css
+constraints:
+  - Use only kit CSS classes; do not load art.js.
+  - No art in panel heads (views/panel-head.tsx).
+  - Do not change other CSS rules or other widgets.
+acceptance_criteria:
+  - The schedule "No tasks yet" sl-empty element has the classes sl-empty, sl-art-field and sl-art-field--fade-down.
+  - The welcome workflow section has the classes spexr-welcome__workflow, sl-art-horizon and sl-art-horizon--dawn.
+  - 'The .spexr-welcome__workflow rule in spexr.css sets padding-bottom: 12.5rem.'
+  - The welcome splash still renders no poster (welcome-splash-art.test.ts passes).
+  - The "Lay out agent sessions" empty state keeps sl-empty--shapes and gains no art-field class.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#134
+side_effects:
+  - none
+rollback_plan: Revert the commit; it only adds class names and one CSS declaration.
+author: assessor
+created_at: "2026-12-06T07:51:31.496Z"

@@ -559,7 +559,7 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
           </div>
 
           {schedule.tasks.length === 0 ? (
-            <div className="sl-empty">
+            <div className="sl-empty sl-art-field sl-art-field--fade-down">
               <p>No tasks yet. A task is one agent session, with its own folder and prompt.</p>
               <button ref={addTaskBtnRef} className="sl-btn sl-btn--sm sl-fx-glass sl-fx-glass--pane sl-fx-press" onClick={addTask}>
                 <i className="codicon codicon-add" aria-hidden="true" /> Add a task

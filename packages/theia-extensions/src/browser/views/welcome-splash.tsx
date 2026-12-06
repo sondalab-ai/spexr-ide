@@ -276,7 +276,7 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
 
       <hr className="sl-rule sl-rule--weave spexr-welcome__weave" aria-hidden />
 
-      <section className="spexr-welcome__workflow" aria-labelledby="spexr-welcome-workflow-title">
+      <section className="spexr-welcome__workflow sl-art-horizon sl-art-horizon--dawn"aria-labelledby="spexr-welcome-workflow-title">
         <header className="spexr-welcome__section-head">
           <h2 id="spexr-welcome-workflow-title" className="spexr-welcome__section-title">
             Typical workflow
