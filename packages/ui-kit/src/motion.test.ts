@@ -9,6 +9,11 @@ describe("@spexr/ui-kit/motion", () => {
     expect(typeof motion.mountThinking).toBe("function");
     expect(typeof motion.revealBlocks).toBe("function");
     expect(typeof motion.swapContent).toBe("function");
+    expect(typeof motion.closeDisclosure).toBe("function");
+    expect(typeof motion.closeTooltip).toBe("function");
+    expect(typeof motion.openDisclosure).toBe("function");
+    expect(typeof motion.openTooltip).toBe("function");
+    expect(typeof motion.toggleDisclosure).toBe("function");
   });
 
   it("is a subpath export with types, beside ./effects", () => {

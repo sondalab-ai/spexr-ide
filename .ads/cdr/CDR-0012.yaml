@@ -1,0 +1,22 @@
+id: CDR-0012
+type: chore
+title: Assert the disclosure/tooltip re-exports in motion.test.ts
+intent: Extend the first test in `packages/ui-kit/src/motion.test.ts` to assert with `typeof ... === 'function'` that `closeDisclosure`, `closeTooltip`, `openDisclosure`, `openTooltip` and `toggleDisclosure` are exported by `packages/ui-kit/src/motion.ts`, as it does now for the five older helpers.
+rationale: Requested in https://github.com/sondalab-ai/spexr-ide/issues/140
+scope:
+  - packages/ui-kit/src/motion.test.ts
+constraints: []
+acceptance_criteria:
+  - motion.closeDisclosure, closeTooltip, openDisclosure, openTooltip and toggleDisclosure are still functions exported by ./motion
+  - The five older helpers (dissolveIn, dissolveOut, mountThinking, revealBlocks, swapContent) are still exported as functions
+  - The ./motion subpath export and typesVersions entry in package.json are unchanged
+risk:
+  declared: trivial
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#140
+side_effects:
+  - none
+rollback_plan: Revert the commit; only a test file changes.
+author: assessor
+created_at: "2026-12-06T08:45:45.022Z"
