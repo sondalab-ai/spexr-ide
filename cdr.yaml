@@ -1,0 +1,48 @@
+id: CDR-0018
+type: chore
+title: Delete the unused Game of Life and photo backdrops
+intent: |-
+  `Backdrop` in `packages/theia-extensions/src/browser/backdrop/backdrop.tsx` now draws only the kit landscape (#159), but the old backdrop code is still in the tree. Remove it.
+
+  1. In `backdrop/`, delete `life-background.tsx`, `life-grid.ts`, `life-trail.ts`, every `photo-*.ts(x)`, `photo-set.ts`, the `photos/` folder, their tests, `backdrop.test.ts` (it tests only `backdropChoice`) and `backdrop-style.test.ts` (it tests only the old CSS).
+  2. In `backdrop.tsx`, remove `backdropChoice`, `BackdropChoice`, `BackdropPreference`, `strings` and their imports. Keep `Backdrop`.
+  3. In `browser/preferences/spexr-preferences.ts`, remove the six `SPEXR_BACKDROP_*` constants and their schema entries, `DEFAULT_BACKDROP_PHOTO_QUERIES` and `MIN_BACKDROP_PHOTO_INTERVAL_SECONDS`.
+  4. In `browser/style/spexr.css`, remove the `.spexr-life-bg*` and `.spexr-photo-bg*` rules and comments. Reword the comment above `.spexr-df-shell > .spexr-df-root` that names `.spexr-life-bg`. Keep the `.spexr-landscape*` rules.
+  5. In `packages/theia-extensions/package.json`, remove the `backdrop/photos` copy from the `copy-assets` script. In `packages/theia-extensions/src/globals.d.ts`, remove the `*.jpg` module declaration, which served only the bundled photos.
+  6. Nothing else uses `@spexr/ui-kit/halftone`, so remove it: delete `packages/ui-kit/src/halftone.ts`, its `exports` and `typesVersions` entries in `packages/ui-kit/package.json`, and `halftone` from the alias pattern in `vitest.shared.ts`.
+  7. Delete `docs/memory/drive-halftone-core-behind-glass.md` and its line in `docs/memory/MEMORY.md`.
+rationale: Since the landscape backdrop landed, the Game of Life, the photo backdrop, their preferences and CSS have no users. The preferences still appear in Settings but do nothing.
+scope:
+  - packages/theia-extensions/src/browser/backdrop/**
+  - packages/theia-extensions/src/browser/preferences/spexr-preferences.ts
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/theia-extensions/src/globals.d.ts
+  - packages/theia-extensions/package.json
+  - packages/ui-kit/src/halftone.ts
+  - packages/ui-kit/package.json
+  - vitest.shared.ts
+  - docs/memory/drive-halftone-core-behind-glass.md
+  - docs/memory/MEMORY.md
+constraints:
+  - Sweep `backdrop`, `Backdrop`, `life`, `Life`, `photo`, `Photo` and `halftone` for other users before deleting.
+  - Keep `Backdrop`, `backdrop-landscape.cdr0017.test.ts` and the `.spexr-landscape*` CSS.
+  - The `copy-assets` script must not read the deleted `photos` folder, or the build fails.
+  - Do not add a test that reads source or CSS as text.
+  - Do not run Prettier repo-wide. Keep the test worker caps.
+acceptance_criteria:
+  - '`Backdrop` still renders one aria-hidden `.sl-art-horizon` for each scene, with the dawn modifier only for `dawn`, mounts the art once and stops it on unmount.'
+  - The Spec and Dark Factory panels keep the same landscape placement, stacking under the content and hiding in high contrast.
+  - The `theia-extensions` and `ui-kit` test suites pass.
+  - Typecheck passes for `theia-extensions` and `ui-kit`.
+  - The `theia-extensions` build succeeds and still copies the CSS files and shell integrations into `lib/`.
+  - All preferences other than `spexr.backdrop.*` keep the same keys, defaults and schema.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#160
+side_effects:
+  - config
+rollback_plan: Revert the commit. It restores the deleted files, preferences, CSS and the halftone subpath. User settings that hold `spexr.backdrop.*` keys are not touched.
+author: assessor
+created_at: "2026-12-07T10:21:56.897Z"
