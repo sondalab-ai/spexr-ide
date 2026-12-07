@@ -72,22 +72,3 @@ export function SwapText(props: { value: string | number; className?: string; ti
   const ref = useSwapContent<HTMLSpanElement>(String(props.value), writeText);
   return <span ref={ref} className={props.className} title={props.title} />;
 }
-
-/**
- * An icon that swaps with the kit motion when its class changes, for example
- * a spinner that turns into a sparkle. `icon` is the full class list of the
- * inner `<i>`; the outer span is the element the motion plays on.
- */
-export function SwapIcon(props: { icon: string; className?: string }): React.ReactElement {
-  const ref = useSwapContent<HTMLSpanElement>(props.icon, writeIcon);
-  return <span ref={ref} className={props.className} aria-hidden="true" />;
-}
-
-function writeIcon(el: HTMLElement, icon: string): void {
-  let i = el.firstElementChild as HTMLElement | null;
-  if (!i) {
-    i = el.ownerDocument.createElement("i");
-    el.appendChild(i);
-  }
-  i.className = icon;
-}
