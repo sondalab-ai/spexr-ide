@@ -11,5 +11,5 @@ const uiKitSrc = fileURLToPath(new URL("./packages/ui-kit/src/", import.meta.url
 export const uiKitSourceAlias = [
   { find: /^@spexr\/ui-kit$/, replacement: `${uiKitSrc}index.ts` },
   { find: /^@spexr\/ui-kit\/themes$/, replacement: `${uiKitSrc}themes/index.ts` },
-  { find: /^@spexr\/ui-kit\/(art|effects|halftone|motion)$/, replacement: `${uiKitSrc}$1.ts` },
+  { find: /^@spexr\/ui-kit\/(art|effects|motion)$/, replacement: `${uiKitSrc}$1.ts` },
 ];

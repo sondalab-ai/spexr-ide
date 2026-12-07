@@ -12,9 +12,6 @@
       "effects": [
         "./dist/effects.d.ts"
       ],
-      "halftone": [
-        "./dist/halftone.d.ts"
-      ],
       "motion": [
         "./dist/motion.d.ts"
       ]
@@ -44,12 +41,6 @@
       "require": "./dist/effects.js",
       "import": "./dist/effects.js",
       "default": "./dist/effects.js"
-    },
-    "./halftone": {
-      "types": "./dist/halftone.d.ts",
-      "require": "./dist/halftone.js",
-      "import": "./dist/halftone.js",
-      "default": "./dist/halftone.js"
     },
     "./motion": {
       "types": "./dist/motion.d.ts",
