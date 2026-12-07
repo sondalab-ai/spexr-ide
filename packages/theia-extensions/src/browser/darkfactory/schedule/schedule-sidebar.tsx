@@ -416,8 +416,7 @@ export function ScheduleSidebar(p: ScheduleSidebarProps): React.ReactElement {
                 requestAnimationFrame(() => deleteKeepBtnRef.current?.focus());
               }}
               disabled={running}
-              // The inline delete confirm is not a kit disclosure: React keeps writing its expanded state.
-              {...{ "aria-expanded": confirmDelete && !running }}
+              aria-expanded={confirmDelete && !running}
               aria-label="Delete this schedule"
               title="Delete this schedule"
             >

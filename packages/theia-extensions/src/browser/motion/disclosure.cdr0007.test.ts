@@ -23,9 +23,11 @@ describe("CDR-0007 folding panels", () => {
   const todo = read("todo/todo-widget.tsx");
   const sched = read("darkfactory/schedule/schedule-sidebar.tsx");
 
-  for (const [label, src] of [
-    ["todo-widget", todo],
-    ["schedule-sidebar", sched],
+  // Each file has one button that is not a kit disclosure, so React writes its
+  // state (CDR-0016). Only that exact attribute is allowed, and only once.
+  for (const [label, src, allowed] of [
+    ["todo-widget", todo, "aria-expanded={open}"],
+    ["schedule-sidebar", sched, "aria-expanded={confirmDelete && !running}"],
   ] as const) {
     it(`${label} drives panels with the kit disclosure helpers`, () => {
       expect(src).toMatch(/from\s*["']@spexr\/ui-kit\/motion["']/);
@@ -36,7 +38,8 @@ describe("CDR-0007 folding panels", () => {
       expect(src).toMatch(/aria-controls=/);
     });
     it(`${label} leaves aria-expanded to the helper, not React`, () => {
-      expect(src).not.toMatch(/aria-expanded=/);
+      // A string pattern replaces the first match only: a second copy still fails.
+      expect(src.replace(allowed, "")).not.toMatch(/aria-expanded=/);
     });
   }
 });
