@@ -29,6 +29,7 @@ import type { WallLayout } from "./wall-layout.js";
 import { CardBrowserPane, type CardBrowserProps } from "./card-browser-pane.js";
 import { clampSplit, readSplitRatio, writeSplitRatio } from "./card-browser.js";
 import { mountThinking } from "@spexr/ui-kit/motion";
+import { BusyIcon } from "../motion/thinking.js";
 
 /** The kit's thinking matrix while a summary is on its way; its cells go when the summary lands. */
 const Thinking: React.FC = () => {
@@ -1055,8 +1056,9 @@ export function NewSessionLauncher(props: {
           disabled={refreshing}
           title="Rescan for agent sessions started outside SPEXR"
           aria-label="Rescan agent sessions"
+          aria-busy={refreshing}
         >
-          <i className={`codicon codicon-refresh${refreshing ? " codicon-modifier-spin" : ""}`} />
+          <BusyIcon busy={refreshing} icon="codicon codicon-refresh" />
         </button>
       </div>
       <div className="spexr-df-launcher__controls">
