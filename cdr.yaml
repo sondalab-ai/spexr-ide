@@ -1,0 +1,39 @@
+id: CDR-0015
+type: feature
+title: Replace remaining codicon spinners with the kit's mountThinking
+intent: 'Four busy indicators still use `codicon-modifier-spin`: the rescan button of `NewSessionLauncher` in `packages/theia-extensions/src/browser/darkfactory/agent-tile.tsx`, the reload button of `CardBrowserPane` in `darkfactory/card-browser-pane.tsx` (`nav.loading`), the generate button of `SpexrScmCommitWidget.renderInput` in `scm/spexr-scm-commit-widget.tsx` (`generating`), and the "Work on this" button of `renderItem` in `todo/todo-widget.tsx` (`sending`). Replace each with a shared `Thinking` component that runs `mountThinking` from `@spexr/ui-kit/motion` in an effect and stops it on cleanup. Show it only while busy, show the current idle icon otherwise, and set `aria-busy` on the button while busy. The tests render the components in a DOM, so a DOM test environment must be added: none is in the lockfile now.'
+rationale: The other busy indicators already use the kit's thinking matrix. These four were left out of that change.
+scope:
+  - packages/theia-extensions/src/browser/motion/**
+  - packages/theia-extensions/src/browser/darkfactory/agent-tile.tsx
+  - packages/theia-extensions/src/browser/darkfactory/card-browser-pane.tsx
+  - packages/theia-extensions/src/browser/darkfactory/*.test.ts
+  - packages/theia-extensions/src/browser/scm/**
+  - packages/theia-extensions/src/browser/todo/**
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/theia-extensions/package.json
+  - packages/theia-extensions/vitest.config.ts
+  - pnpm-lock.yaml
+constraints:
+  - Tests render the components and check behavior, with `mountThinking` mocked. No test reads source files as text.
+  - 'Leave the four existing local `Thinking` copies as they are: `busy-indicators.cdr0004.test.ts` checks the source of those files.'
+  - Add the DOM environment only as a dev dependency of `packages/theia-extensions`, and enable it per test file so that other tests keep the node environment.
+  - Keep the current titles, labels, disabled states and click handlers of the four buttons.
+acceptance_criteria:
+  - While `refreshing` is true, the rendered rescan button has `aria-busy="true"`, is disabled, has called `mountThinking` on an element inside it, and has no refresh codicon. When false, it shows `codicon-refresh`, is not marked busy and does not call `mountThinking`.
+  - While the browser pane's page is loading, the rendered reload button has `aria-busy="true"` and holds the thinking indicator. When loading ends, it shows `codicon-refresh`, is not marked busy, and the stop function returned by `mountThinking` has been called.
+  - While the commit message is being generated, the rendered generate button has `aria-busy="true"`, is disabled and holds the thinking indicator. When idle it shows `codicon-sparkle` and is not marked busy.
+  - While a todo item is being sent, its rendered button has `aria-busy="true"`, is disabled, holds the thinking indicator and reads "Sending…". When idle it shows `codicon-sparkle` and reads "Work on this".
+  - For each of the four indicators, unmounting while busy calls the stop function returned by `mountThinking`, and so does the change from busy to idle.
+  - None of the four rendered buttons has an element with the class `codicon-modifier-spin`, busy or idle.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#136
+  - CDR-0014
+side_effects:
+  - config
+rollback_plan: Revert the commit. It restores the codicon spinners and removes the dev dependency and its lockfile entries.
+author: assessor
+created_at: "2026-12-07T08:16:43.933Z"
