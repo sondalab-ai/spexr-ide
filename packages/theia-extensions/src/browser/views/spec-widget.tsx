@@ -2,7 +2,6 @@ import * as React from "react";
 import { injectable, inject, postConstruct } from "@theia/core/shared/inversify";
 import { ReactWidget, type Message } from "@theia/core/lib/browser";
 import { CommandService } from "@theia/core/lib/common/command";
-import { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
 import { WorkspaceService } from "@theia/workspace/lib/browser";
 import { FileService } from "@theia/filesystem/lib/browser/file-service";
 import { type FileOperationEvent } from "@theia/filesystem/lib/common/files";
@@ -85,9 +84,6 @@ export class SpexrSpecWidget extends ReactWidget {
 
   @inject(FileService)
   private readonly fileService!: FileService;
-
-  @inject(PreferenceService)
-  private readonly preferences!: PreferenceService;
 
   private specs: readonly SpecEntry[] = [];
   private groups: readonly SpecRootGroup<SpecEntry>[] = [];
@@ -306,7 +302,7 @@ export class SpexrSpecWidget extends ReactWidget {
   protected render(): React.ReactNode {
     return (
       <>
-        <Backdrop preferences={this.preferences} />
+        <Backdrop scene="default" />
         <SpecPanel
           specs={this.specs}
           groups={this.groups}
