@@ -6,6 +6,9 @@
   "types": "./dist/index.d.ts",
   "typesVersions": {
     "*": {
+      "art": [
+        "./dist/art.d.ts"
+      ],
       "effects": [
         "./dist/effects.d.ts"
       ],
@@ -29,6 +32,12 @@
       "require": "./dist/themes/index.js",
       "import": "./dist/themes/index.js",
       "default": "./dist/themes/index.js"
+    },
+    "./art": {
+      "types": "./dist/art.d.ts",
+      "require": "./dist/art.js",
+      "import": "./dist/art.js",
+      "default": "./dist/art.js"
     },
     "./effects": {
       "types": "./dist/effects.d.ts",

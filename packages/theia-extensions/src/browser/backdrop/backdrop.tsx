@@ -1,7 +1,5 @@
-import * as React from "@theia/core/shared/react";
-import type { PreferenceService } from "@theia/core/lib/common/preferences/preference-service";
-import { LifeBackground } from "./life-background.js";
-import { PhotoBackground } from "./photo-background.js";
+import * as React from "react";
+import { mountArt } from "@spexr/ui-kit/art";
 import { CURATED } from "./photo-set.js";
 import type { PhotoSource } from "./photo-feed.js";
 import {
@@ -15,14 +13,13 @@ import {
   SPEXR_BACKDROP_UNSPLASH_KEY_PREFERENCE,
 } from "../preferences/spexr-preferences.js";
 
-const PREFERENCES = [
-  SPEXR_BACKDROP_KIND_PREFERENCE,
-  SPEXR_BACKDROP_PHOTOS_PREFERENCE,
-  SPEXR_BACKDROP_PHOTO_SOURCE_PREFERENCE,
-  SPEXR_BACKDROP_PHOTO_QUERIES_PREFERENCE,
-  SPEXR_BACKDROP_PHOTO_INTERVAL_PREFERENCE,
-  SPEXR_BACKDROP_UNSPLASH_KEY_PREFERENCE,
-] as const;
+type BackdropPreference =
+  | typeof SPEXR_BACKDROP_KIND_PREFERENCE
+  | typeof SPEXR_BACKDROP_PHOTOS_PREFERENCE
+  | typeof SPEXR_BACKDROP_PHOTO_SOURCE_PREFERENCE
+  | typeof SPEXR_BACKDROP_PHOTO_QUERIES_PREFERENCE
+  | typeof SPEXR_BACKDROP_PHOTO_INTERVAL_PREFERENCE
+  | typeof SPEXR_BACKDROP_UNSPLASH_KEY_PREFERENCE;
 
 export type BackdropChoice =
   | { readonly kind: "life" }
@@ -40,7 +37,7 @@ const strings = (v: unknown): string[] =>
  * to its minimum.
  */
 export function backdropChoice(
-  read: (key: (typeof PREFERENCES)[number]) => unknown,
+  read: (key: BackdropPreference) => unknown,
 ): BackdropChoice {
   if (read(SPEXR_BACKDROP_KIND_PREFERENCE) !== "photo") return { kind: "life" };
   const seconds = Number(read(SPEXR_BACKDROP_PHOTO_INTERVAL_PREFERENCE));
@@ -73,32 +70,28 @@ export function backdropChoice(
 }
 
 /**
- * The backdrop `spexr.backdrop.kind` picks for a panel: the Game of Life or
- * the halftone photo. Mount it where the Life backdrop went, as the first
- * child of the widget's scrolling node. It follows the preferences live.
+ * The kit's static pixel landscape, at the bottom of a panel's visible area.
+ * Mount it as the first child of the widget's scrolling node, with the content
+ * after it.
  */
-export function Backdrop({
-  preferences,
-}: {
-  readonly preferences: PreferenceService;
-}): React.ReactElement {
-  const read = React.useCallback(
-    () => backdropChoice((key) => preferences.get<unknown>(key)),
-    [preferences],
-  );
-  const [choice, setChoice] = React.useState(read);
+export function Backdrop({ scene }: { readonly scene: "default" | "dawn" }): React.ReactElement {
+  const ref = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    setChoice(read());
-    const listener = preferences.onPreferenceChanged((e) => {
-      if ((PREFERENCES as readonly string[]).includes(e.preferenceName)) setChoice(read());
-    });
-    return () => listener.dispose();
-  }, [preferences, read]);
+    if (!ref.current) return undefined;
+    const handle = mountArt(ref.current);
+    return () => handle.stop();
+  }, [scene]);
 
-  return choice.kind === "photo" ? (
-    <PhotoBackground source={choice.source} intervalMs={choice.intervalMs} />
-  ) : (
-    <LifeBackground />
+  return (
+    <div className="spexr-landscape">
+      <div className="spexr-landscape__frame">
+        <div
+          ref={ref}
+          className={scene === "dawn" ? "sl-art-horizon sl-art-horizon--dawn" : "sl-art-horizon"}
+          aria-hidden="true"
+        />
+      </div>
+    </div>
   );
 }

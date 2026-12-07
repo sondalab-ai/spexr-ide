@@ -1453,7 +1453,7 @@ export class SpexrDarkfactoryWidget extends ReactWidget {
     const best = Math.max(0, ...visibleHits.map((h) => h.score));
     return (
       <>
-        <Backdrop preferences={this.preferences} />
+        <Backdrop scene="dawn" />
         <div className="spexr-df-shell">
           <div className="spexr-df-root" ref={(el) => { this.wallScroller = el; }}>
             <NewSessionLauncher
