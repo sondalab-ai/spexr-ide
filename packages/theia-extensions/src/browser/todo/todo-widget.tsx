@@ -278,8 +278,7 @@ export class SpexrTodoWidget extends ReactWidget {
           />
           <div className="spexr-todo__actions">
             {foldable && (
-              // The line-clamp "More" toggle is not a kit disclosure: React keeps writing its expanded state.
-              <button type="button" className="sl-disclosure spexr-todo__more" {...{ "aria-expanded": open }} onClick={() => this.toggleDetails(key)}>
+              <button type="button" className="sl-disclosure spexr-todo__more" aria-expanded={open}onClick={() => this.toggleDetails(key)}>
                 {open ? "Less" : "More"}
               </button>
             )}
