@@ -1,0 +1,43 @@
+id: CDR-0017
+type: feature
+title: Spec and Dark Factory panels show the kit's static pixel landscape
+intent: |-
+  `Backdrop` in `packages/theia-extensions/src/browser/backdrop/backdrop.tsx` takes `preferences` and draws `LifeBackground` or `PhotoBackground`. Change it to `Backdrop({ scene })`, with scene `"default"` or `"dawn"`. It renders an `aria-hidden` element with class `sl-art-horizon`, plus `sl-art-horizon--dawn` for dawn, inside a layer pinned to the bottom of the visible panel, under the content, taking no clicks. On mount it calls `mountArt(el)` on that element, and on unmount it calls `handle.stop()`.
+
+  Add the subpath `@spexr/ui-kit/art`: a new `packages/ui-kit/src/art.ts` that re-exports `@sondalab/ui-kit/art.js` like `halftone.ts`, with `exports` and `typesVersions` entries in `packages/ui-kit/package.json`, and `art` in the `uiKitSourceAlias` pattern in `vitest.shared.ts`.
+
+  Update the callers: `render()` in `views/spec-widget.tsx` passes `scene="default"` (its `preferences` injection then has no other use), and `render()` in `darkfactory/darkfactory-wall-widget.tsx` passes `scene="dawn"`.
+
+  In `style/spexr.css`, style the new layer, hide it in the high-contrast theme, keep `.spexr-df-shell` and `.spexr-spec-panel` above it, and give `.spexr-spec-panel` and `.spexr-df-shell > .spexr-df-root` about 12.5rem of bottom space.
+rationale: The Game of Life animates all the time and freezes in low-power mode, and the photo option is no longer needed. The owner chose one static pixel picture, the kit's landscape (approved 2026-12-07).
+scope:
+  - packages/theia-extensions/src/browser/backdrop/**
+  - packages/theia-extensions/src/browser/views/spec-widget.tsx
+  - packages/theia-extensions/src/browser/darkfactory/darkfactory-wall-widget.tsx
+  - packages/theia-extensions/src/browser/style/spexr.css
+  - packages/ui-kit/src/art.ts
+  - packages/ui-kit/src/*.css
+  - packages/ui-kit/package.json
+  - vitest.shared.ts
+constraints:
+  - Keep the Life and photo files, the `spexr.backdrop.*` preferences and their CSS rules. A later change deletes them.
+  - '`backdrop.test.ts` and `backdrop-style.test.ts` must keep passing: keep `backdropChoice` exported from `backdrop.tsx`, and add new CSS rules for the landscape layer instead of rewriting the existing `:is(.spexr-life-bg, .spexr-photo-bg)` selectors.'
+  - New tests run in jsdom with `mountArt` mocked. No new test reads source or CSS as text.
+  - If the kit ships the landscape's styles in a stylesheet that spexr does not import yet, re-export it from `packages/ui-kit` and import it in `spexr.css`, as the other kit stylesheets are.
+  - Do not run Prettier repo-wide.
+acceptance_criteria:
+  - '`<Backdrop scene="default" />` renders exactly one `aria-hidden` element with class `sl-art-horizon` and without `sl-art-horizon--dawn`.'
+  - '`<Backdrop scene="dawn" />` renders an `aria-hidden` element with both `sl-art-horizon` and `sl-art-horizon--dawn`.'
+  - '`mountArt`, imported from `@spexr/ui-kit/art`, is called once with that element on mount.'
+  - The `stop` of the handle returned by `mountArt` is called once on unmount, and a remount calls `mountArt` again.
+  - Rendering `Backdrop` with either scene never creates a `canvas` element.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/spexr-ide#159
+side_effects:
+  - none
+rollback_plan: Revert the commit. The Life and photo code and the preferences stay in place, so the previous backdrop comes back with no data or config change.
+author: assessor
+created_at: "2026-12-07T09:32:43.338Z"
