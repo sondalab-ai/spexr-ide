@@ -95,6 +95,26 @@ describe("Theia's labelled fills", () => {
     for (const theme of ["light", "dark", "high-contrast"]) expect(theiaChromeCss(theme)).not.toMatch(/--slc-accent-fill\s*:/);
   });
 
+  // Since kit 0.49 the companion Solaris depth hue (--sl-accent-depth) is
+  // emitted per product in themes/products.css from the accent registry
+  // (SPEXR indigo paired with cyan-teal depth). Keeping spexr's own stylesheets
+  // free of --sl-accent-depth overrides ensures the registered companion reaches
+  // the aurora, stage glow, watercolor washes, and display accents cleanly.
+  it("receives spexr's Solaris depth hue from products.css without local overrides", () => {
+    const neutrals = JSON.parse(kitFile("neutrals.json"));
+    const depth = neutrals.products.spexr.depth as { light: string; dark: string };
+    expect(depth.light).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(depth.dark).toMatch(/^#[0-9a-f]{6}$/i);
+    const products = kitFile("themes/products.css");
+    for (const theme of ["light", "dark"] as const) {
+      const at = products.indexOf(`[data-sl-product="spexr"][data-sl-theme="${theme}"]`);
+      expect(at, `spexr's ${theme} block in products.css`).toBeGreaterThanOrEqual(0);
+      expect(products.slice(at, products.indexOf("}", at))).toContain(`--sl-accent-depth: ${depth[theme]};`);
+    }
+    const sheets = spexrStylesheets();
+    for (const file of sheets) expect(readFileSync(file, "utf8"), file).not.toMatch(/--sl-accent-depth\s*:/);
+  });
+
   it.each(["light", "dark"] as const)("carry the kit's label on the fill on %s", (theme) => {
     for (const name of ["button-background", "badge-background", "activityBarBadge-background", "menu-selectionBackground"]) {
       expect(value(theme, name), name).toBe(ACCENT_FILL[theme]);

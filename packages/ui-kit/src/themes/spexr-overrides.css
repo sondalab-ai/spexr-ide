@@ -41,17 +41,15 @@
 }
 
 [data-sl-theme="light"] {
-  /* Accent — SPEXR indigo, overrides the Sondalab default */
+  /* Accent — SPEXR indigo, overrides the Sondalab default.
+     --sl-accent-depth is emitted from the accent registry in themes/products.css
+     under [data-sl-product="spexr"] (Solaris cyan companion, kit 0.49), so it is
+     not overridden here. */
   --sl-accent-default: #5b6cff;
   --sl-accent-hover: #4858ee;
   --sl-accent-active: #3645d4;
   --sl-accent-subtle: #eef0ff;
   --sl-focus-ring: #5b6cff;
-  /* The accent's depth companion: where the kit's light recedes to. The
-     accent turned 24 degrees toward violet and, on paper, one shade step
-     deeper (the kit's --slc-shade-step), as the kit's own depth is darker on
-     light than on dark. Derived, so it follows the accent. */
-  --sl-accent-depth: oklch(from var(--sl-accent-default) calc(l - var(--slc-shade-step, 0.075)) c calc(h + 24));
 }
 
 [data-sl-theme="dark"] {
@@ -60,8 +58,6 @@
   --sl-accent-active: #6b78f0;
   --sl-accent-subtle: #1c1f3a;
   --sl-focus-ring: #8b96ff;
-  /* The same companion on ink: the accent turned 24 degrees toward violet. */
-  --sl-accent-depth: oklch(from var(--sl-accent-default) l c calc(h + 24));
 }
 
 [data-sl-theme="high-contrast"] {

@@ -10,6 +10,12 @@ function installedKitVersion(): string {
 }
 
 describe("@sondalab/ui-kit", () => {
+  // 0.49.0 brings Solaris optics (per-product --sl-accent-depth in
+  // themes/products.css, Display P3 uplift, .sl-stage, .sl-display-accent),
+  // color-scheme on all themes, light-theme glass calibration, pointer-tracked
+  // bezel spotlight, the 5-layer volumetric WebGL aurora borealis (live-light.js),
+  // smooth organic watercolor washes with subtle 1:1 monochrome noise (.sl-art-wash),
+  // and mixed-media watercolor posters.
   // 0.40.0 adds the terminal role spans on .sl-term-block. 0.39.0 removes
   // ink and .sl-fx-liquid (spexr's power-save mirror drops them with the
   // kit's kill-switch lists), rests every control on --slc-edge-hairline
@@ -42,8 +48,8 @@ describe("@sondalab/ui-kit", () => {
   // data-sl-product attribute select. 0.25.0 gives every control its press,
   // 0.24.0 carries accent text in --slc-accent-text, 0.23 shipped the list,
   // disclosure and resizer, and 0.22 the segmented aria-pressed paint.
-  it("is at least 0.40.0", () => {
+  it("is at least 0.49.0", () => {
     const [major, minor, patch] = installedKitVersion().split(".").map(Number) as [number, number, number];
-    expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(40_000);
+    expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(49_000);
   });
 });
