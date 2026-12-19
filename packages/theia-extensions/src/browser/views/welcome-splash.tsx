@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Tip } from "@spexr/ui-kit";
+import { mountArt } from "@spexr/ui-kit/art";
 import { dissolveOut } from "@spexr/ui-kit/motion";
 import type { ReleaseNote } from "../../common/changelog.js";
 import { httpsHref } from "./external-link.js";
@@ -220,9 +221,17 @@ export const WelcomeSplash: React.FC<WelcomeSplashProps> = ({
     },
   ];
 
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return undefined;
+    const handle = mountArt(el);
+    return () => handle.stop();
+  }, []);
+
   return (
-    <div className="spexr-welcome">
-      <header className="spexr-welcome__header">
+    <div ref={rootRef} className="spexr-welcome sl-stage">
+      <header className="spexr-welcome__header sl-art-wash sl-art-wash--mist sl-art-wash--subtle" data-sl-art-seed="spexr-welcome">
         <div className="spexr-welcome__intro">
           <p className="sl-eyebrow sl-eyebrow--accent spexr-welcome__eyebrow">SPEXR</p>
           <h1 className="spexr-welcome__title">Spec-based development, agent-first.</h1>

@@ -3735,6 +3735,8 @@ code {
 
 .spexr-welcome__header {
   margin-bottom: var(--sl-space-3);
+  padding: var(--sl-space-5) var(--sl-space-6);
+  border-radius: var(--sl-radius-lg);
 }
 
 .spexr-welcome__intro {
